@@ -20,9 +20,14 @@
 (function () {
   'use strict';
   const OW = window.OW, cfg = OW.firebase, VERSION = '13.5.1', CDN = `https://www.gstatic.com/firebasejs/${VERSION}/`, KEY = 'openworld.me';
-  const subs = new Set(), me = (OW.me = { user: null, can: !!cfg && location.protocol === 'https:', watch: fn => { subs.add(fn); return () => subs.delete(fn); } }); // can: not from a page opened from disk, which Google will not sign anybody in to
+  /* Whoever asks to be told of sign-ins after the answer is already known is told at once. Google's part is asked for
+     the moment this file runs, and on a first visit after a new version, or on a slow line, its answer used to arrive
+     before the files further down the page had run and begun to listen: then you were signed in, your face was at the
+     top, and nothing of yours was in the world until you loaded the page again. */
+  let said = false;
+  const subs = new Set(), me = (OW.me = { user: null, can: !!cfg && location.protocol === 'https:', watch: fn => { subs.add(fn); if (said) Promise.resolve().then(() => { if (subs.has(fn)) try { fn(me.user); } catch (e) { console.warn(e); } }); return () => subs.delete(fn); } }); // can: not from a page opened from disk, which Google will not sign anybody in to
   let sdk = null, got = null, known; me.ready = new Promise(r => (known = r));
-  const tell = u => { me.user = u ? { uid: u.uid, name: (u.displayName || '').trim() || 'A weaver', pic: u.photoURL || '' } : null; try { if (u) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) { /* private windows may refuse */ } known(); for (const f of [...subs]) { try { f(me.user); } catch (e) { console.warn(e); } } };
+  const tell = u => { me.user = u ? { uid: u.uid, name: (u.displayName || '').trim() || 'A weaver', pic: u.photoURL || '' } : null; try { if (u) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) { /* private windows may refuse */ } said = true; known(); for (const f of [...subs]) { try { f(me.user); } catch (e) { console.warn(e); } } };
   me.load = () => sdk || (sdk = (async () => {
     const [{ initializeApp }, A] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js')]), auth = A.getAuth(initializeApp(cfg));
     await new Promise(r => { let first = true; A.onAuthStateChanged(auth, u => { tell(u); if (first) { first = false; r(); } }); });
