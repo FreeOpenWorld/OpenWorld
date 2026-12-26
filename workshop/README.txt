@@ -28,5 +28,13 @@ out\results.txt lists what was made. The folder "log" holds what the workshop wr
 while working.
 
 Close the window to stop the workshop. It needs Blender in the folder BlenderSoftware
-beside this one. It reads and writes only inside this folder and never uses the network.
+beside this one. The script itself reads and writes only inside this folder and never uses
+the network.
+
+Only drop in models you trust. Blender follows whatever a model file names: a picture at
+another path on this computer, or on a network share, is fetched from there and can end up
+inside the .glb. And a model file is read by Blender's own readers, which are not built to
+withstand a file made to break them.
+
 When workshop.py is replaced by a newer one, the running workshop starts again with it.
+So whoever can change that file runs code on this computer: keep the folder to yourself.
