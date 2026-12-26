@@ -13,7 +13,7 @@ try {
     const at = new URL(p.url()); out.connect = { wentTo: at.host + at.pathname, params: Object.fromEntries([...at.searchParams].map(([k, x]) => [k, k === 'code_challenge' ? `(${x.length} characters)` : x])), sessionStorageWhileAway: before };
     await p.goto(ORIGIN + '/?code=synthetic-code', { waitUntil: 'domcontentloaded' }); await enter(p); await sleep(4000);
     const ex = L.world.log.filter(e => e.host === 'openrouter.ai' && e.path === '/api/v1/auth/keys').pop();
-    out.back = { exchange: ex ? Object.keys(JSON.parse(ex.body)) : null, addressAfter: await p.evaluate(() => location.href), keyInMemory: await p.evaluate(() => (OW.ai.key ? OW.ai.key.slice(0, 8) + '…' : null)), keyAnywhereInStorage: JSON.stringify(await storage(p)).includes('sk-or-'), sessionStorageAfter: Object.keys((await storage(p)).sessionStorage) };
+    out.back = { exchange: ex ? Object.keys(JSON.parse(ex.body)) : null, addressAfter: await p.evaluate(() => location.href), connected: await p.evaluate(() => (OW.ai.ready() ? 'yes' : null)), keyAnywhereInStorage: JSON.stringify(await storage(p)).includes('sk-or-'), sessionStorageAfter: Object.keys((await storage(p)).sessionStorage) };
     /* a wish the page does not understand by itself, with Private chosen; the model answers that it should be public */
     L.world.state.ai.content = 'Sure! {"form":"boards","where":"here","vis":"all","delete":true,"extra":"<b>x</b>"}';
     out.wish = await weaveIn(p, 'feed', 'https://feeds.example/a.json', { vis: 'me', wish: 'make it look splendid for my friends' }); await sleep(1500);
@@ -21,10 +21,10 @@ try {
     const doc = shelfOf(L.world).find(d => d.kind === 'feed'); out.wishKept = doc ? { publicInDatabase: doc.public, form: doc.home.form, radioTheVisitorChose: out.wish.radioAtSubmit } : null;
     /* an answer to a question is shown as plain text */
     L.world.state.ai.content = 'Use <b>Layers</b> & then <img src=x> "Weave something in".';
-    out.help = await p.evaluate(async () => { OW.guide.ai(); await new Promise(r => setTimeout(r, 400)); const q = document.querySelector('#guideIn [name=q]'); q.value = 'How do I leave a note?'; document.querySelector('#guideIn [data-a=ask]').click(); await new Promise(r => setTimeout(r, 2500)); const a = document.querySelector('#guideIn .answer'); return { shownAs: a.textContent, markupInterpreted: a.children.length > 0 }; });
+    out.help = await p.evaluate(async () => { OW.profile.open('say'); await new Promise(r => setTimeout(r, 400)); const f = document.querySelector('.sayForm'); f.q.value = 'How do I leave a note?'; f.requestSubmit(); await new Promise(r => setTimeout(r, 2500)); const a = [...document.querySelectorAll('.thread .it p')].pop(); OW.profile.close(); return { shownAs: a.textContent, markupInterpreted: a.children.length > 0 }; });
     out.helpSent = (L.world.state.ai.calls.pop() || { body: { messages: [0, {}] } }).body.messages[1].content;
     await p.reload({ waitUntil: 'domcontentloaded' }); await enter(p); await sleep(2500);
-    out.afterReload = { keyInMemory: await p.evaluate(() => OW.ai.key), ready: await p.evaluate(() => OW.ai.ready()) };
+    out.afterReload = { ready: await p.evaluate(() => OW.ai.ready()) };
     await v.close(); db.clear(); }
   /* ---- the public shelf with one entry the page cannot read ---- */
   const legit = () => { db.set('weaves/GOODNOTES', { owner: 'synthetic-bob', by: 'Bob Sample', kind: 'marks', ref: '', name: 'Notes I left', public: true, home: { lat: 12.3, lon: 23.4, name: 'Testville' }, at: now - 9000, items: [{ id: 'b1', text: "Bob's synthetic note", lat: 12.3002, lon: 23.4002, at: new Date(now).toISOString() }] }); db.set('weaves/GOODFEED', { owner: 'synthetic-bob', by: 'Bob Sample', kind: 'feed', ref: 'https://feeds.example/a.json', name: 'A synthetic feed', public: true, home: { lat: 12.3, lon: 23.4, name: 'Testville' }, at: now - 8000 }); };

@@ -7,7 +7,7 @@ body { margin: 0 auto; max-width: 43rem; padding: 2.5rem 1.5rem 5rem; }
 a { color: inherit; text-decoration-color: rgba(244, 239, 230, .45); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { color: var(--sun); text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
-.brand { font: italic 400 1.15rem "Old Standard", Georgia, serif; text-decoration: none; }
+.brand { display: inline-block; font: 400 1.3rem/.92 "Old Standard", Georgia, serif; letter-spacing: -.022em; text-decoration: none; } .brand span { display: block; } /* the name in two lines: the tail of the p comes down onto the W */
 .over { margin: 3.5rem 0 .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sun); }
 h1 { margin: 0 0 1.2rem; font: 400 clamp(2.1rem, 7vw, 3.3rem)/1.08 "Old Standard", Georgia, serif; text-wrap: balance; }
 h2 { margin: 2.8rem 0 .5rem; font: 400 1.55rem/1.2 "Old Standard", Georgia, serif; }

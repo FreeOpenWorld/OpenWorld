@@ -63,3 +63,18 @@ describe('what is too large is refused in words that help (js/net.js and those w
 describe('the map of what may be fetched', () => {
   test('nothing in the code asks for a plain-http address', () => { for (const f of OWN) for (const m of read(f).matchAll(/["'`]http:\/\/[^"'`\s]+/g)) assert.ok(/^.http:\/\/www\.(w3\.org|wikidata\.org\/(entity|prop))/.test(m[0]) || /replace\(\s*$/.test(read(f).slice(Math.max(0, m.index - 9), m.index)), `${f}: ${m[0]}`); });
 });
+
+describe('a thing made from words is a plan, read with care whoever wrote it (js/make.js)', () => {
+  const ctx = { window: { OW: { geo: {}, help: { short: (s, n = 220) => { s = String(s ?? ''); return s.length > n ? s.slice(0, n) + '…' : s; } } } }, TextEncoder, console }; vm.createContext(ctx); vm.runInContext(read('js/make.js'), ctx); const M = ctx.window.OW.make;
+  test('only known shapes stay, and every number is held within bounds', () => {
+    const p = M.clean({ title: '<img src=x onerror=1>'.repeat(9), parts: [{ shape: 'script', at: [0, 0, 0], size: [1, 1, 1] }, { shape: 'box', at: ['x', -5, 1e12], size: [1e12, 0, null], color: 'javascript:alert(1)', finish: 'evil', turn: 1e9, ring: { n: 1e9, r: -4, rise: 1e9 } }] });
+    assert.equal(p.parts.length, 1); const q = p.parts[0]; assert.deepEqual(JSON.parse(JSON.stringify(q.at)), [-40, 0, 40]); assert.ok(q.size.every(v => v >= 0.05 && v <= 60)); assert.match(q.color, /^#[0-9a-f]{6}$/); assert.equal(q.finish, undefined); assert.ok(q.ring.n <= 72 && q.ring.r >= 0.2 && q.ring.rise <= 3); assert.ok(p.title.length <= 57);
+  });
+  test('a plan cannot grow without end', () => { const p = M.clean({ parts: Array.from({ length: 500 }, () => ({ shape: 'box', at: [0, 0, 0], size: [1, 1, 1], ring: { n: 72, r: 5 } })) }); assert.ok(M.count(p) <= 420); });
+  test('what is no plan is nothing', () => { for (const x of [null, 7, 'box', {}, { parts: 'box' }, { parts: [] }, { parts: [{}] }]) assert.equal(M.clean(x), null); assert.equal(M.read('{"parts":[{"shape":"box"'), null); assert.equal(M.read('x'.repeat(50000)), null); });
+  test('words give a plan, the same words the same plan, and the plan a model in glTF form', () => {
+    const w = 'a tribute to the lighthouse keepers, in the middle of the harbour square', a = M.compose(w), b = M.compose(w); assert.equal(JSON.stringify(a), JSON.stringify(b)); assert.ok(a.parts.length >= 4);
+    const g = M.glb(a), dv = new DataView(g); assert.equal(dv.getUint32(0, true), 0x46546c67); assert.equal(dv.getUint32(8, true), g.byteLength); const n = dv.getUint32(12, true), j = JSON.parse(new TextDecoder().decode(new Uint8Array(g, 20, n))); assert.equal(j.asset.version, '2.0'); assert.ok(j.meshes[0].primitives.length >= 1); for (const v of j.bufferViews) assert.ok(v.byteOffset + v.byteLength <= j.buffers[0].byteLength);
+  });
+  test('an AI\'s design never decides who may see the thing', () => { const m = read('js/menu.js'), w = read('js/weave.js'); assert.match(w, /kind: 'made', ref: '', name: H\.short\(spec\.title, 56\), at: Date\.now\(\), owner: me\.user\.uid, by: byName\(\), public: false/); assert.ok(!/public:\s*(?:j|got|spec|plan)\./.test(m + w)); });
+});

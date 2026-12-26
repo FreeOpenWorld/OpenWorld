@@ -202,7 +202,7 @@ void main() {
      What stops you in such a city is its houses, and nothing else (js/phys.js). So that this can be seen and not only
      found out, everything that is no house opens before you: in a round shaft about a walker, and about a car, whatever
      stands above the ground and outside the outlines of the houses (uSolid, a small plan of them kept by js/mesh.js) is
-     left out of the picture, with a stippled edge. The flat photo of the ground shows there instead. The shaft is a few
+     left out of the picture, with a clean round edge. The flat photo of the ground shows there instead. The shaft is a few
      metres high, so the crown of a tree opens over your head as well. A graphics card draws a picture with holes in it
      more slowly, so only the few pieces that reach into the shaft are drawn that way (PART, set by js/mesh.js). */
   const photoVS = AIRV + /* glsl */ `
@@ -213,7 +213,7 @@ uniform sampler2D uMap, uSolid; uniform vec3 uSolidBox; uniform vec4 uPart; unif
 void main() {
   vec3 up = normalize(vUp);
 #ifdef PART
-  if (uPart.w > 0.) { vec3 d = vP - uPart.xyz; float h = dot(d, up), r = length(d - up * h); if (r < uPart.w && h > .3 && h < uPartH) { vec2 q = (vP.xz - uSolidBox.xy) * uSolidBox.z + .5; float house = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? textureLod(uSolid, q, 0.).r : 0.; if (house < .5 && hash1(floor(gl_FragCoord.xy)) > smoothstep(uPart.w * .72, uPart.w, r)) discard; } }
+  if (uPart.w > 0.) { vec3 d = vP - uPart.xyz; float h = dot(d, up), r = length(d - up * h); if (r < uPart.w && h > .3 && h < uPartH) { vec2 q = (vP.xz - uSolidBox.xy) * uSolidBox.z + .5; float house = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? textureLod(uSolid, q, 0.).r : 0.; if (house < .5 && r < uPart.w * .9) discard; } } /* a clean edge: a stippled one shimmered like grain whenever you moved */
 #endif
   vec3 alb = texture(uMap, vUv).rgb * (1. - .6 * uGlow);
   vec3 c = alb * once(litBy(up, up, 1.)) + lamp(alb * uGlow * mix(.25 + .5 * uCloud, 1., vNit));
@@ -335,7 +335,7 @@ uniform sampler2D uTwigs; varying vec3 vP, vN, vUp, vC; varying float vPart, vBa
 void main() {
   vec3 up = normalize(vUp), n = normalize(vN);
   if (vPart > 1.5) { float d = distance(vP, uCam); if (texture(uTwigs, vTwig).a < mix(.44, .20, smoothstep(12., 150., d))) discard; n = normalize(mix(normalize(uCam - vP), up, .45)); }
-  else if (vPart > .5 && vBare > .5) { float k = texture(uNoise, vP.xz * .31 + vP.y * .23).b * .7 + .5 * hash1(gl_FragCoord.xy); if (k < .52) discard; } // far away a bare crown is only a thin veil
+  else if (vPart > .5 && vBare > .5) { float k = texture(uNoise, vP.xz * .31 + vP.y * .23).b * .7 + .5 * texture(uNoise, vP.xz * 2.9 + vP.y * 3.7).r; if (k < .52) discard; } /* the veil is fixed to the crown, not to the screen, so it does not crawl as you move */ // far away a bare crown is only a thin veil
   vec3 c = mix(vC, vec3(.74, .78, .85), uSnow * (vPart > 1.5 ? .25 : .55) * smoothstep(.2, .9, dot(n, up)) * step(.5, vPart));
   if (vPart > .5 && vPart < 1.5) { // leaves: ragged at the edge, uneven inside
     vec2 q = vec2(vP.x + vP.y * .7, vP.z - vP.y * .6); float lf = texture(uNoise, q * .0135).a * .6 + texture(uNoise, q.yx * .031).a * .4, near = 1. - smoothstep(60., 220., distance(vP, uCam));

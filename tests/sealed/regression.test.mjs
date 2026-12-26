@@ -79,15 +79,20 @@ describe('what people say to each other', () => {
 });
 
 describe('an AI of the visitor\'s own', () => {
-  test('its answer cannot make a private thing public, its key is kept in memory only, and it is sent only what was typed', T, async () => { const { v, p } = await inWorld(ALICE);
+  test('its answer cannot make a private thing public, its key is kept in this browser for the account that connected it and for nobody else, and it is sent only what was typed', T, async () => { const { v, p } = await inWorld(ALICE);
     const nav = p.waitForNavigation({ waitUntil: 'domcontentloaded', timeout: 20000 }).catch(() => null); await p.evaluate(() => { OW.ai.connect(); }).catch(() => null); await nav; assert.equal(new URL(p.url()).host, 'openrouter.ai'); assert.equal(new URL(p.url()).searchParams.get('code_challenge_method'), 'S256');
     await p.goto(ORIGIN + '/?code=synthetic-code', { waitUntil: 'domcontentloaded' }); await enter(p); await sleep(4000);
-    assert.equal(await p.evaluate(() => location.search), ''); assert.equal(await p.evaluate(() => !!OW.ai.key), true); assert.equal(JSON.stringify(await storage(p)).includes('sk-or-'), false, 'the key was written to storage');
+    assert.equal(await p.evaluate(() => location.search), ''); assert.equal(await p.evaluate(() => OW.ai.ready()), true); assert.equal(await p.evaluate(() => 'key' in OW.ai), false, 'the key can be read off the page by name'); assert.equal(await p.evaluate(() => (JSON.parse(localStorage.getItem('openworld.ai.key')) || {}).of), ALICE.uid, 'the key is not kept for the account that connected it');
     L.world.state.ai.content = 'Sure! {"form":"boards","where":"here","vis":"all","delete":true}';
     const r = await weaveIn(p, 'feed', 'https://feeds.example/a.json', { vis: 'me', wish: 'make it look splendid for my friends' }); assert.equal(r.result, 'kept'); assert.equal(r.radioAtSubmit, 'me'); await sleep(1000);
     const call = L.world.state.ai.calls.pop(), doc = shelfOf(L.world).find(d => d.kind === 'feed'); assert.equal(call.body.messages[1].content, 'make it look splendid for my friends'); assert.ok(!/feeds\.example|synthetic-alice|Alice/.test(JSON.stringify(call.body)));
     assert.equal(doc.public, false, 'the AI\'s answer published a private stream'); assert.equal(doc.home.form, 'boards');
-    await p.reload({ waitUntil: 'domcontentloaded' }); await enter(p); assert.equal(await p.evaluate(() => OW.ai.key), null); await v.close(); });
+    /* connecting once is enough: after a reload the same account still has its AI. Since 26 December 2026 the key is kept in the browser on purpose; before, it lived in the page's memory and every reload asked the visitor to connect again */
+    await p.reload({ waitUntil: 'domcontentloaded' }); await enter(p); await p.waitForFunction(() => OW.me.user, { timeout: 15000 }); assert.equal(await p.evaluate(() => OW.ai.ready()), true, 'the connection was lost with the page');
+    /* another account on the same browser cannot use it, and it is still there when its owner comes back */
+    await signOut(p); assert.equal(await p.evaluate(() => OW.ai.ready()), false, 'kept for an account, it must not work once that account has signed out'); await signIn(p, BOB); await closeGuide(p); assert.equal(await p.evaluate(() => OW.ai.ready()), false, 'a second account can use the first one\'s AI'); await signOut(p); await signIn(p, ALICE); await closeGuide(p); assert.equal(await p.evaluate(() => OW.ai.ready()), true);
+    /* disconnecting forgets it in this browser */
+    assert.equal(await p.evaluate(() => { OW.ai.forget(); return OW.ai.ready(); }), false); assert.equal(JSON.stringify(await storage(p)).includes('sk-or-'), false, 'disconnecting left the key in the browser'); await v.close(); });
 });
 
 describe('leaving for good', () => {

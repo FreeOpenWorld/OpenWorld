@@ -9,12 +9,13 @@
 <title>Open World: what it knows about you</title>
 <meta name="description" content="What Open World keeps, where, who can read it, and how to take it away again.">
 <meta name="theme-color" content="#151311">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151311'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f0c690' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23f0c690'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
 <link rel="stylesheet" href="css/font.css">
 <link rel="stylesheet" href="css/privacy.css">
 </head>
 <body>
-<a class="brand" href="./">Open World</a>
+<a class="brand" href="./" aria-label="Open World, back to the world"><span>Open</span><span>World</span></a>
 
 <p class="over">Privacy</p>
 <h1>What this world knows about you</h1>
@@ -35,6 +36,7 @@
 <div class="wide"><table>
   <tr><th>What is kept</th><th>Who can read it</th></tr>
   <tr><td><b>A stream you wove in.</b> Its name, the address or account it reads from, where it stands, the name you chose to show beside it.</td><td>You alone if you made it private. Every visitor if you made it public. You can change that at its switch.</td></tr>
+  <tr><td><b>An installation made from words.</b> Its plan (a short list of shapes), the words you wrote for it, its name and where it stands.</td><td>You alone when it is made. Every visitor once you open it to them.</td></tr>
   <tr><td><b>Notes you left</b> in the world, as you wrote them, with their spot and time.</td><td>The same: you alone, or everybody.</td></tr>
   <tr><td><b>Words you said beside a thing</b> somebody left.</td><td>Every visitor, under the name you chose. They stay until you, the owner of the thing or the keeper removes them, also when the thing itself is later made private or taken out.</td></tr>
   <tr><td><b>Letters</b> to the person who left a thing, and their answers.</td><td>The two of you. Nobody else can read them through this site, the keeper included.</td></tr>
@@ -50,17 +52,18 @@
 
 <h2>Taking it away again</h2>
 <ul>
-  <li>A stream, a note, words or a letter you wrote: remove it in your profile (your name, at the top), where each note and each picture can also be changed or taken out by itself.</li>
-  <li>Everything at once: in your profile, under <i>Account</i>, <i>Delete my account and all I wove in</i>. That removes your streams, your notes, the words and letters you wrote, the letters written to you, the words others said beside your things, what this browser kept for your account, and the account itself. If anything cannot be removed just then, the account stays and you are told, so that nothing is left behind without you. Reports you sent to the keeper stay until the keeper has dealt with them, and the public answers that owners of other things gave you stay theirs.</li>
+  <li>A stream, a note, words or a letter you wrote: remove it under <i>What you wove in</i> or <i>Letters</i>, in the menu at the top right, where each note and each picture can also be changed or taken out by itself.</li>
+  <li>Everything at once: in the menu, under <i>Account</i>, <i>Delete my account and all I wove in</i>. That removes your streams, your notes, the words and letters you wrote, the letters written to you, the words others said beside your things, what this browser kept for your account (the connection to an AI among it), and the account itself. If anything cannot be removed just then, the account stays and you are told, so that nothing is left behind without you. Reports you sent to the keeper stay until the keeper has dealt with them, and the public answers that owners of other things gave you stay theirs.</li>
   <li>What is only in your browser: clear this site's data in your browser's settings.</li>
 </ul>
 
 <h2>An AI, if you connect one</h2>
-<p>You can connect an OpenRouter account of your own so that an AI reads a wish typed in your own words. Your question then goes from your browser to OpenRouter, under your account and their terms. The key they hand out lives in the open page only and is gone when you close it; the key itself belongs to your OpenRouter account, where you can remove it. What the AI answers can change how a thing of yours is shown, or make it private; it can never make anything public.</p>
+<p>You can connect an OpenRouter account of your own, so that an AI designs what you describe under <em>Make it with words</em>, answers questions about this place, and reads a wish typed in your own words. What you write there then goes from your browser to OpenRouter and to the free model it picks, under your account and their terms; nothing else of yours is sent along. The key they hand out is kept in this browser, for the account that was signed in when it was first used, so that connecting once is enough; no other account on the same browser can use it. <em>Disconnect</em>, on that page and under Account, removes it from the browser; the key itself belongs to your OpenRouter account, where you can remove it for good. What the AI answers is never run as code. It can shape a thing of yours or make it private; it can never make anything public.</p>
+<p>Without an AI connected, what you describe is built by the page itself, in your browser, and goes nowhere. Either way, an installation made from words is kept like any other thing of yours: its plan (a short list of shapes) and the words you wrote for it are stored with it, private until you open it to every visitor.</p>
 
 <h2>Your rights, and who to ask</h2>
 <p>Open World is made and run by Ranaji Deb as a private, non-commercial project. You can ask what is kept about you, have it corrected or deleted, and object to its use. Signed in, write to the keeper from any public thing in the world. Otherwise open an issue at <a href="https://github.com/ranaji10/OpenWorld/issues">the project's repository</a> (that is public, so leave out anything private). If you live in the European Union you can also complain to your data protection authority.</p>
 
-<p class="fine">This text describes version 2026-12-26 of the site and changes when the site does. The code that does all of the above is public: <a href="https://github.com/ranaji10/OpenWorld">github.com/ranaji10/OpenWorld</a>, with the database's rules in <code>firestore.rules</code>.</p>
+<p class="fine">This text describes version 2026-12-26e of the site and changes when the site does. The code that does all of the above is public: <a href="https://github.com/ranaji10/OpenWorld">github.com/ranaji10/OpenWorld</a>, with the database's rules in <code>firestore.rules</code>.</p>
 </body>
 </html>

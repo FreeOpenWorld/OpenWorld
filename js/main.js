@@ -10,7 +10,7 @@
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; boot.classList.remove('gone', 'ready'); boot.inert = false; { const g = document.getElementById('go'); if (g) g.hidden = true; } bootSay('The graphics card took a break. Picking up where you were'); });
   canvas.addEventListener('webglcontextrestored', () => { lost = false; if (cam.mode === 'fly' && cam.agl < 60000) cam.hold = cam.agl; /* the ground comes back coarse first and can stand far too high: keep the height above it, or you are lifted and left there */ OW.world.restart(); OW.gfx.ready(renderer); OW.pins.redraw(); setTimeout(() => { boot.classList.add('gone'); boot.inert = true; }, 2500); });
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const view = (OW.view = { scene, camera, renderer, canvas, ratio: 1, fps: 60, shadows: true, bloom: true, scale: 1, look: { grain: 0.05, vignette: 0.3, grade: 1, bloom: 0.55 } });
+  const view = (OW.view = { scene, camera, renderer, canvas, ratio: 1, fps: 60, shadows: true, bloom: true, scale: 1, look: { grain: 0.012, vignette: 0.3, grade: 1, bloom: 0.55 } }); /* grain: only as much as keeps the sky from showing bands. At 0.05 it read as noise over the whole picture, most of all in the dark and while moving */
 
   /* #lat,lon,height above ground,heading,pitch opens the world at that spot */
   const m = /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); let agl0 = cam.agl; if (m && Math.abs(+m[1]) <= 90) { cam.lat = Math.max(-84.9, Math.min(84.9, +m[1])); cam.lon = G.wrapLon(+m[2]); agl0 = +(m[3] || 200); cam.heading = +(m[4] || 0); cam.pitch = +(m[5] || -15); cam.ground = 0; cam.h = agl0; cam.agl = agl0; bootSay('Unfolding the map'); }

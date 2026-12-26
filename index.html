@@ -20,32 +20,38 @@
 <meta property="og:title" content="Open World">
 <meta property="og:description" content="The real Earth, drawn from open data. Walk its streets, fly over it, and switch on what is happening there now.">
 <meta property="og:url" content="https://ranaji10.github.io/OpenWorld/">
-<meta property="og:image" content="https://ranaji10.github.io/OpenWorld/preview.jpg">
+<meta property="og:image" content="https://ranaji10.github.io/OpenWorld/preview.jpg?v=2026-12-26e">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Vítězné náměstí in Prague, seen from the air in Open World">
+<meta property="og:image:alt" content="The name Open World over Vítězné náměstí in Prague, seen from the air">
+<meta name="twitter:image" content="https://ranaji10.github.io/OpenWorld/preview.jpg?v=2026-12-26e">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151311'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f0c690' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23f0c690'/%3E%3C/svg%3E">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/oldstandard-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sofiasans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/font.css?v=2026-12-26d">
-<link rel="stylesheet" href="css/style.css?v=2026-12-26d">
+<link rel="stylesheet" href="css/font.css?v=2026-12-26e">
+<link rel="stylesheet" href="css/style.css?v=2026-12-26e">
 </head>
 <body>
 <canvas id="world" tabindex="0" aria-label="The world. Drag to look around, use W A S D to move, E and Q to rise and sink."></canvas>
 <div id="tags" aria-hidden="true"></div>
 
 <header id="top">
-  <p id="mark">Open World</p>
+  <p id="mark" class="wordmark" aria-label="Open World"><span>Open</span><span>World</span></p>
   <div id="seek">
     <input id="goto" type="search" placeholder="Go to a place" aria-label="Go to a place or address" autocomplete="off">
     <div id="places" hidden></div>
   </div>
-  <button id="who" type="button" class="ring" aria-haspopup="dialog" hidden>Sign in</button>
   <button id="menu" type="button" class="ring" aria-expanded="false" aria-controls="post"><span>Layers</span><output id="count"></output></button>
   <button id="north" type="button" class="ring round" aria-label="North up, with the middle of the picture kept where it is" title="North up, with the middle of the picture kept where it is (N)"><i></i></button>
-  <button id="help" type="button" class="ring round" aria-label="How to move" title="How to move">?</button>
+  <button id="who" type="button" class="ring" aria-haspopup="true" aria-expanded="false" aria-controls="side" aria-label="Menu"><i class="bars"></i><span>Menu</span></button>
 </header>
+<!-- the menu: a panel down the right edge, filled in by js/menu.js when it opens -->
+<aside id="side" aria-label="Menu" hidden></aside>
+<!-- how to move: on a large screen the ? stands in the lower right corner; on a phone it is an entry of the menu -->
+<button id="help" type="button" class="ring round" aria-label="How to move" title="How to move" aria-controls="tips">?</button>
 
 <aside id="post" aria-label="Layers">
   <div id="find-row">
@@ -104,16 +110,16 @@
 <div id="foot"><div id="credits"></div><p id="credit"></p> <button id="sources" type="button">Sources and licences</button></div>
 <p id="perf" hidden></p>
 <dialog id="book"><form method="dialog"><button class="ring">Close</button></form><h2>Sources and licences</h2><p>Every layer comes from an open source. A marked one is free for personal use, but not for a paid product.</p><p id="mend"></p><div id="booklist"></div></dialog>
-<dialog id="guide" class="stage" aria-label="Welcome, and what you can do here"><p class="brand" aria-hidden="true">Open World</p><button id="guideBack" type="button" class="corner back" hidden>Back</button><button id="guideSkip" type="button" class="corner skip">Skip</button><div id="guideIn" class="scene"></div></dialog>
-<dialog id="profile" aria-label="Your profile: what you wove in, your letters and your account"><header id="profTop"><button id="profBack" type="button" class="corner back">Back to the world</button><p class="brand" aria-hidden="true">Open World</p></header><nav id="profNav" aria-label="Your profile"></nav><main id="profIn"></main></dialog>
+<dialog id="guide" class="stage" aria-label="Welcome, and what you can do here"><p class="brand wordmark" aria-hidden="true"><span>Open</span><span>World</span></p><button id="guideBack" type="button" class="corner back" hidden>Back</button><button id="guideSkip" type="button" class="corner skip">Skip</button><div id="guideIn" class="scene"></div></dialog>
+<dialog id="profile" aria-label="The pages of Open World: your profile, what you can do here, how to move, about this world"><header id="profTop"><button id="profBack" type="button" class="corner back">Back to the world</button><p class="brand wordmark" aria-hidden="true"><span>Open</span><span>World</span></p></header><aside id="profNav" aria-label="Who this page is about"></aside><nav id="profTabs" aria-label="The parts of this page"></nav><main id="profIn"></main></dialog>
 <dialog id="talk" aria-label="Write to somebody"><form method="dialog"><button class="ring">Close</button></form><div id="talkIn"></div></dialog>
 <dialog id="loom" aria-labelledby="loomT"><form method="dialog"><button class="ring">Close</button></form><h2 id="loomT">Weave something in</h2><div id="loomIn"></div></dialog>
 <div id="boot" class="stage">
-  <p class="brand" aria-hidden="true">Open World</p>
+  <p class="brand wordmark" aria-hidden="true"><span>Open</span><span>World</span></p>
   <button id="bootBack" type="button" class="corner back" hidden>Back</button><button id="bootSkip" type="button" class="corner skip" hidden>Skip</button>
   <div id="bootIn" class="scene">
     <p class="over">The real Earth, from open data</p>
-    <h1 id="bootMark">Open World</h1>
+    <h1 id="bootMark" class="wordmark" aria-label="Open World"><span>Open</span><span>World</span></h1>
     <p id="bootLine" class="line">Walk its streets, fly over it, and switch on what is happening there this minute.</p>
     <p id="bootSay" role="status">Unfolding the map</p>
     <div class="acts"><button id="go" type="button" class="ring next" hidden>Enter</button></div>
@@ -128,42 +134,44 @@
      with the new date, so that returning visitors get the new files together and never a mix of old and new. -->
 
 <!-- engine -->
-<script src="js/config.js?v=2026-12-26d"></script>
-<script src="js/near.js?v=2026-12-26d"></script>
-<script src="js/vendor-three.js?v=2026-12-26d"></script>
-<script src="js/vendor-satellite.js?v=2026-12-26d"></script>
-<script src="data/icons.js?v=2026-12-26d"></script>
-<script src="data/stars.js?v=2026-12-26d"></script>
-<script src="js/geo.js?v=2026-12-26d"></script>
-<script src="js/net.js?v=2026-12-26d"></script>
-<script src="js/osm.js?v=2026-12-26d"></script>
-<script src="js/worker.js?v=2026-12-26d"></script>
-<script src="js/gfx.js?v=2026-12-26d"></script>
-<script src="js/sky.js?v=2026-12-26d"></script>
-<script src="js/controls.js?v=2026-12-26d"></script>
-<script src="js/world.js?v=2026-12-26d"></script>
-<script src="js/phys.js?v=2026-12-26d"></script>
-<script src="js/indoor.js?v=2026-12-26d"></script>
-<script src="js/pins.js?v=2026-12-26d"></script>
-<script src="js/crowd.js?v=2026-12-26d"></script>
-<script src="js/layers.js?v=2026-12-26d"></script>
-<script src="js/me.js?v=2026-12-26d"></script>
-<script src="js/model.js?v=2026-12-26d"></script>
-<script src="js/weave.js?v=2026-12-26d"></script>
-<script src="js/talk.js?v=2026-12-26d"></script>
-<script src="js/guide.js?v=2026-12-26d"></script>
-<script src="js/profile.js?v=2026-12-26d"></script>
+<script src="js/config.js?v=2026-12-26e"></script>
+<script src="js/near.js?v=2026-12-26e"></script>
+<script src="js/vendor-three.js?v=2026-12-26e"></script>
+<script src="js/vendor-satellite.js?v=2026-12-26e"></script>
+<script src="data/icons.js?v=2026-12-26e"></script>
+<script src="data/stars.js?v=2026-12-26e"></script>
+<script src="js/geo.js?v=2026-12-26e"></script>
+<script src="js/net.js?v=2026-12-26e"></script>
+<script src="js/osm.js?v=2026-12-26e"></script>
+<script src="js/worker.js?v=2026-12-26e"></script>
+<script src="js/gfx.js?v=2026-12-26e"></script>
+<script src="js/sky.js?v=2026-12-26e"></script>
+<script src="js/controls.js?v=2026-12-26e"></script>
+<script src="js/world.js?v=2026-12-26e"></script>
+<script src="js/phys.js?v=2026-12-26e"></script>
+<script src="js/indoor.js?v=2026-12-26e"></script>
+<script src="js/pins.js?v=2026-12-26e"></script>
+<script src="js/crowd.js?v=2026-12-26e"></script>
+<script src="js/layers.js?v=2026-12-26e"></script>
+<script src="js/me.js?v=2026-12-26e"></script>
+<script src="js/model.js?v=2026-12-26e"></script>
+<script src="js/make.js?v=2026-12-26e"></script>
+<script src="js/weave.js?v=2026-12-26e"></script>
+<script src="js/talk.js?v=2026-12-26e"></script>
+<script src="js/guide.js?v=2026-12-26e"></script>
+<script src="js/profile.js?v=2026-12-26e"></script>
+<script src="js/menu.js?v=2026-12-26e"></script>
 <!-- layers: each block in these files is one switch -->
-<script src="layers/streams.js?v=2026-12-26d"></script>
-<script src="layers/moving.js?v=2026-12-26d"></script>
-<script src="layers/stories.js?v=2026-12-26d"></script>
-<script src="layers/sky.js?v=2026-12-26d"></script>
-<script src="layers/nature.js?v=2026-12-26d"></script>
-<script src="layers/time.js?v=2026-12-26d"></script>
-<script src="layers/city.js?v=2026-12-26d"></script>
-<script src="layers/ground.js?v=2026-12-26d"></script>
-<script src="js/mesh.js?v=2026-12-26d"></script>
-<script src="js/ui.js?v=2026-12-26d"></script>
-<script src="js/main.js?v=2026-12-26d"></script>
+<script src="layers/streams.js?v=2026-12-26e"></script>
+<script src="layers/moving.js?v=2026-12-26e"></script>
+<script src="layers/stories.js?v=2026-12-26e"></script>
+<script src="layers/sky.js?v=2026-12-26e"></script>
+<script src="layers/nature.js?v=2026-12-26e"></script>
+<script src="layers/time.js?v=2026-12-26e"></script>
+<script src="layers/city.js?v=2026-12-26e"></script>
+<script src="layers/ground.js?v=2026-12-26e"></script>
+<script src="js/mesh.js?v=2026-12-26e"></script>
+<script src="js/ui.js?v=2026-12-26e"></script>
+<script src="js/main.js?v=2026-12-26e"></script>
 </body>
 </html>

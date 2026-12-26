@@ -11,8 +11,12 @@
    Every change is kept the moment you make it, and the line under the thing says whether that worked. Nothing here
    asks "are you sure" in a box of its own: what cannot be undone asks a second time on the button itself.
 
-   OW.profile.open(tab, { id, item })   tab: 'things' | 'letters' | 'account' | 'desk'; id: the switch of a thing of
-                                        yours, to open it at; item: one note or picture in it
+   The same page also holds what belongs to nobody in particular (js/menu.js): what you can do here, making things
+   with words, how to move, about this world. Those are open to anybody; the four above need you to be signed in.
+
+   OW.profile.open(tab, { id, item })   tab: 'things' | 'letters' | 'account' | 'desk', or one of the world's own:
+                                        'can' | 'say' | 'move' | 'about'; id: the switch of a thing of yours, to open
+                                        it at; item: one note or picture in it
    OW.profile.close()                                                                                                 */
 (function () {
   'use strict';
@@ -30,7 +34,7 @@
   const go = p => { P.close(); OW.go(p); };
 
   /* ---------------------------------------------------------------- what you wove in */
-  const KIND = { marks: 'Notes left in the world', show: 'An exhibition of pictures', model: 'A 3D model', file: 'A file from this device', feed: 'A feed or a table on the web' };
+  const KIND = { marks: 'Notes left in the world', show: 'An exhibition of pictures', made: 'An installation made from words', model: 'A 3D model', file: 'A file from this device', feed: 'A feed or a table on the web' };
   const kindOf = c => (c.s.kind === 'pics' ? 'Pictures from this device' : c.s.kind === 'model' && !c.way ? 'A 3D model from this device' : KIND[c.way.id] || c.way.name);
   const count = c => { const s = c.s, n = c.way && c.way.write ? (s.items || []).length : c.way && c.way.gather ? (s.items || []).length : s.kind === 'pics' ? (s.pics || []).filter(p => !p.x).length : -1, word = c.way && c.way.write ? 'note' : 'picture'; return n < 0 ? '' : `${n} ${word}${n === 1 ? '' : 's'}`; };
   const facts = c => [kindOf(c), count(c), c.way && c.way.travels && !c.way.model ? c.way.title(c.s.ref) : '', (c.s.home || {}).name && !(c.way && c.way.placed && !c.way.model) ? 'at ' + c.s.home.name : '', c.s.at ? 'since ' + H.date(c.s.at) : ''].filter(Boolean).join(' · ');
@@ -50,7 +54,7 @@
     head.append(sw, title, tag, el('i', 'fold')); a.append(head, edit);
 
     function build() {
-      const s = c.s, w = c.way, h = s.home || {}, model = s.kind === 'model', cols = el('div', 'cols'), left = el('div'), right = el('div'); edit.replaceChildren(cols); cols.append(left, right);
+      const s = c.s, w = c.way, h = s.home || {}, made = s.kind === 'made', model = s.kind === 'model' || made, cols = el('div', 'cols'), left = el('div'), right = el('div'); edit.replaceChildren(cols); cols.append(left, right);
       /* its name */
       { const i = text(s.name, 59); i.onchange = () => { if (i.value.trim()) save({ name: i.value.trim() }); else i.value = c.s.name; }; left.append(field('Its name', i)); }
       /* who may see it */
@@ -66,7 +70,7 @@
         const life = el('select'); for (const [v, t] of OW.model.LIVES) { const op = el('option'); op.value = v; op.textContent = t; op.selected = v === (h.life || 'still'); life.append(op); } life.onchange = () => save({ home: { life: life.value } });
         const row = el('div', 'nums'); row.append(num('Size', 'size', h.size || 1, 0.01, 100, 0.01, 'times'), num('Facing', 'turn', h.turn || 0, 0, 359, 1, 'degrees'), num('Above the ground', 'lift', h.lift || 0, -5, 400, 0.5, 'metres')); left.append(row, field('It', life)); }
       /* where it stands */
-      if (isFinite(h.lat) && isFinite(h.lon) && !(w && w.write) && !(w && w.placed && !w.model)) { const p = el('div', 'stands'), where = el('p', 'fine'); const tell = () => { const q = c.s.home || {}; where.textContent = `${model ? 'It stands' : 'Its home is'} ${q.name ? 'in ' + q.name + ', ' : ''}at ${latlon(+q.lat, +q.lon)}.` + (model ? '' : ' What has no place of its own stands or hatches there.'); }; tell();
+      if (isFinite(h.lat) && isFinite(h.lon) && !(w && w.write) && !(w && w.placed && !w.model && !w.made)) { const p = el('div', 'stands'), where = el('p', 'fine'); const tell = () => { const q = c.s.home || {}; where.textContent = `${model ? 'It stands' : 'Its home is'} ${q.name ? 'in ' + q.name + ', ' : ''}at ${latlon(+q.lat, +q.lon)}.` + (model ? '' : ' What has no place of its own stands or hatches there.'); }; tell();
         const acts = el('div', 'pair'); acts.append(btn('Take me there', () => { if (!L.running.has(c.id)) L.turnOn(c.id); go({ lat: +c.s.home.lat, lon: +c.s.home.lon, agl: model ? 30 : 60, pitch: -22 }); if (model && OW.ui) setTimeout(() => OW.ui.panel(c.id), 400); }), btn('Move it to where I am in the world', () => { const q = spot(); save({ home: { ...q, name: OW.here.city || OW.here.country || '' } }, tell); }, 'quiet'));
         p.append(el('h4', '', 'Where it stands'), where, acts); left.append(p); }
       /* its notes, each by itself */
@@ -90,7 +94,8 @@
         if (!local) { const ta = el('textarea'), add = btn('Hang them', async () => { const have = (c.s.items || []).length; if (!ta.value.trim()) return; if (have >= most) return say(`An exhibition holds ${most} pictures here`, 'warn'); say('Looking at the pictures', 'load'); add.disabled = true; try { const got = await W().pictures(ta.value, most - have), ids = new Set((c.s.items || []).map(x => x.id)), fresh = got.items.filter(x => !ids.has(x.id)); if (!fresh.length) say(got.said || 'None of these addresses is a new picture', 'warn'); else { await save({ items: [...(c.s.items || []), ...fresh] }, draw); ta.value = ''; if (got.said) say(got.said, 'warn'); } } catch (e) { say(why(e), 'warn'); } add.disabled = false; }); ta.rows = 3; ta.placeholder = 'https://drive.google.com/file/d/…'; ta.spellcheck = false;
           const more = el('div', 'more'); more.append(field('Hang more pictures: their addresses, one to a line', ta), add); edit.append(more); } }
       /* a model's versions: one design drawn several ways, standing on the one spot */
-      if (model) { const most = OW.plan ? OW.plan.limit('versions') : 3, box = el('div', 'items'), list = () => ((c.shelf ? (c.s.home || {}).versions : c.s.versions) || []).filter(v => v && typeof v === 'object'), first = () => (c.shelf ? (c.s.home || {}).first : c.s.first) || 'The first version', put = (versions, name, done) => save(c.shelf ? { home: { versions, ...(name ? { first: name } : {}) } } : { versions, ...(name ? { first: name } : {}) }, done);
+      if (made) edit.append(el('h4', '', 'Its words'), el('p', '', esc(h.words ? '“' + h.words + '”' : 'It was built from a description.')), btn('Change it with words', () => { P.open('say', { id: c.id }); }));
+      if (model && !made) { const most = OW.plan ? OW.plan.limit('versions') : 3, box = el('div', 'items'), list = () => ((c.shelf ? (c.s.home || {}).versions : c.s.versions) || []).filter(v => v && typeof v === 'object'), first = () => (c.shelf ? (c.s.home || {}).first : c.s.first) || 'The first version', put = (versions, name, done) => save(c.shelf ? { home: { versions, ...(name ? { first: name } : {}) } } : { versions, ...(name ? { first: name } : {}) }, done);
         edit.append(el('h4', '', 'Its versions'), el('p', 'fine', 'One design drawn several ways: the house as it stands, with the extension, with the other roof. The versions stand on the same spot, one at a time, at the same size and facing. Whoever looks at the model can switch between them and walk through each.'), box);
         const draw = () => { box.replaceChildren(); const l = list(), f0 = text(first(), 40); f0.onchange = () => put(list(), f0.value.trim() || 'The first version');
           if (l.length) box.append(field('What the first version is called', f0));
@@ -122,7 +127,7 @@
     const sec = (title, ...nodes) => { const s = el('section'); s.append(el('h3', '', esc(title)), ...nodes); box.append(s); return s; };
     sec('The name you sign with', field('It stands beside what you leave for others, and under your letters', by), note);
     sec('What you can do here', el('p', '', `Everything that works is open to you. ${esc(OW.plan.name)}, a small contribution of ${esc(OW.plan.price)} for the few things that cost the keeper storage, is not on sale yet.`), (() => { const d = el('div', 'pair'); d.append(btn('Show me what I can do', () => { P.close(); OW.guide.open(1); }), btn('Weave something in', () => { P.close(); W().loom(); }, 'quiet')); return d; })());
-    sec('An AI of your own', el('p', '', OW.ai && OW.ai.ready() ? 'Your OpenRouter account is connected for as long as this page stays open.' : 'Open World has no AI of its own. Connect your OpenRouter account and a free model there listens when you describe how your things should appear.'), btn(OW.ai && OW.ai.ready() ? 'Ask it something' : 'Connect an AI', () => { P.close(); OW.guide.ai(); }));
+    sec('An AI of your own', el('p', '', OW.ai && OW.ai.ready() ? 'Your OpenRouter account is connected in this browser, and stays so until you disconnect it. A free model there reads what you write under Make it with words.' : 'Open World has no AI of its own. Connect your OpenRouter account, which is free to open, and a free model there listens when you describe what should be built or how your things should appear.'), (() => { const d = el('div', 'pair'); d.append(btn('Make it with words', () => show('say'))); if (OW.ai && OW.ai.ready()) d.append(btn('Disconnect the AI', () => { OW.ai.forget(); account(); }, 'quiet')); return d; })());
     sec('What this browser remembers', el('p', '', `Which things you have already seen (${OW.seen.size().toLocaleString('en')} check marks), so that the world shows you something new. They never leave this browser.`), (() => { const b = btn('Forget what I have seen', () => { OW.seen.clear(); b.textContent = 'Forgotten: everything is new to you again'; b.disabled = true; }, 'quiet'); return b; })());
     sec('On a touch screen', el('p', '', 'The round stick that moves you stands at the lower left and the two arrows that raise and lower you at the right. If you would rather steer with the right thumb, they change sides.'), (() => { const left = () => document.body.classList.contains('lefty'), b = btn('', () => { const v = !left(); document.body.classList.toggle('lefty', v); try { if (v) localStorage.setItem('openworld.hand', 'left'); else localStorage.removeItem('openworld.hand'); } catch (e) { /* then for this visit only */ } name(); }, 'quiet'), name = () => { b.textContent = left() ? 'Put the stick back on the left' : 'Put the stick on the right'; }; name(); return b; })());
     sec('What is kept about you', el('p', '', 'Your streams and letters are kept in a database in the European Union, run on Google’s Firebase. Private things can be read by you alone.'), el('p', '', `<a href="${esc(H.privacy())}" target="_blank" rel="noopener noreferrer">What this world knows about you, in full</a>`));
@@ -131,14 +136,23 @@
     main().replaceChildren(box);
   }
 
-  /* ---------------------------------------------------------------- the page itself */
-  const TABS = () => { const n = W().own().length, k = T() ? T().unread : 0; return [['things', 'What you wove in', n ? String(n) : '', false], ['letters', 'Letters', k ? k + ' new' : '', k > 0], ...(T() && T().keeper ? [['desk', 'The keeper’s desk', '', false]] : []), ['account', 'Account', '', false]]; };
-  P.counts = () => { const n = $('#profNav'); if (!n || !dlg().open) return; const u = me.user; if (!u) return P.close();
-    n.innerHTML = `<div class="me">${u.pic ? `<img alt="" src="${esc(u.pic)}" referrerpolicy="no-referrer">` : ''}<h2>${esc(u.name)}</h2><p>${T() && T().keeper ? 'The keeper of Open World' : 'Signed in with Google'}</p></div>`; const im = n.querySelector('img'); if (im) im.onerror = () => im.remove();
-    const tabs = el('div', 'tabs'); tabs.setAttribute('role', 'tablist'); for (const [id, name, cnt, hot] of TABS()) { const b = el('button', 'tab', `<span>${esc(name)}</span>${cnt ? `<em${hot ? ' class="new"' : ''}>${esc(cnt)}</em>` : ''}`); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === P.tab); b.onclick = () => show(id); tabs.append(b); } n.append(tabs); };
-  function show(tab, o) { P.tab = tab === 'desk' && !(T() && T().keeper) ? 'things' : tab || 'things'; P.counts(); main().scrollTop = 0; if (P.tab === 'letters') T().lettersIn(main()); else if (P.tab === 'desk') T().deskIn(main()); else if (P.tab === 'account') account(); else things(o); }
-  P.open = (tab, o) => { if (!me || !me.user) return W().enter(() => P.open(tab, o)); const d = dlg(); for (const q of document.querySelectorAll('dialog[open]')) if (q !== d) q.close(); if (!d.open) d.showModal(); show(tab || P.tab, o); };
+  /* ---------------------------------------------------------------- the page itself
+     One page over the world for everything that is not the world. It is laid out the way a profile is on GitHub: who
+     or what the page is about stands down the left (a face, a name, a few figures), its parts are tabs across the top
+     with a count where a count says something, and the part you chose fills the rest. The pages of your own need you
+     to be signed in; the pages about this world (js/menu.js) are open to anybody. */
+  const OWN = ['things', 'letters', 'account', 'desk'], WORLD = ['can', 'say', 'move', 'about'], signed = () => !!(me && me.user);
+  const TABS = () => { const n = signed() ? W().own().length : 0, k = signed() && T() ? T().unread : 0; return OWN.includes(P.tab) ? [['things', 'What you wove in', n ? String(n) : '', false], ['letters', 'Letters', k ? k + ' new' : '', k > 0], ...(T() && T().keeper ? [['desk', 'The keeper’s desk', '', false]] : []), ['account', 'Account', '', false]] : [['can', 'What you can do', '', false], ['say', 'Make it with words', '', false], ['move', 'How to move', '', false], ['about', 'About and sources', '', false]]; };
+  P.counts = () => { const n = $('#profNav'), bar = $('#profTabs'); if (!n || !bar || !dlg().open) return; const u = signed() ? me.user : null, yours = OWN.includes(P.tab) && u, fig = l => `<dl class="figs">${l.map(([v, t]) => `<div><dd>${esc(String(v))}</dd><dt>${esc(t)}</dt></div>`).join('')}</dl>`;
+    if (yours) { const own = W().own(); n.innerHTML = `<div class="me">${u.pic ? `<img alt="" src="${esc(u.pic)}" referrerpolicy="no-referrer">` : '<i class="logo"></i>'}<h2>${esc(u.name)}</h2><p>${T() && T().keeper ? 'The keeper of Open World' : 'Signed in with Google'}</p></div>` + fig([[own.length, own.length === 1 ? 'thing woven in' : 'things woven in'], [own.filter(c => c.shelf && c.s.public).length, 'open to every visitor'], [T() ? T().unread : 0, 'letters waiting']]); }
+    else n.innerHTML = '<div class="me"><i class="logo"></i><h2>Open World</h2><p>The real Earth, from open data</p></div>' + fig([[L.list.filter(d => d.group !== 'streams').length, 'layers of open data'], [L.list.filter(d => d.group === 'streams' && !d.own).length, 'streams people opened to all']]);
+    const im = n.querySelector('img'); if (im) im.onerror = () => { const i = el('i', 'logo'); im.replaceWith(i); };
+    const more = el('div', 'more'); if (yours) more.append(btn('What you can do here', () => show('can'), 'quiet'), btn('Make it with words', () => show('say'), 'quiet')); else if (u) more.append(btn('Your profile: what you wove in', () => show('things'), 'quiet')); else if (me && me.can) more.append(btn('Sign in', () => W().enter(() => P.open('things')), 'ring'), el('p', 'fine', 'With an account, what you weave in is kept for you.')); n.append(more);
+    bar.replaceChildren(); bar.setAttribute('role', 'tablist'); for (const [id, name, cnt, hot] of TABS()) { const b = el('button', 'tab', `<span>${esc(name)}</span>${cnt ? `<em${hot ? ' class="new"' : ''}>${esc(cnt)}</em>` : ''}`); b.type = 'button'; b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === P.tab); b.onclick = () => show(id); bar.append(b); } };
+  function show(tab, o) { let t = tab || P.tab; if (OWN.includes(t) && !signed()) t = 'can'; if (t === 'desk' && !(T() && T().keeper)) t = 'things'; if (!OWN.includes(t) && !WORLD.includes(t)) t = signed() ? 'things' : 'can'; P.tab = t; P.counts(); const m = main(), far = OW.menu || {}; m.scrollTop = 0; m.dataset.tab = t;
+    if (t === 'letters') T().lettersIn(m); else if (t === 'desk') T().deskIn(m); else if (t === 'account') account(); else if (t === 'things') things(o); else if (far[t]) far[t](m, o); }
+  P.open = (tab, o) => { if (OWN.includes(tab) && !signed()) return W().enter(() => P.open(tab, o)); const d = dlg(); for (const q of document.querySelectorAll('dialog[open]')) if (q !== d) q.close(); if (OW.menu && OW.menu.shut) OW.menu.shut(); if (!d.open) d.showModal(); show(tab || P.tab, o); };
   P.close = () => { const d = dlg(); if (d.open) d.close(); if (OW.view) OW.view.canvas.focus({ preventScroll: true }); };
   { const b = $('#profBack'); if (b) b.onclick = P.close; }
-  let last = null; if (me) me.watch(u => { const now = u ? u.uid : null; if (last && now !== last) { main().replaceChildren(); const n = $('#profNav'); if (n) n.replaceChildren(); } last = now; if (!u) P.close(); else P.counts(); }); /* whoever signs out leaves the page, and nothing of theirs stays written in it for the next */
+  let last = null; if (me) me.watch(u => { const now = u ? u.uid : null, changed = last !== now; if (last && changed) { main().replaceChildren(); const n = $('#profNav'); if (n) n.replaceChildren(); } last = now; if (!dlg().open) return; if (!u && OWN.includes(P.tab)) P.close(); else if (changed) show(P.tab); else P.counts(); }); /* whoever signs out leaves the pages that were theirs, and nothing of theirs stays written in them for the next */
 })();
