@@ -45,6 +45,21 @@ describe('what the weaver must keep doing (js/weave.js, js/talk.js, js/guide.js)
   test('the name a visitor signs with is kept per account', () => { assert.match(w, /const byKey = \(\) => BY \+ '\.' \+/); for (const f of OWN) assert.ok(!/localStorage\.setItem\(\s*(?:'openworld\.by'|BY|W\(\)\.BY)\s*,/.test(read(f)), f + ' writes the shared name'); });
 });
 
+describe('what is too large is refused in words that help (js/net.js and those who call it)', () => {
+  /* js/net.js run by itself, with a stand-in for fetch that offers an answer of a given size */
+  const net = async (bytes, o) => { let asked = 0; const ctx = { window: {}, setTimeout, clearTimeout, AbortController, DOMException, Response, Blob, console,
+      fetch: async () => { asked++; return new Response(new Uint8Array(bytes), { headers: { 'content-type': 'application/json' } }); } };
+    vm.createContext(ctx); vm.runInContext(read('js/net.js'), ctx);
+    try { await ctx.window.OW.net.text('https://feeds.example/a.json', { keep: 0, tries: 3, ...o }); return { asked, said: null }; } catch (e) { return { asked, said: e.message, status: e.status }; } };
+  test('what fits is read', async () => { const r = await net(1000, { max: 2000 }); assert.equal(r.said, null); });
+  test('what is over is refused, the limit is named, and it is not asked for a second time', async () => { const r = await net(3e6, { max: 2e6 }); assert.equal(r.said, 'say:That file is larger than 2 MB, which is the most this page reads from an address'); assert.equal(r.status, 413); assert.equal(r.asked, 1); });
+  test('whoever asks can say what it was and what to do about it', async () => { const r = await net(3e6, { max: 2e6, big: 'That feed is too long. A shorter one will be read' }); assert.equal(r.said, 'say:That feed is too long. A shorter one will be read'); });
+  const w = read('js/weave.js'), l = read('js/layers.js');
+  test('a feed and a model that are over say so with their limit and a way out', () => { assert.match(w, /FEED_BIG = 'That feed is larger than 8 MB[^']+shorter one/); assert.match(w, /MODEL_BIG = 'That model is larger than 40 MB[^']+thinner one/); assert.equal((w.match(/max: FEED_MOST, big: FEED_BIG/g) || []).length, 2); assert.equal((w.match(/max: MODEL_MOST, big: MODEL_BIG/g) || []).length, 2); assert.ok(!/max: (FEED|MODEL)_MOST \}/.test(w)); });
+  test('a picture that is over is named as too large, not as kept from other pages', () => assert.match(w, /if \(e && e\.status === 413\) big\+\+; else shut\+\+;/));
+  test('a visitor who switches on somebody else\'s stream is told the same words, and the page does not fetch it over and over', () => { assert.match(l, /if \(m\.startsWith\('say:'\)\) return m\.slice\(4\);/); assert.match(l, /next = e && e\.status === 413 \? 0 :/); });
+});
+
 describe('the map of what may be fetched', () => {
   test('nothing in the code asks for a plain-http address', () => { for (const f of OWN) for (const m of read(f).matchAll(/["'`]http:\/\/[^"'`\s]+/g)) assert.ok(/^.http:\/\/www\.(w3\.org|wikidata\.org\/(entity|prop))/.test(m[0]) || /replace\(\s*$/.test(read(f).slice(Math.max(0, m.index - 9), m.index)), `${f}: ${m[0]}`); });
 });

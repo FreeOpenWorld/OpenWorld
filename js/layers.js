@@ -16,7 +16,7 @@
   OW.group = g => L.groups.push(g);
   OW.layer = d => { if (OW.commercial && d.personal) return; d.controls = d.controls || []; L.list.push(d); L.byId.set(d.id, d); };
 
-  const friendly = e => { const m = String((e && e.message) || e); if (m === 'once') return 'CelesTrak hands out this big list once every two hours per household. Try again a little later.'; if (/asked too often|429/.test(m)) return 'The source wants a pause. Trying again soon.'; if (/HTTP 5|too-busy|overload/.test(m)) return 'The source is busy. Trying again soon.'; if (/HTTP 4/.test(m)) return 'The source refused the request.'; if (/abort|timeout/i.test(m)) return 'The source is slow. Trying again soon.'; return 'Could not reach the source. Trying again soon.'; };
+  const friendly = e => { const m = String((e && e.message) || e); if (m.startsWith('say:')) return m.slice(4); /* words meant for the visitor as they are, such as a feed that is too large to read */ if (m === 'once') return 'CelesTrak hands out this big list once every two hours per household. Try again a little later.'; if (/asked too often|429/.test(m)) return 'The source wants a pause. Trying again soon.'; if (/HTTP 5|too-busy|overload/.test(m)) return 'The source is busy. Trying again soon.'; if (/HTTP 4/.test(m)) return 'The source refused the request.'; if (/abort|timeout/i.test(m)) return 'The source is slow. Trying again soon.'; return 'Could not reach the source. Trying again soon.'; };
 
   class On {
     constructor(def) { this.def = def; this.live = true; this.clean = []; this.frames = []; this.nears = []; this.values = {}; for (const c of def.controls) this.values[c.id] = c.value; this.color = (L.groups.find(g => g.id === def.group) || {}).color || '#000'; this.ac = new AbortController(); this.signal = this.ac.signal; this.note = ''; }
@@ -36,7 +36,7 @@
     frame(fn) { this.frames.push(fn); }
     off(fn) { this.clean.push(fn); }
     /* run now, then every so many seconds; failures are reported and retried */
-    every(seconds, fn) { this.jobs = true; let t; const go = async () => { if (!this.live) return; let next = seconds; try { await fn(); this.fails = 0; } catch (e) { if (!this.live) return; this.fails = (this.fails || 0) + 1; console.info('[layer ' + this.def.id + ']', e.message || e); this.say(friendly(e), 'warn'); next = Math.min(seconds || 60, 12 * this.fails); } if (this.live && next) t = setTimeout(go, next * 1000); }; go(); this.clean.push(() => clearTimeout(t)); }
+    every(seconds, fn) { this.jobs = true; let t; const go = async () => { if (!this.live) return; let next = seconds; try { await fn(); this.fails = 0; } catch (e) { if (!this.live) return; this.fails = (this.fails || 0) + 1; console.info('[layer ' + this.def.id + ']', e.message || e); this.say(friendly(e), 'warn'); next = e && e.status === 413 ? 0 : Math.min(seconds || 60, 12 * this.fails); /* too large to read: asking again would only fetch the same again. Switching the layer off and on asks afresh */ } if (this.live && next) t = setTimeout(go, next * 1000); }; go(); this.clean.push(() => clearTimeout(t)); }
     /* run here, and again whenever you have moved far enough; km = radius of interest */
     near(km, fn, { top = 6000, far = 'Come closer to the ground to see this' } = {}) { this.nears.push({ km, fn, top, far, at: null, t: 0, busy: false, fails: 0 }); }
     async pulse(now) {
