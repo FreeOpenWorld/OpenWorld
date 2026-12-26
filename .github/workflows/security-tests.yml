@@ -1,0 +1,47 @@
+# Runs the security tests (tests/README.md) on every push and pull request.
+#
+# - No action from the marketplace is used: the steps are plain commands on GitHub's own runner, so there is
+#   nothing of a third party to pin or to trust. What npm installs is pinned by tests/package-lock.json, and
+#   the Firestore emulator is checked against its checksum in tests/rules/run.sh.
+# - The token can read the repository and nothing else, and there are no secrets here to leak.
+# - Nothing that a pull request controls (a title, a branch name) is written into a command: the two values a
+#   step needs are passed as environment variables.
+# - The tests use a demo project on an emulator on the runner. They cannot reach the real database.
+name: Security tests
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: security-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  tests:
+    name: Pages, code and database rules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Fetch this commit
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch -q --depth 1 origin "$SHA"
+          git checkout -q FETCH_HEAD
+      - name: Install what the tests need
+        working-directory: tests
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Pages and code
+        working-directory: tests
+        run: npm run test:static
+      - name: Database rules, on the emulator
+        working-directory: tests
+        run: npm run test:rules
+      - name: The emulator's own log, if the rules could not be tested
+        if: failure()
+        working-directory: tests
+        run: tail -n 40 rules/emulator.log || true
