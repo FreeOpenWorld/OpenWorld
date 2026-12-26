@@ -1,9 +1,15 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <title>Open World, test build</title>
-<script>
-/* Runs the world from any commit or branch of the repository, to try changes before they go live:
-   dev.html?b=<commit or branch>. Files come from jsDelivr, which mirrors public GitHub repositories. */
-const b = new URLSearchParams(location.search).get('b') || 'main', base = `https://cdn.jsdelivr.net/gh/ranaji10/OpenWorld@${b}/`;
-fetch(base + 'index.html').then(r => r.text()).then(t => { document.open(); document.write(t.replace('<head>', `<head><base href="${base}">`)); document.close(); });
-</script>
+</head>
+<body>
+<!-- Runs the world from another branch of this repository, to try a change before it goes live: dev.html?b=<branch>.
+     What it will and will not load, and why, is at the top of js/dev.js. -->
+<p id="say">Fetching the test build</p>
+<script src="js/dev.js"></script>
+</body>
+</html>
