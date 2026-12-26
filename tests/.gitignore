@@ -1,0 +1,5 @@
+node_modules/
+rules/emulator.log
+sealed/key.pem
+sealed/cert.pem
+sealed/.local/

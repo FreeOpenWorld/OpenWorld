@@ -1,0 +1,4 @@
+A letter that never left
+
+This is a synthetic text for testing. It mentions nobody real.
+It has a second paragraph, an ampersand & "quotes", and <angle brackets>.

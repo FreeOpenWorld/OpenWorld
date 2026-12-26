@@ -1,0 +1,183 @@
+/* Who may do what in Open World's database: the permissions table as tests.
+
+   Run against the Firestore emulator with a demo project (the name starts with "demo-", which the emulator never
+   lets through to a real project) and people who do not exist. Each case states what the published behaviour
+   promises (README.md, privacy.html) and asserts that the rules allow or refuse it.
+
+   suite(file, { strict })   file: the rules to load. strict = false is for the rules as published today: the cases
+   marked GAP describe things today's rules allow although the site promises otherwise; they are run and reported
+   as "todo", so the run stays green while the gap stays visible. strict = true is for rules/firestore.proposed.rules,
+   where the same cases must pass. */
+import { test, describe, before, after, beforeEach } from 'node:test';
+import fs from 'node:fs';
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, limit } from 'firebase/firestore';
+
+const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8085').split(':');
+const A = 'aliceOwnerSynthetic0000000001', B = 'bobWriterSynthetic00000000002', C = 'carolStrangerSynthetic0000003';   // nobody real
+
+export function suite(file, { strict }) {
+  const rules = fs.readFileSync(file, 'utf8'), K = (/request\.auth\.uid == '([^']+)'/.exec(rules) || [])[1];   // the keeper's id is read from the rules, never written here
+  const gap = strict ? {} : { todo: 'GAP in the rules as published: allowed today, against what the site promises' };
+  let env, db;
+  const as = uid => (uid ? env.authenticatedContext(uid) : env.unauthenticatedContext()).firestore();
+  const now = () => Date.now();
+  const weave = (owner, more = {}) => ({ owner, by: 'A name', kind: 'marks', ref: '', name: 'Notes I left', public: true, home: { lat: 12.3, lon: 23.4, name: 'Testville' }, at: now(), items: [{ id: 'n1', text: 'first note', lat: 12.3, lon: 23.4 }, { id: 'n2', text: 'second note', lat: 12.31, lon: 23.41 }], ...more });
+  const word = (from, more = {}) => { const at = more.at ?? now(); return { id: `${from}_${Math.floor(at / 15000)}`, data: { weave: 'pubA', about: 'pubA/n1', title: '', owner: A, to: A, from, by: 'A name', text: 'hello', open: true, at, ...more } }; };
+  const report = (from, more = {}) => { const at = more.at ?? now(); return { id: `${from}_${Math.floor(at / 60000)}`, data: { weave: 'pubA', about: 'pubA/n1', title: 'first note', why: 'something is off', from, by: 'A name', at, ...more } }; };
+  const put = (who, path, data) => setDoc(doc(as(who), path), data);
+
+  describe(`${strict ? 'proposed' : 'published'} rules: ${file.split('/').slice(-2).join('/')}`, () => {
+    before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-openworld', firestore: { host: HOST, port: +PORT, rules } }); if (!K) throw new Error('no keeper named in the rules'); });
+    after(async () => { await env.cleanup(); });
+    beforeEach(async () => {
+      await env.clearFirestore();
+      await env.withSecurityRulesDisabled(async ctx => { const s = ctx.firestore(), t = now();
+        await setDoc(doc(s, 'weaves/pubA'), weave(A));
+        await setDoc(doc(s, 'weaves/privA'), weave(A, { public: false, kind: 'feed', ref: 'https://feeds.example/a.json', name: 'A private feed', items: [] }));
+        await setDoc(doc(s, `weaves/${A}-self`), weave(A, { public: false, kind: 'self', ref: '{}', name: 'me', home: {}, by: '', items: [] }));
+        await setDoc(doc(s, 'weaves/pubB'), weave(B, { name: 'Bob\'s notes' }));
+        await setDoc(doc(s, 'words/openBA'), { weave: 'pubA', about: 'pubA/n1', title: '', owner: A, to: A, from: B, by: 'Bob', text: 'said in public beside Alice\'s note', open: true, at: t - 60000 });
+        await setDoc(doc(s, 'words/letterBA'), { weave: 'pubA', about: 'pubA/n1', title: 'first note', owner: A, to: A, from: B, by: 'Bob', text: 'a letter to Alice', open: false, at: t - 50000 });
+        await setDoc(doc(s, 'words/letterAB'), { weave: 'pubA', about: 'pubA/n1', title: 'first note', owner: A, to: B, from: A, by: 'Alice', text: 'Alice answers Bob', open: false, at: t - 40000, re: 'letterBA' });
+        await setDoc(doc(s, 'words/openAB'), { weave: 'pubA', about: 'pubA/n1', title: '', owner: A, to: B, from: A, by: 'Alice', text: 'Alice answers Bob in public', open: true, at: t - 30000, re: 'openBA' });
+        await setDoc(doc(s, 'reports/repB'), { weave: 'pubA', about: 'pubA/n1', title: 'first note', why: 'Bob reports it', from: B, by: 'Bob', at: t - 20000 });
+        await setDoc(doc(s, 'reports/repA'), { weave: 'pubB', about: 'pubB', title: 'Bob\'s notes', why: 'Alice reports it', from: A, by: 'Alice', at: t - 10000 });
+      });
+    });
+
+    describe('streams and notes: private ones are their owner\'s alone', () => {
+      test('a public stream can be read by a visitor who is not signed in', () => assertSucceeds(getDoc(doc(as(null), 'weaves/pubA'))));
+      test('a private stream cannot be read signed out', () => assertFails(getDoc(doc(as(null), 'weaves/privA'))));
+      test('a private stream can be read by its owner', () => assertSucceeds(getDoc(doc(as(A), 'weaves/privA'))));
+      test('a private stream cannot be read by another signed-in visitor', () => assertFails(getDoc(doc(as(C), 'weaves/privA'))));
+      test('a private stream cannot be read by the keeper', () => assertFails(getDoc(doc(as(K), 'weaves/privA'))));
+      test('the private settings entry cannot be read by anybody else', () => assertFails(getDoc(doc(as(B), `weaves/${A}-self`))));
+      test('the list of public streams can be asked for signed out', () => assertSucceeds(getDocs(query(collection(as(null), 'weaves'), where('public', '==', true), limit(300)))));
+      test('the whole shelf cannot be listed', () => assertFails(getDocs(collection(as(null), 'weaves'))));
+      test('an owner can list their own streams, private ones included', () => assertSucceeds(getDocs(query(collection(as(A), 'weaves'), where('owner', '==', A)))));
+      test('nobody else can list an owner\'s streams', () => assertFails(getDocs(query(collection(as(C), 'weaves'), where('owner', '==', A)))));
+      test('the keeper cannot list an owner\'s streams either', () => assertFails(getDocs(query(collection(as(K), 'weaves'), where('owner', '==', A)))));
+      test('the private ones cannot be listed by asking for public == false', () => assertFails(getDocs(query(collection(as(C), 'weaves'), where('public', '==', false)))));
+    });
+
+    describe('making and changing a stream', () => {
+      test('a signed-in visitor can make one', () => assertSucceeds(put(C, 'weaves/newC', weave(C))));
+      test('signed out, nobody can', () => assertFails(put(null, 'weaves/newX', weave(C))));
+      test('not in another person\'s name', () => assertFails(put(C, 'weaves/newC', weave(A))));
+      for (const [what, more] of [['an extra field', { admin: true }], ['an empty name', { name: '' }], ['a name of 61 letters', { name: 'x'.repeat(61) }], ['a signature of 41 letters', { by: 'x'.repeat(41) }], ['a kind of 13 letters', { kind: 'x'.repeat(13) }], ['an address of 601 letters', { ref: 'x'.repeat(601) }], ['301 notes', { items: Array.from({ length: 301 }, (_, i) => ({ id: 'n' + i })) }], ['public that is not yes or no', { public: 'yes' }], ['a home that is no map', { home: 'here' }], ['a time that is no number', { at: 'now' }]])
+        test(`not with ${what}`, () => assertFails(put(C, 'weaves/newC', weave(C, more))));
+      test('its owner can rename it', () => assertSucceeds(updateDoc(doc(as(A), 'weaves/pubA'), { name: 'Renamed' })));
+      test('its owner can make it private, and public again', async () => { await assertSucceeds(updateDoc(doc(as(A), 'weaves/pubA'), { public: false })); await assertSucceeds(updateDoc(doc(as(A), 'weaves/pubA'), { public: true })); });
+      test('its owner cannot hand it to somebody else', () => assertFails(updateDoc(doc(as(A), 'weaves/pubA'), { owner: B })));
+      test('another visitor cannot change it', () => assertFails(updateDoc(doc(as(B), 'weaves/pubA'), { name: 'Mine now' })));
+      test('another visitor cannot make it private', () => assertFails(updateDoc(doc(as(B), 'weaves/pubA'), { public: false })));
+      test('its owner can remove it', () => assertSucceeds(deleteDoc(doc(as(A), 'weaves/pubA'))));
+      test('another visitor cannot remove it', () => assertFails(deleteDoc(doc(as(B), 'weaves/pubA'))));
+      test('the keeper cannot remove it', () => assertFails(deleteDoc(doc(as(K), 'weaves/pubA'))));
+      test('GAP: an entry cannot be named with a question mark (a name that reads as part of an address)', gap, () => assertFails(put(C, 'weaves/pubA?x=', weave(C))));
+      test('GAP: nobody can take another visitor\'s settings name', gap, () => assertFails(put(C, `weaves/${B}-self`, weave(C, { public: false }))));
+      test('a visitor can make their own settings entry', () => assertSucceeds(put(C, `weaves/${C}-self`, weave(C, { public: false, kind: 'self', ref: '{}', name: 'me', home: {}, by: '', items: [] }))));
+    });
+
+    describe('the keeper: takes public things off the shelf, removes notes, and nothing else', () => {
+      test('can make a public stream private', () => assertSucceeds(updateDoc(doc(as(K), 'weaves/pubA'), { public: false })));
+      test('it stays its owner\'s', async () => { await updateDoc(doc(as(K), 'weaves/pubA'), { public: false }); await assertSucceeds(getDoc(doc(as(A), 'weaves/pubA'))); await assertFails(getDoc(doc(as(K), 'weaves/pubA'))); });
+      test('cannot make a private stream public', () => assertFails(updateDoc(doc(as(K), 'weaves/privA'), { public: true })));
+      test('cannot rename a stream', () => assertFails(updateDoc(doc(as(K), 'weaves/pubA'), { name: 'The keeper was here' })));
+      test('cannot change who it is signed by', () => assertFails(updateDoc(doc(as(K), 'weaves/pubA'), { by: 'Somebody else' })));
+      test('can remove one note from a public list', () => assertSucceeds(updateDoc(doc(as(K), 'weaves/pubA'), { items: [{ id: 'n1', text: 'first note', lat: 12.3, lon: 23.4 }] })));
+      test('cannot add a note', () => assertFails(updateDoc(doc(as(K), 'weaves/pubA'), { items: [...weave(A).items, { id: 'n3', text: 'the keeper\'s own', lat: 1, lon: 1 }] })));
+      test('GAP: cannot put other words into a note that stays', gap, () => assertFails(updateDoc(doc(as(K), 'weaves/pubA'), { items: [{ id: 'n1', text: 'words the owner never wrote', lat: 12.3, lon: 23.4 }, { id: 'n2', text: 'second note', lat: 12.31, lon: 23.41 }] })));
+      test('an ordinary visitor has none of these powers', () => assertFails(updateDoc(doc(as(C), 'weaves/pubA'), { items: [] })));
+    });
+
+    describe('letters: the two of them, and nobody else', () => {
+      test('the writer can read it', () => assertSucceeds(getDoc(doc(as(B), 'words/letterBA'))));
+      test('the one it is written to can read it', () => assertSucceeds(getDoc(doc(as(A), 'words/letterBA'))));
+      test('an unrelated signed-in visitor cannot', () => assertFails(getDoc(doc(as(C), 'words/letterBA'))));
+      test('a visitor who is not signed in cannot', () => assertFails(getDoc(doc(as(null), 'words/letterBA'))));
+      test('the keeper cannot', () => assertFails(getDoc(doc(as(K), 'words/letterBA'))));
+      test('the inbox: one\'s own letters can be listed', () => assertSucceeds(getDocs(query(collection(as(A), 'words'), where('to', '==', A), limit(150)))));
+      test('the outbox: one\'s own letters can be listed', () => assertSucceeds(getDocs(query(collection(as(A), 'words'), where('from', '==', A), limit(150)))));
+      test('another person\'s inbox cannot be listed', () => assertFails(getDocs(query(collection(as(C), 'words'), where('to', '==', A)))));
+      test('another person\'s outbox cannot be listed', () => assertFails(getDocs(query(collection(as(C), 'words'), where('from', '==', A)))));
+      test('the keeper cannot list anybody\'s inbox', () => assertFails(getDocs(query(collection(as(K), 'words'), where('to', '==', A)))));
+      test('all letters cannot be listed by asking for open == false', () => assertFails(getDocs(query(collection(as(K), 'words'), where('open', '==', false)))));
+      test('everything cannot be listed without a question', () => assertFails(getDocs(collection(as(C), 'words'))));
+      test('the one it is written to can remove it', () => assertSucceeds(deleteDoc(doc(as(A), 'words/letterBA'))));
+      test('its writer can remove it', () => assertSucceeds(deleteDoc(doc(as(B), 'words/letterBA'))));
+      test('an unrelated visitor cannot remove it', () => assertFails(deleteDoc(doc(as(C), 'words/letterBA'))));
+      test('the keeper cannot remove a letter', () => assertFails(deleteDoc(doc(as(K), 'words/letterBA'))));
+      test('nobody can change what was written', () => assertFails(updateDoc(doc(as(B), 'words/letterBA'), { text: 'something else' })));
+    });
+
+    describe('words said in public', () => {
+      test('every visitor can read them, signed out too', () => assertSucceeds(getDoc(doc(as(null), 'words/openBA'))));
+      test('those beside one thing can be listed signed out', () => assertSucceeds(getDocs(query(collection(as(null), 'words'), where('about', '==', 'pubA/n1'), where('open', '==', true), limit(80)))));
+      test('a signed-in visitor can say something beside a public thing', () => { const w = word(C); return assertSucceeds(put(C, 'words/' + w.id, w.data)); });
+      test('and can write its owner a letter', () => { const w = word(C, { open: false, title: 'first note', lat: 12.3, lon: 23.4 }); return assertSucceeds(put(C, 'words/' + w.id, w.data)); });
+      test('signed out, nobody can', () => { const w = word(C); return assertFails(put(null, 'words/' + w.id, w.data)); });
+      test('not under another name of entry (more than four a minute)', () => { const w = word(C); return assertFails(put(C, 'words/' + C + '_1', w.data)); });
+      test('not twice in the same quarter minute', async () => { const w = word(C); await assertSucceeds(put(C, 'words/' + w.id, w.data)); await assertFails(put(C, 'words/' + w.id, { ...w.data, text: 'again' })); });
+      test('not in somebody else\'s name', () => { const w = word(C, { from: B }); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      test('not to anybody but the owner of the thing', () => { const w = word(C, { to: B }); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      test('not to oneself', () => { const w = word(A, { to: A }); return assertFails(put(A, 'words/' + w.id, w.data)); });
+      test('not about a private thing', () => { const w = word(C, { weave: 'privA', about: 'privA' }); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      test('not about a thing that does not exist', () => { const w = word(C, { weave: 'nothing', about: 'nothing' }); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      test('not with a wrong owner beside it', () => { const w = word(C, { owner: B, to: B }); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      for (const [what, more] of [['an extra field', { pinned: true }], ['no text', { text: '' }], ['a text of 1001 letters', { text: 'x'.repeat(1001) }], ['a time ten minutes old', { at: Date.now() - 600000 }], ['a time ten minutes ahead', { at: Date.now() + 600000 }]])
+        test(`not with ${what}`, () => { const w = word(C, more); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      test('the owner of the thing can answer somebody who wrote first', () => { const w = word(A, { to: B, open: false, title: 'first note', re: 'letterBA' }); return assertSucceeds(put(A, 'words/' + w.id, w.data)); });
+      test('the owner cannot write to somebody who never wrote', () => { const w = word(A, { to: C, open: false, title: 'first note', re: 'letterBA' }); return assertFails(put(A, 'words/' + w.id, w.data)); });
+      test('the owner cannot write first', () => { const w = word(A, { to: B, open: false, title: 'first note' }); return assertFails(put(A, 'words/' + w.id, w.data)); });
+      test('GAP: words cannot be set beside one thing while naming another', gap, () => { const w = word(C, { weave: 'pubA', about: 'pubB' }); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      test('GAP: public words carry no piece of the thing (no title, no spot)', gap, () => { const w = word(C, { title: 'first note', lat: 12.3, lon: 23.4 }); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      test('their writer can remove them', () => assertSucceeds(deleteDoc(doc(as(B), 'words/openBA'))));
+      test('the owner of the thing can remove them', () => assertSucceeds(deleteDoc(doc(as(A), 'words/openBA'))));
+      test('the keeper can remove them', () => assertSucceeds(deleteDoc(doc(as(K), 'words/openBA'))));
+      test('an unrelated visitor cannot remove them', () => assertFails(deleteDoc(doc(as(C), 'words/openBA'))));
+      test('the one a public answer was given to cannot remove it (it is the owner\'s)', () => assertFails(deleteDoc(doc(as(B), 'words/openAB'))));
+    });
+
+    describe('reports: anybody signed in can send one, only the keeper reads them', () => {
+      test('a signed-in visitor can send one', () => { const r = report(C); return assertSucceeds(put(C, 'reports/' + r.id, r.data)); });
+      test('signed out, nobody can', () => { const r = report(C); return assertFails(put(null, 'reports/' + r.id, r.data)); });
+      test('not under another name of entry (more than one a minute)', () => { const r = report(C); return assertFails(put(C, 'reports/' + C + '_1', r.data)); });
+      test('not in somebody else\'s name', () => { const r = report(C, { from: B }); return assertFails(put(C, 'reports/' + r.id, r.data)); });
+      for (const [what, more] of [['no reason', { why: '' }], ['a reason of 501 letters', { why: 'x'.repeat(501) }], ['an extra field', { urgent: true }], ['a time ten minutes old', { at: Date.now() - 600000 }]])
+        test(`not with ${what}`, () => { const r = report(C, more); return assertFails(put(C, 'reports/' + r.id, r.data)); });
+      test('the keeper can read one', () => assertSucceeds(getDoc(doc(as(K), 'reports/repB'))));
+      test('the keeper can list them', () => assertSucceeds(getDocs(query(collection(as(K), 'reports'), limit(100)))));
+      test('the one who sent it cannot read it back', () => assertFails(getDoc(doc(as(B), 'reports/repB'))));
+      test('an unrelated visitor cannot read or list them', async () => { await assertFails(getDoc(doc(as(C), 'reports/repB'))); await assertFails(getDocs(query(collection(as(C), 'reports'), limit(1)))); });
+      test('signed out, nobody can read them', () => assertFails(getDocs(collection(as(null), 'reports'))));
+      test('the keeper can clear one', () => assertSucceeds(deleteDoc(doc(as(K), 'reports/repB'))));
+      test('the one who sent it cannot remove it (it stays until the keeper has dealt with it)', () => assertFails(deleteDoc(doc(as(B), 'reports/repB'))));
+      test('nobody can change one', () => assertFails(updateDoc(doc(as(K), 'reports/repB'), { why: 'changed' })));
+    });
+
+    describe('leaving for good: what an account can take along', () => {
+      test('every stream of theirs, the settings entry included', async () => { for (const id of ['pubA', 'privA', `${A}-self`]) await assertSucceeds(deleteDoc(doc(as(A), 'weaves/' + id))); });
+      test('the words and letters they wrote', async () => { await assertSucceeds(deleteDoc(doc(as(A), 'words/letterAB'))); await assertSucceeds(deleteDoc(doc(as(A), 'words/openAB'))); });
+      test('the letters written to them, and what others said in public beside their things', async () => { await assertSucceeds(deleteDoc(doc(as(A), 'words/letterBA'))); await assertSucceeds(deleteDoc(doc(as(A), 'words/openBA'))); });
+      test('the three questions the page asks for that are all allowed', async () => { const s = as(A); await assertSucceeds(getDocs(query(collection(s, 'words'), where('from', '==', A), limit(150)))); await assertSucceeds(getDocs(query(collection(s, 'words'), where('to', '==', A), where('open', '==', false), limit(150)))); await assertSucceeds(getDocs(query(collection(s, 'words'), where('to', '==', A), where('open', '==', true), where('owner', '==', A), limit(150)))); });
+      test('not their reports: those stay with the keeper, as the privacy page says', () => assertFails(deleteDoc(doc(as(A), 'reports/repA'))));
+    });
+
+    describe('after the owner makes a public thing private', () => {
+      beforeEach(() => env.withSecurityRulesDisabled(ctx => updateDoc(doc(ctx.firestore(), 'weaves/pubA'), { public: false })));
+      test('a second visitor can no longer read it', () => assertFails(getDoc(doc(as(C), 'weaves/pubA'))));
+      test('it is no longer in the list of public streams', async () => { const l = await getDocs(query(collection(as(null), 'weaves'), where('public', '==', true))); if (l.docs.some(d => d.id === 'pubA')) throw new Error('still listed'); });
+      test('nobody can say anything new about it', () => { const w = word(C); return assertFails(put(C, 'words/' + w.id, w.data)); });
+      test('what was said beside it in public can still be read (the privacy page says so)', () => assertSucceeds(getDoc(doc(as(null), 'words/openBA'))));
+      test('the letters about it stay with their two people', async () => { await assertSucceeds(getDoc(doc(as(B), 'words/letterBA'))); await assertFails(getDoc(doc(as(C), 'words/letterBA'))); });
+    });
+
+    describe('everything else', () => {
+      test('no other collection can be read', () => assertFails(getDoc(doc(as(A), 'users/' + A))));
+      test('no other collection can be written', () => assertFails(put(A, 'users/' + A, { admin: true })));
+      test('the keeper has no power over other collections', () => assertFails(put(K, 'settings/site', { open: true })));
+    });
+  });
+}

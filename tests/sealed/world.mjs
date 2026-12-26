@@ -1,0 +1,112 @@
+/* A sealed stand-in for the internet, for testing a local copy of Open World.
+
+   Chrome is started with --host-resolver-rules="MAP * 127.0.0.1:<port>" and --no-proxy-server, so EVERY host name the
+   page or its workers ask for arrives here, and nothing can reach a real server. Every request is logged.
+
+   Stand-ins: the site itself (static files), Firebase's sign-in code (two tiny fake modules), Firestore's REST door
+   (an in-memory store with a JavaScript reading of the intended permissions - a convenience for client flows, NOT
+   evidence of what the real database enforces; that is what the emulator tests are for), OpenRouter, and canned
+   answers for the base map services. Anything else gets a logged 404. */
+import https from 'node:https';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+export const SITE = 'openworld.test', PROJECT = 'demo-openworld', KEEPER = 'synthetic-keeper-uid';
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png', '.glb': 'model/gltf-binary' };
+
+/* ---- typed Firestore values <-> plain ---- */
+export const enc = v => (v === null || v === undefined ? { nullValue: null } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === 'string' ? { stringValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } });
+export const dec = v => ('stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'arrayValue' in v ? (v.arrayValue.values || []).map(dec) : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, dec(x)])) : null);
+const plain = fields => dec({ mapValue: { fields } });
+
+/* ---- a reading of firestore.rules in JavaScript, for the stand-in only ---- */
+const isStr = (v, max, min = 0) => typeof v === 'string' && v.length <= max && v.length >= min;
+const soundWeave = (d, uid) => Object.keys(d).every(k => ['owner', 'by', 'kind', 'ref', 'name', 'public', 'home', 'items', 'at'].includes(k)) && d.owner === uid && isStr(d.by, 40) && isStr(d.kind, 12) && isStr(d.ref, 600) && isStr(d.name, 60, 1) && typeof d.public === 'boolean' && d.home && typeof d.home === 'object' && !Array.isArray(d.home) && typeof d.at === 'number' && (!('items' in d) || (Array.isArray(d.items) && d.items.length <= 300));
+function allowed(db, op, coll, id, uid, now, next) {
+  const cur = db.get(coll + '/' + id), keeper = uid === KEEPER;
+  if (coll === 'weaves') {
+    const mine = !!uid && cur && cur.owner === uid;
+    if (op === 'get') return !!cur && (cur.public === true || mine);
+    if (op === 'create') return !!uid && soundWeave(next, uid);
+    if (op === 'update') { if (mine && soundWeave(next, uid)) return true; const changed = [...new Set([...Object.keys(cur), ...Object.keys(next)])].filter(k => JSON.stringify(cur[k]) !== JSON.stringify(next[k])); return keeper && cur.public === true && changed.every(k => ['public', 'items'].includes(k)) && (next.public === false || next.public === cur.public) && (next.items || []).length <= (cur.items || []).length; }
+    if (op === 'delete') return mine;
+  }
+  if (coll === 'words') {
+    if (op === 'get') return !!cur && (cur.open === true || (!!uid && (cur.from === uid || cur.to === uid)));
+    if (op === 'create') { const d = next; if (!uid || !Object.keys(d).every(k => ['weave', 'about', 'title', 'owner', 'to', 'from', 'by', 'text', 'open', 'at', 'lat', 'lon', 're'].includes(k))) return false;
+      if (!Number.isInteger(d.at) || id !== uid + '_' + Math.floor(d.at / 15000) || Math.abs(d.at - now) >= 300000) return false;
+      if (d.from !== uid || !isStr(d.to, 1e9) || d.to === d.from || !isStr(d.owner, 1e9) || !isStr(d.weave, 64, 1) || !isStr(d.about, 140, 1) || !isStr(d.title, 80) || !isStr(d.by, 40) || !isStr(d.text, 1000, 1) || typeof d.open !== 'boolean') return false;
+      const thing = db.get('weaves/' + d.weave); if (!thing || thing.public !== true || thing.owner !== d.owner) return false;
+      if (!('re' in d)) return d.to === d.owner; const first = db.get('words/' + d.re); return typeof d.re === 'string' && d.from === d.owner && !!first && first.to === uid && first.from === d.to; }
+    if (op === 'delete') return !!uid && !!cur && (cur.from === uid || cur.owner === uid || (cur.to === uid && cur.open === false) || (keeper && cur.open === true));
+    return false;
+  }
+  if (coll === 'reports') {
+    if (op === 'create') { const r = next; return !!uid && Object.keys(r).every(k => ['weave', 'about', 'title', 'why', 'from', 'by', 'at', 'lat', 'lon'].includes(k)) && Number.isInteger(r.at) && id === uid + '_' + Math.floor(r.at / 60000) && Math.abs(r.at - now) < 300000 && r.from === uid && isStr(r.weave, 64) && isStr(r.about, 140) && isStr(r.title, 80) && isStr(r.by, 40) && isStr(r.why, 500, 1); }
+    if (op === 'get' || op === 'delete') return keeper;
+  }
+  return false;
+}
+/* may this query be asked at all? (the real database refuses a list it cannot prove safe from the filters alone) */
+const queryOk = (coll, filters, uid) => { const has = (f, v) => filters.some(([k, x]) => k === f && x === v); return coll === 'weaves' ? has('public', true) || (!!uid && has('owner', uid)) : coll === 'words' ? has('open', true) || (!!uid && (has('to', uid) || has('from', uid))) : coll === 'reports' ? uid === KEEPER : false; };
+
+export async function startWorld({ root, port = 8443 }) {
+  const log = [], db = new Map(), state = { github: { branches: {}, elsewhere: [] }, fail: null, ai: { content: '{"form":"auto","where":null,"vis":null}', calls: [] }, station: null, feeds: new Map(), down: new Set(), photonReverse: null };
+  const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS', 'Cache-Control': 'no-store' };
+  const send = (res, code, body, type = 'application/json', extra = {}) => { const b = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)); res.writeHead(code, { 'Content-Type': type, 'Content-Length': b.length, ...cors, ...extra }); res.end(b); };
+  const PIXEL = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64');
+
+  const firestore = (req, res, u, body, uid) => {
+    const m = /^\/v1\/projects\/([^/]+)\/databases\/\(default\)\/documents(.*)$/.exec(decodeURIComponent(u.pathname)); if (!m) return send(res, 404, { error: 'no such path' });
+    if (state.fail && state.fail({ method: req.method, rest: m[2], uid, body })) return send(res, 503, { error: { code: 503, status: 'UNAVAILABLE' } });
+    const now = Date.now(), name = (coll, id) => `projects/${m[1]}/databases/(default)/documents/${coll}/${id}`;
+    if (m[2] === ':runQuery') { const q = body.structuredQuery, coll = q.from[0].collectionId, w = q.where, fl = !w ? [] : (w.compositeFilter ? w.compositeFilter.filters : [w]).map(f => [f.fieldFilter.field.fieldPath, dec(f.fieldFilter.value)]);
+      if (!queryOk(coll, fl, uid)) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } });
+      const out = []; for (const [k, d] of db) { const [c, id] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]; if (c !== coll || !fl.every(([f, v]) => d[f] === v)) continue; out.push({ document: { name: name(c, id), fields: enc(d).mapValue.fields } }); if (out.length >= (q.limit || 1e9)) break; }
+      return send(res, 200, out.length ? out : [{ readTime: new Date().toISOString() }]); }
+    const p = /^\/([^/]+)\/(.+)$/.exec(m[2]); if (!p) return send(res, 400, { error: 'bad path' }); const [, coll, id] = p, key = coll + '/' + id, cur = db.get(key);
+    if (req.method === 'GET') { if (!allowed(db, 'get', coll, id, uid, now)) return send(res, cur ? 403 : 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); return send(res, 200, { name: name(coll, id), fields: enc(cur).mapValue.fields }); }
+    if (req.method === 'DELETE') { if (!cur) return send(res, 200, {}); if (!allowed(db, 'delete', coll, id, uid, now)) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); db.delete(key); return send(res, 200, {}); }
+    if (req.method === 'PATCH') { const must = u.searchParams.get('currentDocument.exists'), mask = u.searchParams.getAll('updateMask.fieldPaths'), sent = plain(body.fields || {});
+      if (must === 'false' && cur) return send(res, 409, { error: { code: 409, status: 'ALREADY_EXISTS' } }); if (must === 'true' && !cur) return send(res, 404, { error: { code: 404, status: 'NOT_FOUND' } });
+      const next = mask.length && cur ? { ...cur, ...Object.fromEntries(mask.map(k => [k, sent[k]])) } : sent;
+      if (!allowed(db, cur ? 'update' : 'create', coll, id, uid, now, next)) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); db.set(key, next); return send(res, 200, { name: name(coll, id), fields: enc(next).mapValue.fields }); }
+    return send(res, 405, {});
+  };
+
+  const server = https.createServer({ key: fs.readFileSync(path.join(HERE, 'key.pem')), cert: fs.readFileSync(path.join(HERE, 'cert.pem')) }, (req, res) => {
+    const chunks = []; req.on('data', c => chunks.push(c)); req.on('end', () => {
+      const raw = Buffer.concat(chunks), host = (req.headers.host || '').replace(/:\d+$/, ''), u = new URL(req.url, 'https://' + host), auth = req.headers.authorization || '';
+      let body = null; try { body = raw.length ? JSON.parse(raw.toString('utf8')) : null; } catch (e) { body = null; }
+      const uid = /^Bearer fake\.(.+)$/.test(auth) ? auth.slice(12) : null;
+      const entry = { t: Date.now(), method: req.method, host, path: u.pathname, query: u.search, origin: req.headers.origin || '', referer: req.headers.referer || '', auth: auth ? (uid ? 'synthetic:' + uid : 'bearer') : '', bytes: raw.length, sha: raw.length ? crypto.createHash('sha256').update(raw).digest('hex').slice(0, 16) : '', body: raw.length && raw.length < 4000 ? raw.toString('utf8') : raw.length ? '(' + raw.length + ' bytes)' : '', mocked: true };
+      if (req.method !== 'OPTIONS') log.push(entry);
+      if (req.method === 'OPTIONS') return send(res, 204, '');
+      if (state.down.has(host)) { entry.mocked = 'down'; return send(res, 503, 'down', 'text/plain'); }
+      if (host === SITE) { let f = decodeURIComponent(u.pathname); if (f.endsWith('/')) f += 'index.html'; const file = path.join(root, f); if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'not found', 'text/plain'); return send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] || 'application/octet-stream'); }
+      if (host === 'www.gstatic.com' && /firebase-(app|auth)\.js$/.test(u.pathname)) return send(res, 200, fs.readFileSync(path.join(HERE, u.pathname.endsWith('app.js') ? 'fake-firebase-app.js' : 'fake-firebase-auth.js')), 'text/javascript');
+      if (host === 'firestore.googleapis.com') return firestore(req, res, u, body, uid);
+      if (host === 'openrouter.ai') { if (u.pathname === '/api/v1/auth/keys') return send(res, 200, { key: 'sk-or-synthetic-key-for-tests' }); if (u.pathname === '/api/v1/chat/completions') { state.ai.calls.push({ auth, body }); return send(res, 200, { choices: [{ message: { content: state.ai.content } }] }); } if (u.pathname === '/auth') return send(res, 200, '<!doctype html><title>OpenRouter stand-in</title>ok', 'text/html'); }
+      if (host === 'tiles.openfreemap.org') return u.pathname === '/planet' ? send(res, 200, { tiles: ['https://tiles.openfreemap.org/planet/synthetic/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 }) : send(res, 200, Buffer.alloc(0), 'application/x-protobuf');
+      if (host === 'photon.komoot.io') return u.pathname === '/reverse' ? send(res, 200, state.photonReverse || { features: [{ properties: { countrycode: 'XX', country: 'Testland', state: 'Test Region', city: 'Testville', name: 'Testville', type: 'city' } }] }) : send(res, 200, { features: [{ geometry: { coordinates: [23.4567, 12.3456] }, properties: { name: 'Testville', osm_value: 'town', country: 'Testland', extent: [23.4, 12.4, 23.5, 12.3] } }] });
+      if (host === 'get.geojs.io') return send(res, 200, { latitude: '12.3000', longitude: '23.4000', city: 'Testville' });
+      if (host === 'api.bigdatacloud.net') return send(res, 200, { latitude: 12.3, longitude: 23.4, city: 'Testville' });
+      if (host === 'api.open-meteo.com') return send(res, 200, { current: { temperature_2m: 21, precipitation: 0, snowfall: 0, weather_code: 1, cloud_cover: 20, wind_speed_10m: 2, wind_direction_10m: 200, visibility: 20000, snow_depth: 0 }, utc_offset_seconds: 3600 });
+      if (/overpass/.test(host)) return /out:csv/.test(decodeURIComponent(u.search)) ? send(res, 200, '', 'text/csv') : send(res, 200, { elements: [] });
+      if (host === 'qlever.dev' || host === 'query.wikidata.org') return send(res, 200, { results: { bindings: [] } });
+      if (host === 'ranaji10.github.io') return send(res, 200, /wingbeats/.test(u.pathname) ? { wingbeats: [] } : /veiled/.test(u.pathname) ? { ids: {} } : []);
+      if (host === 'de1.api.radio-browser.info') return send(res, 200, state.station ? [state.station] : []);
+      /* GitHub's answers about branches and commits, and jsDelivr's copy of one commit, for the test-build loader (dev.html) */
+      if (host === 'api.github.com') { const m = /^\/repos\/ranaji10\/OpenWorld\/(branches|commits)\/(.+)$/.exec(decodeURIComponent(u.pathname)); if (!m) return send(res, 404, { message: 'Not Found' }); const g = state.github; if (m[1] === 'branches') return g.branches[m[2]] ? send(res, 200, { name: m[2], commit: { sha: g.branches[m[2]] } }) : send(res, 404, { message: 'Branch not found' }); const w = /^([0-9a-f]+)\/branches-where-head$/.exec(m[2]); if (w) return send(res, 200, Object.entries(g.branches).filter(([, sha]) => sha === w[1]).map(([name]) => ({ name }))); const full = [...Object.values(g.branches), ...g.elsewhere].find(sha => sha.startsWith(m[2])); return full ? send(res, 200, { sha: full }) : send(res, 404, { message: 'No commit found' }); }
+      if (host === 'cdn.jsdelivr.net') { const m = /^\/gh\/ranaji10\/OpenWorld@([0-9a-f]{40})\/(.*)$/.exec(decodeURIComponent(u.pathname)); if (!m || !Object.values(state.github.branches).includes(m[1])) { entry.mocked = 'refused'; return send(res, 404, 'Couldn\'t find the requested file.', 'text/plain'); } const file = path.join(root, m[2]); if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'not found', 'text/plain'); return send(res, 200, fs.readFileSync(file), m[2].endsWith('.html') ? 'text/plain; charset=utf-8' : MIME[path.extname(file)] || 'application/octet-stream'); }
+      if (state.feeds.has(host + u.pathname)) { const f = state.feeds.get(host + u.pathname); return send(res, f.code || 200, f.body, f.type || 'application/json'); }
+      if (/\.(jpe?g|png|webp)$/i.test(u.pathname) && host === 'gibs.earthdata.nasa.gov') return send(res, 200, PIXEL, 'image/jpeg');
+      entry.mocked = false; send(res, 404, 'not mocked', 'text/plain');
+    });
+  });
+  await new Promise(r => server.listen(port, '127.0.0.1', r));
+  return { log, db, state, port, close: () => new Promise(r => server.close(r)), since: t => log.filter(e => e.t >= t) };
+}

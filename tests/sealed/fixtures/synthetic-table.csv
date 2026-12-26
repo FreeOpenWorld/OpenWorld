@@ -1,0 +1,3 @@
+title,text,image,link,lat,lon
+"Tom & ""Jerry"" <b>",A row with a picture kept on another server,https://images.example/a.jpg,https://links.example/page,33.4,-44.5
+"Second row",No picture here,,ftp://links.example/file,33.5,-44.6

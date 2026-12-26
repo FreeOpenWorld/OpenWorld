@@ -1,0 +1,76 @@
+/* Shared set-up for the sealed local tests: the stand-in internet (world.mjs) and a headless Chrome that can reach
+   nothing else. Every host name resolves to the stand-in; there is no proxy; so the page cannot fall back to production. */
+import puppeteer from 'puppeteer-core';
+import { startWorld, SITE } from './world.mjs';
+export { SITE, KEEPER, PROJECT, enc, dec } from './world.mjs';
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+/* The copy of the site that is tested: OW_ROOT if given, else a fresh copy of this repository's files with a demo
+   Firebase project in place of the real one (make-local.sh refuses to finish if the real one is still named). */
+export const ORIGIN = 'https://' + SITE, ROOT = process.env.OW_ROOT || path.join(HERE, '.local');
+export function prepare() {
+  if (!process.env.OW_ROOT) execFileSync('sh', [path.join(HERE, 'make-local.sh'), path.join(HERE, '..', '..'), ROOT], { stdio: 'pipe' });
+  if (!fs.existsSync(path.join(HERE, 'key.pem'))) execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', path.join(HERE, 'key.pem'), '-out', path.join(HERE, 'cert.pem'), '-days', '30', '-subj', '/CN=openworld.test'], { stdio: 'pipe' });   /* a throw-away certificate for the stand-in; never committed */
+}
+const CHROME = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find(p => fs.existsSync(p));
+export const sleep = ms => new Promise(r => setTimeout(r, ms));
+export async function lab({ port = +(process.env.OW_PORT || 8443), root = ROOT } = {}) {
+  prepare(); if (!CHROME) throw new Error('No Chrome found. Set CHROME to the path of a Chrome or Chromium.');
+  const world = await startWorld({ root, port });
+  const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', protocolTimeout: 240000,
+    args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--no-proxy-server', `--host-resolver-rules=MAP * 127.0.0.1:${port}`, '--ignore-certificate-errors', '--window-size=1280,800', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows', '--autoplay-policy=no-user-gesture-required'] });
+  /* a visitor: a browser profile of its own (fresh storage) */
+  const visitor = async ({ geo } = {}) => { const ctx = await browser.createBrowserContext(); if (geo) await ctx.overridePermissions(ORIGIN, ['geolocation']); const open = async (url = ORIGIN + '/') => { const page = await ctx.newPage(); await page.setViewport({ width: 1280, height: 800 }); page.errors = []; await page.evaluateOnNewDocument(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', e => window.__csp.push(e.violatedDirective + ' <- ' + String(e.blockedURI).slice(0, 80))); }); page.on('pageerror', e => page.errors.push(String(e.message || e))); page.on('console', m => { if (m.type() === 'error') page.errors.push('console: ' + m.text().slice(0, 300)); }); if (geo) await page.setGeolocation(geo); await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }); return page; }; return { ctx, open, close: () => ctx.close() }; };
+  /* proof that the seal holds: a request to the real database's host name is answered by the stand-in */
+  const sealed = async () => { const v = await visitor(), p = await v.open(ORIGIN + '/licences/earcut-ISC.txt'); const r = await p.evaluate(async () => { const out = {}; for (const h of ['firestore.googleapis.com', 'identitytoolkit.googleapis.com', 'ranaji10.github.io', 'example.com']) { try { const x = await fetch('https://' + h + '/seal-check'); out[h] = x.status + ' ' + (await x.text()).slice(0, 40); } catch (e) { out[h] = 'failed: ' + e.message; } } return out; }); await v.close(); return r; };
+  return { world, browser, visitor, sealed, close: async () => { await browser.close(); await world.close(); } };
+}
+/* wait until the world has started and the title offers Enter, then enter it */
+export async function enter(page, { timeout = 90000, how } = {}) {
+  await page.waitForFunction(() => window.OW && OW.ui && (OW.ui.entered || (document.querySelector('#go') && !document.querySelector('#go').hidden)), { timeout, polling: 500 });
+  await page.evaluate(() => { if (!OW.ui.entered) { try { localStorage.setItem('openworld.met', '1'); } catch (e) { /* fine */ } const g = document.querySelector('#go'); g.click(); if (!OW.ui.entered) { const s = document.querySelector('#bootSkip'); if (s) s.click(); } } });
+  await page.waitForFunction(() => OW.ui.entered, { timeout: 20000, polling: 300 });
+}
+export const signIn = async (page, user) => { await page.evaluate(async u => { window.__nextUser = u; await OW.me.load(); await OW.me.signIn(); }, user); await page.waitForFunction(u => OW.me.user && OW.me.user.uid === u.uid, { timeout: 15000 }, user); await sleep(1500); };
+export const signOut = async page => { await page.evaluate(() => OW.me.signOut()); await page.waitForFunction(() => !OW.me.user, { timeout: 15000 }); await sleep(800); };
+export const storage = page => page.evaluate(async () => { const ls = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k !== 'fakeauth.user') ls[k] = localStorage.getItem(k).slice(0, 160); } const ss = {}; for (let i = 0; i < sessionStorage.length; i++) { const k = sessionStorage.key(i); ss[k] = sessionStorage.getItem(k).slice(0, 80); } const idb = {}; for (const d of await indexedDB.databases()) { idb[d.name] = await new Promise(res => { const r = indexedDB.open(d.name); r.onsuccess = () => { const db = r.result, names = [...db.objectStoreNames]; if (!names.length) { db.close(); return res([]); } const t = db.transaction(names, 'readonly'), out = []; let left = names.length; for (const n of names) { const q = t.objectStore(n).getAllKeys(); q.onsuccess = () => { out.push(...q.result.map(k => n + ':' + String(k).slice(0, 90))); if (!--left) { db.close(); res(out); } }; } }; r.onerror = () => res(['(unreadable)']); }); } return { localStorage: ls, sessionStorage: ss, indexedDB: idb, cookie: document.cookie }; });
+/* the log, folded: one line per host, with how often and an example */
+export const hosts = entries => { const m = new Map(); for (const e of entries) { const k = e.host; if (!m.has(k)) m.set(k, { n: 0, first: e, mocked: e.mocked, methods: new Set() }); const x = m.get(k); x.n++; x.methods.add(e.method); } return [...m].map(([h, x]) => ({ host: h, n: x.n, methods: [...x.methods].join(','), mocked: x.mocked, example: (x.first.path + x.first.query).slice(0, 170) })); };
+
+/* ---- what a signed-in visitor does, driven through the page's own forms ---- */
+export const closeGuide = page => page.evaluate(() => { const g = document.querySelector('#guide'); if (g && g.open) g.close(); });
+/* leave a note where the picture's middle is. vis: 'me' | 'all' (only asked for the first note) */
+export const leaveNote = (page, text, vis = 'me', link = '') => page.evaluate(async (text, vis, link) => {
+  OW.weave.loom(OW.weave.WAY.marks); await new Promise(r => setTimeout(r, 300));
+  const f = document.querySelector('#loomIn form'); f.querySelector('textarea').value = text; if (link) f.querySelector('[name=link]').value = link;
+  const r = f.querySelector(`input[name=vis][value=${vis}]`); if (r) r.checked = true;
+  f.requestSubmit();
+  for (let k = 0; k < 60; k++) { await new Promise(r => setTimeout(r, 250)); if (!document.querySelector('#loom').open) return 'kept'; const n = f.querySelector('.note'); if (n && n.dataset.tone === 'warn') return 'refused: ' + n.textContent; }
+  return 'timeout';
+}, text, vis, link);
+/* choose files in the form "A file from this computer" */
+export const chooseFiles = async (page, files) => { await page.evaluate(() => OW.weave.loom(OW.weave.WAY.file)); await sleep(400); const i = await page.$('#loomIn input[type=file]'); await i.uploadFile(...files); for (let k = 0; k < 80; k++) { await sleep(250); const s = await page.evaluate(() => { const d = document.querySelector('#loom'), n = document.querySelector('#loomIn .note'); return !d.open ? 'kept' : n && n.dataset.tone === 'warn' ? 'refused: ' + n.textContent : ''; }); if (s) return s; } return 'timeout'; };
+/* weave in by an address or a name: way id as in js/weave.js */
+export const weaveIn = (page, way, ref, { vis = 'me', wish = '' } = {}) => page.evaluate(async (way, ref, vis, wish) => {
+  OW.weave.loom(OW.weave.WAY[way]); await new Promise(r => setTimeout(r, 300));
+  const f = document.querySelector('#loomIn form'); f.querySelector('[name=ref]').value = ref; const r = f.querySelector(`input[name=vis][value=${vis}]`); if (r) r.checked = true;
+  const w = f.querySelector('[name=wish]'); if (w && wish) { w.value = wish; w.dispatchEvent(new Event('input')); }
+  const shown = (f.querySelector('input[name=vis]:checked') || {}).value, echo = (f.querySelector('[data-echo]') || {}).textContent || '';
+  f.requestSubmit();
+  for (let k = 0; k < 80; k++) { await new Promise(r => setTimeout(r, 250)); if (!document.querySelector('#loom').open) return { result: 'kept', radioAtSubmit: shown, echo }; const n = f.querySelector('.note'); if (n && n.dataset.tone === 'warn') return { result: 'refused: ' + n.textContent, radioAtSubmit: shown, echo }; }
+  return { result: 'timeout', radioAtSubmit: shown, echo };
+}, way, ref, vis, wish);
+/* say something about a public thing. mode: 'open' | 'letter' | 'keeper' */
+export const say = (page, ref, text, mode, re = null) => page.evaluate(async (ref, text, mode, re) => {
+  OW.talk.write(ref, { mode, re }); await new Promise(r => setTimeout(r, 300));
+  const f = document.querySelector('#talkIn form'); if (!f) return 'no form'; f.querySelector('textarea').value = text; const r = f.querySelector(`input[name=to][value=${mode}]`); if (r) r.checked = true; f.requestSubmit();
+  for (let k = 0; k < 60; k++) { await new Promise(r => setTimeout(r, 250)); if (!document.querySelector('#talk').open) return 'sent'; const n = f.querySelector('.note'); if (n && n.dataset.tone === 'warn') return 'refused: ' + n.textContent; }
+  return 'timeout';
+}, ref, text, mode, re);
+export const shelfOf = (world, coll = 'weaves') => [...world.db].filter(([k]) => k.startsWith(coll + '/')).map(([k, d]) => ({ id: k.slice(coll.length + 1), ...d }));
+
+export const csp = page => page.evaluate(() => [...new Set(window.__csp || [])]);
