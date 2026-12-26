@@ -4,7 +4,7 @@
    tells this page a name and a picture; nothing else is asked for and nothing is ever posted anywhere. What somebody
    weaves in while signed in is kept in that project's database, in the EU, so it follows them to any device. Each
    stream there is private (its owner alone can read it) or public (every visitor finds it in the list). The rules
-   that enforce this live in the Firebase console, under Firestore, Rules; they are copied in README.md.
+   that enforce this live in the Firebase console, under Firestore, Rules; firestore.rules is the copy of them.
 
    Google's own code is fetched only when somebody opens the sign-in, or was signed in the last time. Everybody else
    gets the list of public streams with one plain question to the database and never loads it.
@@ -45,15 +45,19 @@
      that must not exist yet; a few fields of an entry that must exist; and taking one out */
   const where = fs => { const l = fs.map(([f, v]) => ({ fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: enc(v) } })); return l.length > 1 ? { compositeFilter: { op: 'AND', filters: l } } : l[0]; };
   const all = async (coll, filters, signed, limit = 300) => (await ask(':runQuery', { method: 'POST', signed, body: { structuredQuery: { from: [{ collectionId: coll }], ...(filters.length ? { where: where(filters) } : {}), limit } } })).filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), ...dec({ mapValue: { fields: x.document.fields } }) }));
-  me.db = { public: () => find('public', true, false), mine: () => find('owner', me.user.uid, true), put: (id, d) => ask('/weaves/' + id, { method: 'PATCH', body: { fields: enc(d).mapValue.fields } }), drop: id => ask('/weaves/' + id, { method: 'DELETE' }),
-    find: all, add: (coll, id, d) => ask(`/${coll}/${id}`, { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(`/${coll}/${id}`, { method: 'DELETE' }),
-    fix: (coll, id, d) => ask(`/${coll}/${id}`, { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: Object.keys(d).map(k => 'updateMask.fieldPaths=' + k).join('&') + '&currentDocument.exists=true' }) };
+  /* The name of an entry becomes part of an address. Anybody may name their own entries as they like, so the name is
+     always written as one piece of the path (encodeURIComponent): a name with a question mark, a hash or a per cent
+     sign in it then still means that entry, and cannot turn the keeper's or the owner's request towards another one. */
+  const at = (coll, id) => `/${coll}/${encodeURIComponent(String(id))}`;
+  me.db = { public: () => find('public', true, false), mine: () => find('owner', me.user.uid, true), put: (id, d) => ask(at('weaves', id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields } }), drop: id => ask(at('weaves', id), { method: 'DELETE' }),
+    find: all, add: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(at(coll, id), { method: 'DELETE' }),
+    fix: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') + '&currentDocument.exists=true' }) };
   /* A few settings of your own (has the welcome been shown), kept as one private entry on your shelf under a name only you
      have. The weaver passes it over: it is no stream. get gives null when there is none yet or it cannot be read. */
   const selfId = () => me.user.uid + '-self';
-  me.self = { get: async () => { try { const d = await ask('/weaves/' + selfId()); return JSON.parse(dec({ mapValue: { fields: d.fields || {} } }).ref || '{}'); } catch (e) { return null; } },
-    set: async o => { const was = (await me.self.get()) || {}; return ask('/weaves/' + selfId(), { method: 'PATCH', body: { fields: enc({ owner: me.user.uid, by: '', kind: 'self', ref: JSON.stringify({ ...was, ...o }).slice(0, 600), name: 'me', public: false, home: {}, at: Date.now() }).mapValue.fields } }); },
-    drop: () => ask('/weaves/' + selfId(), { method: 'DELETE' }).catch(() => {}) };
+  me.self = { get: async () => { try { const d = await ask(at('weaves', selfId())); return JSON.parse(dec({ mapValue: { fields: d.fields || {} } }).ref || '{}'); } catch (e) { return null; } },
+    set: async o => { const was = (await me.self.get()) || {}; return ask(at('weaves', selfId()), { method: 'PATCH', body: { fields: enc({ owner: me.user.uid, by: '', kind: 'self', ref: JSON.stringify({ ...was, ...o }).slice(0, 600), name: 'me', public: false, home: {}, at: Date.now() }).mapValue.fields } }); },
+    drop: () => ask(at('weaves', selfId()), { method: 'DELETE' }).catch(() => {}) };
   me.newId = () => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(20)); return [...r].map(b => a[b % 62]).join(''); };
 
   let was = false; try { was = !!localStorage.getItem(KEY); } catch (e) { /* then nobody is remembered */ }

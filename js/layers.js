@@ -93,6 +93,12 @@
   H.langs = () => [...new Set(['en', H.LOCAL[here.cc], 'de', 'fr', 'es', 'it', 'pt', 'nl', 'pl', 'cs', 'ru', 'ja', 'zh'].filter(Boolean))].join(',');
   H.box = (lat, lon, km) => { const a = (km / 111.2), b = a / Math.max(0.05, Math.cos(lat * G.D2R)); return { s: Math.max(-90, lat - a), n: Math.min(90, lat + a), w: Math.max(-180, lon - b), e: Math.min(180, lon + b) }; }; // stops at the date line and the poles, which the public services do not cross
   H.esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  /* An address that somebody else supplied (a feed, a listing kept by volunteers, a note, the shelf) becomes a link only
+     if it is a plain web address. Anything else (javascript:, data:, a scheme of somebody's own, '#') gives '', and
+     whoever asked draws no link. */
+  H.web = u => { u = String(u ?? '').trim(); if (!/^https?:\/\//i.test(u)) return ''; try { const x = new URL(u); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch (e) { return ''; } };
+  /* a link out of this page: in a tab of its own, which learns neither where it was opened from nor gets a handle on this page */
+  H.out = (u, text) => { const w = H.web(u); return w ? `<a href="${H.esc(w)}" target="_blank" rel="noopener noreferrer">${H.esc(text)}</a>` : H.esc(text); };
   H.plain = s => { const d = new DOMParser().parseFromString(String(s ?? ''), 'text/html'); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); };
   H.privacy = () => new URL('privacy.html', location.href.split(/[?#]/)[0]).href; /* beside the page itself, also in a test build, whose files come from elsewhere */
   H.short = (s, n = 220) => { s = String(s ?? ''); return s.length > n ? s.slice(0, s.lastIndexOf(' ', n) > n * 0.6 ? s.lastIndexOf(' ', n) : n) + '…' : s; };

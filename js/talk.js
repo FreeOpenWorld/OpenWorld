@@ -29,6 +29,8 @@
   const uid = () => (me && me.user ? me.user.uid : null), myName = () => (OW.weave && OW.weave.byName ? OW.weave.byName() : (me.user && me.user.name) || 'A visitor');
   const whenAgo = t => (Date.now() - t < 129600000 ? H.ago(t) : H.date(t));
   const why = e => { const m = String((e && e.message) || e); return /HTTP 409/.test(m) ? 'You have only just written. Wait a few seconds and send it again' : /signed-out/.test(m) ? 'You were signed out meanwhile. Sign in again and send it once more' : /HTTP 403/.test(m) ? 'That could not be sent. What it is about may have been taken out or made private meanwhile' : /HTTP 400/.test(m) ? 'That could not be sent as it is' : 'That did not go through. Try again in a moment'; };
+  /* what a thread is about, and where it stands: letters say so themselves; for words said in public the shelf is asked, and answers for as long as the thing is there to be seen */
+  const thingOf = (weave, about) => { const s = OW.weave && OW.weave.doc ? OW.weave.doc(weave) : null; if (!s) return {}; const it = String(about || '').includes('/') ? (Array.isArray(s.items) ? s.items : []).find(i => i && weave + '/' + i.id === about) : null; return { title: H.short(String((it ? it.text : s.name) || ''), 60), lat: it ? +it.lat : +(s.home || {}).lat, lon: it ? +it.lon : +(s.home || {}).lon }; };
   const sheet = () => $('#talk'), fill = node => { const b = $('#talkIn'); b.replaceChildren(node); b.scrollTop = 0; const d = sheet(); if (!d.open) d.showModal(); const f = node.querySelector('[data-first]'); if (f) f.focus({ preventScroll: true }); };
   const signedIn = fn => (uid() ? fn() : OW.weave.enter(fn)); // whoever wants to write signs in first, and is brought back here
 
@@ -39,13 +41,23 @@
   T.mail = async fresh => { if (!uid()) return []; if (mail && !fresh && Date.now() - mailAt < 45000) return mail; const [a, b] = await Promise.all([me.db.find('words', [['to', uid()]], true, 150), me.db.find('words', [['from', uid()]], true, 150)]), seen = new Set(); mail = [...a, ...b].filter(w => !seen.has(w.id) && seen.add(w.id)).sort((x, y) => x.at - y.at); mailAt = Date.now(); count(); return mail; };
   const count = () => { const u = uid(), since = readAt(); T.unread = u && mail ? mail.filter(w => w.to === u && w.from !== u && w.at > since).length : 0; if (OW.ui && OW.ui.who) OW.ui.who(); };
   const send = async (ref, text, mode, re) => {
-    const at = Date.now(), u = uid(), base = { weave: ref.weave, about: ref.about, title: H.short(ref.title || '', 78), from: u, by: myName().slice(0, 40), at }; if (isFinite(ref.lat) && isFinite(ref.lon)) { base.lat = +(+ref.lat).toFixed(5); base.lon = +(+ref.lon).toFixed(5); }
+    /* A letter and a report say what they are about in a few words and where it stands, for the one who reads them. Words
+       that stand in public do not: they name the thing only by its entry on the shelf. So when the owner later makes the
+       thing private, or takes it out, nothing of it (its first words, its spot) stays readable beside somebody's remark. */
+    const at = Date.now(), u = uid(), open = mode === 'open', base = { weave: ref.weave, about: ref.about, title: open ? '' : H.short(ref.title || '', 78), from: u, by: myName().slice(0, 40), at }; if (!open && isFinite(ref.lat) && isFinite(ref.lon)) { base.lat = +(+ref.lat).toFixed(5); base.lon = +(+ref.lon).toFixed(5); }
     if (mode === 'keeper') return me.db.add('reports', u + '_' + Math.floor(at / 60000), { ...base, why: text.slice(0, 500) });
     const d = { ...base, owner: ref.owner, to: re ? re.from : ref.owner, text: text.slice(0, 1000), open: mode === 'open' }; if (re) d.re = re.id;
     await me.db.add('words', u + '_' + Math.floor(at / 15000), d); const w = { id: u + '_' + Math.floor(at / 15000), ...d }; if (mail) mail.push(w); return w;
   };
   T.remove = async w => { await me.db.del('words', w.id); if (mail) mail = mail.filter(x => x.id !== w.id); count(); };
-  T.forgetMe = async () => { try { for (const w of await T.mail(true)) await me.db.del('words', w.id).catch(() => {}); } catch (e) { /* what cannot be reached stays; the account goes all the same */ } mail = null; }; // whoever leaves for good takes their words and their letters along
+  /* Whoever leaves for good takes along what is theirs to take: every word and letter they wrote, every letter written
+     to them, and the words others said in public beside their things. Each kind is asked for again and again until
+     none is left, so it does not matter how many there are. A failure is not swallowed: it stops the leaving (see erase
+     in js/weave.js), because an account that is gone can never come back for what it left behind. What stays is what
+     is not theirs: the public answers the owner of a thing gave them. */
+  T.forgetMe = async () => { const u = uid(); if (!u) return;
+    for (const f of [[['from', u]], [['to', u], ['open', false]], [['to', u], ['open', true], ['owner', u]]]) for (let pass = 0; pass < 80; pass++) { const l = await me.db.find('words', f, true, 150); if (!l.length) break; for (const w of l) await me.db.del('words', w.id); }
+    mail = null; };
 
   /* ---- one thing somebody said ---- */
   function word(w, ref, again, both) {
@@ -84,7 +96,7 @@ ${re ? '' : '<label><input type="radio" name="to" value="keeper"><span><b>The ke
 <p class="fine">Nothing is sent by post. Letters wait here until the other is next signed in. You can remove what you wrote at any time.</p>`;
     const say = (t, tone) => { const n = f.querySelector('.note'); n.textContent = t; n.dataset.tone = tone || ''; }, pick = f.querySelector(`input[name=to][value=${o.mode === 'open' ? 'open' : o.mode === 'keeper' && !re ? 'keeper' : 'letter'}]`); pick.checked = true;
     f.querySelector('[data-a=no]').onclick = () => sheet().close();
-    f.onsubmit = async e => { e.preventDefault(); const text = f.querySelector('textarea').value.trim(), mode = f.querySelector('input[name=to]:checked').value, by = f.querySelector('[name=by]').value.trim(); if (!text) return say('Write a few words first', 'warn'); if (by) try { localStorage.setItem('openworld.by', by); } catch (x) { /* then the name Google gave */ }
+    f.onsubmit = async e => { e.preventDefault(); const text = f.querySelector('textarea').value.trim(), mode = f.querySelector('input[name=to]:checked').value, by = f.querySelector('[name=by]').value.trim(); if (!text) return say('Write a few words first', 'warn'); if (by && OW.weave && OW.weave.signAs) OW.weave.signAs(by);
       say('Sending', 'load'); f.inert = true; try { await send(ref, text, mode, re); f.inert = false; sheet().close(); if (o.done) o.done(); if (OW.ui && OW.ui.note) toast(mode === 'keeper' ? 'The keeper will read it' : mode === 'open' ? 'Your words stand beside it now' : `Your letter waits for ${H.short(toName, 30)}`); } catch (x) { f.inert = false; say(why(x), 'warn'); } };
     fill(f);
   });
@@ -98,7 +110,7 @@ ${re ? '' : '<label><input type="radio" name="to" value="keeper"><span><b>The ke
   T.lettersIn = async host => {
     const u = uid(), head = el('div', 'one'), wrap = el('div', 'mail'), side = el('div', 'threads'), view = el('div', 'thread one'); head.innerHTML = '<h2>Letters</h2><p class="note" data-tone="load">Fetching</p>'; host.replaceChildren(head); if (!u) return;
     let l; try { l = await T.mail(true); } catch (e) { const n = head.querySelector('.note'); n.textContent = 'The letters did not arrive. Try again in a moment'; n.dataset.tone = 'warn'; return; }
-    const since = readAt(), threads = new Map(); for (const w of l) { const other = w.from === u ? w.to : w.from, k = w.about + '|' + other; let t = threads.get(k); if (!t) threads.set(k, (t = { k, other, name: '', words: [], about: w.about, weave: w.weave, owner: w.owner, title: w.title, lat: w.lat, lon: w.lon, fresh: 0 })); t.words.push(w); if (w.from !== u) { t.name = w.by || t.name; if (w.at > since) t.fresh++; } }
+    const since = readAt(), threads = new Map(); for (const w of l) { const other = w.from === u ? w.to : w.from, k = w.about + '|' + other; let t = threads.get(k); if (!t) { const g = thingOf(w.weave, w.about); threads.set(k, (t = { k, other, name: '', words: [], about: w.about, weave: w.weave, owner: w.owner, title: w.title || g.title || '', lat: isFinite(w.lat) ? w.lat : g.lat, lon: isFinite(w.lon) ? w.lon : g.lon, fresh: 0 })); } if (!t.title && w.title) { t.title = w.title; t.lat = w.lat; t.lon = w.lon; } t.words.push(w); if (w.from !== u) { t.name = w.by || t.name; if (w.at > since) t.fresh++; } }
     try { localStorage.setItem(KEY(), String(Date.now())); } catch (e) { /* then they stay new */ } count(); if (OW.profile.counts) OW.profile.counts();
     head.innerHTML = '<h2>Letters</h2>' + (threads.size ? '<p class="lead">What people wrote to you about the things you left, what you wrote to others, and the words said beside those things for all to read. A letter is read by the two of you alone.</p>' : '<p>Nothing yet. When somebody writes to you about a thing you left, or answers a letter of yours, you find it here.</p><p class="fine">To write to somebody, click a thing they left in the world and choose <em>Write to</em>.</p>'); if (!threads.size) return; wrap.append(side, view); host.append(wrap);
     let cur = null; const all = () => [...threads.values()].filter(t => t.words.length).sort((a, b) => b.words[b.words.length - 1].at - a.words[a.words.length - 1].at), whose = t => t.name || (t.owner === u ? 'A visitor' : ((OW.weave.doc(t.weave) || {}).by || 'Who left it')); /* who has not written yet is known by the name beside the thing */
@@ -140,7 +152,7 @@ ${re ? '' : '<label><input type="radio" name="to" value="keeper"><span><b>The ke
 
   /* ---- who is here: letters are looked for now and then, and the keeper is known by what the database lets them read ---- */
   let timer = 0; const look = () => { if (uid() && !document.hidden) T.mail(true).catch(() => {}); };
-  if (can()) me.watch(async u => { clearInterval(timer); mail = null; T.unread = 0; T.keeper = false; if (OW.ui && OW.ui.who) OW.ui.who(); if (!u) return;
+  if (can()) me.watch(async u => { clearInterval(timer); mail = null; T.unread = 0; T.keeper = false; if (OW.plan && OW.plan.mine === 'plus') OW.plan.mine = 'free'; /* what the keeper had open does not stay open for whoever signs in next */ if (OW.ui && OW.ui.who) OW.ui.who(); if (!u) return;
     timer = setInterval(look, 300000); setTimeout(look, 2500);
     try { await me.db.find('reports', [], true, 1); T.keeper = true; if (OW.plan) OW.plan.mine = 'plus'; if (OW.ui && OW.ui.who) OW.ui.who(); } catch (e) { T.keeper = false; } });
 })();

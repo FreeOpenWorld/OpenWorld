@@ -94,7 +94,7 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
     }
     pump() { while (this.busy < 4 && this.queue.length) { const id = this.queue.shift(), b = this.list.get(id); if (!b) continue; this.busy++; this.load(b).catch(() => this.list.delete(id)).finally(() => { this.busy--; this.pump(); }); } }
     async load(b) {
-      const p = b.p, blob = await OW.net.blob(p.url, { keep: 0, tries: 2 }), im = await createImageBitmap(blob); if (!this.list.has(p.id)) return;
+      const p = b.p, blob = await OW.net.blob(p.url, { keep: 0, tries: 2, max: 25e6 }), im = await createImageBitmap(blob); /* max: a picture somebody else hung is read up to 25 MB and no further */ if (!this.list.has(p.id)) return;
       const t = new T.Texture(im); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true;
       const w = this.o.width || 4, r = Math.min(2.2, Math.max(0.5, im.width / im.height)), m = boardMat(), W0 = r > 1 ? w : w * Math.sqrt(r), H0 = W0 / r, pole = this.o.pole ?? 3.2; m.uniforms.uTex.value = t; m.uniforms.uDim.value.set(W0, H0, pole);
       b.size = Math.max(W0, H0); b.h = pole + H0 / 2; b.mesh = new T.Mesh(boardGeo, m); b.mesh.frustumCulled = false; b.mesh.renderOrder = 8; OW.view.scene.add(b.mesh); b.in = 0;
