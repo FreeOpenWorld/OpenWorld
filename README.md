@@ -181,15 +181,25 @@ All of it is in `css/style.css`, with the reasons written at the top.
 
 The folder is the website. It lives in the repository [ranaji10/OpenWorld](https://github.com/ranaji10/OpenWorld), and GitHub Pages serves the `main` branch as it is, at no cost. To publish a change, commit it to `main`. In `index.html`, every file name ends in `?v=` and a date: replace that date everywhere in the file when you publish, so returning visitors never get a mix of old and new files.
 
-`dev.html?b=<branch or commit>` runs the world from any other branch or commit, to try a change before it goes live. Add `&first` (or `?first` on the site itself) to be shown the way in again as on a first visit.
+`dev.html?b=<branch>` runs the world from another branch of this repository, to try a change before it goes live. A test build runs at the site's own address, signed in as you are, so the loader (`js/dev.js`) opens one thing only: the newest commit of a branch that exists in this repository right now, fetched by the full hash of that commit. A commit can also be named by its hash, if a branch stands at it. Anything else is refused: another repository, a commit in somebody's fork, an old version no branch points at. So delete a branch once it is merged; while it exists, its version can still be opened this way. Add `&first` (or `?first` on the site itself) to be shown the way in again as on a first visit.
 
-**Accounts and the shelf of streams** are the only part that is not a plain file. They live in a Firebase project, `open-world-earth`, on Google's no-cost Spark plan, which has no billing account and so cannot charge anything: if a free quota runs out, weaving pauses until the next day. Sign-in is Firebase Authentication with Google as the only provider. The streams are documents in Cloud Firestore, kept in the European Union. Who may read and write what is decided by the rules in `firestore.rules`; the copy in this folder is for reading, and the one that counts is published in the Firebase console. The rules also name the keeper, by the account's Firebase user id (Authentication, Users, in the console): put your own there. `privacy.html` says in plain words what is kept and who can read it. The block `firebase: { … }` in `index.html` only names the project. It is not a secret. To run a copy of this world with accounts of your own, create a Firebase project, switch on Google sign-in and Firestore, add your site's address to the authorised domains, publish the rules and put your project's block there. Without that block the world works as before and simply offers no sign-in.
+**Accounts and the shelf of streams** are the only part that is not a plain file. They live in a Firebase project, `open-world-earth`, on Google's no-cost Spark plan, which has no billing account and so cannot charge anything: if a free quota runs out, weaving pauses until the next day. Sign-in is Firebase Authentication with Google as the only provider. The streams are documents in Cloud Firestore, kept in the European Union. Who may read and write what is decided by the rules in `firestore.rules`; the copy in this folder is for reading, and the one that counts is published in the Firebase console. The rules also name the keeper, by the account's Firebase user id (Authentication, Users, in the console): put your own there. `privacy.html` says in plain words what is kept and who can read it. The block `firebase: { … }` in `js/config.js` only names the project. It is not a secret. To run a copy of this world with accounts of your own, create a Firebase project, switch on Google sign-in and Firestore, add your site's address to the authorised domains, publish the rules and put your project's block there. Without that block the world works as before and simply offers no sign-in.
 
-**Before you earn money from it**, open `index.html` and change `commercial: false` to `commercial: true`. That hides the eight layers whose sources are for personal or non-commercial use only, and takes the weather from a service that allows paid use:
+**Before you earn money from it**, open `js/config.js` and change `commercial: false` to `commercial: true`. That hides the eight layers whose sources are for personal or non-commercial use only, and takes the weather from a service that allows paid use:
 
 > AIgorithmic Butterfly Effect · Trams, buses and trains · Aircraft overhead · Radio whispers · Rain radar · Clouds from space, live · The air you breathe · Wind you can see
 
 Several other layers come from map servers run by volunteers or by public agencies. They are fine for a personal site. For a busy one, check each source's rules first. All of them are listed in `SOURCES.md`.
+
+## How it is kept safe
+
+GitHub Pages serves plain files and sends no headers of our own, so what protects a visitor has to be in the files.
+
+- **The safety line.** `index.html` and `privacy.html` begin with a `Content-Security-Policy` line. The world runs script *files* only: those of this site, Google's sign-in code (fetched when somebody signs in), and the map workers the page starts from its own code. No script is written into a page, nothing is run from text. Pictures, sound and data may come from any `https` address, because that is what layers and woven streams are. If you add code from a new place, name that place in the line, or the browser will refuse it; if you are tempted to write a `<script>` block or an `onclick=` into a page, put it in a file instead. What a line inside a page cannot do is forbid framing, so `js/config.js` looks for itself and does not start inside another website's frame.
+- **Other people's words and addresses.** Whatever came from somebody else (a note, a feed, a listing kept by volunteers, an answer from an AI) is written into the page as text (`H.esc`), and an address becomes a link only if it is a plain web address (`H.web`, `H.out` in `js/layers.js`). New code should use the same three helpers.
+- **The database** is guarded by its rules alone (`firestore.rules` is the copy; the Firebase console holds the ones that count). `tests/rules` checks them against what this page and `privacy.html` promise, with made-up people on a local emulator, and holds a proposal (`tests/rules/firestore.proposed.rules`) that closes the gaps it found.
+- **Tests.** `tests/` holds three kinds, none of which touches the live site or any real service: checks of the pages and code by reading them (`npm run test:static`), the database rules (`npm run test:rules`), and the whole page run in a browser that can reach nothing but stand-ins (`npm run test:sealed`). See `tests/README.md`.
+- **Found a hole?** See `SECURITY.md`.
 
 ## Add your own layer
 
@@ -224,6 +234,7 @@ A card can also hold a picture (`img: 'photos/bench.jpg'`), rows of facts and a 
 | | |
 |---|---|
 | `index.html` | open this |
+| `js/config.js` | what this copy of the world is told first: commercial or not, and its Firebase project. Also keeps the page out of other websites' frames |
 | `layers/` | the switches, one file per group. `streams.js` holds the streams, `time.js` the time machine and its archives |
 | `js/` | the engine: streaming, drawing, sky, controls, markers, interface, `weave.js` for streams and the ways to weave, `me.js` for accounts, `near.js` for the town you start over, `phys.js` for solid houses, `osm.js` and `indoor.js` for roofs and interiors |
 | `css/`, `fonts/`, `data/` | the look, the two typefaces, the icons, the star catalogue, the plate boundaries, the city of every time zone |
@@ -235,4 +246,6 @@ A card can also hold a picture (`img: 'photos/bench.jpg'`), rows of facts and a 
 | `privacy.html` | what is kept about a visitor, where, and who can read it |
 | `SOURCES.md` | every source with its licence, country by country where it matters |
 | `licences/` | licence texts of the code, fonts, icons and data inside this folder |
-| `dev.html` | runs a test build, see above |
+| `dev.html`, `js/dev.js` | runs a test build of a branch, see *How it is published* |
+| `tests/` | the security tests, see *How it is kept safe* |
+| `SECURITY.md` | how to report a hole in private |
