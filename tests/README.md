@@ -16,11 +16,12 @@ files, or they run a copy of the site against stand-ins, with people who do not 
 
 `matrix.mjs` is the table: who may read, make, change and remove what. It is run twice.
 
-- `published.test.mjs` runs it against `firestore.rules`, the copy of what is published. The cases marked **GAP** are
-  things today's rules allow although the site promises otherwise. They are reported as *todo* and do not fail the
-  run, so the gap stays in sight until the rules are changed.
-- `proposed.test.mjs` runs it against `rules/firestore.proposed.rules`, where the same cases must pass. That file is
-  a proposal. Nothing publishes it; the rules that count are the ones in the Firebase console.
+- `published.test.mjs` runs it against `firestore.rules`, the copy of what is published. A case marked **GAP** is a
+  thing the published rules allowed although the site promised otherwise; it is reported as *todo* and does not fail
+  the run, so that a gap stays in sight until the rules are changed. The five found on 26 December 2026 are closed
+  in the rules published that day.
+- `proposed.test.mjs` runs it against `rules/firestore.proposed.rules`, where every case must pass. That file is
+  where a change is tried first. Nothing publishes it; the rules that count are the ones in the Firebase console.
 
 To change the rules: edit the proposal, run the tests, publish it in the console, copy it over `firestore.rules`.
 

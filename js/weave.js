@@ -476,7 +476,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
      then (a network that hiccups while the whole page is still arriving), it is asked again after a few seconds, and
      again, instead of leaving you without your things until you reload. */
   async function readMine(uid, n) { let l; try { l = await me.db.mine(); } catch (e) { console.info('[streams] your shelf did not answer:', e.message || e); if (n < 3) setTimeout(() => { if (who === uid) readMine(uid, n + 1).then(() => { if (OW.ui && OW.ui.who) OW.ui.who(); if (OW.profile && OW.profile.counts) OW.profile.counts(); }); }, [2500, 8000, 20000][n]); return; }
-    if (who !== uid) return; for (const s of l.sort(old)) { let d = null; try { d = put(s); } catch (e) { /* left out */ } if (d && s.kind === 'marks') whenUp(() => L.turnOn(d.id)); } /* your own notes stand in your world without being asked for, as other people's public ones do */ }
+    if (who !== uid) return; for (const s of l.sort(old)) { let d = null; try { d = put(s); } catch (e) { /* left out */ } if (d && (s.kind === 'marks' || s.kind === 'made')) whenUp(() => L.turnOn(d.id)); } /* your own notes stand in your world without being asked for, as other people's public ones do; so does what you had built from words, which costs no fetching */ }
   const keep = s => { const { id, ...d } = s; return me.db.put(id, d); };
 
   /* weave one in. It is read first, so a wrong name is told at once and nothing empty is kept */
