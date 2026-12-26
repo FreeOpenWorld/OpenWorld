@@ -1,9 +1,5 @@
 rules_version = '2';
 
-// The rules of Open World's database, as published in the Firebase console on 26 December 2026.
-// This file is the copy; the rules that count are the ones in the console. Before changing them: edit
-// tests/rules/firestore.proposed.rules, run the tests (cd tests && npm run test:rules), publish, and copy here.
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -33,26 +29,15 @@ service cloud.firestore {
           && d.at is number
           && (!('items' in d) || (d.items is list && d.items.size() <= 300));
       }
-      // the name of a new entry is plain letters, digits, dash and underscore, so that it can never
-      // be mistaken for part of an address; and only its owner can take the name "<their id>-self", which the
-      // page uses for a visitor's own settings.
-      function named() {
-        return id.matches('[A-Za-z0-9_-]{1,64}')
-          && (!id.matches('.*-self') || id == request.auth.uid + '-self');
-      }
       // the keeper: a public thing may be made private, and its list of notes may get shorter. Nothing else.
-      // "shorter" now means that every note that stays is one that was there before, unchanged.
-      // Before, the keeper could put other words into a note as long as the list did not grow.
       function tidied() {
         return keeper() && resource.data.public == true
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['public', 'items'])
           && (request.resource.data.public == false || request.resource.data.public == resource.data.public)
-          && request.resource.data.get('items', []) is list
-          && request.resource.data.get('items', []).size() <= resource.data.get('items', []).size()
-          && resource.data.get('items', []).hasAll(request.resource.data.get('items', []));
+          && request.resource.data.get('items', []).size() <= resource.data.get('items', []).size();
       }
       allow read: if resource.data.public == true || mine();
-      allow create: if request.auth != null && named() && sound(request.resource.data);
+      allow create: if request.auth != null && sound(request.resource.data);
       allow update: if (mine() && sound(request.resource.data)) || tidied();
       allow delete: if mine();
     }
@@ -71,10 +56,6 @@ service cloud.firestore {
         return request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
       }
       allow read: if resource.data.open == true || party();
-      // what the words are about is the thing itself or one note in it, never something else
-      // (the line with split). Before, words could be set beside any thing by naming another one.
-      // words that stand in public carry no piece of the thing (no title, no spot), so that nothing
-      // of it stays readable beside somebody's remark once its owner makes it private or takes it out.
       allow create: if request.auth != null
         && d().keys().hasOnly(['weave', 'about', 'title', 'owner', 'to', 'from', 'by', 'text', 'open', 'at', 'lat', 'lon', 're'])
         && d().at is int
@@ -85,13 +66,11 @@ service cloud.firestore {
         && d().owner is string
         && d().weave is string && d().weave.size() > 0 && d().weave.size() <= 64
         && d().about is string && d().about.size() > 0 && d().about.size() <= 140
-        && d().about.split('/')[0] == d().weave
         && d().title is string && d().title.size() <= 80
         && d().by is string && d().by.size() <= 40
         && d().text is string && d().text.size() > 0 && d().text.size() <= 1000
         && d().open is bool
         && (!('lat' in d()) || d().lat is number) && (!('lon' in d()) || d().lon is number)
-        && (d().open == false || (d().title == '' && !('lat' in d()) && !('lon' in d())))
         && thing().public == true && thing().owner == d().owner
         && ((!('re' in d()) && d().to == d().owner)
           || (d().re is string && d().from == d().owner && first().to == request.auth.uid && first().from == d().to));

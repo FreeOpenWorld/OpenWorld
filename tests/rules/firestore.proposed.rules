@@ -1,10 +1,9 @@
 rules_version = '2';
 
-// PROPOSED rules for Open World: the place to try a change before it is published. The rules that count are the ones
-// in the Firebase console, of which firestore.rules in the top folder is the copy. Since 26 December 2026 the four
-// changes marked "proposed" below are published, and this file and that copy say the same. To change the rules: edit
-// here, run tests/rules against it (npm run test:rules), publish in the console, and copy to firestore.rules.
-
+// PROPOSED rules for Open World. Not published anywhere: the rules that count are the ones in the Firebase console,
+// of which firestore.rules in the top folder is the copy. This file is that copy with four changes, each marked
+// "proposed" below. Publish it only after tests/rules has passed against it (npm run test:rules), and after the site
+// version that writes public words without a title is live: older copies of the page still send one.
 service cloud.firestore {
   match /databases/{database}/documents {
 
