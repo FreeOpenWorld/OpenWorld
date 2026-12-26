@@ -53,9 +53,10 @@ select { width: 100%; height: 34px; margin-top: 4px; padding: 0 10px; border: 1p
 #top { position: fixed; left: var(--edge); right: var(--edge); top: 20px; display: flex; align-items: center; gap: 10px; pointer-events: none; z-index: 3; }
 #top > * { pointer-events: auto; }
 #mark { margin: 0 auto 0 0; font-size: 21px; text-shadow: var(--lit); pointer-events: none; transition: transform .6s var(--ease); }
-/* The name of the world, wherever it stands: two lines, flush left, set so tight that the tail of the p comes down
-   onto the right arm of the W and the two words hold on to each other. Its size is whatever the place gives it. */
-.wordmark { font-family: var(--serif); font-weight: 400; font-style: normal; line-height: .92; letter-spacing: -.022em; white-space: nowrap; } .wordmark span { display: block; }
+/* The name of the world, wherever it stands: two lines, and one stroke that runs through both. The stem of the p comes
+   down, bends, and is the last stroke of the W. That is a drawing, kept in a font of its own (css/font.css, brand/make-name.py);
+   where it does not arrive, plain letters stand in the same two lines. Its size is whatever the place gives it. */
+.wordmark { font-family: "Open World Name", var(--serif); font-weight: 400; font-style: normal; line-height: .92; letter-spacing: -.022em; white-space: nowrap; } .wordmark span { display: block; }
 #seek { position: relative; width: 178px; transition: width .5s var(--ease); }
 #seek:focus-within { width: min(380px, calc(100vw - 2 * var(--edge) - 150px)); }
 #places { position: absolute; right: 0; top: 46px; width: min(380px, calc(100vw - 2 * var(--edge))); max-height: calc(100vh - 150px); overflow: auto; scrollbar-width: thin; background: var(--glass); border: 1px solid var(--line); border-top-color: var(--sun); }

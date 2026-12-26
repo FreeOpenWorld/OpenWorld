@@ -172,7 +172,7 @@ The workshop keeps running until its window is closed. It starts a fresh Blender
 The world is the picture and the interface is its caption. It keeps to the edges, so the middle stays free. The whole visual language, with its typography, the name and its sign, and what a new page must keep to, is written down in **`DESIGN.md`**. In short:
 
 - **Two voices.** An atlas serif, Old Standard, says what places and things are called. An instrument sans, Sofia Sans, gives readings and controls. Water is set in italics and land upright, as on a map.
-- **The name** is always two lines, flush left, set so tight that the tail of the p comes down onto the right arm of the W (`.wordmark`; drawn files in `brand/`).
+- **The name** is always two lines with one stroke through both: the stem of the p is the last stroke of the W (`.wordmark`; drawn by `brand/make-name.py` into a font of its own and the files in `brand/`).
 - **One shape.** The ring: every button, switch and marker, the reading on the height scale, the handle on the day line. A ring that is chosen fills from the middle, like an iris opening. The ring with a point in it is the sign of the site (`favicon.svg`).
 - **One colour** besides chalk white: the colour of the sunlight where you are. Straw at noon, amber at the golden hour, silver at night.
 - **A place is announced when you arrive**, in large letters for a few seconds, the way a film titles a new scene. Nothing else moves unless you did something, and nothing opens by itself: whom to thank, at the bottom, opens at a click only.

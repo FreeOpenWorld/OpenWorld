@@ -50,7 +50,7 @@ Both are open (SIL Open Font Licence) and served from `fonts/`; the page fetches
 
 | Step | Size and leading | Where |
 |---|---|---|
-| Title | `clamp(64px, 10.6vw, 176px)` / 0.92, serif | the name of the world on the way in |
+| Title | `clamp(64px, 10.6vw, 176px)` / 0.92, the drawn name | the name of the world on the way in |
 | Arrival | `clamp(58px, 8.2vw, 124px)` / 0.94, serif | the name of a place, as you arrive |
 | Question | `clamp(38px, 5.9vw, 88px)` / 1.02, serif | one question to a screen; the head of a page uses `clamp(38px, 4.2vw, 60px)` |
 | Name | 42px / 1.04, serif | where you are; 34px for who a page is about |
@@ -76,11 +76,16 @@ Both are open (SIL Open Font Licence) and served from `fonts/`; the page fetches
     Open
     World
 
-- Leading 0.92, tracking -0.022em. At these two values the tail of the **p** comes down onto the right arm of the
-  **W**, and the two words hold on to each other. That join is the mark; do not loosen the leading, centre the
-  lines or set the name in one line.
+- **One stroke belongs to both words.** The stem of the **p** has no foot and the last stroke of the **W** has no
+  head: the stem comes down between the lines, bends, and runs to the point of the W. That stroke is the mark. The
+  letters never merely touch: two serifs that brush against each other look like a mistake, one shared stroke does not.
+- It is a drawing, not a setting. `brand/make-name.py` makes it from Old Standard's own outlines and writes the font
+  `fonts/openworld-name.woff2` and the drawn files; every measure is named at its top. Change it there, nowhere else.
+  Do not set the name in Old Standard by hand, loosen its leading, centre its lines or put it in one line.
+- The serif of the W stands exactly on the left edge of the text below it; the O stands a little to the right.
 - In the page it is the class `.wordmark` with one `<span>` to a line, at whatever size the place gives it: 21px in
-  the top left corner, 19px at the head of a page, title size on the way in.
+  the top left corner, 19px at the head of a page, title size on the way in. Where the font does not arrive, plain
+  letters stand in its place.
 - Outside the page use the drawn files, which need no font: `brand/wordmark-chalk.svg` on dark,
   `brand/wordmark-umber.svg` on light.
 - Leave half the height of the **O** free on every side.
