@@ -460,7 +460,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
   let again = 0; const renote = () => { clearTimeout(again); again = setTimeout(() => { if (L.running.has('left')) { L.turnOff('left'); L.turnOn('left'); } }, 400); }; // the notes of other people have changed: set them down afresh
   const put = s => { const id = 'w' + s.id, was = L.running.has(id); if (L.byId.has(id)) drop(id); if (ambient.delete(s.id)) renote(); let d = null; try { d = shelf(s); } catch (e) { d = null; /* an entry this page cannot read is left out; the rest of the shelf stands */ } if (d === AMBIENT) { renote(); return null; } if (!d) { docs.delete(id); return null; } show(d); if (was || asked.delete(id)) whenUp(() => L.turnOn(id)); return d; };
   const old = (a, b) => (a.at || 0) - (b.at || 0);
-  async function stock() { if (!me || !OW.firebase) return; let l; try { l = (await me.db.public()).sort(old); } catch (e) { console.info('[streams] the public shelf did not answer:', e.message || e); return; }
+  async function stock(n = 0) { if (!me || !OW.firebase) return; let l; try { l = (await me.db.public()).sort(old); } catch (e) { console.info('[streams] the public shelf did not answer:', e.message || e); if (n < 2) setTimeout(() => stock(n + 1), n ? 15000 : 4000); return; } /* asked again, twice, if it did not answer */
     for (const s of l) { if (docs.has('w' + s.id)) continue; try { put(s); } catch (e) { console.info('[streams] one entry on the public shelf could not be read and was left out'); } } } /* each entry by itself: whatever anybody puts on the shelf, the others still appear */
   let who = null;
   let footSay = () => {}; // the line under the button in the list of layers; set once that list is built
@@ -470,8 +470,13 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
     for (const [id, s] of [...docs]) { if (s.public) { try { put(s); } catch (e) { /* left out */ } } else { drop(id); docs.delete(id); if (ambient.delete(s.id)) renote(); } } // what was private leaves with whoever signs out; what is public stays, as anybody's
     for (const s of local()) { if (!s.of) continue; const here = L.byId.has(s.id); if (u && s.of === u.uid) { if (!here) try { show(mine(s)); } catch (e) { /* one that no longer reads is left out */ } } else if (here) drop(s.id); } /* files, pictures and models this browser keeps for one account come and go with that account */
     for (const [id, s] of [...mem]) if (s.of && !(u && s.of === u.uid)) drop(id);
-    if (u) try { for (const s of (await me.db.mine()).sort(old)) { let d = null; try { d = put(s); } catch (e) { /* left out */ } if (d && s.kind === 'marks') whenUp(() => L.turnOn(d.id)); } /* your own notes stand in your world without being asked for, as other people's public ones do */ } catch (e) { console.info('[streams] your shelf did not answer:', e.message || e); }
+    if (u) await readMine(now, 0);
     if (OW.ui && OW.ui.who) OW.ui.who(); });
+  /* What is yours is read when you sign in, and when a page opens with you signed in. If the shelf does not answer just
+     then (a network that hiccups while the whole page is still arriving), it is asked again after a few seconds, and
+     again, instead of leaving you without your things until you reload. */
+  async function readMine(uid, n) { let l; try { l = await me.db.mine(); } catch (e) { console.info('[streams] your shelf did not answer:', e.message || e); if (n < 3) setTimeout(() => { if (who === uid) readMine(uid, n + 1).then(() => { if (OW.ui && OW.ui.who) OW.ui.who(); if (OW.profile && OW.profile.counts) OW.profile.counts(); }); }, [2500, 8000, 20000][n]); return; }
+    if (who !== uid) return; for (const s of l.sort(old)) { let d = null; try { d = put(s); } catch (e) { /* left out */ } if (d && s.kind === 'marks') whenUp(() => L.turnOn(d.id)); } /* your own notes stand in your world without being asked for, as other people's public ones do */ }
   const keep = s => { const { id, ...d } = s; return me.db.put(id, d); };
 
   /* weave one in. It is read first, so a wrong name is told at once and nothing empty is kept */
