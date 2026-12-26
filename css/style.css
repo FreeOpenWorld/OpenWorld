@@ -363,3 +363,7 @@ body.in #top, body.in #dock, body.in #rail, body.in #tips, body.in #stick, body.
   .mail { grid-template-columns: 1fr; } .mail.reading .threads { display: none; } .mail:not(.reading) .thread { display: none; } .thread .back { display: inline-block; }
 }
 
+
+/* ---- shown instead of the world when the page finds itself inside a frame of another website (js/config.js) ---- */
+p.framed { margin: 2.5rem 1.5rem; max-width: 34rem; font: 500 16px/1.55 "Sofia Sans", "Segoe UI", system-ui, sans-serif; color: #f4efe6; }
+p.framed a { color: inherit; text-underline-offset: 3px; }

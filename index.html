@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- What this page may run and fetch. It must stay the first thing after the character set, before any link or script.
+     Script: only files of this site, Google's sign-in code (fetched when somebody signs in) and the map workers the
+     page starts from its own code. No script written into the page, no eval. Pictures, sound and data may come from
+     any https address, because that is what the layers and woven streams are. The sign-in may open its helper frame.
+     GitHub Pages sends no headers of our own, so this line is all there is; see README, "How it is kept safe". -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com/firebasejs/ https://apis.google.com; worker-src blob:; child-src blob:; style-src 'self'; img-src 'self' data: blob: https:; media-src https: blob:; font-src 'self'; connect-src 'self' data: blob: https:; frame-src https://open-world-earth.firebaseapp.com; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Open World</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="The real Earth, drawn from open data. Walk its streets, fly over it, and switch on what is happening there now.">
@@ -21,8 +28,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151311'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f0c690' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23f0c690'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/oldstandard-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sofiasans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/font.css?v=2026-12-26c">
-<link rel="stylesheet" href="css/style.css?v=2026-12-26c">
+<link rel="stylesheet" href="css/font.css?v=2026-12-26d">
+<link rel="stylesheet" href="css/style.css?v=2026-12-26d">
 </head>
 <body>
 <canvas id="world" tabindex="0" aria-label="The world. Drag to look around, use W A S D to move, E and Q to rise and sink."></canvas>
@@ -114,53 +121,49 @@
 </div>
 <p id="hint" role="status" hidden></p>
 
-<!-- Set commercial to true before you earn money from this: it hides every layer whose source is free for personal use only,
-     and takes the weather from MET Norway instead of Open-Meteo. -->
-<script>window.OW = { commercial: false,
-  /* Who may weave, and where their streams are kept: a Firebase project on its no-cost plan (see js/me.js). These
-     values only name the project to a browser. They are meant to be public; what guards the data are the rules
-     of the database, which are copied in README.md. Leave this out and the world runs without accounts. */
-  firebase: { apiKey: 'AIzaSyBj_DhfjHWe4QohenWFtrHzsJPeRk3TEsI', authDomain: 'open-world-earth.firebaseapp.com', projectId: 'open-world-earth', appId: '1:588424615897:web:027ba0041308c0e85d6bc8' } };</script>
+<!-- What this copy of the world is told first (commercial or not, and its Firebase project) is in js/config.js.
+     This page holds no script of its own: the line at its top allows script files only. -->
 
 <!-- The ?v= after each file name is the day of this version. When you publish a change, replace it everywhere in this file
      with the new date, so that returning visitors get the new files together and never a mix of old and new. -->
 
 <!-- engine -->
-<script src="js/near.js?v=2026-12-26c"></script>
-<script src="js/vendor-three.js?v=2026-12-26c"></script>
-<script src="js/vendor-satellite.js?v=2026-12-26c"></script>
-<script src="data/icons.js?v=2026-12-26c"></script>
-<script src="data/stars.js?v=2026-12-26c"></script>
-<script src="js/geo.js?v=2026-12-26c"></script>
-<script src="js/net.js?v=2026-12-26c"></script>
-<script src="js/osm.js?v=2026-12-26c"></script>
-<script src="js/worker.js?v=2026-12-26c"></script>
-<script src="js/gfx.js?v=2026-12-26c"></script>
-<script src="js/sky.js?v=2026-12-26c"></script>
-<script src="js/controls.js?v=2026-12-26c"></script>
-<script src="js/world.js?v=2026-12-26c"></script>
-<script src="js/phys.js?v=2026-12-26c"></script>
-<script src="js/indoor.js?v=2026-12-26c"></script>
-<script src="js/pins.js?v=2026-12-26c"></script>
-<script src="js/crowd.js?v=2026-12-26c"></script>
-<script src="js/layers.js?v=2026-12-26c"></script>
-<script src="js/me.js?v=2026-12-26c"></script>
-<script src="js/model.js?v=2026-12-26c"></script>
-<script src="js/weave.js?v=2026-12-26c"></script>
-<script src="js/talk.js?v=2026-12-26c"></script>
-<script src="js/guide.js?v=2026-12-26c"></script>
-<script src="js/profile.js?v=2026-12-26c"></script>
+<script src="js/config.js?v=2026-12-26d"></script>
+<script src="js/near.js?v=2026-12-26d"></script>
+<script src="js/vendor-three.js?v=2026-12-26d"></script>
+<script src="js/vendor-satellite.js?v=2026-12-26d"></script>
+<script src="data/icons.js?v=2026-12-26d"></script>
+<script src="data/stars.js?v=2026-12-26d"></script>
+<script src="js/geo.js?v=2026-12-26d"></script>
+<script src="js/net.js?v=2026-12-26d"></script>
+<script src="js/osm.js?v=2026-12-26d"></script>
+<script src="js/worker.js?v=2026-12-26d"></script>
+<script src="js/gfx.js?v=2026-12-26d"></script>
+<script src="js/sky.js?v=2026-12-26d"></script>
+<script src="js/controls.js?v=2026-12-26d"></script>
+<script src="js/world.js?v=2026-12-26d"></script>
+<script src="js/phys.js?v=2026-12-26d"></script>
+<script src="js/indoor.js?v=2026-12-26d"></script>
+<script src="js/pins.js?v=2026-12-26d"></script>
+<script src="js/crowd.js?v=2026-12-26d"></script>
+<script src="js/layers.js?v=2026-12-26d"></script>
+<script src="js/me.js?v=2026-12-26d"></script>
+<script src="js/model.js?v=2026-12-26d"></script>
+<script src="js/weave.js?v=2026-12-26d"></script>
+<script src="js/talk.js?v=2026-12-26d"></script>
+<script src="js/guide.js?v=2026-12-26d"></script>
+<script src="js/profile.js?v=2026-12-26d"></script>
 <!-- layers: each block in these files is one switch -->
-<script src="layers/streams.js?v=2026-12-26c"></script>
-<script src="layers/moving.js?v=2026-12-26c"></script>
-<script src="layers/stories.js?v=2026-12-26c"></script>
-<script src="layers/sky.js?v=2026-12-26c"></script>
-<script src="layers/nature.js?v=2026-12-26c"></script>
-<script src="layers/time.js?v=2026-12-26c"></script>
-<script src="layers/city.js?v=2026-12-26c"></script>
-<script src="layers/ground.js?v=2026-12-26c"></script>
-<script src="js/mesh.js?v=2026-12-26c"></script>
-<script src="js/ui.js?v=2026-12-26c"></script>
-<script src="js/main.js?v=2026-12-26c"></script>
+<script src="layers/streams.js?v=2026-12-26d"></script>
+<script src="layers/moving.js?v=2026-12-26d"></script>
+<script src="layers/stories.js?v=2026-12-26d"></script>
+<script src="layers/sky.js?v=2026-12-26d"></script>
+<script src="layers/nature.js?v=2026-12-26d"></script>
+<script src="layers/time.js?v=2026-12-26d"></script>
+<script src="layers/city.js?v=2026-12-26d"></script>
+<script src="layers/ground.js?v=2026-12-26d"></script>
+<script src="js/mesh.js?v=2026-12-26d"></script>
+<script src="js/ui.js?v=2026-12-26d"></script>
+<script src="js/main.js?v=2026-12-26d"></script>
 </body>
 </html>

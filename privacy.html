@@ -2,33 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- This page runs no script and fetches nothing from anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open World: what it knows about you</title>
 <meta name="description" content="What Open World keeps, where, who can read it, and how to take it away again.">
 <meta name="theme-color" content="#151311">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151311'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%23f0c690' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23f0c690'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/font.css">
-<style>
-  :root { --chalk: #f4efe6; --haze: #adbac4; --sun: #f0c690; --line: rgba(244, 239, 230, .17); color-scheme: dark; }
-  * { box-sizing: border-box; }
-  html { background: #151311; color: var(--chalk); font: 500 16px/1.55 "Sofia Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
-  body { margin: 0 auto; max-width: 43rem; padding: 2.5rem 1.5rem 5rem; }
-  a { color: inherit; text-decoration-color: rgba(244, 239, 230, .45); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-  a:hover { color: var(--sun); text-decoration-color: currentColor; }
-  :focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
-  .brand { font: italic 400 1.15rem "Old Standard", Georgia, serif; text-decoration: none; }
-  .over { margin: 3.5rem 0 .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sun); }
-  h1 { margin: 0 0 1.2rem; font: 400 clamp(2.1rem, 7vw, 3.3rem)/1.08 "Old Standard", Georgia, serif; text-wrap: balance; }
-  h2 { margin: 2.8rem 0 .5rem; font: 400 1.55rem/1.2 "Old Standard", Georgia, serif; }
-  p, li { color: #e4ded3; } .lead { font-size: 1.12rem; color: var(--chalk); }
-  ul { padding-left: 1.15rem; } li { margin: .35rem 0; }
-  table { width: 100%; border-collapse: collapse; margin: .8rem 0 0; font-size: .95rem; }
-  th, td { text-align: left; vertical-align: top; padding: .55rem .9rem .55rem 0; border-top: 1px solid var(--line); }
-  th { font-weight: 700; color: var(--haze); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
-  .wide { overflow-x: auto; }
-  .fine { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .88rem; color: var(--haze); }
-  code { font: inherit; color: var(--haze); }
-</style>
+<link rel="stylesheet" href="css/privacy.css">
 </head>
 <body>
 <a class="brand" href="./">Open World</a>
@@ -40,10 +23,11 @@
 <h2>If you only look around</h2>
 <p>Open World is a page that runs in your browser. It has no server of its own that could keep a record of you.</p>
 <ul>
-  <li><b>Where it opens.</b> The world opens over your own town without asking. To do that your browser asks a free service (GeoJS, or BigDataCloud if that one is silent) which town your network address belongs to. The answer stays in your browser for twelve hours. Your browser's own, exact location is used only if you allow it (the button <i>Where I am now</i> asks), and it stays in the page. A link that names a spot is never overruled.</li>
-  <li><b>The map and the layers.</b> Ground, houses, weather, photos and every layer are fetched by your browser straight from the open sources that publish them. Each of them sees your network address and which part of the world you asked for, as with any website that shows a map. They are all named under <i>Sources and licences</i> in the world and in <a href="https://github.com/ranaji10/OpenWorld/blob/main/SOURCES.md">SOURCES.md</a>.</li>
+  <li><b>Where it opens.</b> The world opens over your own town without asking. To do that your browser asks a free service (GeoJS, or BigDataCloud if that one is silent) which town your network address belongs to. The answer stays in your browser for twelve hours. Your browser's own, exact location is used only if you allow it (the button <i>Where I am now</i> asks). The world then moves to that spot, and from there on it is a place like any other you look at: the map services named below see that area, the service that names the place is given the spot to within about ten metres and the weather service to within about a hundred, and the address bar holds the spot, so mind that when you copy the address for somebody. Your browser's store of map data remembers that area as it does any place you looked at. Nothing else keeps the spot, and it is passed to nobody else. Once you have allowed it, the world opens there on later visits without asking, until you take the permission back in your browser. A link that names a spot is never overruled.</li>
+  <li><b>The map and the layers.</b> Ground, houses, weather, photos and every layer are fetched by your browser straight from the open sources that publish them. Each of them sees your network address and which part of the world you asked for, as with any website that shows a map. What you type into <i>Go to a place</i> goes to the place search (Photon), together with roughly where you are looking. They are all named under <i>Sources and licences</i> in the world and in <a href="https://github.com/ranaji10/OpenWorld/blob/main/SOURCES.md">SOURCES.md</a>.</li>
   <li><b>What your browser remembers.</b> That you have been here before, where the world last opened, which things people left you have already seen, and a store of map data so that it loads faster the next time. All of it stays in your browser. Clearing the site's data in your browser removes it.</li>
-  <li><b>Files you weave in.</b> A text, a picture or a 3D model that you bring as a file stays in your browser. It is sent nowhere.</li>
+  <li><b>Files you weave in.</b> A text, a picture or a 3D model that you bring as a file stays in your browser. It is sent nowhere. Two things follow from what a file says, though. A photo that carries the place it was taken is stood at that place and the world moves there, so the map services see that area as they would for any place you visit. And a table or a feed that names pictures kept elsewhere on the web has them fetched from there when they are shown. What one account brought as a file is shown to that account only, and it stays in this browser until you take it out or clear the site's data.</li>
+  <li><b>What other people made public.</b> Their notes come from this site's own database. A stream, an exhibition or a model of theirs is read by your browser from the address its owner gave, once you switch it on, are taken to it by <i>Something new</i>, or open a link that names it. Whoever runs that address then sees your network address, as with any link you follow.</li>
 </ul>
 
 <h2>If you sign in</h2>
@@ -52,7 +36,7 @@
   <tr><th>What is kept</th><th>Who can read it</th></tr>
   <tr><td><b>A stream you wove in.</b> Its name, the address or account it reads from, where it stands, the name you chose to show beside it.</td><td>You alone if you made it private. Every visitor if you made it public. You can change that at its switch.</td></tr>
   <tr><td><b>Notes you left</b> in the world, as you wrote them, with their spot and time.</td><td>The same: you alone, or everybody.</td></tr>
-  <tr><td><b>Words you said beside a thing</b> somebody left.</td><td>Every visitor, under the name you chose.</td></tr>
+  <tr><td><b>Words you said beside a thing</b> somebody left.</td><td>Every visitor, under the name you chose. They stay until you, the owner of the thing or the keeper removes them, also when the thing itself is later made private or taken out.</td></tr>
   <tr><td><b>Letters</b> to the person who left a thing, and their answers.</td><td>The two of you. Nobody else can read them through this site, the keeper included.</td></tr>
   <tr><td><b>What you told the keeper</b> is wrong with a thing.</td><td>The keeper of Open World.</td></tr>
   <tr><td><b>One private entry</b> saying that the welcome has been shown to you.</td><td>You alone.</td></tr>
@@ -67,12 +51,12 @@
 <h2>Taking it away again</h2>
 <ul>
   <li>A stream, a note, words or a letter you wrote: remove it in your profile (your name, at the top), where each note and each picture can also be changed or taken out by itself.</li>
-  <li>Everything at once: in your profile, under <i>Account</i>, <i>Delete my account and all I wove in</i>. That removes your streams, your notes, the words and letters you wrote, the letters written to you, and the account itself. Reports you sent to the keeper stay until the keeper has dealt with them.</li>
+  <li>Everything at once: in your profile, under <i>Account</i>, <i>Delete my account and all I wove in</i>. That removes your streams, your notes, the words and letters you wrote, the letters written to you, the words others said beside your things, what this browser kept for your account, and the account itself. If anything cannot be removed just then, the account stays and you are told, so that nothing is left behind without you. Reports you sent to the keeper stay until the keeper has dealt with them, and the public answers that owners of other things gave you stay theirs.</li>
   <li>What is only in your browser: clear this site's data in your browser's settings.</li>
 </ul>
 
 <h2>An AI, if you connect one</h2>
-<p>You can connect an OpenRouter account of your own so that an AI reads a wish typed in your own words. Your question then goes from your browser to OpenRouter, under your account and their terms. The key they hand out lives in the open page only and is gone when you close it.</p>
+<p>You can connect an OpenRouter account of your own so that an AI reads a wish typed in your own words. Your question then goes from your browser to OpenRouter, under your account and their terms. The key they hand out lives in the open page only and is gone when you close it; the key itself belongs to your OpenRouter account, where you can remove it. What the AI answers can change how a thing of yours is shown, or make it private; it can never make anything public.</p>
 
 <h2>Your rights, and who to ask</h2>
 <p>Open World is made and run by Ranaji Deb as a private, non-commercial project. You can ask what is kept about you, have it corrected or deleted, and object to its use. Signed in, write to the keeper from any public thing in the world. Otherwise open an issue at <a href="https://github.com/ranaji10/OpenWorld/issues">the project's repository</a> (that is public, so leave out anything private). If you live in the European Union you can also complain to your data protection authority.</p>
