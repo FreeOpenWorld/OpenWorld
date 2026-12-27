@@ -15,7 +15,7 @@
      land    false: the model holds houses only and stands on this world's own ground (Japan). Otherwise the model is one
              photographed surface and takes the place of the ground as well (Helsinki)
              There only the finest pieces hold every house. The coarser ones hold the fifteen or twenty largest, so the
-             drawn houses stay beside those (js/mesh.js)
+             drawn houses stay beside those (js/mesh.js). complete: true says that here every piece holds every house
      apart   true: its tree holds towns that lie far apart, so inside its box there may be nothing for miles
      fine    how many dots wide a piece may look, at the least, before its finer ones take over (380 if not said)
 
@@ -45,13 +45,15 @@
         meshes: all('meshes', m => ({ primitives: m.primitives.map(p => ({ mode: p.mode, indices: A.get(p.indices), material: P.get(p.material), attributes: Object.fromEntries(Object.entries(p.attributes).map(([k, a]) => [k.replace(/^TEXCOORD0$/, 'TEXCOORD_0').replace(/^COLOR$/, 'COLOR_0'), A.get(a)])) })) })),
         nodes: all('nodes', n => ({ ...n, mesh: undefined, meshes: (n.meshes || []).map(m => M.get(m)), children: (n.children || []).map(c => N.get(c)) })), scenes: all('scenes', s => ({ nodes: s.nodes.map(n => N.get(n)) })), scene: S.get(g.scene) };
     }
+    /* two older ways of saying which picture a material wears, written over into today's */
+    const painted = m => { const x = m.extensions || {}, t = x.KHR_techniques_webgl, s = x.KHR_materials_pbrSpecularGlossiness; if (!t && !s) return m; const v = t ? Object.values(t.values || {}) : [s.diffuseTexture, s.diffuseFactor], pic = v.find(q => q && q.index !== undefined), col = v.find(q => Array.isArray(q) && q.length === 4); return { pbrMetallicRoughness: { ...(pic ? { baseColorTexture: { index: pic.index } } : {}), baseColorFactor: col || [1, 1, 1, 1] } }; };
     /* the file: maybe several in one (cmpt), maybe a b3dm wrapped round it, then a glTF with its text and its numbers */
     function open(b) {
       const v = new DataView(b); let o = 0, rtc = null; const kind = v.getUint32(0, true);
       if (kind === 0x74706d63) { const l = []; for (let k = 0, p = 16; k < v.getUint32(12, true) && p + 12 < b.byteLength; k++) { const n = v.getUint32(p + 8, true); if ([0x6d643362, 0x74706d63, 0x46546c67].includes(v.getUint32(p, true))) l.push(...open(b.slice(p, p + n))); p += Math.max(12, n); } return l; } /* what else such a bundle may hold (outlines for clicks, copies, points) is passed over */
       if (kind === 0x6d643362) { const l = [12, 16, 20, 24].map(k => v.getUint32(k, true)); if (l[0] > 1) { const t = JSON.parse(words(b, 28, l[0])), c = t.RTC_CENTER; if (Array.isArray(c)) rtc = c; else if (c && c.byteOffset !== undefined) rtc = [0, 4, 8].map(k => v.getFloat32(28 + l[0] + c.byteOffset + k, true)); } o = 28 + l[0] + l[1] + l[2] + l[3]; }
       const age = v.getUint32(o + 4, true); if (v.getUint32(o, true) !== 0x46546c67 || (age !== 1 && age !== 2)) throw new Error('a kind of piece this page cannot read');
-      const n = v.getUint32(o + 12, true), t = JSON.parse(words(b, o + 20, n)), g = age === 1 ? counted(t) : t; if (g.extensions && g.extensions.CESIUM_RTC) rtc = g.extensions.CESIUM_RTC.center;
+      const n = v.getUint32(o + 12, true), t = JSON.parse(words(b, o + 20, n)), g = age === 1 ? counted(t) : { ...t, materials: (t.materials || []).map(painted) }; if (g.extensions && g.extensions.CESIUM_RTC) rtc = g.extensions.CESIUM_RTC.center;
       return [{ g, b, bin: o + 20 + n + (age === 1 ? 0 : 8), rtc: rtc || [0, 0, 0] }];
     }
     /* one list of numbers of a glTF, as plain floats (or whole numbers, for the order of corners) */
@@ -149,7 +151,7 @@
     const add = (t, url, T, up, more = {}) => {
       if (t.transform) T = T ? times(T, t.transform) : t.transform; const s = space(t.boundingVolume, T), g = sea(s.lat, s.lon), ge = t.geometricError || 0, c = t.content || (t.contents || [])[0], to = c && new URL(c.uri || c.url, url).href, tree = to && /\.json(\?|$)/i.test(to), i = next++, holds = to && !tree, least = def.fine || 380;
       /* th: how many dots wide a piece may look before its finer ones take over. The tileset says how many metres it is out (ge); what is allowed is SHARP dots of that, within bounds that keep the number of pieces in the picture steady */
-      const n = { i, kids: [], ext: null, th: !holds ? Math.min(420, least) : ge > 0 ? Math.max(least, Math.min(900, (2 * s.r * SHARP) / ge)) : 900, last: !tree && !(t.children || []).length, c: [s.lon, s.lat, s.h - g[0]], lat: s.lat, lon: s.lon, r: s.r, reach: s.reach, res: holds ? to : null, sea: g, T, up, add: /^add$/i.test(t.refine || more.refine || ''), state: 0, used: 0, mesh: null, ...('name' in more ? { name: more.name, year: more.year } : null) }; nodes.set(i, n);
+      const n = { i, kids: [], ext: null, th: !holds ? Math.min(420, least) : ge > 0 ? Math.max(least, Math.min(900, (2 * s.r * SHARP) / ge)) : 900, last: !!def.complete || (!tree && !(t.children || []).length), c: [s.lon, s.lat, s.h - g[0]], lat: s.lat, lon: s.lon, r: s.r, reach: s.reach, res: holds ? to : null, sea: g, T, up, add: /^add$/i.test(t.refine || more.refine || ''), state: 0, used: 0, mesh: null, ...('name' in more ? { name: more.name, year: more.year } : null) }; nodes.set(i, n);
       if (tree) n.ext = { url: to, T }; for (const k of t.children || []) n.kids.push(add(k, url, T, up, { refine: t.refine || more.refine })); return i;
     };
     const load = async (url, keep) => { const j = await OW.net.json(url, { signal: on.signal, keep, parallel: 6, timeout: 30000 }); if (!j.root) throw new Error('no tree of pieces'); return j; };
