@@ -643,14 +643,14 @@ OW.workerMain = function () {
   /* Where a house has been mapped in parts, its outline is marked as not to be drawn, for the parts stand in its place. But
      of many a palace only the towers and pavilions are mapped as parts: of the Louvre nothing else was left. So an outline
      is drawn all the same where its parts leave a third of it or more open. How high such a house stands is not known well:
-     the height given for it is often that of its tower. It is taken to stand as high as its lower parts, and 20 m at most. */
+     the height given for it is often that of its tower. It is taken to stand as high as most of its parts, and 20 m at most. */
   function bare(outlines, T, parts, mpu) {
     const out = [], has = (poly, x, y) => ringHas(poly[0], x, y) && !poly.slice(1).some(r => ringHas(r, x, y)), size = poly => poly.reduce((s, r, i) => s + (i ? -1 : 1) * Math.abs(area2(r) / 2), 0) * mpu * mpu;
     for (const f of outlines) for (const poly of T.geom(f)) {
       const ar = size(poly), b = poly.box; if (ar < 150) continue; let sum = 0; const mine = [], tops = [];
       for (const j of parts) { const c = j[1].box; if (j[4] > 3 || c[0] > b[2] || c[2] < b[0] || c[1] > b[3] || c[3] < b[1]) continue; mine.push(j[1]); if (has(poly, (c[0] + c[2]) / 2, (c[1] + c[3]) / 2)) { sum += j[7]; tops.push(j[3]); } }
       if (sum > ar * 0.8) continue; let all = 0, open = 0; const n = 18; for (let q = 0; q < n; q++) for (let p = 0; p < n; p++) { const x = b[0] + ((b[2] - b[0]) * (p + 0.5)) / n, y = b[1] + ((b[3] - b[1]) * (q + 0.5)) / n; if (!has(poly, x, y)) continue; all++; if (!mine.some(m => has(m, x, y))) open++; }
-      if (!all || open < all * 0.33) continue; const H = f.p.render_height > 0 ? f.p.render_height : 5; tops.sort((p, q) => p - q); out.push([poly, Math.min(20, tops.length ? Math.max(H, Math.min(tops[tops.length >> 2], H * 1.6)) : H), colour(f.p.colour)]);
+      if (!all || open < all * 0.33) continue; const H = f.p.render_height > 0 ? f.p.render_height : 5; tops.sort((p, q) => p - q); out.push([poly, Math.min(20, tops.length ? Math.max(H, Math.min(tops[tops.length >> 1], H * 1.6)) : H), colour(f.p.colour)]);
     }
     return out;
   }

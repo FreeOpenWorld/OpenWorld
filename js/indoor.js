@@ -50,7 +50,7 @@
         if (!t.indoor) t.indoor = 'area';
       }
       if (!t.indoor && !t.door && !t.entrance) { // what a house is called: best from its own outline, else from the library, station or museum in it
-        const q = e.bounds, lat = q ? (q.minlat + q.maxlat) / 2 : e.lat, lon = q ? (q.minlon + q.maxlon) / 2 : e.lon; if (t.name && lat !== undefined) cell.names.push({ lat, lon, name: t.name, high: /^(museum|gallery)$/.test(t.tourism || '') || /^(palace|castle|museum)$/.test(t.building || '') || /^(castle|palace)$/.test(t.historic || ''), wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', rank: (t.building ? 0 : q ? 1 : 2) + (t.wikidata || t.wikipedia ? 0 : 0.4), size: q ? G.distance(q.minlat, q.minlon, q.maxlat, q.maxlon) : 0 }); continue; // of several names in one house, the one the encyclopedias know is the name of the house
+        const q = e.bounds, lat = q ? (q.minlat + q.maxlat) / 2 : e.lat, lon = q ? (q.minlon + q.maxlon) / 2 : e.lon; if (t.name && lat !== undefined) cell.names.push({ lat, lon, name: t.name, museum: /^(museum|gallery)$/.test(t.tourism || ''), high: /^(museum|gallery)$/.test(t.tourism || '') || /^(palace|castle|museum)$/.test(t.building || '') || /^(castle|palace)$/.test(t.historic || ''), wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', rank: (t.building ? 0 : q ? 1 : 2) + (t.wikidata || t.wikipedia ? 0 : 0.4), size: q ? G.distance(q.minlat, q.minlon, q.maxlat, q.maxlon) : 0 }); continue; // of several names in one house, the one the encyclopedias know is the name of the house
       }
       if (e.type === 'node') {
         if (!t.door && !t.entrance) continue; const w = parseFloat(t.width), lv = t.level !== undefined ? levelsOf(t.level) : [];
@@ -137,7 +137,8 @@
       if (gy < -1e8) for (const p of x.parts) gy = Math.max(gy, p.gy);
       const levels = [...(some.size ? some : any)].sort((a, b) => a - b); // a stairwell mapped as "floors -2 to 14" adds no floors of its own
       if (!levels.length) { for (const p of x.parts) { p.dead = true; p.ready = false; } continue; }
-      let g = null, n = 0; for (const [l, k] of ent) if (levels.includes(l) && k > n) { g = l; n = k; } // the floor most entrances are on is the one at street level
+      let g = null, n = 0, votes = 0; for (const [l, k] of ent) if (levels.includes(l)) { votes += k; if (k > n) { g = l; n = k; } } // the floor most entrances are on is the one at street level
+      if (g !== null && n < votes * 0.6 && levels.includes(0)) g = 0; // where they are spread over several floors (a palace with halls under its courtyard) it is the one called 0, as is the custom on this map
       if (g === null) g = levels.includes(0) ? 0 : levels.find(l => l >= 0) ?? levels[levels.length - 1];
       // ways in: the mapped doors on free outer walls of the street floor
       const far = (w, lat, lon) => G.distance(w.lat, w.lon, lat, lon) > 0.9, cand = [];
@@ -156,7 +157,7 @@
          on one side (the house is built into it, and the land is kept out of the picture) and below it on the other. */
       for (const w of cand) w.h = W.heightAt(w.lat, w.lon);
       const known = cand.filter(w => w.h !== null), ref = known.find(w => w.main) || known.sort((a, b) => a.h - b.h)[0];
-      const high = x.parts.some(p => p.high), y0 = (ref ? ref.h : gy) + 0.12, wallH = Math.max(2.4, eave - y0), hL = clamp(wallH / Math.max(levels[levels.length - 1] - g + 1, Math.round(wallH / (high ? 5.4 : 3.4)), 1), 2.6, high ? 6.5 : 4.5); // the halls of a museum or a palace are higher than the rooms of a house
+      x.whole = whole(x); const high = x.parts.some(p => p.high) || x.whole.some(q => q.high), y0 = (ref ? ref.h : gy) + 0.12, wallH = Math.max(2.4, eave - y0), hL = clamp(wallH / Math.max(levels[levels.length - 1] - g + 1, Math.round(wallH / (high ? 5.4 : 3.4)), 1), 2.6, high ? 6.5 : 4.5); // the halls of a museum or a palace are higher than the rooms of a house
       Object.assign(x, { levels, g, y0, hL, rooms });
       for (const p of x.parts) {
         p.levels = levels.filter(l => { const f = y0 + (l - g) * hL; return p.grounded ? l <= g || f + hL <= p.eave + 0.6 : f >= p.foot - 0.6 && f + hL <= p.eave + 0.6; }); // no floors above the roof, and none below a part that hangs in the air
@@ -167,10 +168,19 @@
     }
     // What the houses are called. A name that belongs to something much larger than the house (a campus) is not its name.
     // Each part keeps the name that lies in it; the whole house goes by the best of them (and of equally good ones, by that of the part with the most rooms)
-    for (const p of all) { p.name = ''; p.named = 9; p.wd = ''; }
-    for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) { let best = null, bd = n.rank >= 2 ? 0.01 : 30; Ph.near(n.lat, n.lon, 30, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (!p || !p.X || p.gy === undefined) return; const d = W.inside(c, b, x, z) ? 0 : Ph.edge(c, b, x, z, N).d; if (d < bd) { bd = d; best = p; } }); if (best && n.wd && !best.wd) best.wd = n.wd; if (best && n.rank < best.named && !(n.rank >= 1 && n.rank < 2 && n.size > best.r * 5)) { best.name = n.name; best.named = n.rank; if (n.wd) best.wd = n.wd; } }
-    for (const x of Xs.values()) { let top = null; for (const p of x.parts) if (p.name && (!top || p.named < top.named || (p.named === top.named && p.polys.length > top.polys.length))) top = p; x.name = top ? top.name : ''; x.wd = (top && top.wd) || (x.parts.find(p => p.wd) || {}).wd || ''; }
+    for (const p of all) { p.name = ''; p.named = 9; p.wd = p.museum = ''; }
+    for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) { let best = null, bd = n.rank >= 2 ? 0.01 : 30; Ph.near(n.lat, n.lon, 30, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (!p || !p.X || p.gy === undefined) return; const d = W.inside(c, b, x, z) ? 0 : Ph.edge(c, b, x, z, N).d; if (d < bd) { bd = d; best = p; } }); if (best && n.size && n.size < best.r * 0.7) best = null; /* a hall in it, not the house */ if (best && n.museum && n.wd && !best.museum && n.size < best.r * 5) best.museum = n.wd; if (best && n.wd && !best.wd) best.wd = n.wd; if (best && n.rank < best.named && !(n.rank >= 1 && n.rank < 2 && n.size > best.r * 5)) { best.name = n.name; best.named = n.rank; if (n.wd) best.wd = n.wd; } }
+    for (const x of Xs.values()) { let top = null; for (const p of x.parts) if (p.name && (!top || p.named < top.named || (p.named === top.named && p.polys.length > top.polys.length))) top = p; x.name = top ? top.name : ''; x.wd = (top && top.wd) || (x.parts.find(p => p.wd) || {}).wd || ''; const m = (x.parts.find(p => p.museum) || {}).museum; if (m) x.wd = m;
+      const w = x.whole.find(q => q.museum) || x.whole[0]; if (w) { x.name = w.name; if (w.wd) x.wd = w.wd; for (const p of x.parts) if (p.named >= 1) p.name = ''; } } // a museum in a house of another name: the works are the museum's
     for (const p of all) { p.lies = null; shell(p, 0); marks(p); } // what was left out of the picture is judged afresh in the same moment (I.update)
+  }
+
+  /* The names of things about as large as this house that lie over it. The middle of a palace often lies in its courtyard, so where the middle falls does not tell. The one known best comes first */
+  function whole(x) {
+    let a = 90, b = 180, c = -90, d = -180; for (const p of x.parts) for (let i = 0; i < p.pts.length; i += 2) { const g = p.c.frame.toGeo(p.pts[i], 0, p.pts[i + 1]); a = Math.min(a, g.lat); c = Math.max(c, g.lat); b = Math.min(b, g.lon); d = Math.max(d, g.lon); }
+    const size = G.distance(a, b, c, d), out = [], had = new Set(); if (!(size > 60)) return out;
+    for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) { if (had.has(n.name + n.rank) || !(n.size > size * 0.55 && n.size < size * 1.8) || G.distance(n.lat, n.lon, (a + c) / 2, (b + d) / 2) > size * 0.22) continue; had.add(n.name + n.rank); if (n.rank < 1 || n.museum) out.push(n); }
+    return out.sort((p, q) => p.rank - q.rank);
   }
 
   /* ---- the stairs of one part ----
@@ -304,7 +314,7 @@
   const matGate = () => (matGate.m ||= OW.gfx.solid({ tint: true, shine: 0, self: 1.15 }));
   /* Daylight that falls in through a window: a soft patch on the floor before it, as bright as the sky is now, and brighter where the sun stands before the window */
   const matBeam = () => (matBeam.m ||= OW.gfx.material({
-    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor,
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, blending: T.CustomBlending, blendSrc: 201, blendDst: 201, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: 201, /* 201: one, so that light is added to what is there. The page's three.js leaves that name out */
     vs: `varying vec2 vQ; varying vec3 vP, vN; void main(){ vQ = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
     fs: `varying vec2 vQ; varying vec3 vP, vN; void main(){ float mu = dot(normalize(vP - uEarth), uSun), e = 1. - vQ.x * vQ.x; vec3 l = ambientAt(mu) * .8 + 1.6 * uDirect * sunTint(mu) * max(dot(vN, uSun), 0.); gl_FragColor = vec4(tone(l * .3) * e * e * pow(1. - vQ.y, 1.6) * smoothstep(0., .06, vQ.y) * .34, 1.); }`,
   }));
