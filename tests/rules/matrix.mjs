@@ -80,6 +80,16 @@ export function suite(file, { strict }) {
       test('a visitor can make their own settings entry', () => assertSucceeds(put(C, `weaves/${C}-self`, weave(C, { public: false, kind: 'self', ref: '{}', name: 'me', home: {}, by: '', items: [] }))));
     });
 
+    describe('what a stored thing may hold (proposed on 27 December 2026)', () => {
+      test('a thing with every field the page writes can be made', () => assertSucceeds(put(A, 'weaves/full1', weave(A, { kind: 'made', public: false, items: [], home: { lat: 50.1, lon: 14.39, name: 'Praha', turn: 90, size: 1.5, lift: 2, form: 'pages', life: 'turn', words: 'a gate of light', made: JSON.stringify({ title: 'A gate', parts: [] }), shown: 1, first: 'The first version', versions: ['https://models.example/a.glb'] } }))));
+      test('a home with a field the page does not know is refused', gap, () => assertFails(put(A, 'weaves/odd1', weave(A, { home: { lat: 1, lon: 2, stuffing: 'x'.repeat(500000) } }))));
+      test('a plan far larger than any the page writes is refused', gap, () => assertFails(put(A, 'weaves/big1', weave(A, { kind: 'made', home: { lat: 1, lon: 2, made: 'x'.repeat(40001) } }))));
+      test('a place off the Earth is refused', gap, () => assertFails(put(A, 'weaves/far1', weave(A, { home: { lat: 91, lon: 2 } }))));
+      test('more than twelve versions are refused', gap, () => assertFails(put(A, 'weaves/ver1', weave(A, { kind: 'model', home: { lat: 1, lon: 2, versions: Array.from({ length: 13 }, (_, i) => 'https://models.example/' + i + '.glb') } }))));
+      test('a time far in the future is refused', gap, () => assertFails(put(A, 'weaves/fut1', weave(A, { at: now() + 3 * 86400000 }))));
+      test('the owner can still change a thing that was stored before', () => assertSucceeds(updateDoc(doc(as(A), 'weaves/pubA'), { name: 'Renamed' })));
+    });
+
     describe('the keeper: takes public things off the shelf, removes notes, and nothing else', () => {
       test('can make a public stream private', () => assertSucceeds(updateDoc(doc(as(K), 'weaves/pubA'), { public: false })));
       test('it stays its owner\'s', async () => { await updateDoc(doc(as(K), 'weaves/pubA'), { public: false }); await assertSucceeds(getDoc(doc(as(A), 'weaves/pubA'))); await assertFails(getDoc(doc(as(K), 'weaves/pubA'))); });

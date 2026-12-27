@@ -2,7 +2,7 @@ rules_version = '2';
 
 // PROPOSED rules for Open World: the place to try a change before it is published. The rules that count are the ones
 // in the Firebase console, of which firestore.rules in the top folder is the copy. Since 26 December 2026 the four
-// changes marked "proposed" below are published, and this file and that copy say the same. To change the rules: edit
+// changes marked "proposed" below are published, and this file and that copy said the same. On 27 December 2026 limits on what a stored thing may hold were added here (marked "proposed on 27 December"); they are NOT published yet. To change the rules: edit
 // here, run tests/rules against it (npm run test:rules), publish in the console, and copy to firestore.rules.
 
 service cloud.firestore {
@@ -22,6 +22,25 @@ service cloud.firestore {
       function mine() {
         return request.auth != null && resource.data.owner == request.auth.uid;
       }
+      // proposed on 27 December 2026: what says where and how a thing stands is a closed list of small fields.
+      // Before, "home" could hold anything at all, up to the megabyte a document may weigh, so one visitor
+      // could fill the free database for everybody with a few hundred entries.
+      function placed(h) {
+        return h.keys().hasOnly(['lat', 'lon', 'name', 'turn', 'size', 'lift', 'form', 'life', 'words', 'made', 'shown', 'versions', 'first'])
+          && (!('lat' in h) || (h.lat is number && h.lat >= -90 && h.lat <= 90))
+          && (!('lon' in h) || (h.lon is number && h.lon >= -180 && h.lon <= 180))
+          && (!('name' in h) || (h.name is string && h.name.size() <= 60))
+          && (!('turn' in h) || h.turn is number)
+          && (!('size' in h) || h.size is number)
+          && (!('lift' in h) || h.lift is number)
+          && (!('form' in h) || (h.form is string && h.form.size() <= 12))
+          && (!('life' in h) || (h.life is string && h.life.size() <= 12))
+          && (!('words' in h) || (h.words is string && h.words.size() <= 320))
+          && (!('made' in h) || (h.made is string && h.made.size() <= 40000))
+          && (!('shown' in h) || h.shown is number || (h.shown is string && h.shown.size() <= 80))
+          && (!('first' in h) || (h.first is string && h.first.size() <= 60))
+          && (!('versions' in h) || (h.versions is list && h.versions.size() <= 12));
+      }
       function sound(d) {
         return d.keys().hasOnly(['owner', 'by', 'kind', 'ref', 'name', 'public', 'home', 'items', 'at'])
           && d.owner == request.auth.uid
@@ -30,8 +49,8 @@ service cloud.firestore {
           && d.ref is string && d.ref.size() <= 600
           && d.name is string && d.name.size() > 0 && d.name.size() <= 60
           && d.public is bool
-          && d.home is map
-          && d.at is number
+          && d.home is map && placed(d.home)
+          && d.at is number && d.at > 0 && d.at < request.time.toMillis() + 86400000
           && (!('items' in d) || (d.items is list && d.items.size() <= 300));
       }
       // proposed (1): the name of a new entry is plain letters, digits, dash and underscore, so that it can never
@@ -91,7 +110,7 @@ service cloud.firestore {
         && d().by is string && d().by.size() <= 40
         && d().text is string && d().text.size() > 0 && d().text.size() <= 1000
         && d().open is bool
-        && (!('lat' in d()) || d().lat is number) && (!('lon' in d()) || d().lon is number)
+        && (!('lat' in d()) || (d().lat is number && d().lat >= -90 && d().lat <= 90)) && (!('lon' in d()) || (d().lon is number && d().lon >= -180 && d().lon <= 180))
         && (d().open == false || (d().title == '' && !('lat' in d()) && !('lon' in d())))
         && thing().public == true && thing().owner == d().owner
         && ((!('re' in d()) && d().to == d().owner)
@@ -117,7 +136,7 @@ service cloud.firestore {
         && r().title is string && r().title.size() <= 80
         && r().by is string && r().by.size() <= 40
         && r().why is string && r().why.size() > 0 && r().why.size() <= 500
-        && (!('lat' in r()) || r().lat is number) && (!('lon' in r()) || r().lon is number);
+        && (!('lat' in r()) || (r().lat is number && r().lat >= -90 && r().lat <= 90)) && (!('lon' in r()) || (r().lon is number && r().lon >= -180 && r().lon <= 180));
       allow read, delete: if keeper();
     }
   }
