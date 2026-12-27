@@ -38,7 +38,7 @@ describe('the database door (js/me.js)', () => {
 describe('what the weaver must keep doing (js/weave.js, js/talk.js, js/guide.js)', () => {
   const w = read('js/weave.js'), t = read('js/talk.js'), g = read('js/guide.js');
   test('a kind is looked up among the ways only', () => assert.match(w, /const WAY = Object\.assign\(Object\.create\(null\)/));
-  test('each entry of the public shelf is read by itself', () => assert.match(w, /for \(const s of l\) \{ if \(docs\.has\('w' \+ s\.id\)\) continue; try \{ put\(s\); \} catch/));
+  test('each entry of the public shelf is read by itself', () => assert.match(w, /for \(const s of l\) \{ if \(docs\.has\('w' \+ s\.id\)\) continue; try \{[^]*?const d = put\(s\);[^]*?\} catch/));
   test('an AI\'s answer can make a thing private, never public', () => { assert.match(g, /vis: j\.vis === 'me' \? 'me' : null/); assert.ok(!/j\.vis === 'all'/.test(g)); });
   test('words said in public carry no title and no spot of the thing', () => assert.match(t, /title: open \? '' : H\.short\(ref\.title/));
   test('leaving for good does not swallow a failure', () => { const f = t.slice(t.indexOf('T.forgetMe = async'), t.indexOf('mail = null; };', t.indexOf('T.forgetMe = async'))); assert.ok(f.length > 50 && !/catch/.test(f), 'forgetMe hides errors'); });
