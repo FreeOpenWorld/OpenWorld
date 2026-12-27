@@ -22,7 +22,8 @@
   const OW = window.OW, T = THREE, G = OW.geo, L = OW.layers, cam = OW.cam, A = 6378137;
   const CITIES = [
     { id: 'praha', name: 'Prague', year: 2023, url: 'https://tiles.arcgis.com/tiles/SBTXIEUGWbqzUecw/arcgis/rest/services/praha2023_merged_WM/SceneServer/layers/0', box: [14.208, 49.928, 14.722, 50.189], by: ['3D model © IPR Praha', 'https://geoportalpraha.cz/'], licence: 'CC BY 4.0' },
-    { id: 'helsinki', name: 'Helsinki', year: 2024, tiles: true, url: 'https://kartta.hel.fi/3d/mesh/Helsinki_2024/tileset.json', box: [24.8, 60.126, 25.256, 60.314], geoid: [17.83, 17.17, 18.05, 17.26], by: ['3D model © City of Helsinki', 'https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli'], licence: 'CC BY 4.0' },
+    /* its own list also names a bare height model without a photo (folder 1), which would poke through the streets: only the photographed tree is read */
+    { id: 'helsinki', name: 'Helsinki', year: 2024, tiles: true, url: 'https://kartta.hel.fi/3d/mesh/Helsinki_2024/2/tileset.json', box: [24.8, 60.126, 25.256, 60.314], geoid: [17.83, 17.17, 18.05, 17.26], by: ['3D model © City of Helsinki', 'https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli'], licence: 'CC BY 4.0' },
     /* The Ministry of Land, Infrastructure, Transport and Tourism of Japan has the houses of some three hundred cities and wards photographed. One address lists them all, always in their newest version */
     { id: 'japan', name: 'Japan', tiles: true, sets: 'https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/all-bldg-lod2-texture-latest/tileset.json', box: [127, 26, 145.9, 45.6], geoid: 'geoid-japan', land: false, whole: 90, top: 9000, by: ['3D city models © Project PLATEAU, MLIT Japan', 'https://www.mlit.go.jp/plateau/'], licence: 'CC BY 4.0 (PLATEAU site policy)' },
   ];
