@@ -25,7 +25,7 @@
   function plan(n) {
     n = Math.max(1, n); const small = n <= 10, W = small ? 8 : 12, slots = [], free = []; let D;
     if (small) { const side = Math.max(1, Math.ceil((n - 2) / 2)); D = Math.max(6.5, side * 2.7 + 1.6); for (const x of n === 1 ? [0] : [-1.75, 1.75]) slots.push([x, -D / 2 + 0.05, 0, 1]); for (let k = 0; k < side; k++) { const z = -D / 2 + 1.7 + k * 2.7 + (side === 1 ? (D - 6.1) / 2 + 1 : 0); slots.push([-W / 2 + 0.05, z, 1, 0], [W / 2 - 0.05, z, -1, 0]); } }
-    else { const bays = Math.ceil((n - 3) / 8), B = 5.4; D = bays * B + 3; for (const x of [-3.4, 0, 3.4]) slots.push([x, -D / 2 + 0.05, 0, 1]);
+    else { const bays = Math.ceil((n - 3) / 8), B = 5.4; D = bays * B + 4.4; for (const x of [-3.4, 0, 3.4]) slots.push([x, -D / 2 + 0.05, 0, 1]);
       for (let b = bays - 1; b >= 0; b--) { /* from the door inwards, and on each free wall the side you see as you come in first */ const z = -D / 2 + 2.4 + b * B + B / 2; if (slots.length < n) free.push(z); for (const s of [1, -1]) for (const x of [-1.15, 1.15]) slots.push([x, z + s * 0.2, 0, s]); slots.push([-W / 2 + 0.05, z + 1.35, 1, 0], [W / 2 - 0.05, z + 1.35, -1, 0], [-W / 2 + 0.05, z - 1.35, 1, 0], [W / 2 - 0.05, z - 1.35, -1, 0]); } }
     return { W, D, slots: slots.slice(0, n), free };
   }
