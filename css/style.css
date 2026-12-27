@@ -447,3 +447,26 @@ body:not(.in) #side, body:not(.in) #help { display: none; }
   .goes p, .thread > div { max-width: 94% !important; } .sayForm { flex-direction: column; align-items: stretch; } .sayForm .ring.next { align-self: flex-start; } .thread { max-height: none; }
 }
 @media (max-width: 420px) { .tiles { grid-template-columns: 1fr; } .tileHead { min-height: 0; gap: 12px; } }
+
+/* ---- the pages behind the menu: the menu itself stands down their left side (27 December) ---- */
+#profNav { padding: 26px 0 24px; } #profNav .me { display: flex; align-items: center; gap: 14px; padding: 0 24px 20px var(--edge); border-bottom: 1px solid var(--line); }
+#profNav .me img, #profNav .me .logo { flex: none; width: 56px; } #profNav .me h2 { margin: 0 0 3px; font-size: 23px; } #profNav .me p { margin: 0; font-size: 13px; }
+.pnav section { padding: 14px 0 6px; border-bottom: 1px solid var(--line); } .pnav h3 { margin: 0 24px 4px var(--edge); font: 700 10.5px/1.2 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--haze); }
+.pnav .item { padding-left: var(--edge); font-size: 19px; min-height: 42px; } .pnav .item[aria-current] { color: var(--sun); box-shadow: inset 2px 0 0 var(--sun); background: rgba(244, 239, 230, .05); }
+#profNav .more { padding: 18px 24px 0 var(--edge); }
+@media (min-width: 901px) { #profTabs { display: none; } #profIn { grid-row: 2 / 4; } }
+@media (max-width: 900px) { #profNav .pnav, #profNav .more { display: none; } #profNav { padding: 12px var(--edge) 10px; } #profNav .me { border-bottom: 0; padding: 0; } #profNav .me img, #profNav .me .logo { width: 40px; } }
+
+/* ---- letters, laid out as a place to talk (27 December): threads down one side, the one you read beside them with the
+   newest words at its foot, and the box to answer in always in sight. Only the words scroll. ---- */
+#profIn[data-tab=letters] { display: flex; flex-direction: column; overflow: hidden; padding: 0; } #profIn[data-tab=letters] > * { max-width: none; } #profIn[data-tab=letters] > .one { padding: 34px clamp(20px, 4.6vw, 76px) 0; }
+#profIn[data-tab=letters] .mail { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 0; align-items: stretch; margin: 0; }
+.mail .threads { overflow-y: auto; scrollbar-width: thin; border-right: 1px solid var(--line); } .mail .threads .way { width: 100%; }
+.letterView { display: flex; flex-direction: column; min-width: 0; min-height: 0; } .letterView .pick { margin: auto; color: var(--haze); }
+.chatTop { flex: none; display: flex; align-items: center; gap: 14px; padding: 12px 22px; border-bottom: 1px solid var(--line); } .chatTop > div { flex: 1; min-width: 0; } .chatTop h3 { font: 400 22px/1.15 var(--serif) !important; margin: 0 !important; } .chatTop p { margin: 2px 0 0 !important; font-size: 13px; color: var(--haze); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .chatTop .back { display: none; } .chatTop .quiet { flex: none; }
+.said.chat { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(244, 239, 230, .3) transparent; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 18px 22px; max-width: none; }
+.said.chat .word { align-self: flex-start; max-width: min(70ch, 78%); margin: 0; padding: 9px 14px 10px; border: 1px solid var(--line); border-radius: 15px 15px 15px 3px; background: rgba(244, 239, 230, .05); } .said.chat .word:first-child { margin-top: auto; }
+.said.chat .word.mine { align-self: flex-end; border-color: var(--sun); border-radius: 15px 15px 3px 15px; background: none; } .said.chat .word .who { font-size: 11.5px; }
+.composer { flex: none; margin: 0; padding: 12px 22px 14px; border-top: 1px solid var(--line); } .composer .row { display: flex; align-items: flex-end; gap: 10px; } .composer textarea { flex: 1; min-height: 42px; max-height: 160px; resize: none; margin: 0; max-width: none; } .composer .act { flex: none; height: 42px; margin: 0; }
+.composer .note { min-height: 0; margin: 4px 0 0; } .composer .note:empty { display: none; } .composer .fine { margin: 6px 0 0; font-size: 12px; color: var(--haze); } .letterView .own { padding: 12px 22px 16px; margin: 0; border-top: 1px solid var(--line); }
+@media (max-width: 900px) { #profIn[data-tab=letters] .mail { grid-template-columns: 1fr; } .mail .threads { border-right: 0; } .chatTop .back { display: inline-block; flex: none; } .chatTop { padding: 10px var(--edge); } .said.chat { padding: 14px var(--edge); } .composer { padding: 10px var(--edge) 12px; } .said.chat .word { max-width: 88%; } }
