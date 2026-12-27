@@ -100,7 +100,7 @@
     const g = W.heightAt(lat, lon); if (g === null) return null; let roof = -1e9, own = null;
     near(lat, lon, 0.1, -1e9, (c, b, x, z) => {
       if (!W.standing(c, b) || !W.inside(c, b, x, z)) return; const top = Ph.roofAt(c, b, x, z); if (top <= feet + tol) { if (top > roof) roof = top; return; }
-      const pl = plan(c, b); if (pl) { const f = pl.floorAt(feet + tol); if (f !== null && (own === null || f > own)) own = f; }
+      const pl = plan(c, b); if (pl) { const f = pl.floorAt(feet + tol, x, z); if (f !== null && (own === null || f > own)) own = f; }
     });
     const set = M.floor(lat, lon, feet + tol); /* the floor, the stairs or the roof of something that was set down here */
     return Math.max(own !== null ? own : g, roof, set === null ? -1e9 : set);
@@ -108,7 +108,7 @@
   /* the lowest thing over your head: a house built across a passage, or a ceiling inside */
   Ph.ceiling = (lat, lon, head) => {
     let h = M.ceiling(lat, lon, head - 0.4);
-    near(lat, lon, 0.1, -1e9, (c, b, x, z) => { if (!W.standing(c, b) || !W.inside(c, b, x, z)) return; const pl = plan(c, b); if (pl) { const q = pl.ceilingAt(head); if (q !== null && q < h) h = q; return; } const bot = Ph.bottom(c, b); if (bot >= head - 0.4 && bot < h) h = bot; });
+    near(lat, lon, 0.1, -1e9, (c, b, x, z) => { if (!W.standing(c, b) || !W.inside(c, b, x, z)) return; const pl = plan(c, b); if (pl) { const q = pl.ceilingAt(head, x, z); if (q !== null && q < h) h = q; return; } const bot = Ph.bottom(c, b); if (bot >= head - 0.4 && bot < h) h = bot; });
     return h;
   };
   /* metres to the nearest wall or roof, up to 60: the near edge of sight is set from this */

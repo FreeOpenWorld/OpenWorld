@@ -3,7 +3,8 @@
    Most houses are solid, because nobody has mapped their insides. Where somebody has (rooms, corridors, walls and
    doors with a floor number, in OpenStreetMap), the house opens: the mapped doors of its ground floor become ways in,
    each marked by a lit doorway, and inside you walk between the real walls and through the real doors. Other floors
-   are reached with the floor buttons (or Page Up and Page Down), since stairs are rarely mapped well enough to climb.
+   are reached by the stairs, where somebody has mapped them (js/stairs.js), and with the floor buttons (or Page Up and
+   Page Down) everywhere.
 
    A room with a name has it on a small plate over its door, on the side you come from, as in a real corridor.
 
@@ -16,7 +17,7 @@
    tile). Parts that touch are joined into one house here: they share floor heights, and the walls between them go. */
 (function () {
   'use strict';
-  const OW = window.OW, T = THREE, G = OW.geo, W = OW.world, Ph = OW.phys, cam = OW.cam, EYE = 1.7, DOOR_H = 2.25, NONE = new Float32Array(0);
+  const OW = window.OW, T = THREE, G = OW.geo, W = OW.world, Ph = OW.phys, S = OW.stairs, cam = OW.cam, EYE = 1.7, DOOR_H = 2.25, NONE = new Float32Array(0);
   const I = (OW.indoor = { plans: new Map(), cells: new Map(), on: null, near: null, level: null, room: null, dirty: false, shows: new Map() }); // shows: exhibitions people hung on the walls of a floor (js/room.js)
   OW.icons.door = '!M3 1H12V14H3ZM4.5 2.5V12.5H10.5V2.5ZM8.4 7.5A.8.8 0 1 0 10 7.5A.8.8 0 1 0 8.4 7.5Z';
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), tmp = [0, 0, 0];
@@ -31,10 +32,18 @@
     const out = []; for (const part of String(s ?? '').split(/[;,]/)) { const p = part.trim(); if (!p) continue; const r = /^(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)$/.exec(p); if (r) { const a = Math.round(+r[1]), b = Math.round(+r[2]); for (let v = Math.min(a, b); v <= Math.max(a, b) && out.length < 60; v++) out.push(v); } else if (isFinite(+p)) out.push(Math.round(+p)); }
     return [...new Set(out)];
   };
+  /* the lowest and the highest floor a staircase names: "0;1", "-1-0", "0-3" */
+  const spanOf = s => { const v = []; for (const part of String(s ?? '').split(/[;,]/)) { const r = /^\s*(-?\d+(?:\.\d+)?)\s*(?:-\s*(-?\d+(?:\.\d+)?))?\s*$/.exec(part); if (r) { v.push(+r[1]); if (r[2] !== undefined) v.push(+r[2]); } } return v.length ? [Math.min(...v), Math.max(...v)] : null; };
+  const stairwell = t => (!!t.stairs && t.stairs !== 'no') || /^(stairs|staircase|stairwell|steps)$/.test(t.room || '') || t.highway === 'steps';
   function read(els) {
-    const cell = { polys: [], lines: [], doors: [], names: [] };
+    const cell = { polys: [], lines: [], doors: [], names: [], steps: [] };
     for (const e of els) {
       const t = e.tags || {};
+      if (t.highway === 'steps' && e.type === 'way' && e.geometry) { // a line of steps; a closed one is the outline of a staircase, and is read as a room below
+        const pts = e.geometry.filter(Boolean).map(p => [p.lat, p.lon]), z = pts[pts.length - 1]; if (pts.length < 2) continue;
+        if (!(pts.length > 3 && pts[0][0] === z[0] && pts[0][1] === z[1])) { const v = spanOf(t.level), c = mid(pts), w = parseFloat(t.width), i = String(t.incline || ''); if (v && v.every(Number.isInteger) && v[1] > v[0]) cell.steps.push({ id: 'w' + e.id, pts, lo: v[0], hi: v[1], up: /^up$|^\+?\d*[1-9]/.test(i) ? 1 : /^down$|^-\d*[1-9]/.test(i) ? -1 : 0, w: w > 0 ? clamp(w, 1.1, 6) : /^(yes|forward|backward|reversible)$/.test(t.conveying || '') ? 1.2 : 1.5, lat: c[0], lon: c[1] }); continue; }
+        if (!t.indoor) t.indoor = 'area';
+      }
       if (!t.indoor && !t.door && !t.entrance) { // what a house is called: best from its own outline, else from the library, station or museum in it
         const q = e.bounds, lat = q ? (q.minlat + q.maxlat) / 2 : e.lat, lon = q ? (q.minlon + q.maxlon) / 2 : e.lon; if (t.name && lat !== undefined) cell.names.push({ lat, lon, name: t.name, wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', rank: (t.building ? 0 : q ? 1 : 2) + (t.wikidata || t.wikipedia ? 0 : 0.4), size: q ? G.distance(q.minlat, q.minlon, q.maxlat, q.maxlon) : 0 }); continue; // of several names in one house, the one the encyclopedias know is the name of the house
       }
@@ -46,8 +55,8 @@
       if (!pts) continue; pts = pts.filter(Boolean).map(p => [p.lat, p.lon]); if (pts.length < 2) continue;
       let lv = levelsOf(t.level).concat(levelsOf(t.repeat_on)); if (!lv.length) lv = [0]; const closed = pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1], c = mid(pts);
       if (t.indoor === 'column') continue;
-      if (t.indoor === 'wall' || !closed) { cell.lines.push({ pts, lv, lat: c[0], lon: c[1] }); continue; }
-      cell.polys.push({ kind: t.indoor, pts: pts.slice(0, -1), lv, name: t.name || t.ref || '', what: String(t.room || t.shop || t.amenity || '').replace(/_/g, ' ').replace(/^yes$/, ''), id: e.id, lat: c[0], lon: c[1] });
+      if (t.indoor === 'wall' || !closed) { cell.lines.push({ id: e.type[0] + e.id, pts, lv, lat: c[0], lon: c[1] }); continue; }
+      cell.polys.push({ kind: t.indoor, pts: pts.slice(0, -1), lv, name: t.name || t.ref || '', what: String(t.room || t.shop || t.amenity || (stairwell(t) ? 'stairs' : '')).replace(/_/g, ' ').replace(/^yes$/, ''), stairs: stairwell(t), id: e.type[0] + e.id, lat: c[0], lon: c[1] });
     }
     return cell;
   }
@@ -65,16 +74,18 @@
   /* ---- a part of a house that has rooms ---- */
   function planOf(c, b) {
     const a = (c.plans ||= []); let p = a[b]; if (p) return p;
-    p = a[b] = { k: c.k + ':' + b, c, b, polys: [], lines: [], doors: [], edges: null, floors: new Map(), levels: [], ready: false, dead: false, X: null, mesh: null, making: false, gate: null, signs: null, hidden: false, keep: null };
+    p = a[b] = { k: c.k + ':' + b, c, b, polys: [], lines: [], doors: [], steps: [], flights: [], ids: new Set(), edges: null, floors: new Map(), levels: [], ready: false, dead: false, X: null, drawn: new Map(), making: false, gate: null, signs: null, hidden: false, keep: null };
     I.plans.set(p.k, p); face(p); return p;
   }
   /* rooms go to every part their middle stands in (parts can lie over each other where a map tile ends) */
   function place(cell, c) {
     const g = W.grid(c), lim = c.S / 2 + 200; let n = 0;
     const each = (o, fn) => { c.frame.toWorld(o.lat, o.lon, 0, tmp); const x = tmp[0], z = tmp[2]; if (Math.abs(x) > lim || Math.abs(z) > lim) return; const l = g.get(Math.floor(z / 32) * 4096 + Math.floor(x / 32)); if (l) for (const b of l) if (W.inside(c, b, x, z)) { fn(planOf(c, b)); n++; } };
+    const once = (p, id) => !p.ids.has(id) && !!p.ids.add(id); // what lies across the edge of a box is in the answers for both
     const xz = pts => pts.map(q => { c.frame.toWorld(q[0], q[1], 0, tmp); return [tmp[0], tmp[2]]; });
-    for (const r of cell.data.polys) each(r, p => p.polys.push({ kind: r.kind, lv: r.lv, name: r.name, what: r.what, id: r.id, xz: xz(r.pts) }));
-    for (const w of cell.data.lines) each(w, p => p.lines.push({ lv: w.lv, xz: xz(w.pts) }));
+    for (const r of cell.data.polys) each(r, p => once(p, r.id) && p.polys.push({ kind: r.kind, lv: r.lv, name: r.name, what: r.what, stairs: r.stairs, id: r.id, xz: xz(r.pts) }));
+    for (const w of cell.data.lines) each(w, p => once(p, w.id) && p.lines.push({ lv: w.lv, xz: xz(w.pts) }));
+    for (const s of cell.data.steps) each(s, p => once(p, s.id) && p.steps.push({ lo: s.lo, hi: s.hi, up: s.up, w: s.w, xz: xz(s.pts) }));
     if (n) I.dirty = true;
   }
   /* once per part: the pieces of its outline with the side that is outdoors, and how high it stands */
@@ -142,7 +153,8 @@
       Object.assign(x, { levels, g, y0, hL, rooms });
       for (const p of x.parts) {
         p.levels = levels.filter(l => { const f = y0 + (l - g) * hL; return p.grounded ? l <= g || f + hL <= p.eave + 0.6 : f >= p.foot - 0.6 && f + hL <= p.eave + 0.6; }); // no floors above the roof, and none below a part that hangs in the air
-        p.dead = !p.levels.length; p.ready = !p.dead; p.floors.clear(); if (p.mesh) p.mesh.stale = true;
+        p.dead = !p.levels.length; p.ready = !p.dead; p.floors.clear(); for (const m of p.drawn.values()) m.stale = true;
+        p.flights = []; if (p.ready) climb(p);
       }
       x.ways = cand.filter(w => w.p.ready && w.p.levels.includes(g) && (w.h === null || Math.abs(w.h + 0.12 - y0) <= 1.5)); // a door whose doorstep is far above or below this floor leads to another one
     }
@@ -152,6 +164,33 @@
     for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) { let best = null, bd = n.rank >= 2 ? 0.01 : 30; Ph.near(n.lat, n.lon, 30, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (!p || !p.X || p.gy === undefined) return; const d = W.inside(c, b, x, z) ? 0 : Ph.edge(c, b, x, z, N).d; if (d < bd) { bd = d; best = p; } }); if (best && n.wd && !best.wd) best.wd = n.wd; if (best && n.rank < best.named && !(n.rank >= 1 && n.rank < 2 && n.size > best.r * 5)) { best.name = n.name; best.named = n.rank; if (n.wd) best.wd = n.wd; } }
     for (const x of Xs.values()) { let top = null; for (const p of x.parts) if (p.name && (!top || p.named < top.named || (p.named === top.named && p.polys.length > top.polys.length))) top = p; x.name = top ? top.name : ''; x.wd = (top && top.wd) || (x.parts.find(p => p.wd) || {}).wd || ''; }
     for (const p of all) { if (p.hidden && (!I.on || !I.on.X || p.X !== I.on.X)) shell(p, false); marks(p); }
+  }
+
+  /* ---- the stairs of one part ----
+     A line of steps is taken as it is drawn. A line too short for all the floors it names is one storey of a staircase that
+     goes round and round, drawn once for all of them. A room that is only marked as a stairwell gets flights of our own. */
+  function climb(p) {
+    const L = p.levels, within = q => W.inside(p.c, p.b, q[0], q[1]), on = (l, q) => (p.polys.some(r => r.lv.includes(l) && inPoly(r.xz, q[0], q[1])) ? 1 : 0);
+    const add = (pts, w, a, b, more) => { if (p.flights.length < 160 && within(pts[0]) && within(pts[pts.length - 1])) p.flights.push(S.flight(pts, w, a, b, fy(p, a), fy(p, b), more)); };
+    for (const s of p.steps) {
+      const lv = L.filter(l => l >= s.lo && l <= s.hi), n = lv.length; if (n < 2) continue; const a = lv[0], b = lv[n - 1], e0 = s.xz[0], e1 = s.xz[s.xz.length - 1], up = s.up || (on(b, e1) + on(a, e0) - on(a, e1) - on(b, e0) < 0 ? -1 : 1); // where nobody says which end is up, the rooms on both floors may tell
+      const whole = S.line(s.xz, fy(p, b) - fy(p, a), up); if (whole) { add(whole, s.w, a, b); continue; } for (let k = 0; k + 1 < n; k++) { const one = S.line(s.xz, fy(p, lv[k + 1]) - fy(p, lv[k]), up); if (one) add(one, s.w, lv[k], lv[k + 1]); }
+    }
+    for (const r of p.polys) { r.own = null; r.ways = null; }
+    for (const r of p.polys) if (r.stairs) for (const a of r.lv) {
+      const b = L[L.indexOf(a) + 1], c = mid(r.xz); if (!L.includes(a) || b === undefined) continue; const top = r.lv.includes(b) ? r : p.polys.find(q => q !== r && q.stairs && q.lv.includes(b) && inPoly(q.xz, c[0], c[1])); if (!top) continue;
+      if (p.flights.some(f => f.a < b && f.b > a && f.pts.some(q => inPoly(r.xz, q[0], q[1])))) continue; // somebody has drawn them, or they are in already
+      r.ways ||= wellDoors(p, r); if (!top.ways) { top.ways = wellDoors(p, top); if (top.own && r.own) top.own = r.own; }
+      const all = [...r.ways, ...(top === r ? [] : top.ways)], one = L.filter(l => r.lv.includes(l) || top.lv.includes(l)).length === 2, at = l => all.filter(d => !d.lv || d.lv.includes(l)).map(d => [d.x, d.z]), w = one && at(a).length && at(b).length ? S.well(r.xz, fy(p, b) - fy(p, a), at(a), at(b)) : S.well(r.xz, fy(p, b) - fy(p, a), all.map(d => [d.x, d.z])); if (w) add(w.pts, w.w, a, b, { own: true }); // where stairs go on over several floors they must lie the same way on all of them
+    }
+  }
+  /* The doors of a stairwell. Without a mapped one it gets one at an end that looks onto a corridor, and not in the middle of
+     its longest wall as other rooms do, for there the stairs run */
+  function wellDoors(p, r) {
+    const mine = p.doors.filter(d => (!d.lv || d.lv.some(l => r.lv.includes(l))) && r.xz.some((q, i) => { const n = r.xz[(i + 1) % r.xz.length]; return onto(q[0], q[1], n[0], n[1], d.x, d.z).d < 0.6; })); if (mine.length) return mine;
+    const box = S.boxOf(r.xz), others = p.polys.filter(q => q !== r && q.lv.some(l => r.lv.includes(l))); let best = null;
+    for (const k of [0, 1]) for (const [u, v, su, sv] of [[k * box.A, box.B / 2, k ? 1 : -1, 0], [k ? box.A - 0.75 : 0.75, 0, 0, -1], [k ? box.A - 0.75 : 0.75, box.B, 0, 1]]) { const q = box.at(u, v), o = box.at(u + su * 0.7, v + sv * 0.7); let sc = W.inside(p.c, p.b, o[0], o[1]) ? 1 : -1; for (const t of others) if (inPoly(t.xz, o[0], o[1])) { sc = t.kind === 'corridor' ? 3 : t.kind === 'area' ? 2 : -1; if (sc < 0) break; } if (!best || sc > best.sc) best = { sc, d: { x: q[0], z: q[1], w: 1.15 } }; }
+    r.own = best.d; return [best.d];
   }
 
   /* ---- one floor of one part: its walls as loose pieces, with every door cut out ---- */
@@ -179,7 +218,7 @@
     const rooms = p.polys.filter(r => r.lv.includes(l)), doors = p.doors.filter(d => !d.lv || d.lv.includes(l)).map(d => ({ x: d.x, z: d.z, w: d.w })); let inner = [];
     for (const r of rooms) if (r.kind === 'room') for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length]; inner.push([a[0], a[1], c[0], c[1]]); }
     for (const w of p.lines) if (w.lv.includes(l)) for (let i = 0; i + 1 < w.xz.length; i++) inner.push([w.xz[i][0], w.xz[i][1], w.xz[i + 1][0], w.xz[i + 1][1]]);
-    for (const r of rooms) if (r.kind === 'room' && !doors.some(d => { for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length]; if (onto(a[0], a[1], c[0], c[1], d.x, d.z).d < 0.5) return true; } return false; })) { const d = ownDoor(p, r, rooms); if (d) doors.push(d); }
+    for (const r of rooms) if (r.kind === 'room' && !doors.some(d => { for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length]; if (onto(a[0], a[1], c[0], c[1], d.x, d.z).d < 0.5) return true; } return false; })) { const d = r.own || ownDoor(p, r, rooms); if (d) doors.push(d); }
     /* the door each named room is entered by: its plate goes over it, on the side that is not the room */
     const plates = []; for (const r of rooms) { if (r.kind !== 'room' || !(r.name || r.what)) continue; let best = null, bd = 0.5; for (const d of doors) for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length], len = Math.hypot(c[0] - a[0], c[1] - a[1]); if (len < 0.8) continue; const q = onto(a[0], a[1], c[0], c[1], d.x, d.z); if (q.d < bd) { bd = q.d; let nx = (c[1] - a[1]) / len, nz = -(c[0] - a[0]) / len; if (inPoly(r.xz, q.x + nx * 0.2, q.z + nz * 0.2)) { nx = -nx; nz = -nz; } best = { r, x: q.x, z: q.z, nx, nz }; } } if (best && W.inside(p.c, p.b, best.x + best.nx * 0.5, best.z + best.nz * 0.5)) plates.push(best); }
     /* cut each door out of the wall it stands in, and out of every other wall along the same line (two rooms share a wall) */
@@ -197,16 +236,19 @@
       return list;
     };
     const ways = l === x.g ? x.ways.filter(w => w.p === p) : [], over = []; inner = cut(inner, doors, gaps); shell = cut(shell, ways, over);
-    F = { l, y: fy(p, l), shell, inner, gaps, over, rooms, plates, ways, near: hash(shell.concat(inner)) }; p.floors.set(l, F); return F;
+    const y = fy(p, l), rail = [], stop = [], holes = p.flights.flatMap(f => S.holes(f, y)), lids = p.flights.flatMap(f => S.holes(f, y + x.hL)); for (const f of p.flights) { const o = S.fence(f, y); rail.push(...o.rail); stop.push(...o.wall); } // the openings stairs come up and go up through, and what keeps you from falling into them
+    F = { l, y, shell, inner, gaps, over, rooms, plates, ways, rail, holes, lids, flights: p.flights.filter(f => f.a <= l && f.b >= l), near: hash(shell.concat(inner, rail, stop)) }; p.floors.set(l, F); return F;
   }
   /* what js/phys.js asks of a part that can be entered */
   function face(p) {
     p.walls = (lo, hi, x, z) => { // the pieces of wall near a spot, on the floor these heights are on; null where the part is solid (above its top floor, below its lowest)
       if (!p.ready) return null; const L = p.levels, feet = lo - 0.45; if (lo > fy(p, L[L.length - 1]) + p.X.hL - 0.3 || feet < fy(p, L[0]) - (p.grounded && L[0] === p.X.g ? 2.6 : 0.7)) return null;
+      if (p.flights.length) { const f = S.on(p.flights, x, z, feet); if (f) { I.climb = performance.now(); return (f.hem ||= new Float32Array(f.sides.flat())); } } // on the stairs only their two sides hold you
       return floorOf(p, lvl(p, feet)).near.get(hk(x, z)) || NONE;
     };
-    p.floorAt = y => { if (!p.ready) return null; const l = lvl(p, y - 0.6), f = fy(p, l); return p.grounded || f <= y + (l === p.X.g ? 1.4 : 0) ? f : null; };
-    p.ceilingAt = head => { if (!p.ready) return null; const c = head < fy(p, p.levels[0]) - 0.5 ? p.foot : fy(p, lvl(p, head - 2.4)) + p.X.hL - 0.1; return c >= head - 0.4 ? c : null; };
+    p.floorAt = (y, x, z) => { if (!p.ready) return null; const l = lvl(p, y - 0.6), f = fy(p, l), own = p.grounded || f <= y + (l === p.X.g ? 1.4 : 0) ? f : null; if (!p.flights.length || x === undefined) return own;
+      const s = S.under(p.flights, x, z, y); return s === null ? own : own === null || S.open(p.flights, x, z, f) ? s : Math.max(own, s); }; // stairs carry you, and where they come up through a floor there is no floor
+    p.ceilingAt = (head, x, z) => { if (!p.ready) return null; let c = head < fy(p, p.levels[0]) - 0.5 ? p.foot : fy(p, lvl(p, head - 2.4)) + p.X.hL - 0.1; if (p.flights.length && x !== undefined) for (let k = 0; k < 3 && S.open(p.flights, x, z, c + 0.1); k++) c += p.X.hL; return c >= head - 0.4 ? c : null; };
   }
   I.plan = (c, b) => { const a = c.plans; if (!a) return null; const p = a[b]; return p && p.ready ? p : null; };
   /* what to call the part of a house you stand in or before: its own name if it has one, else that of the whole house */
@@ -220,7 +262,7 @@
     fs: `varying vec3 vC, vN, vP; varying float vR; void main(){ vec3 n = normalize(vN), up = normalize(vP - uEarth); float f = dot(n, up), k = f > .5 ? 1. : f < -.5 ? .92 : .74 + .26 * abs(dot(n, normalize(vec3(.42, 0., .91)))); k *= mix(.6, 1., smoothstep(0., 1.1, vR)) * mix(1., .7, smoothstep(6., 70., distance(vP, uCam))); gl_FragColor = vec4(tone(lamp(vC * k)), 1.); }`,
   }));
   const matGate = () => (matGate.m ||= OW.gfx.solid({ tint: true, shine: 0, self: 1.15 }));
-  const TONE = { room: [0.125, 0.098, 0.072], corridor: [0.098, 0.086, 0.074], area: [0.112, 0.094, 0.074], base: [0.04, 0.038, 0.036], wall: [0.4, 0.365, 0.31], shell: [0.35, 0.32, 0.275], lid: [0.43, 0.41, 0.375] }; // sand plaster, dark timber, bare screed where nothing is mapped
+  const TONE = { room: [0.125, 0.098, 0.072], corridor: [0.098, 0.086, 0.074], area: [0.112, 0.094, 0.074], base: [0.04, 0.038, 0.036], tread: [0.17, 0.15, 0.128], riser: [0.105, 0.092, 0.078], side: [0.31, 0.285, 0.245], rail: [0.045, 0.032, 0.022], wall: [0.4, 0.365, 0.31], shell: [0.35, 0.32, 0.275], lid: [0.43, 0.41, 0.375] }; // sand plaster, dark timber, bare screed where nothing is mapped
   const drop = m => { if (!m) return; OW.unplace(m.group); OW.view.scene.remove(m.group); m.group.traverse(q => { if (q.geometry) q.geometry.dispose(); }); if (m.pins) m.pins.off(); if (m.plate) { m.plate.material.uniforms.uTex.value.dispose(); m.plate.material.dispose(); } };
   const geoAt = (p, x, z, h, foot) => { const q = p.c.frame.toGeo(x, 0, z); return { lat: q.lat, lon: q.lon, abs: true, alt: h, foot }; };
   /* The plates of one floor: all their lettering on one sheet, a small board over each door. */
@@ -241,12 +283,17 @@
     const ringOf = (a, i0, i1) => { const r = []; for (let i = i0; i < i1; i++) r.push(a[i * 2], a[i * 2 + 1]); return r; }, foot = { ring: ringOf(o.ring, o.start[b], o.start[b + 1]), holes: [] }; if (o.hown) for (let h = o.hown[b]; h < o.hown[b + 1]; h++) foot.holes.push(ringOf(o.hole, o.hstart[h], o.hstart[h + 1]));
     const shapes = [foot].concat(F.rooms.map(r => ({ ring: r.xz.flat(), holes: [] }))), tri = await W.triangulate(shapes);
     if (I.plans.get(p.k) !== p || !p.ready || p.floors.get(l) !== F) return null; // the house changed meanwhile
-    const lay = (shape, t, yy, upward, col) => { const i = P.length / 3, a = shape.ring.concat(...shape.holes); for (let k = 0; k < a.length; k += 2) { P.push(a[k], yy, a[k + 1]); Nn.push(0, upward ? 1 : -1, 0); C.push(col[0], col[1], col[2]); R.push(9); } for (let k = 0; k + 2 < t.length; k += 3) { const u = t[k] * 2, v = t[k + 1] * 2, w = t[k + 2] * 2, faces = (a[v + 1] - a[u + 1]) * (a[w] - a[u]) - (a[v] - a[u]) * (a[w + 1] - a[u + 1]) > 0; if (faces === upward) ix.push(i + t[k], i + t[k + 1], i + t[k + 2]); else ix.push(i + t[k], i + t[k + 2], i + t[k + 1]); } };
-    lay(foot, tri[0], y - 0.02, true, TONE.base); lay(foot, tri[0], top, false, TONE.lid);
-    F.rooms.forEach((r, n) => { const t = TONE[r.kind] || TONE.room, v = 0.9 + 0.2 * (((Math.imul(r.id || n, 2654435761) >>> 0) % 1000) / 1000); lay(shapes[n + 1], tri[n + 1], y + (r.kind === 'room' ? 0.03 : r.kind === 'corridor' ? 0.02 : 0.012), true, [t[0] * v, t[1] * v, t[2] * v]); });
+    const lay = (shape, t, yy, upward, col, open = []) => { const a = shape.ring.concat(...shape.holes); if (open.length) { /* with the openings for the stairs cut out */ const v = (x, z) => { P.push(x, yy, z); Nn.push(0, upward ? 1 : -1, 0); C.push(col[0], col[1], col[2]); R.push(9); }; for (let k = 0; k + 2 < t.length; k += 3) for (const q of S.cut([a[t[k] * 2], a[t[k] * 2 + 1], a[t[k + 1] * 2], a[t[k + 1] * 2 + 1], a[t[k + 2] * 2], a[t[k + 2] * 2 + 1]], open)) { const i = P.length / 3, up = (q[3] - q[1]) * (q[4] - q[0]) - (q[2] - q[0]) * (q[5] - q[1]) > 0; v(q[0], q[1]); if (up === upward) { v(q[2], q[3]); v(q[4], q[5]); } else { v(q[4], q[5]); v(q[2], q[3]); } ix.push(i, i + 1, i + 2); } return; }
+      const i = P.length / 3; for (let k = 0; k < a.length; k += 2) { P.push(a[k], yy, a[k + 1]); Nn.push(0, upward ? 1 : -1, 0); C.push(col[0], col[1], col[2]); R.push(9); } for (let k = 0; k + 2 < t.length; k += 3) { const u = t[k] * 2, v = t[k + 1] * 2, w = t[k + 2] * 2, faces = (a[v + 1] - a[u + 1]) * (a[w] - a[u]) - (a[v] - a[u]) * (a[w + 1] - a[u + 1]) > 0; if (faces === upward) ix.push(i + t[k], i + t[k + 1], i + t[k + 2]); else ix.push(i + t[k], i + t[k + 2], i + t[k + 1]); } };
+    lay(foot, tri[0], y - 0.02, true, TONE.base, F.holes); lay(foot, tri[0], top, false, TONE.lid, F.lids);
+    F.rooms.forEach((r, n) => { const t = TONE[r.kind] || TONE.room, v = 0.9 + 0.2 * (((Math.imul(+String(r.id).slice(1) || n, 2654435761) >>> 0) % 1000) / 1000); lay(shapes[n + 1], tri[n + 1], y + (r.kind === 'room' ? 0.03 : r.kind === 'corridor' ? 0.02 : 0.012), true, [t[0] * v, t[1] * v, t[2] * v], F.holes); });
+    /* the stairs that touch this floor, and the rails round their openings */
+    const quad = (a, b2, c, d, n, tone, rise) => { const u = [b2[0] - a[0], b2[1] - a[1], b2[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], f = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2] >= 0, i = P.length / 3, col = TONE[tone]; for (const q of f ? [a, b2, c, d] : [a, d, c, b2]) { P.push(q[0], q[1], q[2]); Nn.push(n[0], n[1], n[2]); C.push(col[0], col[1], col[2]); R.push(rise); } ix.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+    for (const f of F.flights) S.draw(f, p.drop, quad); for (const s of F.rail) S.rail([s[0], y, s[1]], [s[2], y, s[3]], quad);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(Nn), 3)); g.setAttribute('aTint', new T.BufferAttribute(new Float32Array(C), 3)); g.setAttribute('aRise', new T.BufferAttribute(new Float32Array(R), 1)); g.setIndex(ix); g.computeBoundingSphere();
     const group = new T.Group(), mesh = new T.Mesh(g, matIn()); mesh.renderOrder = -3; group.add(mesh); group.visible = false; OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0);
     const items = [], plate = nameplates(F, y); if (plate) group.add(plate); const card = r => ({ title: r.name || r.what, sub: [r.name && r.what ? r.what : '', 'floor ' + l, I.nameOf(p)].filter(Boolean).join(', '), credit: '© OpenStreetMap contributors' }), over = new Set(F.plates.map(q => q.r)); for (const q of F.plates) items.push({ ...geoAt(p, q.x + q.nx * 0.12, q.z + q.nz * 0.12, F.y + DOOR_H + 0.42), icon: 'dot', size: 0.3, card: card(q.r) }); for (const r of F.rooms) if ((r.name || r.what) && !over.has(r)) { const c = mid(r.xz); items.push({ ...geoAt(p, c[0], c[1], F.y + 2.1), icon: 'dot', size: 0.45, title: r.name || r.what, card: card(r) }); }
+    for (const f of F.flights) for (const [end, q, to] of [[f.a, f.pts[0], f.b], [f.b, f.pts[f.pts.length - 1], f.a]]) if (end === l) items.push({ ...geoAt(p, q[0], q[1], F.y + 1.25), icon: 'dot', size: 0.4, title: `Stairs ${to > l ? 'up' : 'down'} to floor ${to}`, card: { title: `Stairs ${to > l ? 'up' : 'down'} to floor ${to}`, sub: I.nameOf(p), text: f.own ? 'That there is a staircase here is on the map. How it runs is not: these flights were fitted into the room. Walk up them, or use the floor buttons.' : 'Drawn as somebody has mapped them. Walk up them, or use the floor buttons.', credit: '© OpenStreetMap contributors' } });
     const pins = items.length ? OW.pins.make({ color: '#f6cea0', noGhost: true, noStem: true, labelRange: 15 }).set(items) : null; if (pins) pins.group.visible = false;
     return { group, l, pins, plate, stale: false };
   }
@@ -258,7 +305,7 @@
     for (const w of ways) {
       const h = w.h ?? x.y0, lo = Math.min(x.y0, h) - p.drop - 0.2, hi = Math.max(x.y0, h + 0.12) - p.drop + DOOR_H; plate(w, 0.05, w.w / 2 + 0.13, lo, hi + 0.13, [0.035, 0.032, 0.03]); plate(w, 0.08, w.w / 2, lo, hi, [1, 0.8, 0.56]);
       const kind = x.guessed ? 'No entrance is mapped for this house yet, so this way in was placed at the outer wall nearest to its rooms. ' : '';
-      items.push({ ...geoAt(p, w.x + w.nx * 0.6, w.z + w.nz * 0.6, Math.max(x.y0, h) + DOOR_H + 1.5, Math.max(x.y0, h) + DOOR_H), icon: 'door', size: 0.8, title: I.nameOf(p) ? 'Way in: ' + I.nameOf(p) : 'Way in', card: { title: I.nameOf(p) || 'A house you can walk into', text: `${kind}${x.rooms} rooms and corridors on ${x.levels.length} ${x.levels.length === 1 ? 'floor' : 'floors'} are mapped here. Walk in through the lit doorway; inside, the floor buttons take you up and down.`, credit: '© OpenStreetMap contributors' } });
+      items.push({ ...geoAt(p, w.x + w.nx * 0.6, w.z + w.nz * 0.6, Math.max(x.y0, h) + DOOR_H + 1.5, Math.max(x.y0, h) + DOOR_H), icon: 'door', size: 0.8, title: I.nameOf(p) ? 'Way in: ' + I.nameOf(p) : 'Way in', card: { title: I.nameOf(p) || 'A house you can walk into', text: `${kind}${x.rooms} rooms and corridors on ${x.levels.length} ${x.levels.length === 1 ? 'floor' : 'floors'} are mapped here. Walk in through the lit doorway. ${x.parts.some(q => q.flights.length) ? 'Its stairs can be climbed, and the floor buttons take you up and down as well.' : 'Inside, the floor buttons take you up and down.'}`, credit: '© OpenStreetMap contributors' } });
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(Nn), 3)); g.setAttribute('aTint', new T.BufferAttribute(new Float32Array(C), 3)); g.setIndex(ix); g.computeBoundingSphere();
     const group = new T.Group(), mesh = new T.Mesh(g, matGate()); mesh.renderOrder = -1; group.add(mesh); OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0); p.gate = { group };
@@ -325,10 +372,12 @@
 
   /* ---- every frame ---- */
   let clock = 0, sig = '';
-  const gone = p => { drop(p.mesh); drop(p.gate); if (p.signs) p.signs.off(); p.mesh = p.gate = p.signs = null; p.ready = false; I.plans.delete(p.k); if (I.on === p) I.on = null; if (I.near === p) I.near = null; };
+  const gone = p => { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); drop(p.gate); if (p.signs) p.signs.off(); p.gate = p.signs = null; p.ready = false; I.plans.delete(p.k); if (I.on === p) I.on = null; if (I.near === p) I.near = null; };
   const settle = () => { for (const cell of I.cells.values()) if (cell.data) for (const c of W.cities.values()) if (c.ready && c.count && !cell.done.has(c.k)) { cell.done.add(c.k); if (cell.data.polys.length && G.distance(cell.lat, cell.lon, c.lat, c.lon) < c.S * 0.75 + 700) place(cell, c); } if (I.dirty) group(); };
   /* is this spot inside a house, on one of its mapped floors? Gives the part */
   I.at = (lat, lon, h) => { let on = null; Ph.near(lat, lon, 0.1, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (p && p.ready && !on && W.standing(c, b) && W.inside(c, b, x, z) && p.walls(h - 1.25, h + 0.2, x, z)) on = p; }); return on; };
+  /* Beside a staircase the floor it leads to is drawn as well, for it is seen through the opening */
+  const beyond = p => { const out = []; for (const f of p.flights) if (I.level >= f.a && I.level <= f.b && Math.hypot(Math.max(f.box[0] - tmp[0], 0, tmp[0] - f.box[2]), Math.max(f.box[1] - tmp[2], 0, tmp[2] - f.box[3])) < 14) for (const l of [f.a, f.b]) if (l !== I.level && !out.includes(l) && p.levels.includes(l)) out.push(l); return out.slice(0, 3); };
   I.update = dt => {
     clock += dt; if (clock < 0.16 || !W.started) return; clock = 0; const now = performance.now(), low = cam.h - cam.ground < 260 && !cam.flight;
     if (low && cam.speed < 45) for (const [e, n] of [[0, 0], [130, 0], [-130, 0], [0, 130], [0, -130]]) { const q = G.offset(cam.lat, cam.lon, e, n); ensure(q[0], q[1]); }
@@ -339,15 +388,15 @@
     I.on = on; I.level = on ? lvl(on, cam.h - EYE) : null; cam.inside = !!on;
     for (const p of I.plans.values()) {
       if (!p.fine && p.edges && (ground(p) || p.fine)) I.dirty = true; // the doorsteps are measured again too
-      if (!p.ready) { if (p.mesh) { drop(p.mesh); p.mesh = null; } continue; }
+      if (!p.ready) { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); continue; }
       p.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); const d = Math.hypot(tmp[0] - p.cx, tmp[2] - p.cz) - p.r, here = X && p.X === X, up = W.standing(p.c, p.b);
 
       if (p.gate) p.gate.group.visible = up && d < 900; if (p.signs) p.signs.group.visible = up && d < 420 && !on; // indoors no signs show through the walls
       shell(p, !!here && p !== on);
-      const want = !up ? null : here ? (p.levels.includes(I.level) ? I.level : null) : d < 90 && low && p.levels.includes(p.X.g) ? p.X.g : null;
-      if (want === null) { if (p.mesh) { drop(p.mesh); p.mesh = null; } }
-      else if ((!p.mesh || p.mesh.l !== want || p.mesh.stale) && !p.making) { p.making = true; build(p, want).then(m => { p.making = false; if (!m) return; if (I.plans.get(p.k) !== p) return drop(m); drop(p.mesh); p.mesh = m; clock = 1; }, () => { p.making = false; }); }
-      if (p.mesh) { p.mesh.group.visible = !!here; if (p.mesh.pins) p.mesh.pins.group.visible = !!here && p.mesh.l === I.level; } // from outside the walls hide it all anyway
+      const want = !up ? [] : here ? (p.levels.includes(I.level) ? [I.level, ...beyond(p)] : []) : d < 90 && low && p.levels.includes(p.X.g) ? [p.X.g] : [], miss = want.find(l => !p.drawn.has(l) || p.drawn.get(l).stale);
+      if (miss !== undefined) { if (!p.making && !(p.rest > now)) { p.making = true; build(p, miss).then(m => { p.making = false; if (!m) return; if (I.plans.get(p.k) !== p) return drop(m); drop(p.drawn.get(m.l)); p.drawn.set(m.l, m); clock = 1; }, e => { p.making = false; p.rest = now + 5000; console.error(e); }); } }
+      else for (const [l, m] of p.drawn) if (!want.includes(l)) { drop(m); p.drawn.delete(l); } // a floor you have left stays until the one you came to is there
+      for (const [l, m] of p.drawn) { m.group.visible = !!here; if (m.pins) m.pins.group.visible = !!here && l === I.level; } // from outside the walls hide it all anyway
       if (!here && p.X.ways.length && d < nd && up) { nd = d; near = p; }
     }
     if (on && on.X && (on.X.wd || I.shows.size)) hang(on, I.level); else if (hung && !on) unhang();

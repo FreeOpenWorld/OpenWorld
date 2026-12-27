@@ -163,7 +163,8 @@
       cam.heading = (cam.heading + turn * 70 * dt + 360) % 360; if (turn) cam.turnTo = null; if (fwd || side || up || turn || cam.mode !== 'fly') spot = null;
       if (cam.mode === 'walk' && up > 0) { cam.mode = 'fly'; cam.v[2] = 0; if (OW.ui) OW.ui.mode(); }
       const walk = cam.mode === 'walk', low = cam.h - cam.ground < 450; // only near the ground is there anything to bump into
-      const v = walk ? (fast ? 15 : 5.2) : (8 + cam.agl * 0.62) * (fast ? 3 : 1), r = cam.heading * G.D2R, e = 1 - Math.exp(-dt * (walk ? 11 : 5.5));
+      const stairs = walk && OW.indoor && performance.now() - (OW.indoor.climb || 0) < 250; // on stairs one takes them step by step
+      const v = walk ? (stairs ? (fast ? 5 : 3) : fast ? 15 : 5.2) : (8 + cam.agl * 0.62) * (fast ? 3 : 1), r = cam.heading * G.D2R, e = 1 - Math.exp(-dt * (walk ? 11 : 5.5));
       const go = [(Math.sin(r) * fwd + Math.cos(r) * side) * v, (Math.cos(r) * fwd - Math.sin(r) * side) * v, walk ? 0 : up * Math.max(5, cam.agl * 0.85) * (fast ? 2 : 1)];
       for (let i = 0; i < 3; i++) cam.v[i] += (go[i] - cam.v[i]) * e;
       const rad = walk ? Ph.walkR : Ph.flyR, span = () => (walk ? [cam.h - EYE + 0.45, cam.h + 0.2] : [cam.h - rad, cam.h + rad]); // a walker steps over what is lower than the knee

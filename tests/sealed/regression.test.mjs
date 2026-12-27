@@ -24,7 +24,7 @@ const feed = (owner, by, id, more = {}) => L.world.db.set('weaves/' + id, { owne
 
 before(async () => { L = await lab(); const seal = await L.sealed(); for (const [h, a] of Object.entries(seal)) assert.match(a, /^(200|404) /, `${h} was not answered by the stand-in: ${a}`); }, { timeout: 120000 });
 after(async () => { if (L) await L.close(); });
-beforeEach(() => { L.world.clean(); L.world.db.clear(); const s = L.world.state; s.fail = null; s.capped = true; s.countTime.clear(); s.station = null; s.down.clear(); s.feeds.clear(); s.ai.calls.length = 0; s.github = { branches: {}, elsewhere: [] }; s.feeds.set('feeds.example/a.json', { body: { items: [{ id: 'f1', title: 'R&D "report" <draft>', content_text: 'A synthetic feed item', image: 'https://images.example/missing.jpg', url: 'https://links.example/one' }, { id: 'f2', title: 'Second', content_text: 'Another', url: 'javascript:void(0)' }] } }); });
+beforeEach(() => { L.world.clean(); L.world.db.clear(); const s = L.world.state; s.fail = null; s.capped = true; s.countTime.clear(); s.station = null; s.houses = []; s.osm = []; s.down.clear(); s.feeds.clear(); s.ai.calls.length = 0; s.github = { branches: {}, elsewhere: [] }; s.feeds.set('feeds.example/a.json', { body: { items: [{ id: 'f1', title: 'R&D "report" <draft>', content_text: 'A synthetic feed item', image: 'https://images.example/missing.jpg', url: 'https://links.example/one' }, { id: 'f2', title: 'Second', content_text: 'Another', url: 'javascript:void(0)' }] } }); });
 
 describe('a visitor who only looks around', () => {
   test('the page keeps to its own safety line, and fetches no code of Google\'s', T, async () => { const t0 = Date.now(), { v, p } = await visit(); await enter(p); await sleep(15000);

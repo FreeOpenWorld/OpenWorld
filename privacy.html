@@ -33,12 +33,13 @@
 <p>Open World runs in your browser. It has no server of its own, so there is nowhere for us to keep a record of you.</p>
 <ul>
   <li><b>Where the world opens.</b> It opens over your town. To find the town, your browser asks a free service (GeoJS, or BigDataCloud) which town your internet address belongs to. The answer stays in your browser for twelve hours.</li>
-  <li><b>Your exact location</b> is used only if you press <i>Where I am now</i> and say yes to your browser. The world then moves to that spot. After that, the address bar shows the spot. Keep that in mind before you copy the address for somebody. Once you have said yes, the world opens there on later visits, until you take the permission back in your browser.</li>
+  <li><b>Your exact location</b> is used only if you press <i>Where I am now</i> and say yes to your browser. The world then moves to that spot. As long as you stay about there, the address bar tells it only to about a kilometre. Once you have moved on by some hundred metres, or chosen a place, the address is exact again, so that you can send somebody a view. Once you have said yes, the world opens there on later visits, until you take the permission back in your browser.</li>
   <li><b>The map and the layers.</b> Your browser fetches the ground, the houses, the photos and every layer straight from the open services that publish them. Each of them sees your internet address and which part of the world you asked for. Every website with a map works this way. The service that names places gets the spot to about ten metres. The weather service gets it to about one kilometre.</li>
   <li><b>Search.</b> What you type into <i>Go to a place</i> goes to the place search (Photon), with roughly where you are looking.</li>
   <li><b>What your browser remembers.</b> That you have been here before, where the world last opened, which things you have already seen, and map data so that it loads faster. All of it stays in your browser. Clear the site's data in your browser and it is gone.</li>
   <li><b>Houses where the map is thin.</b> Outlines that a computer traced from the air come from Overture Maps, kept on Amazon's servers. They see your internet address and which blocks you asked for.</li>
-  <li><b>Files you bring.</b> A text, a picture, a 3D model or a Minecraft build that you bring as a file stays in your browser. It is sent nowhere. Two things to know: a photo that carries the place where it was taken is stood at that place, and a table that lists pictures kept elsewhere on the web has them fetched from there.</li>
+  <li><b>Files you bring.</b> A text, a picture, a film, a 3D model or a Minecraft world that you bring as a file is read in your browser and stays there. It is sent nowhere, unless you are signed in and choose to show the thing to others: then its pictures or its model are copied to our store, as described below. Two more things to know: a photo that carries the place where it was taken is stood at that place, and a table that lists pictures kept elsewhere on the web has them fetched from there.</li>
+  <li><b>The copy of your data from Instagram, Facebook or TikTok.</b> It is read in your browser. The page opens the lists of your posts, stories, reels and longer videos, and the pictures and films you pick from them. It does not open messages, comments, lists of people, or what you archived or deleted. Of a film only one still picture is kept.</li>
   <li><b>The copy of your data from Claude or ChatGPT.</b> If you make a figure from it, the file is read in your browser and sent nowhere. The page counts the subjects in the titles of your conversations and the hours you wrote at, and turns them into a few lines. You see every line and can change it or strike it out. Only the lines that are left are kept, together with the figure's name, coat, sign and hours.</li>
   <li><b>Things other people made public.</b> Their notes come from this site's database. Their streams, exhibitions and models are fetched from the address their owner gave. Whoever runs that address sees your internet address, as with any link you follow.</li>
 </ul>
@@ -50,6 +51,7 @@
   <tr><th>What is kept</th><th>Who can read it</th></tr>
   <tr><td><b>A stream you wove in:</b> its name, where it reads from, where it stands, and the name you show beside it.</td><td>Only you if it is private. Everybody if it is public. You can switch at any time.</td></tr>
   <tr><td><b>An installation made from words:</b> its plan (a short list of shapes), the words you wrote, its name and place. If you gave the address of a picture, that address is part of the plan. The picture itself is not kept: each visitor's browser fetches it from that address when the thing is shown, so the site that holds the picture sees that visit.</td><td>Only you at first. Everybody once you make it public.</td></tr>
+  <tr><td><b>Pictures and 3D models you picked as files,</b> from the moment you show the thing by link or publicly. Pictures are made smaller first, and what a camera writes into them is left out. Pictures that you let stand where they were taken tell that place to whoever sees them; in a room or a gallery it is not passed on.</td><td>Whoever has the link, or everybody. Private again means: the files are taken out of the store and are only in your browser.</td></tr>
   <tr><td><b>Notes you left,</b> as you wrote them, with place and time.</td><td>Only you, or everybody. Your choice.</td></tr>
   <tr><td><b>Furniture you set out:</b> which piece stands where, in which layout.</td><td>Only you at first. Everybody once you make it public.</td></tr>
   <tr><td><b>A figure that lives at an address:</b> the lines you approved, its name, coat, sign, place, and the hours it is at home.</td><td>Only you at first. Everybody once you make it public. Those hours can tell when you sleep: change them if you would rather not say.</td></tr>
@@ -60,7 +62,7 @@
   <tr><td><b>A count</b> of how many things you keep, with the name of the last one you made or took out. It is there so that no single account can fill the shared database: an account keeps 150 things at most. (Kept from the day the limit is switched on.)</td><td>Only you.</td></tr>
 </table></div>
 <p><b>By link.</b> Between private and public there is a third choice: whoever has the address of a thing sees it, signed in or not. It is listed nowhere. The address works like a key without a name on it: whoever gets it can pass it on. Switch the link off and the address opens nothing more. If somebody tells the keeper about such a thing, the keeper can switch its link off.</p>
-<p><b>Where it is kept.</b> In a Google database in the European Union (Cloud Firestore, region <code>eur3</code>), on Google's free plan. The sign-in is run by Firebase Authentication, also from Google, partly from outside the European Union. Google works here for this site, under <a href="https://firebase.google.com/support/privacy">its terms for Firebase</a>.</p>
+<p><b>Where it is kept.</b> In a Google database in the European Union (Cloud Firestore, region <code>eur3</code>), on Google's free plan. The files of pictures and models lie apart from it, in a second Google store in Belgium (Firebase Realtime Database), also on the free plan. There is room for about 20 MB from each person. The sign-in is run by Firebase Authentication, also from Google, partly from outside the European Union. Google works here for this site, under <a href="https://firebase.google.com/support/privacy">its terms for Firebase</a>.</p>
 <p><b>Who could look.</b> The person who runs Open World could open the database in Google's console, as with any database. This is done only to keep the site working or to deal with abuse.</p>
 
 <h2>When you make something public</h2>
@@ -69,12 +71,12 @@
 <p>If something public is about you and you want it gone, tell the keeper from the thing itself, and it will be removed.</p>
 
 <h2>The keeper</h2>
-<p>One account looks after what is public. It can take a public thing off the public shelf (it stays with its owner, private), remove a public note, and remove words said in public. It reads the reports that visitors send. It cannot read letters or private things.</p>
+<p>One account looks after what is public. It can take a public thing off the public shelf (the thing stays with its owner, private, and the files shown with it are taken out of the store), remove a public note, and remove words said in public. It reads the reports that visitors send. It cannot read letters or private things.</p>
 
 <h2>How to delete things</h2>
 <ul>
   <li><b>One thing:</b> open the menu at the top right, then <i>What you wove in</i> or <i>Letters</i>. Every stream, note, picture and letter can be changed or removed there.</li>
-  <li><b>Everything:</b> in the menu, under <i>Account</i>, press <i>Delete my account and all I wove in</i>. This removes your streams, notes, words and letters, the letters written to you, the words others said beside your things, what this browser kept for your account, and the account itself. If something cannot be removed at that moment, the account stays and you are told. Reports you sent to the keeper stay until they are dealt with. Public answers that other owners gave you stay theirs.</li>
+  <li><b>Everything:</b> in the menu, under <i>Account</i>, press <i>Delete my account and all I wove in</i>. This removes your streams, notes, words and letters, the files you showed, the letters written to you, the words others said beside your things, what this browser kept for your account, and the account itself. If something cannot be removed at that moment, the account stays and you are told. Reports you sent to the keeper stay until they are dealt with. Public answers that other owners gave you stay theirs.</li>
   <li><b>What is only in your browser:</b> clear this site's data in your browser's settings.</li>
 </ul>
 
@@ -91,6 +93,6 @@
 <h2>Your rights, and who to ask</h2>
 <p>Open World is made and run by Ranaji Deb as a private, non-commercial project. You can ask what is kept about you, have it corrected or deleted, and object to its use. If you are signed in, write to the keeper from any public thing. Otherwise open an issue at <a href="https://github.com/FreeOpenWorld/OpenWorld/issues">the project's repository</a>. That page is public, so leave out anything private. If you live in the European Union, you can also complain to your data protection authority.</p>
 
-<p class="fine">This text describes version 2026-12-27f of the site and changes when the site does. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>. The database's rules are in <code>firestore.rules</code>.</p>
+<p class="fine">This text describes version 2026-12-27g of the site and changes when the site does. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>. The rules of the two stores are in <code>firestore.rules</code> and <code>store.rules.json</code>.</p>
 </body>
 </html>
