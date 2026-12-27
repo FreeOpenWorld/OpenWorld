@@ -265,12 +265,13 @@
   /* ---- the windows of one floor ----
      A window of the front is kept where its whole width is still outer wall (no door, no other part of the house), where
      the ground outside lies below its sill, and where no other house stands before it. An inner wall that meets the
-     front in the middle of a window makes it narrower. A room is often drawn a hand inside the outer wall: the window is
-     cut through both, and `deep` says how far they lie apart. Each window: its middle, half its width h, its sill and its head
-     (metres above the floor), and the walls it goes through. */
-  const lies = (s, w, most) => { // does this piece of wall run along that window? How far inside the front it lies, or null
+     front in the middle of a window makes it narrower. A room is often drawn a little inside the outer wall, or even outside
+     it, because the outlines of houses come rounded to some forty centimetres: the window is cut through both, from `deep`
+     inside the front to `out` outside it. Each window: its middle, half its width h, its sill and its head (metres above the
+     floor), and the walls it goes through. */
+  const lies = (s, w, most, least = -0.12) => { // does this piece of wall run along that window? How far inside the front it lies, or null
     const ex = s[2] - s[0], ez = s[3] - s[1], len = Math.hypot(ex, ez); if (len < 0.05 || Math.abs(ex * w.tx + ez * w.tz) / len < 0.97) return null;
-    const off = (w.x - s[0]) * w.nx + (w.z - s[1]) * w.nz; if (off < -0.12 || off > most) return null; const a = (s[0] - w.x) * w.tx + (s[1] - w.z) * w.tz, b = (s[2] - w.x) * w.tx + (s[3] - w.z) * w.tz; return { off, a: Math.min(a, b), b: Math.max(a, b) };
+    const off = (w.x - s[0]) * w.nx + (w.z - s[1]) * w.nz; if (off < least || off > most) return null; const a = (s[0] - w.x) * w.tx + (s[1] - w.z) * w.tz, b = (s[2] - w.x) * w.tx + (s[3] - w.z) * w.tz; return { off, a: Math.min(a, b), b: Math.max(a, b) };
   };
   function windows(p, l, y, shell, inner) {
     const X = p.X, out = []; if (!p.panes || (OW.hang && OW.hang.blind(X))) return out; // a museum lit from above has no windows, and its walls are full
@@ -278,14 +279,14 @@
     for (const w of p.panes) {
       const sill = w.wide ? 0.5 : 0.9, head = Math.min(cap, w.wide ? X.hL * 0.88 : Math.max(2.25, Math.min(3.4, X.hL * 0.76))); if (head - sill < 0.7) continue;
       { const on = []; for (const s of shell) { const k = lies(s, w, 0.12); if (k && k.b > -w.h - 0.1 && k.a < w.h + 0.1) on.push(k); } on.sort((q, r) => q.a - r.a); let to = -w.h - 0.1; for (const k of on) if (k.a < to + 0.02) to = Math.max(to, k.b); if (to < w.h + 0.1) continue; } // outer walls come in pieces of six metres: together they must reach across the window
-      let a = -w.h, b = w.h, deep = 0; const skin = [];
+      let a = -w.h, b = w.h, deep = 0, far = 0.24; const skin = [];
       for (const s of inner) {
-        const k = lies(s, w, 0.9); if (k) { if (k.b > a && k.a < b) { deep = Math.max(deep, k.off); skin.push(s); } continue; }
-        for (let e = 0; e < 4; e += 2) { const off = (w.x - s[e]) * w.nx + (w.z - s[e + 1]) * w.nz, at = (s[e] - w.x) * w.tx + (s[e + 1] - w.z) * w.tz; if (off > -0.3 && off < 0.9 && at > a - 0.08 && at < b + 0.08) { if (at - a > b - at) b = Math.min(b, at - 0.12); else a = Math.max(a, at + 0.12); } }
+        const k = lies(s, w, 0.9, -0.75); if (k) { if (k.b > a && k.a < b) { deep = Math.max(deep, k.off); far = Math.max(far, 0.04 - k.off); skin.push(s); } continue; }
+        for (let e = 0; e < 4; e += 2) { const off = (w.x - s[e]) * w.nx + (w.z - s[e + 1]) * w.nz, at = (s[e] - w.x) * w.tx + (s[e + 1] - w.z) * w.tz; if (off > -0.75 && off < 0.9 && at > a - 0.08 && at < b + 0.08) { if (at - a > b - at) b = Math.min(b, at - 0.12); else a = Math.max(a, at + 0.12); } }
       }
       if (b - a < 0.45) continue; const m = (a + b) / 2, x = w.x + w.tx * m, z = w.z + w.tz * m, g = p.c.frame.toGeo(x + w.nx * 0.7, 0, z + w.nz * 0.7), land = W.heightAt(g.lat, g.lon); if (land === null ? l < X.g : land > y + sill - 0.05) continue;
       let shut = false; Ph.near(g.lat, g.lon, 0.1, -1e9, (c, q, qx, qz) => { if (!shut && W.inside(c, q, qx, qz) && Ph.roofAt(c, q, qx, qz) > y + sill + 0.5 && Ph.bottom(c, q) < y + head - 0.3) shut = true; }); if (shut) continue;
-      out.push({ x, z, tx: w.tx, tz: w.tz, nx: w.nx, nz: w.nz, h: (b - a) / 2, sill, head, deep, skin });
+      out.push({ x, z, tx: w.tx, tz: w.tz, nx: w.nx, nz: w.nz, h: (b - a) / 2, sill, head, deep, out: far, skin });
     }
     return out;
   }
@@ -352,8 +353,9 @@
     /* the stairs that touch this floor, and the rails round their openings */
     const quad = (a, b2, c, d, n, tone, rise) => { const u = [b2[0] - a[0], b2[1] - a[1], b2[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], f = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2] >= 0, i = P.length / 3, col = TONE[tone]; for (const q of f ? [a, b2, c, d] : [a, d, c, b2]) { P.push(q[0], q[1], q[2]); Nn.push(n[0], n[1], n[2]); C.push(col[0], col[1], col[2]); R.push(rise); } ix.push(i, i + 1, i + 2, i, i + 2, i + 3); };
     /* the windows: the thickness of the wall round each opening, a frame with bars at its outer side, and the daylight on the floor before it */
-    const L = { P: [], N: [], Q: [], ix: [] }, OUT = 0.24;
+    const L = { P: [], N: [], Q: [], ix: [] };
     for (const w of F.panes) {
+      const OUT = w.out;
       const at = (s, o, h) => [w.x + w.tx * s + w.nx * o, h, w.z + w.tz * s + w.nz * o], lo = y + w.sill, hi = y + w.head, a = -w.h, b = w.h, i0 = -w.deep - 0.01;
       quad(at(a, i0, lo), at(b, i0, lo), at(b, OUT, lo), at(a, OUT, lo), [0, 1, 0], 'reveal', 9); quad(at(a, i0, hi), at(b, i0, hi), at(b, OUT, hi), at(a, OUT, hi), [0, -1, 0], 'reveal', 9);
       quad(at(a, i0, lo), at(a, OUT, lo), at(a, OUT, hi), at(a, i0, hi), [w.tx, 0, w.tz], 'reveal', 9); quad(at(b, i0, lo), at(b, OUT, lo), at(b, OUT, hi), at(b, i0, hi), [-w.tx, 0, -w.tz], 'reveal', 9);
