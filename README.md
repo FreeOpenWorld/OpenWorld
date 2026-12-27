@@ -1,6 +1,6 @@
 # Open World
 
-The real Earth in a browser window, built only from open data. Walk, fly, or pull back until you see the whole planet. The ground and the roofs are the aerial photo of the country you are over, wherever that country has opened one. 93 more layers are waiting as switches, and a stream of your own can be woven in.
+The real Earth in a browser window, built only from open data. Walk, fly, or pull back until you see the whole planet. The ground and the roofs are the aerial photo of the country you are over, wherever that country has opened one. 94 more layers are waiting as switches, and a stream of your own can be woven in.
 
 **It is online: https://freeopenworld.github.io/OpenWorld/**
 
@@ -60,6 +60,12 @@ Where somebody has mapped the inside of a house in OpenStreetMap (rooms, corrido
 
 Roofs have the shape that OpenStreetMap gives them, and where nobody has written one down, a shape that fits the outline of the house and the part of the world it stands in.
 
+**Names on the doors.** Inside a mapped house the name of a shop, an office or a reading room stands on a plate over its door.
+
+**What people set down is solid too.** A model of a house, a gallery, a build from Minecraft: its walls stop you, its floors and stairs carry you, its roof keeps the rain off. Whoever set it down can switch that off on its card (*Its walls*).
+
+**Where the map is thin, the houses come from the air.** In much of India and many other places volunteers have drawn only a few of the houses. There the world adds the outlines that computers traced from aerial and satellite photos, gathered by [Overture Maps](https://overturemaps.org). They are asked for only in blocks where the map holds few houses, and only those that OpenStreetMap does not have. Their height is often a guess.
+
 ## A city as photographed, in 3D
 
 Some cities have had themselves photographed from all sides and built into one textured surface: every roof, wall and tree as it stood that summer. Where such a model is open data and a web page may read it, the layer *The city in 3D, as photographed* shows it in place of the drawn houses and trees. It is on from the start, together with the aerial photo.
@@ -81,6 +87,8 @@ Wherever a country or city has opened its own data, the world uses it, and credi
 - **Rings of growth**, **Where the water has been**, **The land without houses** and **Infrared eyes** work on the whole planet, and are sharper in Prague.
 - **River levels** in six countries, and the flow of any river on Earth by a click.
 - **Property boundaries** in six countries. **Live cameras** on three continents.
+
+- **What if the water rose** lays a sheet of water over the land at a height you choose, above the spot you look at or above the sea. It is a level and nothing more: no flow, no walls, no forecast. The address bar carries it, so a link shows the same water.
 
 ## Good switches to try first
 
@@ -111,9 +119,12 @@ A stream is anything of yours that was never meant for a map: your posts, your p
 | A 3D model | the address of a `.glb` file on the web | the model itself, standing where you were looking |
 | A note, left right here | a few words, and a link if you like | a page standing at the spot you are looking at |
 | Pictures, as an exhibition | links, one to a line: a picture or a whole folder shared from Google Drive (*Anyone with the link*), a category on Wikimedia Commons, or the address of any picture on the web. Or pictures from this device | boards in a ring where you stand. Pictures from the device that carry their position inside them (most phone photos do) stand where they were taken |
-| A file from this computer | RSS, Atom, JSON, CSV, GeoJSON, GPX, a list, a text, or a 3D model (`.glb`) | the same as a feed; a text becomes one page, a model stands where you were looking. You can also drop the file onto the world |
+| A figure that lives at an address | the copy of your data that Claude or ChatGPT hands you (`.zip` or `conversations.json`), or lines you write yourself | a small person who is out while you would be awake and at home while you would sleep |
+| Furniture for a house | pieces from a list of 28 | rooms you can walk through, in up to six layouts to compare |
+| A file from this computer | RSS, Atom, JSON, CSV, GeoJSON, GPX, a list, a text, a 3D model (`.glb`), or a Minecraft build (`.schem`, `.schematic`, `.litematic`, `.nbt`) | the same as a feed; a text becomes one page, a model stands where you were looking. You can also drop the file onto the world |
 
 - **Private or public.** Each time you weave, you are asked who may see it. *Private* is for you alone, on every device you sign in on. *Public* puts it in the list of streams of every visitor, with a name of your choice beside it. You can change your mind at any time in your profile (your name, at the top), and take the stream out again there.
+- **By link.** The third choice, in your profile: whoever has the address of the thing sees it, signed in or not, and it is listed nowhere. Copy the address there and send it. Switch it off and the address opens nothing more. A model or a picture chosen as a file is not reached this way: it lives in your browser only.
 - **What is kept.** For a stream from an account or an address, only the name or address you gave, the title, your choice of private or public, and the spot you stood on. The posts and photos themselves are read afresh from their home each time. Notes are kept as you wrote them. A file is never uploaded: it stays in the browser you chose it in.
 - **Things that carry a position** are set down where they belong, and tracks are drawn on the ground. **Everything else becomes a butterfly**, with a wing pattern drawn from its own words. At first they all stay around you. Let them go, and each one starts from where you stood on the day it was written, and wanders off at the pace of a real one.
 - **Each thing is shown as what it is.** A thing with a place is a sign there. A note is a page standing at its spot. A text (a letter, a report) stays whole and becomes one page where you wove it in, to walk up to and read. Pictures without a place become an exhibition: boards in a ring. Only what is left becomes butterflies. A list is still a list: lines that begin with a dash or a number, or a column of short lines.
@@ -121,6 +132,11 @@ A stream is anything of yours that was never meant for a map: your posts, your p
 - **Google Photos albums** cannot be read by a web page: Google gives album links to no site but its own. Share the pictures from Google Drive instead, or choose them from the device.
 - **Shown as.** In the panel of your stream (the small *i* in its row), or in your profile, you can ask for another form: butterflies, signs in a ring, an exhibition, pages, a cloth. When you weave you can also say it in plain words ("as an exhibition, public"); the page listens for a few words, and passes anything else to an AI if you have connected one.
 - **A 3D model** is read by the page itself and lit by the same sun as everything else. Its size, the way it faces, its height above the ground and a little life (standing, turning, floating, or wandering about and resting at night) are set where it stands: click the model, and its card holds the sliders. The same are numbers in your profile. A model from a file stays in your browser; one given by its address can be public, and any place that lets other pages read the file will do (a public GitHub repository does, by the file's raw or jsDelivr address). Read: plain `.glb` files with colours, one picture per material (holes in a picture stay holes) and colours per corner. A model of hundreds of parts is gathered into a few as it is read, so it costs the graphics card little. Not yet: moving skeletons, and files packed with Draco or Meshopt. For those, for other formats and for models that are too heavy there is the workshop, see below.
+- **A model that moves.** A `.glb` that carries movements (a skeleton, or parts that turn and slide) plays them. Its card has a list of them, *It moves*.
+- **An exhibition has three places to hang.** Boards in the open; a gallery with a door, a skylight and white walls, as large as the pictures need; or the facade you are looking at. Inside a mapped house the pictures hang on its own walls. *Where they hang* on its card or in your profile changes it.
+- **Furnishing.** *Furnish a house* opens a panel with sofas, beds, tables, a kitchen, a piano and the rest, in their usual sizes. Choose one, drag it along the floor, turn it, colour it. *Another layout, from this one* copies the room so that two ideas can be compared; whoever visits switches between them on the card.
+- **A build from Minecraft** is read in your browser from the file that WorldEdit, Litematica or a structure block writes, and stands one metre to a block, in plain colours. Whole world folders are not read.
+- **A figure from your own data.** The file is read in your browser and sent nowhere. The page proposes a few lines (since when, what about, at which hours), and only the lines you leave standing are kept. Whoever meets the figure can read them. With an AI of their own connected they can also ask it something: it knows those lines and nothing else.
 - **Versions of a model.** One design drawn several ways (a house as it stands, with the extension, with the other roof) can share one spot. Add the further versions in your profile, each by its address or, for a model kept in the browser, as a file. They stand there one at a time; whoever looks at the model switches between them on its card, and the version you chose last is the one a visitor meets first.
 - **The world does not fill up.** Everything woven in passes through one curator (`js/crowd.js`). The picture holds a fixed number of woven marks, however many there are; where several fall on one spot, one stands for all and says how many; every weaver gets a first mark in before anybody gets a second; and what you have not seen comes before what you have. A thing counts as seen once you have opened it or stood by it; that is remembered in your browser only, as check marks, and sent nowhere.
 - **Notes people left.** Every public note stands in the world for every visitor, as part of one layer that is on from the start.
@@ -144,7 +160,7 @@ The page reads plain `.glb` files. Everything else goes through the workshop fir
 3. Put a model into `workshop/in`. A model that needs other files (pictures, `.mtl`, `.bin`) is dropped together with them, as one folder or one `.zip`.
 4. A little later its `.glb` lies in `workshop/out`, and the original has moved to `done`. What could not be converted moves to `failed`, with a note beside it that says why.
 
-What it does to a model: more than 300,000 triangles are thinned to that; pictures larger than 2,048 pixels are made smaller, and only the colour picture is kept; a skeleton is stood as its first movement begins and the movements are left out, because the page does not play them yet; several hundred parts are joined; a heavy mesh with flat faces is smoothed where the faces meet at less than 40 degrees, which makes the file three times lighter. The numbers stand in `workshop/settings.txt`, and a `settings.txt` inside a dropped folder counts for that folder alone: `tall = 9` makes the model nine metres tall, `scale = 0.01` mends a file drawn in centimetres. `workshop/out/results.txt` lists what was made, with triangles, parts, pictures and size in metres.
+What it does to a model: more than 300,000 triangles are thinned to that; pictures larger than 2,048 pixels are made smaller, and only the colour picture is kept; a skeleton is stood as its first movement begins and the movements are left out (a plain `.glb` with movements needs no workshop: the page plays it as it is); several hundred parts are joined; a heavy mesh with flat faces is smoothed where the faces meet at less than 40 degrees, which makes the file three times lighter. The numbers stand in `workshop/settings.txt`, and a `settings.txt` inside a dropped folder counts for that folder alone: `tall = 9` makes the model nine metres tall, `scale = 0.01` mends a file drawn in centimetres. `workshop/out/results.txt` lists what was made, with triangles, parts, pictures and size in metres.
 
 The workshop keeps running until its window is closed. It starts a fresh Blender for every lot, and starts again by itself when `workshop.py` is replaced by a newer one.
 

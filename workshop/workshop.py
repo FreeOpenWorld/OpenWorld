@@ -12,7 +12,8 @@ Reads .fbx .obj .glb .gltf .ply .stl .usd .usda .usdc .usdz .abc .blend, and .da
 where this Blender still has a reader for them.
 
 Open World's own reader (js/model.js) takes: triangles, places in the scene, a colour and one
-picture per material, colours per corner. It does not take skeletons, Draco or Meshopt, more
+picture per material, colours per corner, skeletons and movements (which this script leaves out).
+It does not take Draco or Meshopt, more
 than 600 parts or more than 1.5 million triangles. What this script writes stays inside that.
 
 Nothing here touches the network. It only reads and writes inside its own folder.
@@ -32,7 +33,7 @@ import zipfile
 
 import bpy
 
-VERSION = '2026-12-27a'
+VERSION = '2026-12-27b'
 HERE = os.path.dirname(os.path.abspath(__file__))
 IN, OUT, DONE, FAILED, WORK, LOG = (os.path.join(HERE, d) for d in ('in', 'out', 'done', 'failed', 'work', 'log'))
 QUIET = 6.0           # seconds the folder "in" must lie still before its content is taken
@@ -413,7 +414,7 @@ def stand(scene, S, notes):
     if S['pose'] == 'rest':
         for a in arms:
             a.data.pose_position = 'REST'
-        notes.append('It has a skeleton. It stands as it was built; its movements were left out, because Open World does not play them yet.')
+        notes.append('It has a skeleton. It stands as it was built; the workshop leaves its movements out. A plain .glb with movements can go into Open World as it is, without the workshop: there they play.')
         return
     first = None
     for a in arms:
@@ -429,7 +430,7 @@ def stand(scene, S, notes):
             scene.frame_set(int(round(first)))
         except Exception:
             pass
-    notes.append('It has a skeleton. It stands as its first movement begins; the movements themselves were left out, because Open World does not play them yet.')
+    notes.append('It has a skeleton. It stands as its first movement begins; the workshop leaves the movements themselves out. A plain .glb with movements can go into Open World as it is, without the workshop: there they play.')
 
 
 def bake(scene, notes):

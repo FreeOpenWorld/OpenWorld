@@ -37,7 +37,9 @@
   <li><b>The map and the layers.</b> Your browser fetches the ground, the houses, the photos and every layer straight from the open services that publish them. Each of them sees your internet address and which part of the world you asked for. Every website with a map works this way. The service that names places gets the spot to about ten metres. The weather service gets it to about one kilometre.</li>
   <li><b>Search.</b> What you type into <i>Go to a place</i> goes to the place search (Photon), with roughly where you are looking.</li>
   <li><b>What your browser remembers.</b> That you have been here before, where the world last opened, which things you have already seen, and map data so that it loads faster. All of it stays in your browser. Clear the site's data in your browser and it is gone.</li>
-  <li><b>Files you bring.</b> A text, a picture or a 3D model that you bring as a file stays in your browser. It is sent nowhere. Two things to know: a photo that carries the place where it was taken is stood at that place, and a table that lists pictures kept elsewhere on the web has them fetched from there.</li>
+  <li><b>Houses where the map is thin.</b> Outlines that a computer traced from the air come from Overture Maps, kept on Amazon's servers. They see your internet address and which blocks you asked for.</li>
+  <li><b>Files you bring.</b> A text, a picture, a 3D model or a Minecraft build that you bring as a file stays in your browser. It is sent nowhere. Two things to know: a photo that carries the place where it was taken is stood at that place, and a table that lists pictures kept elsewhere on the web has them fetched from there.</li>
+  <li><b>The copy of your data from Claude or ChatGPT.</b> If you make a figure from it, the file is read in your browser and sent nowhere. The page counts the subjects in the titles of your conversations and the hours you wrote at, and turns them into a few lines. You see every line and can change it or strike it out. Only the lines that are left are kept, together with the figure's name, coat, sign and hours.</li>
   <li><b>Things other people made public.</b> Their notes come from this site's database. Their streams, exhibitions and models are fetched from the address their owner gave. Whoever runs that address sees your internet address, as with any link you follow.</li>
 </ul>
 <p>All services are named under <i>Sources and licences</i> in the world and in <a href="https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md">SOURCES.md</a>.</p>
@@ -49,12 +51,15 @@
   <tr><td><b>A stream you wove in:</b> its name, where it reads from, where it stands, and the name you show beside it.</td><td>Only you if it is private. Everybody if it is public. You can switch at any time.</td></tr>
   <tr><td><b>An installation made from words:</b> its plan (a short list of shapes), the words you wrote, its name and place. If you gave the address of a picture, that address is part of the plan. The picture itself is not kept: each visitor's browser fetches it from that address when the thing is shown, so the site that holds the picture sees that visit.</td><td>Only you at first. Everybody once you make it public.</td></tr>
   <tr><td><b>Notes you left,</b> as you wrote them, with place and time.</td><td>Only you, or everybody. Your choice.</td></tr>
+  <tr><td><b>Furniture you set out:</b> which piece stands where, in which layout.</td><td>Only you at first. Everybody once you make it public.</td></tr>
+  <tr><td><b>A figure that lives at an address:</b> the lines you approved, its name, coat, sign, place, and the hours it is at home.</td><td>Only you at first. Everybody once you make it public. Those hours can tell when you sleep: change them if you would rather not say.</td></tr>
   <tr><td><b>Words you said beside somebody's thing.</b></td><td>Everybody, under the name you chose. They stay until you, the owner of the thing or the keeper removes them.</td></tr>
   <tr><td><b>Letters</b> to the person who left a thing, and the answers.</td><td>Only the two of you. The keeper cannot read them through this site.</td></tr>
   <tr><td><b>A report</b> you sent to the keeper about a thing.</td><td>Only the keeper.</td></tr>
   <tr><td><b>One private entry</b> that says you have seen the welcome.</td><td>Only you.</td></tr>
   <tr><td><b>A count</b> of how many things you keep, with the name of the last one you made or took out. It is there so that no single account can fill the shared database: an account keeps 150 things at most. (Kept from the day the limit is switched on.)</td><td>Only you.</td></tr>
 </table></div>
+<p><b>By link.</b> Between private and public there is a third choice: whoever has the address of a thing sees it, signed in or not. It is listed nowhere. The address works like a key without a name on it: whoever gets it can pass it on. Switch the link off and the address opens nothing more. If somebody tells the keeper about such a thing, the keeper can switch its link off.</p>
 <p><b>Where it is kept.</b> In a Google database in the European Union (Cloud Firestore, region <code>eur3</code>), on Google's free plan. The sign-in is run by Firebase Authentication, also from Google, partly from outside the European Union. Google works here for this site, under <a href="https://firebase.google.com/support/privacy">its terms for Firebase</a>.</p>
 <p><b>Who could look.</b> The person who runs Open World could open the database in Google's console, as with any database. This is done only to keep the site working or to deal with abuse.</p>
 
@@ -74,9 +79,10 @@
 </ul>
 
 <h2>An AI, if you connect one</h2>
-<p>This is optional. Only the page <em>Make it with words</em> needs it: you can write there once you have connected your own OpenRouter account. Then an AI designs what you describe and answers your questions.</p>
+<p>This is optional. Two things use it: the page <em>Make it with words</em>, and figures that you ask something. Both wait until you have connected your own OpenRouter account. Then an AI designs what you describe and answers your questions.</p>
 <ul>
   <li>What you write there goes from your browser to OpenRouter and to the free AI model it picks. It runs on their computers, under your account and their terms. Nothing else of yours is sent along.</li>
+  <li>If you ask a figure something, your question goes the same way, together with the lines that stand on that figure's card.</li>
   <li>The key that OpenRouter gives is kept in this browser, for your account only, so you connect just once. <em>Disconnect</em> removes it from the browser. You can also remove the key in your OpenRouter account.</li>
   <li>The AI's answer is never run as a program. The AI can shape a thing of yours. It can never make anything public.</li>
   <li>If the AI fails, for instance when its free daily allowance is used up, this page turns your words into shapes itself, in your browser, and tells you so.</li>
@@ -85,6 +91,6 @@
 <h2>Your rights, and who to ask</h2>
 <p>Open World is made and run by Ranaji Deb as a private, non-commercial project. You can ask what is kept about you, have it corrected or deleted, and object to its use. If you are signed in, write to the keeper from any public thing. Otherwise open an issue at <a href="https://github.com/FreeOpenWorld/OpenWorld/issues">the project's repository</a>. That page is public, so leave out anything private. If you live in the European Union, you can also complain to your data protection authority.</p>
 
-<p class="fine">This text describes version 2026-12-27c of the site and changes when the site does. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>. The database's rules are in <code>firestore.rules</code>.</p>
+<p class="fine">This text describes version 2026-12-27f of the site and changes when the site does. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>. The database's rules are in <code>firestore.rules</code>.</p>
 </body>
 </html>
