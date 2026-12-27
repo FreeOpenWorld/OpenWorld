@@ -34,7 +34,7 @@
   const go = p => { P.close(); OW.see(p); }; /* to a thing of yours: with it in the middle of the picture */
 
   /* ---------------------------------------------------------------- what you wove in */
-  const KIND = { marks: 'Notes left in the world', show: 'An exhibition of pictures', made: 'An installation made from words', fit: 'Furniture', model: 'A 3D model', file: 'A file from this device', feed: 'A feed or a table on the web' };
+  const KIND = { marks: 'Notes left in the world', show: 'An exhibition of pictures', made: 'An installation made from words', fit: 'Furniture', avatar: 'A figure that lives at an address', model: 'A 3D model', file: 'A file from this device', feed: 'A feed or a table on the web' };
   const kindOf = c => (c.s.kind === 'pics' ? 'Pictures from this device' : c.s.kind === 'model' && !c.way ? 'A 3D model from this device' : KIND[c.way.id] || c.way.name);
   const count = c => { const s = c.s, n = c.way && c.way.write ? (s.items || []).length : c.way && c.way.gather ? (s.items || []).length : s.kind === 'pics' ? (s.pics || []).filter(p => !p.x).length : -1, word = c.way && c.way.write ? 'note' : 'picture'; return n < 0 ? '' : `${n} ${word}${n === 1 ? '' : 's'}`; };
   const facts = c => [kindOf(c), count(c), c.way && c.way.travels && !c.way.model ? c.way.title(c.s.ref) : '', (c.s.home || {}).name && !(c.way && c.way.placed && !c.way.model) ? 'at ' + c.s.home.name : '', c.s.at ? 'since ' + H.date(c.s.at) : ''].filter(Boolean).join(' · ');
@@ -54,7 +54,7 @@
     head.append(sw, title, tag, el('i', 'fold')); a.append(head, edit);
 
     function build() {
-      const s = c.s, w = c.way, h = s.home || {}, made = s.kind === 'made', model = s.kind === 'model' || made, cols = el('div', 'cols'), left = el('div'), right = el('div'); edit.replaceChildren(cols); cols.append(left, right);
+      const s = c.s, w = c.way, h = s.home || {}, made = s.kind === 'made', model = s.kind === 'model' || s.kind === 'avatar' || made, cols = el('div', 'cols'), left = el('div'), right = el('div'); edit.replaceChildren(cols); cols.append(left, right);
       /* its name */
       { const i = text(s.name, 59); i.onchange = () => { if (i.value.trim()) save({ name: i.value.trim() }); else i.value = c.s.name; }; left.append(field('Its name', i)); }
       /* who may see it */
@@ -70,7 +70,7 @@
         const life = el('select'); for (const [v, t] of OW.model.LIVES) { const op = el('option'); op.value = v; op.textContent = t; op.selected = v === (h.life || 'still'); life.append(op); } life.onchange = () => save({ home: { life: life.value } });
         const row = el('div', 'nums'); row.append(num('Size', 'size', h.size || 1, 0.01, 100, 0.01, 'times'), num('Facing', 'turn', h.turn || 0, 0, 359, 1, 'degrees'), num('Above the ground', 'lift', h.lift || 0, -5, 400, 0.5, 'metres')); left.append(row, field('It', life)); }
       /* where it stands */
-      if (isFinite(h.lat) && isFinite(h.lon) && !(w && w.write) && !(w && w.placed && !w.model && !w.made && !w.fit)) { const p = el('div', 'stands'), where = el('p', 'fine'); const tell = () => { const q = c.s.home || {}; where.textContent = `${model || (w && w.fit) ? 'It stands' : 'Its home is'} ${q.name ? 'in ' + q.name + ', ' : ''}at ${latlon(+q.lat, +q.lon)}.` + (model || (w && (w.fit || w.gather)) ? '' : ' What has no place of its own stands or hatches there.'); }; tell();
+      if (isFinite(h.lat) && isFinite(h.lon) && !(w && w.write) && !(w && w.placed && !w.model && !w.made && !w.fit && !w.avatar)) { const p = el('div', 'stands'), where = el('p', 'fine'); const tell = () => { const q = c.s.home || {}; where.textContent = `${model || (w && w.fit) ? 'It stands' : 'Its home is'} ${q.name ? 'in ' + q.name + ', ' : ''}at ${latlon(+q.lat, +q.lon)}.` + (model || (w && (w.fit || w.gather)) ? '' : ' What has no place of its own stands or hatches there.'); }; tell();
         const acts = el('div', 'pair'); if (w && w.fit) acts.append(btn('Move and add furniture', async () => { P.close(); await L.turnOn(c.id); OW.controls.flyTo({ lat: +c.s.home.lat, lon: +c.s.home.lon, agl: 1.7, pitch: -8, then: 'walk', done: () => OW.furnish.edit(c.id) }); })); acts.append(btn('Take me there', () => { if (!L.running.has(c.id)) L.turnOn(c.id); go({ lat: +c.s.home.lat, lon: +c.s.home.lon, agl: model ? 30 : 60, pitch: -22 }); if (model && OW.ui) setTimeout(() => OW.ui.panel(c.id), 400); }), btn('Move it to where I am in the world', () => { const form = c.shelf ? (c.s.home || {}).form : c.s.form; let q; try { q = OW.room && OW.room.is(form) ? OW.room.site(form, (c.s.items || c.s.pics || []).length) : { ...spot(), name: OW.here.city || OW.here.country || '' }; } catch (e) { return say(why(e), 'warn'); } /* a gallery looks for open ground, and what hangs on a wall needs one */ save({ home: q }, tell); }, 'quiet'));
         p.append(el('h4', '', 'Where it stands'), where, acts); left.append(p); }
       /* its notes, each by itself */
@@ -95,7 +95,8 @@
           const more = el('div', 'more'); more.append(field('Hang more pictures: their addresses, one to a line', ta), add); edit.append(more); } }
       /* a model's versions: one design drawn several ways, standing on the one spot */
       if (made) edit.append(el('h4', '', 'Its words'), el('p', '', esc(h.words ? '“' + h.words + '”' : 'It was built from a description.')), btn('Change it with words', () => { P.open('say', { id: c.id }); }));
-      if (model && !made) { const most = OW.plan ? OW.plan.limit('versions') : 3, box = el('div', 'items'), list = () => ((c.shelf ? (c.s.home || {}).versions : c.s.versions) || []).filter(v => v && typeof v === 'object'), first = () => (c.shelf ? (c.s.home || {}).first : c.s.first) || 'The first version', put = (versions, name, done) => save(c.shelf ? { home: { versions, ...(name ? { first: name } : {}) } } : { versions, ...(name ? { first: name } : {}) }, done);
+      if (s.kind === 'avatar' && OW.avatar) { const p = el('div', 'one'); edit.append(el('h4', '', 'What it knows'), p); OW.avatar.form(p, async (fig, name) => { c.s = await W().change(c.id, { name, home: { made: JSON.stringify(fig) } }); paint(); say('Saved'); }, { figure: (s.home || {}).made, name: s.name }); }
+      if (model && !made && s.kind !== 'avatar') { const most = OW.plan ? OW.plan.limit('versions') : 3, box = el('div', 'items'), list = () => ((c.shelf ? (c.s.home || {}).versions : c.s.versions) || []).filter(v => v && typeof v === 'object'), first = () => (c.shelf ? (c.s.home || {}).first : c.s.first) || 'The first version', put = (versions, name, done) => save(c.shelf ? { home: { versions, ...(name ? { first: name } : {}) } } : { versions, ...(name ? { first: name } : {}) }, done);
         edit.append(el('h4', '', 'Its versions'), el('p', 'fine', 'One design drawn several ways: the house as it stands, with the extension, with the other roof. The versions stand on the same spot, one at a time, at the same size and facing. Whoever looks at the model can switch between them and walk through each.'), box);
         const draw = () => { box.replaceChildren(); const l = list(), f0 = text(first(), 40); f0.onchange = () => put(list(), f0.value.trim() || 'The first version');
           if (l.length) box.append(field('What the first version is called', f0));

@@ -190,7 +190,7 @@ void main(){ vec3 s = vec3(36., 26., 36.), p = (fract(iSeed + uBox) - .5) * s; i
     const u = dome.material.uniforms; u.uInv.value.copy(three.projectionMatrixInverse); u.uRot.value.copy(three.matrixWorld); u.uUrban.value = S.urban * (1 - 0.4 * smooth(200, 1500, alt)); u.uCover.value = cloud;
     const mE = cam.lon * G.D2R * R * Math.cos(cam.lat * G.D2R), mS = -cam.lat * G.D2R * R, P = 9000 * 100, drift = performance.now() / 1000; u.uOff.value.set((mE % P) - U.uWind.value.x * drift * 2, (mS % P) - U.uWind.value.y * drift * 2);
     // rain or snow around you
-    const amount = Math.max(now.rain, now.snow), fl = now.snow > now.rain; fall.visible = amount > 0.04 && cam.agl < 1600;
+    const amount = Math.max(now.rain, now.snow), fl = now.snow > now.rain; fall.visible = amount > 0.04 && cam.agl < 1600 && !cam.inside && !cam.roofed;
     if (fall.visible) { const w = fall.material.uniforms, v = w.uVel.value.set(U.uWind.value.x * (fl ? 0.8 : 0.6), fl ? -1.3 : -9.5, U.uWind.value.y * (fl ? 0.8 : 0.6)), t = performance.now() / 1000; w.uFlake.value = fl ? 1 : 0; fall.geometry.instanceCount = Math.round(2600 * amount); const fr = (x, s) => ((x / s) % 1 + 1) % 1; w.uBox.value.set(fr(v.x * t - (mE % 3600), 36), fr(v.y * t - cam.h, 26), fr(v.z * t - (mS % 3600), 36)); }
     void vec;
   };

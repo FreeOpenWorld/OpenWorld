@@ -7,7 +7,7 @@
   const OW = window.OW, G = OW.geo, { clamp, smooth } = OW.sky, EYE = 1.7;
   const cam = (OW.cam = { lat: 50.1052, lon: 14.3862, h: 420, heading: 122, pitch: -13, ground: 225, floor: 225, agl: 195, mode: 'fly', speed: 0, fov: 62, flight: null, v: [0, 0, 0], fall: 0, clear: 1e9 });
   const keys = new Set(), touch = { x: 0, y: 0, up: 0 };
-  let zoom = 0, moved = false, spot = null;
+  let zoom = 0, moved = false, spot = null, roofT = 0;
   /* how far ahead of you the spot in the middle of the picture lies, for a height and a tilt. From high up it draws in under you. */
   const ahead = (h, pitch) => (pitch > -7 ? 0 : Math.min(h / Math.tan(-pitch * G.D2R), h * 7) * (1 - smooth(3e5, 3e6, h)));
   const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') && document.activeElement.type !== 'range';
@@ -147,7 +147,7 @@
       if (f.look) { const w = smooth(0.45, 1, t); if (w > 0) turnAim(f.look, w * w); }
       if (t >= 1) { // set down: if that is inside a wall, the nearest free spot (walking) or the roof (flying)
         cam.flight = null; cam.fall = 0; if (f.then === 'walk') cam.mode = 'walk'; if (f.then === 'drive') { cam.mode = 'drive'; park(); }
-        if (cam.agl < 400) { if (cam.mode === 'walk') { Ph.escape(cam, cam.h - EYE + 0.45, cam.h + 0.2, Ph.walkR); if (!(OW.indoor && OW.indoor.at(cam.lat, cam.lon, cam.h)) && Ph.floor(cam.lat, cam.lon, cam.h - EYE) < (g ?? cam.ground) + 0.6) { const p = openGround(cam.lat, cam.lon); if (p) { cam.lat = p[0]; cam.lon = p[1]; } if (f.land) faceOpen(); } } else { const top = Ph.within(cam.lat, cam.lon, cam.h - Ph.flyR, cam.h + Ph.flyR); if (top !== null) cam.h = top + EYE; } }
+        if (cam.agl < 400) { if (cam.mode === 'walk') { Ph.escape(cam, cam.h - EYE + 0.45, cam.h + 0.2, Ph.walkR); if (!(OW.indoor && OW.indoor.at(cam.lat, cam.lon, cam.h)) && OW.solid.floor(cam.lat, cam.lon, cam.h) === null /* not on the floor of something that was set down */ && Ph.floor(cam.lat, cam.lon, cam.h - EYE) < (g ?? cam.ground) + 0.6) { const p = openGround(cam.lat, cam.lon); if (p) { cam.lat = p[0]; cam.lon = p[1]; } if (f.land) faceOpen(); } } else { const top = Ph.within(cam.lat, cam.lon, cam.h - Ph.flyR, cam.h + Ph.flyR); if (top !== null) cam.h = top + EYE; } }
         if (cam.mode === 'fly' && f.h1 < 60000) cam.hold = f.h1; // see below
         cam.aim = f.look ? { ...f.look, t: 0 } : null; if (cam.aim) turnAim(cam.aim, 1);
         if (f.done) f.done(); if (OW.ui) OW.ui.mode();
@@ -195,6 +195,7 @@
     }
     cam.agl = Math.max(0.5, cam.h - cam.ground);
     cam.clear = cam.agl < 500 ? Ph.clear(cam.lat, cam.lon, cam.h) : 1e9;
+    if ((roofT += dt) > 0.4) { roofT = 0; cam.roofed = cam.agl < 60 && OW.solid.bodies.size > 0 && [[0, 0], [2.2, 0], [-2.2, 0], [0, 2.2], [0, -2.2]].some(d => { const q = OW.geo.offset(cam.lat, cam.lon, d[0], d[1]); return OW.solid.ceiling(q[0], q[1], cam.h) < cam.h + 30; }); } /* under the roof of a model or a gallery no rain falls on you (js/sky.js) */
     cam.speed = Math.hypot(G.distance(was[0], was[1], cam.lat, cam.lon), cam.h - was[2]) / Math.max(dt, 1e-3);
   };
 })();
