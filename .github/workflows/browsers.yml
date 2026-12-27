@@ -51,3 +51,7 @@ jobs:
         env:
           KIND: ${{ matrix.kind }}
         run: node tests/browsers/real.mjs "$KIND"
+      - name: What the browser itself says of a crash
+        if: failure()
+        run: |
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips /Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -4); do echo "== $f"; head -c 6000 "$f"; echo; done

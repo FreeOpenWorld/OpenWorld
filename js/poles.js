@@ -94,7 +94,7 @@ void main(){
   }
   P.update = () => {
     if (!caps[1]) { cap(1); cap(-1); } const s = cam.lat > 0 ? 1 : -1, on = Math.abs(cam.lat) > 81 && cam.agl < 400000; caps[1].visible = !(on && s > 0) && cam.lat > -20; caps[-1].visible = !(on && s < 0) && cam.lat < 20; // from orbit either is in sight from the equator on
-    if (mesh) mesh.visible = on; if (pins) pins.group.visible = post.visible = on; if (!on) return;
+    if (P.on !== on) { P.on = on; if (OW.ui && OW.ui.credits) OW.ui.credits(); } /* whom to thank for the heights */ if (mesh) mesh.visible = on; if (pins) pins.group.visible = post.visible = on; if (!on) return;
     if (!mesh) mesh = net(1 + SEG * RING, web(SEG, RING), 0); mesh.visible = true; mesh.matrixAutoUpdate = false;
     if (!laid || laid[3] !== OW.frame || laid[0] * s < 0 || G.distance(laid[0], laid[1], cam.lat, cam.lon) > Math.max(9, cam.agl * 0.12) || Math.abs(laid[2] - cam.agl) > Math.max(12, laid[2] * 0.25) || (sig !== OW.world.sig && Math.abs(cam.lat) < 88 && performance.now() - when > 900)) lay(); // laid afresh too when the tiles at its edge have become finer
     if (!pins) { pins = OW.pins.make({ color: '#f6cea0', labelRange: 60000 }); pins.set(SPOTS.map(p => ({ ...p, icon: 'dot', abs: true, alt: measured(p.lat, p.lon) + p.alt }))); post = stand(); OW.place(post, SPOTS[2].lat, SPOTS[2].lon, measured(SPOTS[2].lat, SPOTS[2].lon)); }

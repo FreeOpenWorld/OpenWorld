@@ -6,10 +6,10 @@
   const pic = o => OW.layer(H.picture({ group: 'ground', ...o })), CZ = [12.05, 48.5, 18.9, 51.1];
   const day = h => new Date(Date.now() - h * 3600000).toISOString().slice(0, 10);
 
-  /* ---- the sharpest open aerial photo of wherever you are: [country, region or null, who, their page, area, tiles] ---- */
+  /* ---- the sharpest open aerial photo of wherever you are: [country, region or null, who, their page, area, tiles, true if only parts of that area were photographed, true if a site that earns money may not show it] ---- */
   const air = (url, o) => ({ url, solid: true, order: 10, glow: 0.34, from: 8, max: 19, roofs: true, ...o }); // roofs: sharp enough to show them, so the houses wear the photo too
   const airWms = (base, layers, o) => air(`${base}${base.includes('?') ? '&' : '?'}SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${layers}&STYLES=&SRS=EPSG:3857&BBOX={bbox}&WIDTH=512&HEIGHT=512&FORMAT=image/jpeg`, { size: 512, min: 12, from: 12, parallel: 4, timeout: 40000, ...o });
-  const airArc = (base, o) => air(`${base}?bbox={bbox}&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image`, { size: 512, min: 12, from: 12, parallel: 4, timeout: 40000, ...o });
+  const airArc = (base, { more = '', ...o } = {}) => air(`${base}?bbox={bbox}&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image${more}`, { size: 512, min: 12, from: 12, parallel: 4, timeout: 40000, ...o });
   const SWISS = air('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg');
   const AERIAL = [
     ['CZ', null, 'ČÚZK', 'https://geoportal.cuzk.gov.cz', CZ, air('https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}', { max: 20, from: 7 })],
@@ -44,7 +44,7 @@
     ['SE', null, 'City of Gothenburg', 'https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data', [11.6, 57.53, 12.2, 57.87], airWms('https://opengeodata.goteborg.se/services/ortofoto/wms/v1', 'orto'), true],
     ['AR', null, 'IGN Argentina', 'https://www.ign.gob.ar', null, air('https://imagenes.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mosaicos_vuelos@EPSG%3A3857@png/{z}/{x}/{-y}.png', { max: 19, from: 10 }), true],
     ['CA', /Ontario/, 'City of Toronto', 'https://open.toronto.ca', [-79.65, 43.57, -79.1, 43.86], air('https://gis.toronto.ca/arcgis/rest/services/basemap/cot_ortho/MapServer/tile/{z}/{y}/{x}', { max: 20, from: 10 }), true],
-    ['AU', /New South Wales/, 'Spatial Services, New South Wales', 'https://www.spatial.nsw.gov.au', [140.9, -37.6, 153.7, -28.1], air('https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/{z}/{y}/{x}')], ['AU', /Queensland/, 'State of Queensland', 'https://www.qld.gov.au/environment/land/title/mapping', [137.9, -29.2, 153.6, -10.5], airArc('https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage')],
+    ['AU', /New South Wales/, 'Spatial Services, New South Wales', 'https://www.spatial.nsw.gov.au', [140.9, -37.6, 153.7, -28.1], air('https://maps.six.nsw.gov.au/arcgis/rest/services/public/NSW_Imagery/MapServer/tile/{z}/{y}/{x}')], ['AU', /Queensland/, 'State of Queensland', 'https://www.qld.gov.au/environment/land/title/mapping', [137.9, -29.2, 153.6, -10.5], /* the state's own planes only: the same service also holds a satellite picture that belongs to Planet Labs, all rights reserved. What planes have not seen comes back empty */ airArc('https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage', { more: '&mosaicRule=' + encodeURIComponent(JSON.stringify({ mosaicMethod: 'esriMosaicAttribute', sortField: 'ZOrder', sortValue: 0, ascending: true, where: "acq_driver_name IS NULL OR acq_driver_name <> 'QSAT'", mosaicOperation: 'MT_FIRST' })) }), true, true],
   ];
   const SAT = { url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg', max: 14, solid: true, order: 9, glow: 0.3 };
   OW.layer({
@@ -61,7 +61,7 @@
       on.frame(() => { const want = bare && cam.agl < 9000 && Math.abs(cam.lat) < 84; if (want) hue().catch(() => {}); if (want && sAt && G.distance(sAt[0], sAt[1], cam.lat, cam.lon) < sAt[2]) { OW.frame.toWorld(sAt[0], sAt[1], 0, tw); box.set(tw[0], tw[2], 1 / sAt[2]); } else box.z = 0; });
       on.off(() => { box.z = 0; OW.U.uSat.value = null; st.dispose(); }); // where no plane's photo is open: the satellite from high up; near the ground the drawn map, with the satellite's colours on whatever land the map has nothing to say about
       const within = (a, h) => !a[6] || !a[4] || !h.at || (h.at[1] >= a[4][0] && h.at[1] <= a[4][2] && h.at[0] >= a[4][1] && h.at[0] <= a[4][3]); // a photo of one town only counts over that town
-      on.where(h => { const s = AERIAL.find(a => a[0] === h.cc && (!a[1] || a[1].test(h.state || h.city || '')) && within(a, h)), k = s ? s[2] : ''; /* a city that is its own state (Hamburg) comes without a state */
+      on.where(h => { const s = AERIAL.find(a => a[0] === h.cc && !(a[7] && OW.commercial) && (!a[1] || a[1].test(h.state || h.city || '')) && within(a, h)), k = s ? s[2] : ''; /* a city that is its own state (Hamburg) comes without a state */
         const none = () => on.say(h.cc ? `No plane’s photo of ${h.state && /^(DE|BE|AU|IT|CA|SE)$/.test(h.cc) ? h.state : h.country} is open yet. A satellite shows it from high up. Near the ground the map is drawn, in the satellite’s colours where the land is bare` : 'Satellite view. Fly over land for a sharper photo', 'none');
         if (k === key && ds.length) { if (!s) none(); return; } key = k; ds.forEach(d => d.off()); on.by(s ? (s[6] ? s[2] + ', and Sentinel-2 cloudless by EOX' : s[2]) : 'Sentinel-2 cloudless by EOX', s ? s[3] : 'https://s2maps.eu');
         bare = !s || !!s[6]; /* no photo here, or only of parts: the satellite's hues go on the roofs */ if (!s) { ds = [on.drape(LAND)]; return none(); }

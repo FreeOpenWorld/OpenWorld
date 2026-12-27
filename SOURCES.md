@@ -13,6 +13,17 @@ Licence terms change. Look at the source's own page before you publish something
 | Streets, buildings, water, woods | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | ODbL, credit required |
 | Map tiles | [OpenFreeMap](https://openfreemap.org/), [OpenMapTiles](https://openmaptiles.org/) | free, also for paid use; credit required |
 | The city in 3D, as photographed: Prague | [IPR Praha](https://geoportalpraha.cz/), photorealistic 3D model of 2023, read from the scene service `praha2023_merged_WM` on ArcGIS Online | CC BY 4.0; credit "© IPR Praha" |
+| … Helsinki | [City of Helsinki](https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli), 3D mesh of 2024 | CC BY 4.0 |
+| … Hamburg | Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung (LGV), 3D mesh of March 2022 | DL-DE BY 2.0 |
+| … Lyon | Métropole de Lyon, photomesh of 2023 | Licence Ouverte 2.0 |
+| … Brandenburg: Potsdam and some twenty towns | © GeoBasis-DE/LGB, 3D meshes | DL-DE BY 2.0 |
+| … Riga, a part of the centre | Rīgas valstspilsētas pašvaldība, reality model of 2022 | CC BY 4.0 |
+| … Melbourne | City of Melbourne, textured mesh of May 2018 | CC BY |
+| … Rotterdam, houses only | Gemeente Rotterdam, 3D Rotterdam | Freely available |
+| … Japan: the houses of about three hundred cities and wards | [Project PLATEAU](https://www.mlit.go.jp/plateau/), Ministry of Land, Infrastructure, Transport and Tourism; shown lighter and coarser than the original | Public Data License 1.0, compatible with CC BY 4.0 |
+| The sea level in Japan (`data/geoid-japan.js`) | [GSI](https://www.gsi.go.jp/), geoid model of Japan 2011, thinned out | GSI terms: free with credit |
+| The ice at the poles (`data/poles.js`) | Copernicus DEM GLO-90 through [Open-Meteo](https://open-meteo.com/en/docs/elevation-api), 1,512 heights read once | Copernicus licence, free with credit ([doi.org/10.5270/ESA-c5d3d65](https://doi.org/10.5270/ESA-c5d3d65)); CC BY 4.0 |
+| What hangs in the National Gallery of Art, Washington (`data/nga.js`) | [National Gallery of Art](https://github.com/NationalGalleryOfArt/opendata), open data; pictures from the gallery's own server | CC0 1.0 |
 | Roof shapes, materials and storeys; rooms, corridors, doors and stairs inside houses | [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, asked through the [Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API) at overpass-api.de, overpass.private.coffee and overpass.openstreetmap.fr | ODbL, credit required. The servers are run by volunteers for OpenStreetMap's own mappers first and are not meant to carry a busy app (see `licences/CHECKED.md`). The world asks one question at a time, only near the ground, and keeps each answer for eight days |
 | Houses where the map is thin | [Overture Maps Foundation](https://overturemaps.org), buildings theme, read as map tiles from its public store on Amazon. It joins OpenStreetMap with outlines traced by computers: [Microsoft](https://github.com/microsoft/GlobalMLBuildingFootprints), [Google Open Buildings](https://sites.research.google/open-buildings/), and Esri Community Maps. Only outlines that are not OpenStreetMap's own are added, and only in blocks where the map holds few houses | ODbL for the whole; Microsoft ODbL, Google CC BY 4.0, Esri CC BY 4.0; credit "© OpenStreetMap contributors, Overture Maps Foundation" |
 | Shape of the land | [Mapterhorn](https://mapterhorn.com/attribution), with [Terrain Tiles on AWS](https://registry.opendata.aws/terrain-tiles/) as backup | open data, credit required |
@@ -205,7 +216,10 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Belgium: Flanders | [Digitaal Vlaanderen](https://www.vlaanderen.be/digitaal-vlaanderen) | Free open data licence of Flanders, credit required |
 | Belgium: Wallonia | [Service public de Wallonie](https://geoportail.wallonie.be) | Open data, credit required |
 | Germany: North Rhine-Westphalia | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
-| Germany: Bavaria, Berlin, Brandenburg, Saxony, Hesse, Baden-Württemberg, Lower Saxony, Thuringia | The survey office of each state | Open data of each state (DL-DE or CC BY), credit required |
+| Germany: Bavaria, Lower Saxony, Thuringia | Bayerische Vermessungsverwaltung; LGLN; GDI-Th | CC BY 4.0 |
+| Germany: Brandenburg, Saxony, Baden-Württemberg | GeoBasis-DE/LGB; GeoSN; LGL-BW | DL-DE BY 2.0 |
+| Germany: Berlin | Geoportal Berlin | DL-DE Zero 2.0 |
+| Germany: Hesse | HVBG | Free for any use by state law (§ 24 HVGG) |
 | Germany: Hamburg | [Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung](https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/aemter-und-landesbetrieb/landesbetrieb-geoinformation-und-vermessung) | DL-DE BY 2.0 |
 | Germany: Saxony-Anhalt | [GeoBasis-DE / LVermGeo LSA](https://www.lvermgeo.sachsen-anhalt.de) | DL-DE BY 2.0 |
 | Germany: Rhineland-Palatinate | [GeoBasis-DE / LVermGeoRP](https://lvermgeo.rlp.de) | DL-DE BY 2.0 |
@@ -219,8 +233,8 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Japan | [GSI](https://maps.gsi.go.jp/development/ichiran.html), seamless photo | GSI terms: free with credit |
 | Taiwan | [NLSC](https://maps.nlsc.gov.tw) | Open Government Data License, credit required |
 | Hong Kong | [Lands Department](https://portal.csdi.gov.hk) | Free with credit |
-| Australia: New South Wales | [Spatial Services](https://www.spatial.nsw.gov.au) | CC BY 4.0 |
-| Australia: Queensland | [State of Queensland](https://www.qld.gov.au/environment/land/title/mapping) | CC BY 4.0 |
+| Australia: New South Wales | [Spatial Services](https://www.spatial.nsw.gov.au), © Department of Customer Service 2020, with older pictures © AAM, © Jacobs Group Ausimage and © LANDSAT | Creative Commons Attribution, as the state's portal says of this service |
+| Australia: Queensland \* | [State of Queensland](https://www.qld.gov.au/environment/land/title/mapping), what its own planes photographed. A satellite picture of Planet Labs in the same service is left out | CC BY-NC 4.0, so a site that earns money leaves it out |
 | Argentina, where the survey's planes flew | [Instituto Geográfico Nacional](https://www.ign.gob.ar) | Open data of Argentina, credit required |
 | Canada: Toronto | [City of Toronto](https://open.toronto.ca) | Open Government Licence – Toronto. Contains information licensed under that licence |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |

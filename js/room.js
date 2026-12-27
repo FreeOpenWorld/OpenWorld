@@ -7,7 +7,7 @@
            nearest open ground, with its door towards where you stood. You walk in and round it: its walls are solid
            (js/solid.js). Up to ten pictures hang along the walls; more get free-standing walls down the middle.
    wall    on the outside of a house: the wall you were looking at. Up to twelve, in rows, as large as you like.
-   walls   on the real walls of a house whose rooms are mapped, on the floor you were standing on (js/indoor.js hangs them).
+   walls   on the real walls of a house whose rooms are mapped, on the floor you were standing on (js/hang.js hangs them).
 
    Where it hangs is kept with the exhibition (home: lat, lon, turn, lift, level, size), so every visitor finds it in the
    same place, and nothing is worked out anew from whatever houses happen to be loaded.

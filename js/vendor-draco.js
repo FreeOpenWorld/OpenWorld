@@ -1,4 +1,4 @@
-/* Draco's decoder for glTF, by Google, unchanged (Apache 2.0, licences/draco-Apache-2.0.txt). Fetched only when something packed with Draco is to be shown: js/tiles.js, js/model.js */
+/* Draco's decoder for glTF, by Google, unchanged (Apache 2.0, licences/draco-Apache-2.0.txt). Fetched only when a photographed city packed with Draco is to be shown (js/tiles.js) */
 
 var DracoDecoderModule = (() => {
   var _scriptDir = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : undefined;

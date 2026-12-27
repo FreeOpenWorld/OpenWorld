@@ -1,7 +1,8 @@
 # The tests
 
-Three kinds. None of them talks to the live site, to the real database, or to any map or other service: they read
-files, or they run a copy of the site against stand-ins, with people who do not exist.
+Four kinds. The first three never talk to the live site, to the real database, or to any map or other service: they read
+files, or they run a copy of the site against stand-ins, with people who do not exist. The fourth opens a copy of the site
+in browsers as people have them, over the real network, signed in as nobody.
 
     cd tests
     npm ci
@@ -10,7 +11,8 @@ files, or they run a copy of the site against stand-ins, with people who do not 
 |---|---|---|---|
 | `npm run test:static` | reads the pages and the code and checks what must stay true: the safety line at the top of each page, no script written into a page, links that leave the page, the loader for test builds; and, without a browser, the parts that read what people bring: solid bodies, the gallery's plan, furniture, figures, Minecraft builds and worlds, the copy of an Instagram account, stairs in a house (walked up and down with the page's own walls and floors), the way of a raindrop, and what the Blender workshop does to a file before Blender sees it | Node 20 or newer; Python 3 for the workshop | ten seconds |
 | `npm run test:rules` | the rules of the two stores (the shelf in Firestore, the files in the Realtime Database), asked every question in their tables by made-up people, on Google's local emulators with a demo project | Java 11 or newer; once, two downloads from Google of 64 and 32 MB, checked against their checksums | a minute |
-| `npm run test:sealed` | the whole page in a real browser that can reach nothing but stand-ins | Chrome or Chromium (set `CHROME` to its path if it is not found), `openssl` | twenty-five minutes |
+| `npm run test:sealed` | the whole page in a real browser that can reach nothing but stand-ins | Chrome or Chromium (set `CHROME` to its path if it is not found), `openssl` | half an hour |
+| `browsers/real.mjs` | the site in a real Safari and Firefox on a Mac and in the Safari of a simulated iPhone | a Mac; runs by itself on GitHub's when its files change, and by hand from the Actions tab (*Real browsers*) | ten minutes |
 
 ## The rules (`rules/`)
 
@@ -37,6 +39,7 @@ and with no proxy, so a request that is not answered by the stand-in is answered
 run proves that: it asks for the real database's host name and must get the stand-in's answer.
 
 - `regression.test.mjs`: one test for each thing the review of 26 December 2026 found wrong, and since then for what must not leave the page (a figure's file) and who sees a thing shown by link.
+- `places.test.mjs`: the poles, a photographed town in 3D Tiles, windows, a world from a phone, a city from Cities: Skylines II, simulations of one's own.
 - `scenarios/`: the longer walks through the site that the review's findings came from. They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).
@@ -45,5 +48,21 @@ The stand-in database in `world.mjs` follows a reading of the rules written in J
 page behaves as it would, not as proof of what the real database refuses. That proof is `rules/`.
 
 `tools/` holds the scripts that made the synthetic Minecraft builds and worlds, the moving model and the USD files in the
-folders `fixtures`, a small `.zip` writer, a writer of map tiles with houses in them, and the house without a browser that
-`static/stairs.test.mjs` walks through. Nothing in them comes from a real person or a real world.
+folders `fixtures`, a small `.zip` writer, a writer of map tiles, a made-up city from Cities: Skylines II, two made-up towns in
+3D Tiles (`make-tiles.mjs`), and the house without a browser that `static/stairs.test.mjs` walks through. Nothing in them comes
+from a real person or a real world. `make-nga.py` is no test: it made `data/nga.js` from the gallery's own files.
+
+What reads the Bedrock edition (`js/bedrock.js`) was written against made-up worlds (`make-bedrock.mjs`). On 27 December 2026 it was
+also held against the outside world once: against a database written by the real LevelDB (12,322 entries, none wrong or
+missing); against three real worlds that the R package rbedrock ships for its own tests (1.16.100, 1.19.70, 1.21.72); and
+against the names of PyMCTranslate 1.2.40 (21,558 states of blocks: the same colour for 93.0 in a hundred, the same shape for
+89.8; most of the rest are upper halves of doors, hanging signs and the blocks of the school edition). The reader of Cities:
+Skylines II was only ever given the made-up city: no real export was at hand.
+
+## Real browsers (`browsers/`)
+
+`real.mjs` serves this commit from the Mac it runs on, leads the browser through its own door for tests (WebDriver, with plain
+requests), and visits a dozen places: the start as a stranger from far away, Dejvice from above and on foot, Helsinki,
+the Louvre, the South Pole, a simulation, files from the device, the menus. It fails if an error is written, the
+safety line is crossed, or something stands outside the screen. Pictures go into the log as text; `pictures.mjs` makes files
+of them again: `gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<number>/logs > log.txt; node browsers/pictures.mjs log.txt out`.
