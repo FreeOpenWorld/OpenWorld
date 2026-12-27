@@ -50,7 +50,7 @@
         if (!t.indoor) t.indoor = 'area';
       }
       if (!t.indoor && !t.door && !t.entrance) { // what a house is called: best from its own outline, else from the library, station or museum in it
-        const q = e.bounds, lat = q ? (q.minlat + q.maxlat) / 2 : e.lat, lon = q ? (q.minlon + q.maxlon) / 2 : e.lon; if (t.name && lat !== undefined) cell.names.push({ lat, lon, name: t.name, museum: /^(museum|gallery)$/.test(t.tourism || ''), high: /^(museum|gallery)$/.test(t.tourism || '') || /^(palace|castle|museum)$/.test(t.building || '') || /^(castle|palace)$/.test(t.historic || ''), wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', rank: (t.building ? 0 : q ? 1 : 2) + (t.wikidata || t.wikipedia ? 0 : 0.4), size: q ? G.distance(q.minlat, q.minlon, q.maxlat, q.maxlon) : 0 }); continue; // of several names in one house, the one the encyclopedias know is the name of the house
+        const q = e.bounds, lat = q ? (q.minlat + q.maxlat) / 2 : e.lat, lon = q ? (q.minlon + q.maxlon) / 2 : e.lon; if (t.name && lat !== undefined) cell.names.push({ lat, lon, name: t.name, museum: t.tourism === 'museum' ? 2 : t.tourism === 'gallery' ? 1 : 0, high: /^(museum|gallery)$/.test(t.tourism || '') || /^(palace|castle|museum)$/.test(t.building || '') || /^(castle|palace)$/.test(t.historic || ''), wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', rank: (t.building ? 0 : q ? 1 : 2) + (t.wikidata || t.wikipedia ? 0 : 0.4), size: q ? G.distance(q.minlat, q.minlon, q.maxlat, q.maxlon) : 0 }); continue; // of several names in one house, the one the encyclopedias know is the name of the house
       }
       if (e.type === 'node') {
         if (!t.door && !t.entrance) continue; const w = parseFloat(t.width), lv = t.level !== undefined ? levelsOf(t.level) : [];
@@ -171,16 +171,16 @@
     for (const p of all) { p.name = ''; p.named = 9; p.wd = p.museum = ''; }
     for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) { let best = null, bd = n.rank >= 2 ? 0.01 : 30; Ph.near(n.lat, n.lon, 30, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (!p || !p.X || p.gy === undefined) return; const d = W.inside(c, b, x, z) ? 0 : Ph.edge(c, b, x, z, N).d; if (d < bd) { bd = d; best = p; } }); if (best && n.size && n.size < best.r * 0.7) best = null; /* a hall in it, not the house */ if (best && n.museum && n.wd && n.size && !best.museum && n.size < best.r * 5) best.museum = n.wd; if (best && n.wd && !best.wd) best.wd = n.wd; if (best && n.rank < best.named && !(n.rank >= 1 && n.rank < 2 && n.size > best.r * 5)) { best.name = n.name; best.named = n.rank; if (n.wd) best.wd = n.wd; } }
     for (const x of Xs.values()) { let top = null; for (const p of x.parts) if (p.name && (!top || p.named < top.named || (p.named === top.named && p.polys.length > top.polys.length))) top = p; x.name = top ? top.name : ''; x.wd = (top && top.wd) || (x.parts.find(p => p.wd) || {}).wd || ''; const m = (x.parts.find(p => p.museum) || {}).museum; if (m) x.wd = m;
-      const w = x.whole.find(q => q.museum) || x.whole[0]; if (w) { x.name = w.name; if (w.wd) x.wd = w.wd; for (const p of x.parts) if (p.named >= 1) p.name = ''; } } // a museum in a house of another name: the works are the museum's
+      const w = x.whole[0]; if (w) { x.name = w.name; if (w.wd) x.wd = w.wd; for (const p of x.parts) if (p.named >= 1) p.name = ''; } } // a museum in a house of another name: the works are the museum's
     for (const p of all) { p.lies = null; shell(p, 0); marks(p); } // what was left out of the picture is judged afresh in the same moment (I.update)
   }
 
-  /* The names of things about as large as this house that lie over it. The middle of a palace often lies in its courtyard, so where the middle falls does not tell. The one known best comes first */
+  /* The names of things about as large as this house that lie over it. The middle of a palace often lies in its courtyard, so where the middle falls does not tell. A museum comes first, then a gallery, then the name of the building; of equals the one that fits best */
   function whole(x) {
     let a = 90, b = 180, c = -90, d = -180; for (const p of x.parts) for (let i = 0; i < p.pts.length; i += 2) { const g = p.c.frame.toGeo(p.pts[i], 0, p.pts[i + 1]); a = Math.min(a, g.lat); c = Math.max(c, g.lat); b = Math.min(b, g.lon); d = Math.max(d, g.lon); }
     const size = G.distance(a, b, c, d), out = [], had = new Set(); if (!(size > 60)) return out;
-    for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) { if (had.has(n.name + n.rank) || !(n.size > size * 0.55 && n.size < size * 1.8) || G.distance(n.lat, n.lon, (a + c) / 2, (b + d) / 2) > size * 0.22) continue; had.add(n.name + n.rank); if (n.rank < 1 || n.museum) out.push(n); }
-    return out.sort((p, q) => p.rank - q.rank);
+    for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) { if (had.has(n.name + n.rank) || !(n.size > size * 0.55 && n.size < size * 1.8) || G.distance(n.lat, n.lon, (a + c) / 2, (b + d) / 2) > size * 0.22) continue; had.add(n.name + n.rank); if (n.rank < 1 || n.museum) out.push({ ...n, off: Math.abs(Math.log(n.size / size)) + G.distance(n.lat, n.lon, (a + c) / 2, (b + d) / 2) / size }); }
+    return out.sort((p, q) => q.museum - p.museum || p.rank - q.rank || p.off - q.off);
   }
 
   /* ---- the stairs of one part ----
