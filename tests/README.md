@@ -8,9 +8,9 @@ files, or they run a copy of the site against stand-ins, with people who do not 
 
 | | what it is | needs | how long |
 |---|---|---|---|
-| `npm run test:static` | reads the pages and the code and checks what must stay true: the safety line at the top of each page, no script written into a page, links that leave the page, the loader for test builds; and, without a browser, the parts that read what people bring: solid bodies, the gallery's plan, furniture, figures, Minecraft files | Node 20 or newer | a second |
-| `npm run test:rules` | the database rules, asked every question in the permissions table by made-up people, on Google's local emulator with a demo project | Java 11 or newer; once, a 64 MB download from Google, checked against its checksum | half a minute |
-| `npm run test:sealed` | the whole page in a real browser that can reach nothing but stand-ins | Chrome or Chromium (set `CHROME` to its path if it is not found), `openssl` | ten minutes |
+| `npm run test:static` | reads the pages and the code and checks what must stay true: the safety line at the top of each page, no script written into a page, links that leave the page, the loader for test builds; and, without a browser, the parts that read what people bring: solid bodies, the gallery's plan, furniture, figures, Minecraft builds and worlds, the copy of an Instagram account, stairs in a house (walked up and down with the page's own walls and floors), the way of a raindrop, and what the Blender workshop does to a file before Blender sees it | Node 20 or newer; Python 3 for the workshop | ten seconds |
+| `npm run test:rules` | the rules of the two stores (the shelf in Firestore, the files in the Realtime Database), asked every question in their tables by made-up people, on Google's local emulators with a demo project | Java 11 or newer; once, two downloads from Google of 64 and 32 MB, checked against their checksums | a minute |
+| `npm run test:sealed` | the whole page in a real browser that can reach nothing but stand-ins | Chrome or Chromium (set `CHROME` to its path if it is not found), `openssl` | twenty-five minutes |
 
 ## The rules (`rules/`)
 
@@ -22,7 +22,12 @@ files, or they run a copy of the site against stand-ins, with people who do not 
 - `proposed.test.mjs` runs it against `rules/firestore.proposed.rules`, where the same cases must pass. That file is
   a proposal. Nothing publishes it; the rules that count are the ones in the Firebase console.
 
-To change the rules: edit the proposal, run the tests, publish it in the console, copy it over `firestore.rules`.
+The store for files has rules of its own, `store.rules.json` in the root. They are written by `tools/make-store-rules.mjs`
+from a few numbers and sentences that repeat; run that after a change. `store.matrix.mjs` is their table.
+`static/store.test.mjs` asks it a small reading of the rules in JavaScript (`sealed/fake-store.mjs`), and
+`rules/store.test.mjs` asks Google's emulator.
+
+To change the rules of the shelf: edit the proposal, run the tests, publish it in the console, copy it over `firestore.rules`.
 
 ## The sealed browser (`sealed/`)
 
@@ -39,4 +44,6 @@ run proves that: it asks for the real database's host name and must get the stan
 The stand-in database in `world.mjs` follows a reading of the rules written in JavaScript. It is there so that the
 page behaves as it would, not as proof of what the real database refuses. That proof is `rules/`.
 
-`tools/` holds the two scripts that made the synthetic Minecraft builds and the moving model in `sealed/fixtures`.
+`tools/` holds the scripts that made the synthetic Minecraft builds and worlds, the moving model and the USD files in the
+folders `fixtures`, a small `.zip` writer, a writer of map tiles with houses in them, and the house without a browser that
+`static/stairs.test.mjs` walks through. Nothing in them comes from a real person or a real world.
