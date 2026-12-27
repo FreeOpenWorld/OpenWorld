@@ -1,0 +1,53 @@
+# Opens the site in a real Safari, a real Firefox and the Safari of a simulated iPhone (tests/browsers/real.mjs).
+#
+# - It runs when its own files change on a branch, and by hand from the Actions tab. Not on every push: it takes some
+#   ten minutes and asks the real map servers for a few hundred files.
+# - No action from the marketplace, nothing installed: the browsers and the drivers they come with stand on GitHub's
+#   machines already.
+# - The token can read the repository and nothing else, and there are no secrets here to leak. The pictures it takes are
+#   written into the log, which everybody can read: they show the public site and nothing of anybody.
+name: Real browsers
+on:
+  workflow_dispatch:
+  push:
+    paths: ['tests/browsers/**', '.github/workflows/browsers.yml']
+permissions:
+  contents: read
+concurrency:
+  group: browsers-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  look:
+    name: ${{ matrix.kind }}
+    runs-on: macos-15
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [safari, firefox, iphone]
+    steps:
+      - name: Fetch this commit
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch -q --depth 1 origin "$SHA"
+          git checkout -q FETCH_HEAD
+      - name: Open Safari's door for tests
+        run: |
+          sudo safaridriver --enable
+          sw_vers
+          node --version
+      - name: Wake an iPhone
+        if: matrix.kind == 'iphone'
+        run: |
+          xcrun simctl list devices available | grep iPhone | head -12
+          UDID=$(xcrun simctl list devices available | grep -E 'iPhone 1[6-9] \(|iPhone 17' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b | tail -2
+      - name: Look at the site
+        env:
+          KIND: ${{ matrix.kind }}
+        run: node tests/browsers/real.mjs "$KIND"
