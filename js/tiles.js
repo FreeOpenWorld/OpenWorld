@@ -32,6 +32,8 @@
   const worker = function () {
     const R = 6371008.8, D = Math.PI / 180, A = 6378137, F = 1 / 298.257223563, E2 = F * (2 - F), B = A * (1 - F), EP = (A * A - B * B) / (B * B), jobs = new Map();
     const KIND = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, FULL = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535, 5125: 4294967295, 5126: 1 }, WIDE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, PLASTER = [0.62, 0.59, 0.54];
+    /* a picture painted by the processor, as large as asked. Apple's browsers get these instead of finished bitmaps: see raw in js/gfx.js */
+    const flat = (b, w, h) => { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'medium'; x.drawImage(b, 0, 0, w, h); shut(b); return c; }, shut = b => { if (b && b.close) b.close(); };
     let pending = null; const draco = () => pending || (pending = new Promise(yes => { self.DracoDecoderModule({ onModuleLoaded: d => yes({ d }) }); })); /* the module pretends to be a promise itself, so it travels wrapped */
     const words = (b, o, n) => new TextDecoder().decode(new Uint8Array(b, o, n));
     const times = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
@@ -80,9 +82,9 @@
       /* the pictures: usually one; several are laid side by side into one, so that a piece stays one call to the graphics card */
       const pics = []; for (const p of parts) { const b = p.mat.pbrMetallicRoughness, t = b && b.baseColorTexture; p.pic = -1; if (!t || !p.uv || t.texCoord) continue; const x = p.f.g.textures[t.index], w = x.extensions && x.extensions.EXT_texture_webp, s = w ? w.source : x.source; if (s === undefined || !p.f.g.images[s] || p.f.g.images[s].bufferView === undefined) continue; let k = pics.findIndex(q => q.f === p.f && q.s === s); if (k < 0) k = pics.push({ f: p.f, s }) - 1; p.pic = k; }
       const textured = p => p.pic, used = pics.map((q, i) => i), side = Math.max(1, Math.ceil(Math.sqrt(used.length))), cap = Math.floor(m.cap / side), maps = [];
-      for (const i of used) { const { f, s: n } = pics[i], im = f.g.images[n], v = f.g.bufferViews[im.bufferView], blob = new Blob([new Uint8Array(f.b, f.bin + (v.byteOffset || 0), v.byteLength)], { type: im.mimeType }), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let bm = await createImageBitmap(blob, o); const k = Math.min(1, cap / bm.width, cap / bm.height) * (m.half && bm.width > 256 ? 0.5 : 1); if (k < 1) { const s = await createImageBitmap(bm, { resizeWidth: Math.max(1, Math.round(bm.width * k)), resizeHeight: Math.max(1, Math.round(bm.height * k)), resizeQuality: 'medium' }); bm.close(); bm = s; } maps.push(bm); }
-      let bm = maps[0] || null, W = 1, H = 1; const cells = new Map(); if (maps.length > 1) { W = Math.max(...maps.map(b => b.width)) * side; H = Math.max(...maps.map(b => b.height)) * Math.ceil(maps.length / side); const cv = new OffscreenCanvas(W, H), x = cv.getContext('2d'); maps.forEach((b, i) => { const px = (i % side) * (W / side), py = Math.floor(i / side) * Math.max(...maps.map(q => q.height)); x.drawImage(b, px, py); cells.set(used[i], [px / W, py / H, b.width / W, b.height / H]); b.close(); }); bm = cv.transferToImageBitmap(); } else if (bm) cells.set(used[0], [0, 0, 1, 1]);
-      if (signal.aborted) { if (bm) bm.close(); throw new Error('dropped'); }
+      for (const i of used) { const { f, s: n } = pics[i], im = f.g.images[n], v = f.g.bufferViews[im.bufferView], blob = new Blob([new Uint8Array(f.b, f.bin + (v.byteOffset || 0), v.byteLength)], { type: im.mimeType }), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let bm = await createImageBitmap(blob, o); const k = Math.min(1, cap / bm.width, cap / bm.height) * (m.half && bm.width > 256 ? 0.5 : 1); if (k < 1) { const w = Math.max(1, Math.round(bm.width * k)), h = Math.max(1, Math.round(bm.height * k)); if (m.raw) bm = flat(bm, w, h); else { const s = await createImageBitmap(bm, { resizeWidth: w, resizeHeight: h, resizeQuality: 'medium' }); bm.close(); bm = s; } } maps.push(bm); }
+      let bm = maps[0] || null, W = 1, H = 1; const cells = new Map(); if (maps.length > 1) { W = Math.max(...maps.map(b => b.width)) * side; H = Math.max(...maps.map(b => b.height)) * Math.ceil(maps.length / side); const cv = new OffscreenCanvas(W, H), x = cv.getContext('2d', { willReadFrequently: !!m.raw }); maps.forEach((b, i) => { const px = (i % side) * (W / side), py = Math.floor(i / side) * Math.max(...maps.map(q => q.height)); x.drawImage(b, px, py); cells.set(used[i], [px / W, py / H, b.width / W, b.height / H]); shut(b); }); bm = m.raw ? cv : cv.transferToImageBitmap(); } else if (bm) cells.set(used[0], [0, 0, 1, 1]);
+      if (signal.aborted) { shut(bm); throw new Error('dropped'); }
       const total = parts.reduce((s, p) => s + (p.idx ? p.idx.length : p.pos.length / 3), 0), pos = new Float32Array(total * 3), uv = new Float32Array(total * 2), plain = parts.some(p => textured(p) < 0 || p.col || (p.mat.pbrMetallicRoughness || {}).baseColorFactor?.some((c, i) => i < 3 && c < 0.999)), col = plain ? new Uint8Array(total * 4) : null;
       let o = 0, x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
       for (const p of parts) {
@@ -108,13 +110,13 @@
           }
         }
       }
-      if (!o) { if (bm) bm.close(); return { pos: new Float32Array(9), uv: new Float32Array(6), col: null, bm: null, ball: [0, 0, 0, 0.1], box: [0, 0, 0, 0] }; } // a piece with nothing in it: one point, so that it counts as arrived
+      if (!o) { shut(bm); return { pos: new Float32Array(9), uv: new Float32Array(6), col: null, bm: null, ball: [0, 0, 0, 0.1], box: [0, 0, 0, 0] }; } // a piece with nothing in it: one point, so that it counts as arrived
       return { pos: o === total ? pos : pos.slice(0, o * 3), uv: o === total ? uv : uv.slice(0, o * 2), col: col && (o === total ? col : col.slice(0, o * 4)), bm, ball: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2], box: [x0, z0, x1, z1] };
     }
     self.onmessage = async e => {
       const m = e.data; if (m.type === 'drop') { const a = jobs.get(m.id); if (a) a.abort(); return; }
       const ac = new AbortController(); jobs.set(m.id, ac);
-      try { const o = await piece(m, ac.signal); if (o.bm && m.raw) { const { width, height } = o.bm, x = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true }); x.drawImage(o.bm, 0, 0); o.bm.close(); o.bm = { width, height, data: x.getImageData(0, 0, width, height).data }; } // plain pixels for Apple's browsers: see raw in js/gfx.js
+      try { const o = await piece(m, ac.signal); if (o.bm && m.raw) { const { width, height } = o.bm, c = o.bm.getContext ? o.bm : flat(o.bm, width, height); o.bm = { width, height, data: c.getContext('2d').getImageData(0, 0, width, height).data }; }
         self.postMessage({ id: m.id, ok: true, ...o }, [o.pos.buffer, o.uv.buffer, ...(o.col ? [o.col.buffer] : []), ...(o.bm ? [o.bm.data ? o.bm.data.buffer : o.bm] : [])]); }
       catch (err) { self.postMessage({ id: m.id, ok: false, error: String((err && err.message) || err) }); }
       jobs.delete(m.id);

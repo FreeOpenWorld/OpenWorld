@@ -5,6 +5,14 @@
   const OW = window.OW, T = THREE, R = OW.geo.R;
   const v3 = (x = 0, y = 0, z = 0) => new T.Vector3(x, y, z);
 
+  /* Apple's browsers paint flat pictures, and keep every finished bitmap, in a process of their own, and have to ask for them
+     again when they go to the graphics card. On GitHub's virtual Macs that process does not answer: Safari 27.2 stood still in
+     that question or got black pictures (27 December 2026). A real Mac may well be fine, but nothing here needs the question.
+     So for Apple's browsers every flat canvas of this page is painted by the processor, and the workers send plain pixels
+     instead of bitmaps (js/worker.js, js/mesh.js, js/tiles.js). It is just as fast there: 60 pictures a second. */
+  const raw = /^Apple/.test(navigator.vendor || '');
+  if (raw) for (const C of [window.HTMLCanvasElement, window.OffscreenCanvas]) if (C) { const get = C.prototype.getContext; C.prototype.getContext = function (kind, how) { return get.call(this, kind, kind === '2d' ? { willReadFrequently: true, ...how } : how); }; }
+
   /* small textures filled by sky.js */
   const amb = new T.DataTexture(new Uint16Array(128 * 4), 128, 1, T.RGBAFormat, T.HalfFloatType);
   amb.minFilter = amb.magFilter = T.LinearFilter;
@@ -524,15 +532,12 @@ void main() {
   /* the shadow picture must exist before anything reads it */
   const ready = renderer => { renderer.setRenderTarget(shadowRT); renderer.clear(); renderer.setRenderTarget(null); last.ok = false; U.uShadowOn.value = 0; retop(); };
 
-  /* What is painted in the background, the ground and the photos of a city, comes over as a finished bitmap. Safari keeps such
-     a bitmap in a process of its own and has to ask for it again when it goes to the graphics card. On GitHub's virtual Macs,
-     where that process does not answer for flat pictures, the page stood still in this very call (Safari 27.2, 27 December
-     2026). A real Mac may well be fine, but plain pixels need no such question and are just as fast. So for Apple's browsers
-     the workers send the pixels themselves (raw), and here they become the same texture. */
-  const raw = /^Apple/.test(navigator.vendor || '');
-  const picture = b => {
+  /* A finished bitmap as a texture: a piece of ground, the photo of a city or of a model. For Apple's browsers it is, or
+     becomes, plain pixels (raw, at the top of this file). keep: it is wanted again if the graphics card has to start afresh */
+  const picture = (b, { most = 0, keep = false } = {}) => {
+    if (raw && !b.data) { const k = most ? Math.min(1, most / Math.max(b.width, b.height)) : 1, width = Math.max(1, Math.round(b.width * k)), height = Math.max(1, Math.round(b.height * k)), c = document.createElement('canvas'); c.width = width; c.height = height; const x = c.getContext('2d'); x.imageSmoothingQuality = 'medium'; x.drawImage(b, 0, 0, width, height); if (b.close) b.close(); b = { width, height, data: x.getImageData(0, 0, width, height).data }; }
     const t = b.data ? new T.DataTexture(new Uint8Array(b.data.buffer), b.width, b.height, T.RGBAFormat) : new T.Texture(b); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.needsUpdate = true;
-    t.onUpdate = () => { if (b.close) b.close(); else b.data = t.image.data = null; t.onUpdate = null; }; return t; // once the graphics card has it, the copy here is let go
+    if (!keep) t.onUpdate = () => { if (b.close) b.close(); else b.data = t.image.data = null; t.onUpdate = null; }; return t; // once the graphics card has it, the copy here is let go
   };
   OW.gfx = { raw, picture, ready, lines, material, welded, STENCIL, photo, ground, city, cityDepth, tree, treeDepth, treeShape, solid, joined, winter, castShadow, dropShadow, shadows, reshadow, tops, retop, warm, COMMON, amb, sky, hor, SKYW, SKYH, noise, last };
 })();
