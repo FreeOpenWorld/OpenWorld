@@ -44,4 +44,4 @@ jobs:
       - name: The emulator's own log, if the rules could not be tested
         if: failure()
         working-directory: tests
-        run: tail -n 40 rules/emulator.log || true
+        run: tail -n 40 rules/emulator.log rules/store-emulator.log || true

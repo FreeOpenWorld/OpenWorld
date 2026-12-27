@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs the permission tests against a local Firestore emulator. Nothing here can reach the real database:
+# Runs the permission tests against local emulators of Google's two databases. Nothing here can reach the real ones:
 # the emulator listens on this computer only, and the project is called demo-openworld (a "demo-" project
 # is never passed on to Google by the emulator or by Firebase's libraries).
 #
@@ -33,4 +33,21 @@ status=0
 for f in rules/published.test.mjs rules/proposed.test.mjs; do
   FIRESTORE_EMULATOR_HOST="127.0.0.1:$PORT" node --test "$f" || status=1
 done
+kill $EMU 2>/dev/null || true
+
+# The store for files (store.rules.json) is a Realtime Database, which has an emulator of its own (34 MB).
+SVERSION=4.11.2
+SSHA256=b70d99344caf17c98b6f910fa8f6edf32a7c016cb1035e8915f70d38901eb97f
+SJAR="${OPENWORLD_STORE_EMULATOR_JAR:-${XDG_CACHE_HOME:-$HOME/.cache}/openworld-tests/firebase-database-emulator-v$SVERSION.jar}"
+SPORT="${OPENWORLD_STORE_EMULATOR_PORT:-9085}"
+if [ ! -f "$SJAR" ]; then
+  echo "Fetching the Realtime Database emulator $SVERSION ..."
+  curl -fsSL -o "$SJAR.part" "https://storage.googleapis.com/firebase-preview-drop/emulator/firebase-database-emulator-v$SVERSION.jar"
+  mv "$SJAR.part" "$SJAR"
+fi
+echo "$SSHA256  $SJAR" | sha256sum -c - >/dev/null || { echo "The emulator file does not have the expected checksum. Delete $SJAR and try again."; exit 1; }
+"$JAVA" -Duser.language=en -jar "$SJAR" --host 127.0.0.1 --port "$SPORT" > rules/store-emulator.log 2>&1 &
+EMU=$!
+i=0; until curl -s --noproxy '*' "http://127.0.0.1:$SPORT/.json?ns=demo-up" >/dev/null 2>&1; do i=$((i + 1)); [ $i -gt 60 ] && { echo "The emulator did not start. See tests/rules/store-emulator.log"; exit 1; }; kill -0 $EMU 2>/dev/null || { echo "The emulator stopped. See tests/rules/store-emulator.log"; exit 1; }; sleep 1; done
+STORE_EMULATOR_HOST="127.0.0.1:$SPORT" node --test rules/store.test.mjs || status=1
 exit $status

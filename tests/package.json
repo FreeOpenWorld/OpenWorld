@@ -5,7 +5,7 @@
   "description": "Security regression tests for Open World. They run on a copy of the site with stand-in services and made-up people; none of them talks to the live site, the real database or any map service.",
   "scripts": {
     "test": "npm run test:static",
-    "test:static": "node --test static/pages.test.mjs static/code.test.mjs static/dev-loader.test.mjs static/things.test.mjs",
+    "test:static": "node --test static/pages.test.mjs static/code.test.mjs static/dev-loader.test.mjs static/things.test.mjs static/store.test.mjs",
     "test:rules": "sh rules/run.sh",
     "test:sealed": "node --test sealed/regression.test.mjs"
   },

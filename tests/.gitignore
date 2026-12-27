@@ -3,3 +3,4 @@ rules/emulator.log
 sealed/key.pem
 sealed/cert.pem
 sealed/.local/
+rules/store-emulator.log
