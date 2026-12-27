@@ -114,7 +114,8 @@
     self.onmessage = async e => {
       const m = e.data; if (m.type === 'drop') { const a = jobs.get(m.id); if (a) a.abort(); return; }
       const ac = new AbortController(); jobs.set(m.id, ac);
-      try { const o = await piece(m, ac.signal); self.postMessage({ id: m.id, ok: true, ...o }, [o.pos.buffer, o.uv.buffer, ...(o.col ? [o.col.buffer] : []), ...(o.bm ? [o.bm] : [])]); }
+      try { const o = await piece(m, ac.signal); if (o.bm && m.raw) { const { width, height } = o.bm, x = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true }); x.drawImage(o.bm, 0, 0); o.bm.close(); o.bm = { width, height, data: x.getImageData(0, 0, width, height).data }; } // plain pixels for Apple's browsers: see raw in js/gfx.js
+        self.postMessage({ id: m.id, ok: true, ...o }, [o.pos.buffer, o.uv.buffer, ...(o.col ? [o.col.buffer] : []), ...(o.bm ? [o.bm.data ? o.bm.data.buffer : o.bm] : [])]); }
       catch (err) { self.postMessage({ id: m.id, ok: false, error: String((err && err.message) || err) }); }
       jobs.delete(m.id);
     };

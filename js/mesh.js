@@ -61,7 +61,8 @@
         }
         let bm = null; if (tb) { bm = await createImageBitmap(tb, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); if (m.half && bm.width > 256) { const small = await createImageBitmap(bm, { resizeWidth: bm.width >> 1, resizeHeight: bm.height >> 1, resizeQuality: 'medium' }); bm.close(); bm = small; } }
         if (ac.signal.aborted) { if (bm) bm.close(); throw new Error('dropped'); }
-        self.postMessage({ id: m.id, ok: true, pos, uv, bm, ball: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2], box: [x0, z0, x1, z1] }, [pos.buffer, uv.buffer, ...(bm ? [bm] : [])]);
+        if (bm && m.raw) { const { width, height } = bm, x = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true }); x.drawImage(bm, 0, 0); bm.close(); bm = { width, height, data: x.getImageData(0, 0, width, height).data }; } // plain pixels for Apple's browsers: see raw in js/gfx.js
+        self.postMessage({ id: m.id, ok: true, pos, uv, bm, ball: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2], box: [x0, z0, x1, z1] }, [pos.buffer, uv.buffer, ...(bm ? [bm.data ? bm.data.buffer : bm] : [])]);
       } catch (err) { self.postMessage({ id: m.id, ok: false, error: String((err && err.message) || err) }); }
       jobs.delete(m.id);
     };
@@ -95,16 +96,17 @@
   /* one city's model, streamed while its layer is on */
   function City(def, on) {
     const nodes = new Map(), jobs = new Map(), arrived = [], shown = new Set(), from = (def.tiles ? OW.tiles3d : i3s)(def, on, nodes, small), whole = def.land !== false; let src = null, workers = [];
-    const hire = code => { src = URL.createObjectURL(new Blob([code, code ? '\n;' : '', '(' + from.worker.toString() + ')()'], { type: 'text/javascript' })); workers = [0, 1].map(() => { const w = new Worker(src); w.onmessage = e => { const j = jobs.get(e.data.id); if (!j) { if (e.data.bm) e.data.bm.close(); return; } jobs.delete(e.data.id); j.n.job = 0; if (e.data.ok) arrived.push([j.n, e.data]); else { j.n.state = 0; if (e.data.error !== 'dropped' && !/abort/i.test(e.data.error)) { j.n.fails = (j.n.fails || 0) + 1; j.n.retry = performance.now() + 4000 * j.n.fails; if (j.n.fails === 1) console.info('[mesh] a piece did not arrive:', e.data.error); } } }; return w; }); };
+    const hire = code => { src = URL.createObjectURL(new Blob([code, code ? '\n;' : '', '(' + from.worker.toString() + ')()'], { type: 'text/javascript' })); workers = [0, 1].map(() => { const w = new Worker(src); w.onmessage = e => { const j = jobs.get(e.data.id); if (!j) { shut(e.data.bm); return; } jobs.delete(e.data.id); j.n.job = 0; if (e.data.ok) arrived.push([j.n, e.data]); else { j.n.state = 0; if (e.data.error !== 'dropped' && !/abort/i.test(e.data.error)) { j.n.fails = (j.n.fails || 0) + 1; j.n.retry = performance.now() + 4000 * j.n.fails; if (j.n.fails === 1) console.info('[mesh] a piece did not arrive:', e.data.error); } } }; return w; }); };
+    const shut = b => { if (b && b.close) b.close(); };
     let up = false, tick = 0, clock = 9, nextJob = 1, loaded = 0, bytes = 0, dead = false, failed = '';
     const MAX = small ? 60 : 150, HEAVY = (small ? 110 : 300) * 1048576, FINE = 800; let fine = []; // pieces kept at once, and the memory of the graphics card they may fill; a piece whose ball is smaller than this stands in for the drawn houses and trees too
     const start = async () => { const code = await from.start(); if (dead) return; hire(code); up = true; };
     const want = n => { // ask a worker for this piece
-      if (n.state !== 0 || performance.now() < (n.retry || 0)) return false; const id = nextJob++; n.state = 1; n.job = id; n.w = workers[id % workers.length]; jobs.set(id, { n }); n.w.postMessage({ id, ...from.job(n) }); return true;
+      if (n.state !== 0 || performance.now() < (n.retry || 0)) return false; const id = nextJob++; n.state = 1; n.job = id; n.w = workers[id % workers.length]; jobs.set(id, { n }); n.w.postMessage({ id, raw: OW.gfx.raw, ...from.job(n) }); return true;
     };
     const build = (n, d) => { // a piece has arrived: hand it to the graphics card
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(d.pos, 3)); g.setAttribute('uv', new T.BufferAttribute(d.uv, 2)); if (d.col) g.setAttribute('aCol', new T.BufferAttribute(d.col, 4, true)); g.boundingSphere = new T.Sphere(new T.Vector3(d.ball[0], d.ball[1], d.ball[2]), d.ball[3]);
-      const m = OW.gfx.photo({ land: whole, col: !!d.col }); if (!whole && !n.last) { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -12; } let t = bare; if (d.bm) { t = new T.Texture(d.bm); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = small ? 1 : 4; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; t.onUpdate = () => { if (d.bm && d.bm.close) d.bm.close(); t.onUpdate = null; }; } m.uniforms.uMap.value = t;
+      const m = OW.gfx.photo({ land: whole, col: !!d.col }); if (!whole && !n.last) { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -12; } let t = bare; if (d.bm) { t = OW.gfx.picture(d.bm); t.anisotropy = small ? 1 : 4; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; } m.uniforms.uMap.value = t;
       n.box = d.box; n.bytes = d.pos.byteLength + d.uv.byteLength + (d.col ? d.col.byteLength : 0) + (d.bm ? d.bm.width * d.bm.height * 5.4 : 0); bytes += n.bytes; loaded++;
       n.mesh = new T.Mesh(g, m); n.mesh.renderOrder = -3; n.mesh.visible = false; OW.view.scene.add(n.mesh); OW.place(n.mesh, n.lat, n.lon, 0); n.state = 2; // drawn before the land and the drawn houses, so they can make way for it
     };
@@ -126,7 +128,7 @@
     };
     this.frame = (dt, live) => {
       if (dead || !up) return;
-      for (let cost = 0; cost < (dt > 0.03 ? 1 : 3) && arrived.length; ) { const [n, d] = arrived.shift(); cost += d.bm && d.bm.width * d.bm.height > 300000 ? 3 : 1; if (n.state === 1 && !dead) build(n, d); else if (d.bm) d.bm.close(); } // a large photo alone, small ones three a picture
+      for (let cost = 0; cost < (dt > 0.03 ? 1 : 3) && arrived.length; ) { const [n, d] = arrived.shift(); cost += d.bm && d.bm.width * d.bm.height > 300000 ? 3 : 1; if (n.state === 1 && !dead) build(n, d); else shut(d.bm); } // a large photo alone, small ones three a picture
       clock += dt; if (clock < 0.12) return; clock = 0; tick++;
       const root = nodes.get(0); if (!root) return; const show = []; asks = [];
       if (live) {
@@ -158,7 +160,7 @@
       }
       return best;
     };
-    this.off = () => { dead = true; for (const n of nodes.values()) if (n.mesh) forget(n); for (const w of workers) w.terminate(); if (src) URL.revokeObjectURL(src); for (const [, d] of arrived) if (d.bm) d.bm.close(); };
+    this.off = () => { dead = true; for (const n of nodes.values()) if (n.mesh) forget(n); for (const w of workers) w.terminate(); if (src) URL.revokeObjectURL(src); for (const [, d] of arrived) shut(d.bm); };
     this.whole = whole; this.town = from.town; this.near = from.near;
     this.ready = start().catch(e => { failed = String(e.message || e); dead = true; throw e; });
     Object.defineProperty(this, 'failed', { get: () => failed });

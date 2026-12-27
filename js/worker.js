@@ -505,8 +505,9 @@ OW.workerMain = function () {
         mask[i] = M[i]; mask[i + 1] = M[i + 1]; mask[i + 2] = 127.5 + 127 * dx * l; mask[i + 3] = 127.5 + 127 * dz * l;
       }
     }
-    const out = { sheets: active.map((o, i) => [o.id, o.kind === 'names' || sheets[i] ? 1 : 0]), image: col.c.transferToImageBitmap(), mask, ms: performance.now() - clock };
-    const move = [out.image, mask.buffer];
+    const image = cfg.raw ? { width: C, height: C, data: g.getImageData(0, 0, C, C).data } : col.c.transferToImageBitmap(); // plain pixels for Apple's browsers: see raw in js/gfx.js
+    const out = { sheets: active.map((o, i) => [o.id, o.kind === 'names' || sheets[i] ? 1 : 0]), image, mask, ms: performance.now() - clock };
+    const move = [image.data ? image.data.buffer : image, mask.buffer];
     if (!paintOnly) {
       const V = N + 1, n = V * V + V * 4, pos = new Float32Array(n * 3), hgt = new Float32Array(n), put = local(z, x, y);
       let lo = 1e9, hi = -1e9; const S = (2 * PI * R * Math.cos(latOf((y + 0.5) / s))) / s, skirt = S * 0.05 + 3;

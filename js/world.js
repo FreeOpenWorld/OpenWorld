@@ -88,9 +88,8 @@
     if (mask) draw(t, mask);
   }
   function finish(t, o, repaint, photo) {
-    const map = new T.Texture(o.image); map.colorSpace = T.SRGBColorSpace; map.flipY = false; map.generateMipmaps = true; map.minFilter = T.LinearMipmapLinearFilter; map.anisotropy = W.quality > 0.8 ? 4 : 2; map.needsUpdate = true;
+    const map = OW.gfx.picture(o.image); map.anisotropy = W.quality > 0.8 ? 4 : 2;
     const mask = new T.DataTexture(o.mask, 256, 256, T.RGBAFormat); mask.minFilter = T.LinearMipmapLinearFilter; mask.magFilter = T.LinearFilter; mask.generateMipmaps = true; mask.needsUpdate = true;
-    map.onUpdate = () => { if (o.image.close) o.image.close(); map.onUpdate = null; };
     if (!repaint || !t.mesh) {
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(o.pos, 3)); g.setAttribute('aH', new T.BufferAttribute(o.hgt, 1)); g.setAttribute('uv', uvA); g.setIndex(indexFor(15, false)); t.lo = o.lo; t.hi = o.hi; t.hgt = o.hgt;
       g.boundingSphere = new T.Sphere(new T.Vector3(0, (o.lo + o.hi) / 2, 0), (t.z < 5 ? t.S * 1.2 : Math.hypot(t.S * 0.76, (o.hi - o.lo) / 2 + (t.S * t.S) / (4 * G.R))));
@@ -180,7 +179,7 @@
     startWorkers(); cityMaterials(); W.tick = 0;
     const tj = await OW.net.json('https://tiles.openfreemap.org/planet', { keep: 43200 }); W.source = tj.tiles[0];
     const font = (f, range) => [new URL('fonts/' + f, document.baseURI).href, range]; // the workers paint street names and need the lettering themselves
-    tell({ type: 'config', cfg: { vector: W.source, page: /^http/.test(location.protocol) ? location.origin + '/' : '', winter: OW.sky.winter(OW.cam.lat, OW.time.ms()), fonts: [font('sofiasans-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+2000-206F'), font('sofiasans-latin-ext.woff2', 'U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF')] } }); W.started = true;
+    tell({ type: 'config', cfg: { raw: OW.gfx.raw, vector: W.source, page: /^http/.test(location.protocol) ? location.origin + '/' : '', winter: OW.sky.winter(OW.cam.lat, OW.time.ms()), fonts: [font('sofiasans-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+2000-206F'), font('sofiasans-latin-ext.woff2', 'U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF')] } }); W.started = true;
   };
   /* a block of houses: straight away with the roof shapes this browser already knows, later once more if OpenStreetMap has better ones */
   function askCity(c, tags, extra = c.extra) {
