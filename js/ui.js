@@ -159,8 +159,11 @@
   };
   /* the address bar always holds the spot you are at and the layers that are on, so any view can be bookmarked or sent to a friend */
   let shared = '';
-  const share = () => { const on = [...L.running.keys()].filter(id => { const d = L.byId.get(id); return !(OW.weave && OW.weave.auto && OW.weave.auto.has(id)) && (!d || !d.shared || d.shared()); }).join(','), usual = on === (OW.start || []).join(','); if (cam.flight || !OW.world.started || !OW.view.settled || !(UI.touched || OW.controls.used() || !usual)) return; const h = `#${cam.lat.toFixed(5)},${cam.lon.toFixed(5)},${cam.agl < 100 ? cam.agl.toFixed(1) : Math.round(cam.agl)},${Math.round(cam.heading)},${Math.round(cam.pitch)}${usual ? '' : '&on=' + on}`; /* the layers are named whenever they differ from what is on at the start, also when none is on */ if (h === shared) return; shared = h; try { history.replaceState(null, '', location.href.split('#')[0] + h); } catch (e) { /* some browsers refuse this for pages opened from disk */ } };
-  addEventListener('hashchange', () => { if (location.hash === shared) return; const m = /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); if (m && Math.abs(+m[1]) <= 90) OW.go({ lat: +m[1], lon: G.wrapLon(+m[2]), agl: +(m[3] || 200), heading: +(m[4] || 0), pitch: +(m[5] || -15) }); });
+  /* what else travels in the address: the things you were sent the link of, and what a layer wants to say of its settings (its carry(), read again by its read()) */
+  const extra = () => { const l = OW.weave && OW.weave.linked ? OW.weave.linked() : []; let s = l.length ? '&show=' + l.slice(0, 6).join(',') : ''; for (const [id, run] of L.running) { const d = L.byId.get(id); if (d && d.carry) { const v = d.carry(run); if (v) s += `&${id}=${v}`; } } return s; };
+  const carried = () => { for (const d of L.list) if (d.read && d.carry) { const m = new RegExp('[#&]' + d.id + '=([\\w.,:-]{1,120})').exec(location.hash); if (m) d.read(m[1]); } };
+  const share = () => { const on = [...L.running.keys()].filter(id => { const d = L.byId.get(id); return !(OW.weave && OW.weave.auto && OW.weave.auto.has(id)) && (!d || !d.shared || d.shared()); }).join(','), usual = on === (OW.start || []).join(','); if (cam.flight || !OW.world.started || !OW.view.settled || !(UI.touched || OW.controls.used() || !usual)) return; const h = `#${cam.lat.toFixed(5)},${cam.lon.toFixed(5)},${cam.agl < 100 ? cam.agl.toFixed(1) : Math.round(cam.agl)},${Math.round(cam.heading)},${Math.round(cam.pitch)}${usual ? '' : '&on=' + on}${extra()}`; /* the layers are named whenever they differ from what is on at the start, also when none is on */ if (h === shared) return; shared = h; try { history.replaceState(null, '', location.href.split('#')[0] + h); } catch (e) { /* some browsers refuse this for pages opened from disk */ } };
+  carried(); addEventListener('hashchange', () => { if (location.hash === shared) return; carried(); const m = /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); if (m && Math.abs(+m[1]) <= 90) OW.go({ lat: +m[1], lon: G.wrapLon(+m[2]), agl: +(m[3] || 200), heading: +(m[4] || 0), pitch: +(m[5] || -15) }); });
 
   /* ---- how high you are: a scale of the heights worth stopping at, from the street to orbit ---- */
   const STOPS = [['Orbit', 11500000], ['Country', 130000], ['City', 1700], ['Rooftops', 75], ['Street', 1.7]], span = [Math.log(1.7), Math.log(16000000)], posOf = h => 100 - ((Math.log(Math.max(1.7, h)) - span[0]) / (span[1] - span[0])) * 100, stops = [];
@@ -203,6 +206,9 @@
      Things high in the sky (aircraft, satellites) and things that move are only opened, not chased. */
   UI.visit = (it, moving) => {
     if (!it || moving || !isFinite(it.lat) || !isFinite(it.lon)) return false; const g = OW.world.heightAt(it.lat, it.lon) ?? cam.ground, top = it.abs ? it.alt - g : it.alt ?? 7; if (!(top < 2500)) return false;
+    if (it.flat) { /* a picture on a wall is looked at from straight before it, a few steps off; one in a room from inside the room */
+      const back = it.inside ? 2.6 : 3 + (it.width || 3) * 1.5, q = G.dest(it.lat, it.lon, it.azimuth, back), low = it.inside || (it.up || 0) < 5, floor = it.inside && it.mid && it.mid() !== null ? Math.max(0, it.mid() - 1.62 - (OW.world.heightAt(q[0], q[1]) ?? it.mid() - 1.62)) : 0; UI.touched = true; $('#tip').hidden = true;
+      OW.controls.flyTo({ lat: q[0], lon: q[1], agl: low ? floor + 1.7 : Math.max(2, (it.up || 3) * 0.9), heading: (it.azimuth + 180) % 360, pitch: 0, look: { lat: it.lat, lon: it.lon, ...(it.mid && it.mid() !== null ? { abs: it.mid() } : { up: it.up || 2 }) }, then: low ? 'walk' : null }); return true; }
     /* Wherever you come from, on foot or from the air, you end before the thing and not above it: a few steps off (further
        from a tall thing, so that all of it is in the picture), at the height of its middle or of your eyes, looking at it.
        The side you come from is kept if a house does not stand there; otherwise the nearest free side is taken. */
@@ -237,7 +243,7 @@
   /* One line: OpenStreetMap by name, as its licence asks, and how many more are to be thanked. A click or a tap on
      "N more open sources" opens the list, each a link to its own terms; a second click, a click anywhere else, Escape or
      its own × closes it. It never opens under a passing pointer or finger: on a phone that laid it over the controls. */
-  UI.credits = () => { const s = new Map(BASE.slice(1)), put = (n, u) => { if (n && !/^(©\s*)?OpenStreetMap( contributors)?$/i.test(n)) s.set(n, u); }; for (const on of L.running.values()) { put(on.def.credit || on.def.source[0], on.def.source[1]); if (on.credit) put(on.credit[0], on.credit[1]); }
+  UI.credits = () => { const s = new Map([...BASE.slice(1), ...(OW.world && OW.world.traced ? [['house outlines Overture Maps, Google, Microsoft', 'https://docs.overturemaps.org/attribution/']] : [])]), put = (n, u) => { if (n && !/^(©\s*)?OpenStreetMap( contributors)?$/i.test(n)) s.set(n, u); }; for (const on of L.running.values()) { put(on.def.credit || on.def.source[0], on.def.source[1]); if (on.credit) put(on.credit[0], on.credit[1]); }
     const link = ([n, u]) => (OW.help.web(u) ? OW.help.out(u, n) : `<span>${esc(n)}</span>`), f = $('#foot'), k = [...s.keys()].join('|'); if (k === f.dataset.k) return; f.dataset.k = k;
     $('#credit').innerHTML = link(BASE[0]) + (s.size ? ` and <button id="thanks" type="button" aria-expanded="${f.classList.contains('open')}" aria-controls="credits">${s.size} more open ${s.size === 1 ? 'source' : 'sources'}</button>` : ''); $('#credits').innerHTML = '<button type="button" class="shut" aria-label="Close the list of sources" title="Close">×</button>' + [BASE[0], ...s].map(link).join('') + '<button type="button" class="all">All sources and licences</button>';
     const shut = () => { f.classList.remove('open'); const t = $('#thanks'); if (t) t.setAttribute('aria-expanded', 'false'); }; $('#credits .shut').onclick = shut; $('#credits .all').onclick = () => { shut(); sources(); };
@@ -258,7 +264,7 @@
      nothing, and one who followed an address somebody sent never sees the title at all. The questions after signing in
      (js/guide.js) are built the same way, by OW.scene. */
   OW.intro = { on: false, frame(dt) { OW.controls.keys.clear(); OW.controls.update(dt); if (!still.matches && !cam.flight) cam.heading = (cam.heading + dt * 0.9) % 360; } }; // meanwhile the world turns slowly behind the title
-  const WAITING = ['#world', '#top', '#post', '#dock', '#rail', '#tips', '#stick', '#lift', '#card', '#player', '#help', '#side'], wait = on => { for (const q of WAITING) $(q).inert = on; }; // behind the title nothing can be reached with the Tab key either
+  const WAITING = ['#world', '#top', '#post', '#dock', '#rail', '#tips', '#stick', '#lift', '#card', '#player', '#help', '#side', '#furnish'], wait = on => { for (const q of WAITING) $(q).inert = on; }; // behind the title nothing can be reached with the Tab key either
   /* One screen: a small line over it, the question, and then some of: readings, a line of text, a box to type in, answers
      as plain words (each says a little more about itself below when pointed at), buttons, a foot note.
      Gives back the means to change its answers and its readings while it stands. */

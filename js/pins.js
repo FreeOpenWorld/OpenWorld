@@ -80,14 +80,15 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
   const boards = new Set();
   const boardGeo = (() => { const g = new T.BufferGeometry(), q = (x0, y0, x1, y1) => [x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y0, 0, x1, y1, 0, x0, y1, 0]; g.setAttribute('position', new T.BufferAttribute(new Float32Array([...q(-0.5, -0.5, 0.5, 0.5), ...q(-0.5, 0, 0.5, 1)]), 3)); g.setAttribute('aPart', new T.BufferAttribute(new Float32Array([0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]), 1)); return g; })();
   const boardMat = () => OW.gfx.material({
-    transparent: true, side: T.DoubleSide, uniforms: { uTex: { value: null }, uDim: { value: new T.Vector3(3, 2, 5) }, uOn: { value: 0 } },
+    transparent: true, side: T.DoubleSide, uniforms: { uTex: { value: null }, uDim: { value: new T.Vector3(3, 2, 5) }, uOn: { value: 0 }, uNear: { value: new T.Vector2(0.6, 2) } }, // uNear: a board you stand in makes way; one that hangs on a wall may be looked at from up close
     vs: `attribute float aPart; uniform vec3 uDim; varying vec2 vQ; varying float vPart; varying vec3 vP; void main(){ vec3 p = aPart < .5 ? vec3(position.xy * uDim.xy, .02) : vec3(position.x * .09, -uDim.y * .5 - position.y * uDim.z, 0.); vQ = position.xy; vPart = aPart; vec4 w = modelMatrix * vec4(p, 1.); vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fs: `uniform sampler2D uTex; uniform vec3 uDim; uniform float uOn; varying vec2 vQ; varying float vPart; varying vec3 vP; void main(){ float d = distance(vP, uCam), a = uOn * smoothstep(900., 650., d) * smoothstep(.6, 2., d); vec3 c = vec3(.22, .16, .11) * .6;
+    fs: `uniform sampler2D uTex; uniform vec3 uDim; uniform float uOn; uniform vec2 uNear; varying vec2 vQ; varying float vPart; varying vec3 vP; void main(){ float d = distance(vP, uCam), a = uOn * smoothstep(900., 650., d) * smoothstep(uNear.x, uNear.y, d); vec3 c = vec3(.22, .16, .11) * .6;
  if (vPart < .5) { vec2 e = (.5 - abs(vQ)) * uDim.xy; float m = min(e.x, e.y); vec2 b = 1. - .24 / uDim.xy; vec2 u = vQ / b + .5; if (!gl_FrontFacing) u.x = 1. - u.x; c = m < .12 ? vec3(1.) : texture(uTex, vec2(u.x, 1. - u.y)).rgb; c *= mix(1., .86, nightAt(vec3(0., 1., 0.))); } gl_FragColor = vec4(c, a); if (a < .02) discard; }`,
   });
   class Boards {
     constructor(o = {}) { this.o = o; this.list = new Map(); boards.add(this); this.queue = []; this.busy = 0; }
-    /* photos: [{ id, lat, lon, url, ratio, azimuth?, title, sub, card }] */
+    /* photos: [{ id, lat, lon, url, ratio, azimuth?, title, sub, card }]; one that hangs on a wall also has flat: true (no
+       pole), width, and mid(): how high its middle is above the sea, or null while that is not known */
     set(photos) {
       const keep = new Set(photos.map(p => p.id)); for (const [k, b] of this.list) if (!keep.has(k)) this.remove(k, b);
       for (const p of photos) if (!this.list.has(p.id)) { this.list.set(p.id, { p }); this.queue.push(p.id); } this.pump();
@@ -96,14 +97,14 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
     async load(b) {
       const p = b.p, blob = await OW.help.picFits(await OW.net.blob(p.url, { keep: 0, tries: 2, max: 25e6 })), im = await createImageBitmap(blob); /* max: a picture somebody else hung is read up to 25 MB and no further */ if (!this.list.has(p.id)) return;
       const t = new T.Texture(im); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true;
-      const w = this.o.width || 4, r = Math.min(2.2, Math.max(0.5, im.width / im.height)), m = boardMat(), W0 = r > 1 ? w : w * Math.sqrt(r), H0 = W0 / r, pole = this.o.pole ?? 3.2; m.uniforms.uTex.value = t; m.uniforms.uDim.value.set(W0, H0, pole);
+      const w = p.width || this.o.width || 4, r = Math.min(2.2, Math.max(0.5, im.width / im.height)), m = boardMat(), W0 = r > 1 ? w : w * Math.sqrt(r), H0 = W0 / r, pole = p.flat ? 0 : this.o.pole ?? 3.2; if (p.flat) m.uniforms.uNear.value.set(0.05, 0.3); m.uniforms.uTex.value = t; m.uniforms.uDim.value.set(W0, H0, pole);
       b.size = Math.max(W0, H0); b.h = pole + H0 / 2; b.mesh = new T.Mesh(boardGeo, m); b.mesh.frustumCulled = false; b.mesh.renderOrder = 8; OW.view.scene.add(b.mesh); b.in = 0;
     }
     remove(k, b) { this.list.delete(k); if (b.mesh) { OW.view.scene.remove(b.mesh); b.mesh.material.uniforms.uTex.value.dispose(); b.mesh.material.dispose(); } }
     off() { for (const [k, b] of this.list) this.remove(k, b); boards.delete(this); }
     frame(dt) {
       const a = [0, 0, 0], c = OW.view.camera.position;
-      for (const b of this.list.values()) { if (!b.mesh) continue; const p = b.p, g = OW.world.heightAt(p.lat, p.lon); if (g !== null) b.g = g; OW.frame.toWorld(p.lat, p.lon, (b.g || 0) + b.h + (p.lift || 0), a); const m = b.mesh; m.position.set(a[0], a[1], a[2]); m.rotation.y = p.azimuth !== undefined ? Math.PI - p.azimuth * G.D2R : Math.atan2(c.x - a[0], c.z - a[2]); m.visible = m.position.distanceTo(c) < 900; b.in = Math.min(1, b.in + dt * 2); m.material.uniforms.uOn.value = b.in; }
+      for (const b of this.list.values()) { if (!b.mesh) continue; const p = b.p, g = p.mid ? p.mid() : OW.world.heightAt(p.lat, p.lon), m = b.mesh; if (p.mid && g === null) { m.visible = false; continue; } if (g !== null) b.g = g; OW.frame.toWorld(p.lat, p.lon, p.mid ? b.g : (b.g || 0) + b.h + (p.lift || 0), a); m.position.set(a[0], a[1], a[2]); m.rotation.y = p.azimuth !== undefined ? Math.PI - p.azimuth * G.D2R : Math.atan2(c.x - a[0], c.z - a[2]); m.visible = m.position.distanceTo(c) < 900; b.in = Math.min(1, b.in + dt * 2); m.material.uniforms.uOn.value = b.in; }
     }
   }
 

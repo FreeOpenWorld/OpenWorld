@@ -14,7 +14,7 @@
    OW.me.load()     fetch Google's part ahead of the click, so that the window it opens is not held back as a pop-up
    OW.me.signIn()   opens Google's own window. Call it straight from a click, after load() has finished
    OW.me.signOut(), OW.me.remove() (deletes the account here), OW.me.watch(fn) (told of every change)
-   OW.me.db         public(), mine(), put(id, stream), drop(id); and for what people say to each other (js/talk.js):
+   OW.me.db         public(), mine(), one(id) (a thing shown by its link), put(id, stream), drop(id); and for what people say to each other (js/talk.js):
                     find(collection, [[field, value]...], signed), add(collection, id, entry), fix(...), del(collection, id)
    OW.me.self       get(), set({ ... }): a few settings that follow you, such as whether the welcome has been shown       */
 (function () {
@@ -81,7 +81,7 @@
     const r = await ask(at('weaves', id), { method: 'DELETE' }); kept.delete(id); return r;
   }
   me.cap = CAP;
-  me.db = { public: () => find('public', true, false), mine: async () => { const l = await find('owner', me.user.uid, true); for (const x of l) kept.add(x.id); return l; }, put, drop, room: async () => { const t = await tally(); return t ? { n: t.n, cap: CAP } : null; }, uncount: () => ask(at('counts', me.user.uid), { method: 'DELETE' }).catch(() => {}),
+  me.db = { public: () => find('public', true, false), mine: async () => { const l = await find('owner', me.user.uid, true); for (const x of l) kept.add(x.id); return l; }, one: async id => { const d = await ask(at('weaves', id), { signed: false }); return { id: String(id), ...dec({ mapValue: { fields: d.fields || {} } }) }; }, put, drop, room: async () => { const t = await tally(); return t ? { n: t.n, cap: CAP } : null; }, uncount: () => ask(at('counts', me.user.uid), { method: 'DELETE' }).catch(() => {}),
     find: all, add: (coll, id, d) => ask(at(coll, id, coll === 'words' && d && d.open === true && OW.help.coverAll && OW.help.coverAll(d)), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(at(coll, id), { method: 'DELETE' }),
     fix: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') + '&currentDocument.exists=true' }) };
   /* A few settings of your own (has the welcome been shown), kept as one private entry on your shelf under a name only you

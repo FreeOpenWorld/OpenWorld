@@ -385,8 +385,17 @@ varying vec2 vUv;
 #ifdef VCOL
 attribute vec3 color;
 #endif
+#ifdef BONES
+/* a part that moves: up to four places of the skeleton pull at each corner. The places are kept in a small picture, one
+   row to each, three texels to a row: the first three rows of its matrix (js/model.js writes it before every picture) */
+attribute vec4 aJoint, aPull; uniform highp sampler2D uBones;
+mat4 bone(float i) { int y = int(i + .5); vec4 a = texelFetch(uBones, ivec2(0, y), 0), b = texelFetch(uBones, ivec2(1, y), 0), c = texelFetch(uBones, ivec2(2, y), 0); return mat4(a.x, b.x, c.x, 0., a.y, b.y, c.y, 0., a.z, b.z, c.z, 0., a.w, b.w, c.w, 1.); }
+#endif
 void main() {
   vec4 q = vec4(position, 1.); vec3 n = normal; vec3 c = vec3(1.);
+#ifdef BONES
+  mat4 pull = bone(aJoint.x) * aPull.x + bone(aJoint.y) * aPull.y + bone(aJoint.z) * aPull.z + bone(aJoint.w) * aPull.w; q = pull * q; n = mat3(pull) * n;
+#endif
 #ifdef MAP
   vUv = uv;
 #endif
@@ -419,7 +428,7 @@ void main() {
   c += lamp(alb * uSelf * mix(.35, 1., vNit));
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
-  const solid = (o = {}) => material({ vs: solidVS, fs: solidFS, defines: { ...(o.tint ? { TINT: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vcol ? { VCOL: 1 } : {}) }, side: o.double ? T.DoubleSide : T.FrontSide, uniforms: { uColor: { value: new T.Color(o.color ?? '#ffffff') }, uShine: { value: o.shine ?? 0.4 }, uSelf: { value: o.self ?? 0 }, ...(o.map ? { uMap: { value: o.map } } : {}) } }); // map: a picture on it; vcol: a colour at every corner (models people bring, js/model.js)
+  const solid = (o = {}) => material({ vs: solidVS, fs: solidFS, defines: { ...(o.tint ? { TINT: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vcol ? { VCOL: 1 } : {}), ...(o.bones ? { BONES: 1 } : {}) }, side: o.double ? T.DoubleSide : T.FrontSide, uniforms: { uColor: { value: new T.Color(o.color ?? '#ffffff') }, uShine: { value: o.shine ?? 0.4 }, uSelf: { value: o.self ?? 0 }, ...(o.map ? { uMap: { value: o.map } } : {}), ...(o.bones ? { uBones: { value: o.bones } } : {}) } }); // map: a picture on it; vcol: a colour at every corner; bones: the picture its moving parts are read from (models people bring, js/model.js)
 
   /* thin lines and light dots; anything beyond the far plane is held just inside it */
   const lines = (o = {}) => material({ transparent: true, depthWrite: false, blending: o.glow ? T.AdditiveBlending : T.NormalBlending, uniforms: { uColor: { value: new T.Color(o.color || '#ffffff').convertLinearToSRGB() }, uOpacity: { value: o.opacity ?? 0.8 } },

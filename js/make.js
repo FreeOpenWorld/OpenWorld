@@ -146,6 +146,9 @@
     const out = new ArrayBuffer(12 + 8 + text.length + 8 + off), dv = new DataView(out), u8 = new Uint8Array(out); dv.setUint32(0, 0x46546c67, true); dv.setUint32(4, 2, true); dv.setUint32(8, out.byteLength, true); dv.setUint32(12, text.length, true); dv.setUint32(16, 0x4e4f534a, true); u8.set(text, 20); let o = 20 + text.length; dv.setUint32(o, off, true); dv.setUint32(o + 4, 0x004e4942, true); o += 8; for (const c of chunks) { u8.set(c, o); o += c.length; }
     return out;
   }
+  /* The same shapes for the page's own use (js/furnish.js): a list of parts as corners, without the limits a plan has. Two
+     heaps: what is plain, and what glows. */
+  const raw = parts => { const bins = [0, 1].map(() => ({ p: [], n: [], c: [], ix: [] })), D = Math.PI / 180; for (const q of parts) { const g = SHAPE[q.shape](...q.size), b = bins[q.finish === 'glow' ? 1 : 0], col = rgb(q.color), ct = Math.cos((q.tilt || 0) * D), st = Math.sin((q.tilt || 0) * D), c = Math.cos((q.turn || 0) * D), s = Math.sin((q.turn || 0) * D), cy = q.size[1] / 2, base = b.p.length / 3; for (let v = 0; v < g.p.length; v += 3) for (const [arr, src, move] of [[b.p, g.p, 1], [b.n, g.n, 0]]) { const x = src[v], y = src[v + 1] - move * cy, z = src[v + 2], y1 = y * ct - z * st, z1 = y * st + z * ct; arr.push(x * c + z1 * s + move * q.at[0], y1 + move * (cy + q.at[1]), -x * s + z1 * c + move * q.at[2]); if (!move) b.c.push(col[0], col[1], col[2]); } for (const i of g.ix) b.ix.push(i + base); } return bins; };
   /* One picture, fetched: as it came if it is a small JPEG, PNG or WebP, otherwise drawn smaller and kept as a JPEG. Whatever
      goes wrong (no answer, not a picture, too large, a server that does not let pages read it) gives nothing, and the part is plain. */
   async function shot(url) { try { const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 15000); let blob; try { const r = await fetch(url, { mode: 'cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ctl.signal }); if (!r.ok) return null; blob = await r.blob(); } finally { clearTimeout(t); }
@@ -255,5 +258,5 @@
     return null;
   }
 
-  OW.make = { compose, tweak, clean, read, parse, glb, build, count, intent, place, find, title, pictures, picAt, SHAPES };
+  OW.make = { compose, tweak, clean, read, parse, glb, build, count, intent, place, find, title, pictures, picAt, SHAPES, raw, hex };
 })();

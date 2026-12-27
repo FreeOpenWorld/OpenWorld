@@ -5,6 +5,8 @@
    each marked by a lit doorway, and inside you walk between the real walls and through the real doors. Other floors
    are reached with the floor buttons (or Page Up and Page Down), since stairs are rarely mapped well enough to climb.
 
+   A room with a name has it on a small plate over its door, on the side you come from, as in a real corridor.
+
    What is real: the outline of every room, where the doors are, which floor a room is on, and its name.
    What is not: the height of a storey (the house's height shared out over its floors), colours, ceilings, and windows.
    A room without a mapped door gets one on the side that looks onto a corridor. A house without a mapped entrance
@@ -15,7 +17,7 @@
 (function () {
   'use strict';
   const OW = window.OW, T = THREE, G = OW.geo, W = OW.world, Ph = OW.phys, cam = OW.cam, EYE = 1.7, DOOR_H = 2.25, NONE = new Float32Array(0);
-  const I = (OW.indoor = { plans: new Map(), cells: new Map(), on: null, near: null, level: null, room: null, dirty: false });
+  const I = (OW.indoor = { plans: new Map(), cells: new Map(), on: null, near: null, level: null, room: null, dirty: false, shows: new Map() }); // shows: exhibitions people hung on the walls of a floor (js/room.js)
   OW.icons.door = '!M3 1H12V14H3ZM4.5 2.5V12.5H10.5V2.5ZM8.4 7.5A.8.8 0 1 0 10 7.5A.8.8 0 1 0 8.4 7.5Z';
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), tmp = [0, 0, 0];
   const mid = r => { let a = 0, b = 0; for (const q of r) { a += q[0]; b += q[1]; } return [a / r.length, b / r.length]; };
@@ -178,6 +180,8 @@
     for (const r of rooms) if (r.kind === 'room') for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length]; inner.push([a[0], a[1], c[0], c[1]]); }
     for (const w of p.lines) if (w.lv.includes(l)) for (let i = 0; i + 1 < w.xz.length; i++) inner.push([w.xz[i][0], w.xz[i][1], w.xz[i + 1][0], w.xz[i + 1][1]]);
     for (const r of rooms) if (r.kind === 'room' && !doors.some(d => { for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length]; if (onto(a[0], a[1], c[0], c[1], d.x, d.z).d < 0.5) return true; } return false; })) { const d = ownDoor(p, r, rooms); if (d) doors.push(d); }
+    /* the door each named room is entered by: its plate goes over it, on the side that is not the room */
+    const plates = []; for (const r of rooms) { if (r.kind !== 'room' || !(r.name || r.what)) continue; let best = null, bd = 0.5; for (const d of doors) for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length], len = Math.hypot(c[0] - a[0], c[1] - a[1]); if (len < 0.8) continue; const q = onto(a[0], a[1], c[0], c[1], d.x, d.z); if (q.d < bd) { bd = q.d; let nx = (c[1] - a[1]) / len, nz = -(c[0] - a[0]) / len; if (inPoly(r.xz, q.x + nx * 0.2, q.z + nz * 0.2)) { nx = -nx; nz = -nz; } best = { r, x: q.x, z: q.z, nx, nz }; } } if (best && W.inside(p.c, p.b, best.x + best.nx * 0.5, best.z + best.nz * 0.5)) plates.push(best); }
     /* cut each door out of the wall it stands in, and out of every other wall along the same line (two rooms share a wall) */
     const cut = (list, ds, out) => {
       for (const d of ds) {
@@ -193,7 +197,7 @@
       return list;
     };
     const ways = l === x.g ? x.ways.filter(w => w.p === p) : [], over = []; inner = cut(inner, doors, gaps); shell = cut(shell, ways, over);
-    F = { l, y: fy(p, l), shell, inner, gaps, over, rooms, ways, near: hash(shell.concat(inner)) }; p.floors.set(l, F); return F;
+    F = { l, y: fy(p, l), shell, inner, gaps, over, rooms, plates, ways, near: hash(shell.concat(inner)) }; p.floors.set(l, F); return F;
   }
   /* what js/phys.js asks of a part that can be entered */
   function face(p) {
@@ -217,8 +221,15 @@
   }));
   const matGate = () => (matGate.m ||= OW.gfx.solid({ tint: true, shine: 0, self: 1.15 }));
   const TONE = { room: [0.125, 0.098, 0.072], corridor: [0.098, 0.086, 0.074], area: [0.112, 0.094, 0.074], base: [0.04, 0.038, 0.036], wall: [0.4, 0.365, 0.31], shell: [0.35, 0.32, 0.275], lid: [0.43, 0.41, 0.375] }; // sand plaster, dark timber, bare screed where nothing is mapped
-  const drop = m => { if (!m) return; OW.unplace(m.group); OW.view.scene.remove(m.group); m.group.traverse(q => { if (q.geometry) q.geometry.dispose(); }); if (m.pins) m.pins.off(); };
+  const drop = m => { if (!m) return; OW.unplace(m.group); OW.view.scene.remove(m.group); m.group.traverse(q => { if (q.geometry) q.geometry.dispose(); }); if (m.pins) m.pins.off(); if (m.plate) { m.plate.material.uniforms.uTex.value.dispose(); m.plate.material.dispose(); } };
   const geoAt = (p, x, z, h, foot) => { const q = p.c.frame.toGeo(x, 0, z); return { lat: q.lat, lon: q.lon, abs: true, alt: h, foot }; };
+  /* The plates of one floor: all their lettering on one sheet, a small board over each door. */
+  function nameplates(F, y) {
+    const l = F.plates.slice(0, 96); if (!l.length) return null; const CW2 = 320, CH = 72, cols = l.length > 24 ? 4 : 2, rows = Math.ceil(l.length / cols), cv = document.createElement('canvas'), cx = cv.getContext('2d'); cv.width = CW2 * cols; cv.height = CH * rows; const P = [], Q = [], ix = [];
+    l.forEach((q, k) => { const u = (k % cols) * CW2, v = Math.floor(k / cols) * CH, text = OW.help.short(q.r.name || q.r.what, 40); cx.fillStyle = '#211d19'; cx.fillRect(u, v, CW2, CH); cx.fillStyle = '#b99a6b'; cx.fillRect(u + 4, v + CH - 8, CW2 - 8, 2); cx.fillStyle = '#f1e9da'; let s = 34; do { cx.font = `400 ${s}px "Old Standard", Georgia, serif`; s -= 2; } while (cx.measureText(text).width > CW2 - 28 && s > 13); cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(text, u + CW2 / 2, v + CH / 2 - 2, CW2 - 20);
+      const hw = 0.42, h = 0.19, tx = -q.nz, tz = q.nx, ox = q.x + q.nx * 0.05, oz = q.z + q.nz * 0.05, y0 = y + DOOR_H + 0.06, i = P.length / 3, a = u / cv.width, b = (u + CW2) / cv.width, c = v / cv.height, d = (v + CH) / cv.height; /* seen from the side the plate faces, its left end lies towards -t turned round */ P.push(ox + tx * hw, y0, oz + tz * hw, ox - tx * hw, y0, oz - tz * hw, ox - tx * hw, y0 + h, oz - tz * hw, ox + tx * hw, y0 + h, oz + tz * hw); Q.push(a, d, b, d, b, c, a, c); ix.push(i, i + 1, i + 2, i, i + 2, i + 3); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('uv', new T.BufferAttribute(new Float32Array(Q), 2)); g.setIndex(ix); g.computeBoundingSphere(); const t = new T.CanvasTexture(cv); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; const mat = matPic(); mat.uniforms.uTex.value = t; const m = new T.Mesh(g, mat); m.renderOrder = -2; return m;
+  }
   async function build(p, l) {
     const F = floorOf(p, l), x = p.X, o = p.c.o, b = p.b, y = F.y - p.drop, top = y + x.hL - 0.05, P = [], Nn = [], C = [], R = [], ix = [];
     /* an upright piece of wall whose face looks towards (fx, fz) */
@@ -235,9 +246,9 @@
     F.rooms.forEach((r, n) => { const t = TONE[r.kind] || TONE.room, v = 0.9 + 0.2 * (((Math.imul(r.id || n, 2654435761) >>> 0) % 1000) / 1000); lay(shapes[n + 1], tri[n + 1], y + (r.kind === 'room' ? 0.03 : r.kind === 'corridor' ? 0.02 : 0.012), true, [t[0] * v, t[1] * v, t[2] * v]); });
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(Nn), 3)); g.setAttribute('aTint', new T.BufferAttribute(new Float32Array(C), 3)); g.setAttribute('aRise', new T.BufferAttribute(new Float32Array(R), 1)); g.setIndex(ix); g.computeBoundingSphere();
     const group = new T.Group(), mesh = new T.Mesh(g, matIn()); mesh.renderOrder = -3; group.add(mesh); group.visible = false; OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0);
-    const items = []; for (const r of F.rooms) if (r.name || r.what) { const c = mid(r.xz); items.push({ ...geoAt(p, c[0], c[1], F.y + 2.1), icon: 'dot', size: 0.45, title: r.name || r.what, card: { title: r.name || r.what, sub: [r.name && r.what ? r.what : '', 'floor ' + l, I.nameOf(p)].filter(Boolean).join(', '), credit: '© OpenStreetMap contributors' } }); }
+    const items = [], plate = nameplates(F, y); if (plate) group.add(plate); const card = r => ({ title: r.name || r.what, sub: [r.name && r.what ? r.what : '', 'floor ' + l, I.nameOf(p)].filter(Boolean).join(', '), credit: '© OpenStreetMap contributors' }), over = new Set(F.plates.map(q => q.r)); for (const q of F.plates) items.push({ ...geoAt(p, q.x + q.nx * 0.12, q.z + q.nz * 0.12, F.y + DOOR_H + 0.42), icon: 'dot', size: 0.3, card: card(q.r) }); for (const r of F.rooms) if ((r.name || r.what) && !over.has(r)) { const c = mid(r.xz); items.push({ ...geoAt(p, c[0], c[1], F.y + 2.1), icon: 'dot', size: 0.45, title: r.name || r.what, card: card(r) }); }
     const pins = items.length ? OW.pins.make({ color: '#f6cea0', noGhost: true, noStem: true, labelRange: 15 }).set(items) : null; if (pins) pins.group.visible = false;
-    return { group, l, pins, stale: false };
+    return { group, l, pins, plate, stale: false };
   }
   /* what shows a way in from outside: a lit doorway in the wall, and a sign over it */
   function marks(p) {
@@ -284,8 +295,14 @@
     fs: `uniform sampler2D uTex; varying vec2 vQ; varying vec3 vP; void main(){ vec3 c = pow(texture(uTex, vQ).rgb, vec3(2.2)) * mix(1., .72, smoothstep(6., 60., distance(vP, uCam))); gl_FragColor = vec4(tone(lamp(c * .6)), 1.); }` });
   let hung = null;
   const unhang = () => { const h = hung; hung = null; if (!h) return; for (const g of h.groups) { OW.unplace(g); OW.view.scene.remove(g); g.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material && q.material.uniforms && q.material.uniforms.uTex.value) { q.material.uniforms.uTex.value.dispose(); q.material.dispose(); } }); } if (h.pins) h.pins.off(); };
+  /* is this exhibition in this house? Its spot lies in one of the house's parts */
+  const holds = (X, s) => X.parts.some(q => { q.c.frame.toWorld(s.lat, s.lon, 0, tmp); return W.inside(q.c, q.b, tmp[0], tmp[2]); });
+  /* a picture somebody gave by its address says nothing of its shape: it is fetched first, and its frame is cut to it */
+  const framed = async l => (await Promise.all(l.slice(0, 60).map(async w => { try { const b = await OW.help.picFits(await OW.net.blob(w.img, { keep: 0, tries: 2, max: 25e6, parallel: 4 })), bm = await createImageBitmap(b); w = { ...w, blob: b, ratio: Math.min(3, Math.max(0.35, bm.width / bm.height)), own: true }; bm.close(); return w; } catch (e) { return null; } }))).filter(Boolean);
+  I.rehang = () => { unhang(); clock = 1; };
   async function hang(p, l) {
-    const X = p.X, key = X.wd + '|' + l + '|' + X.parts.length; if (hung && hung.key === key) return; unhang(); const mine = (hung = { key, groups: [], pins: null }), works = await holdings(X.wd); if (hung !== mine || !works.length) return;
+    /* What people have hung here themselves comes first, and then it has the walls to itself; otherwise what the world knows of the house. */
+    const X = p.X, theirs = [...I.shows.values()].filter(s => s.level === l && holds(X, s)), key = (X.wd || '') + '|' + l + '|' + X.parts.length + '|' + theirs.map(s => s.id + s.works.length).join(); if (hung && hung.key === key) return; unhang(); if (!theirs.length && !X.wd) return; const mine = (hung = { key, groups: [], pins: null }), works = theirs.length ? await framed(theirs.flatMap(s => s.works)) : await holdings(X.wd); if (hung !== mine || !works.length) return;
     /* the walls of this floor, each cut into places a few steps apart, on the side that looks into a room */
     const spots = [];
     for (const q of X.parts) { if (!q.ready || !q.levels.includes(l)) continue; const F = floorOf(q, l), rooms = F.rooms; q.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); const cx = tmp[0], cz = tmp[2];
@@ -299,9 +316,9 @@
       const W0 = Math.min(s.wide, w.ratio > 1 ? 1.5 : 1.5 * w.ratio), H0 = Math.min(1.35, W0 / w.ratio), hw = (H0 * w.ratio) / 2, hh = H0 / 2, rx = s.nz, rz = -s.nx, y = s.y + 1.58, P = [s.x - rx * hw, y + hh, s.z - rz * hw, s.x - rx * hw, y - hh, s.z - rz * hw, s.x + rx * hw, y - hh, s.z + rz * hw, s.x + rx * hw, y + hh, s.z + rz * hw];
       const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 0, 1, 1, 1, 1, 0]), 2)); geo.setIndex([0, 1, 2, 0, 2, 3]); geo.computeBoundingSphere();
       const m = new T.Mesh(geo, matPic()); m.renderOrder = -2; m.visible = false; g.add(m);
-      OW.net.blob(w.img, { keep: 0, tries: 2 }).then(b => OW.help.picFits(b)).then(b => createImageBitmap(b)).then(bm => { if (hung !== mine) return bm.close(); const cv = document.createElement('canvas'), k2 = 384 / Math.max(bm.width, bm.height), iw = Math.round(bm.width * k2), ih = Math.round(bm.height * k2), fr = 14, cx = cv.getContext('2d'); cv.width = iw + fr * 2; cv.height = ih + fr * 2; cx.fillStyle = '#2a211a'; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = '#e9e2d2'; cx.fillRect(4, 4, cv.width - 8, cv.height - 8); cx.drawImage(bm, fr, fr, iw, ih); bm.close();
+      (w.blob ? Promise.resolve(w.blob) : OW.net.blob(w.img, { keep: 0, tries: 2 })).then(b => OW.help.picFits(b)).then(b => createImageBitmap(b)).then(bm => { if (hung !== mine) return bm.close(); const cv = document.createElement('canvas'), k2 = 384 / Math.max(bm.width, bm.height), iw = Math.round(bm.width * k2), ih = Math.round(bm.height * k2), fr = 14, cx = cv.getContext('2d'); cv.width = iw + fr * 2; cv.height = ih + fr * 2; cx.fillStyle = '#2a211a'; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = '#e9e2d2'; cx.fillRect(4, 4, cv.width - 8, cv.height - 8); cx.drawImage(bm, fr, fr, iw, ih); bm.close();
         const t = new T.CanvasTexture(cv); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; m.material.uniforms.uTex.value = t; m.visible = true; }).catch(() => {});
-      items.push({ ...geoAt(s.q, s.x + s.nx * 0.04, s.z + s.nz * 0.04, s.top + 0.62), icon: 'photo', size: 0.42, title: H2(w), card: { img: w.img, title: w.title, sub: [w.by, w.year].filter(Boolean).join(', '), text: w.work ? `Kept in ${I.nameOf(p) || 'this house'}, as Wikidata has it. The picture hangs where there was a free wall, not where the work really hangs.` : `A photograph of ${I.nameOf(p) || 'this house'}, given to Wikimedia Commons.`, link: w.page, linkText: 'Its page on Wikimedia Commons', credit: w.credit } }); }
+      items.push({ ...geoAt(s.q, s.x + s.nx * 0.04, s.z + s.nz * 0.04, s.top + 0.62), icon: 'photo', size: 0.42, title: H2(w), card: w.card ? w.card : { img: w.img, title: w.title, sub: [w.by, w.year].filter(Boolean).join(', '), text: w.work ? `Kept in ${I.nameOf(p) || 'this house'}, as Wikidata has it. The picture hangs where there was a free wall, not where the work really hangs.` : `A photograph of ${I.nameOf(p) || 'this house'}, given to Wikimedia Commons.`, link: w.page, linkText: 'Its page on Wikimedia Commons', credit: w.credit } }); }
     if (items.length) mine.pins = OW.pins.make({ color: '#f6cea0', noGhost: true, noStem: true, labelRange: 7 }).set(items);
   }
   const H2 = w => OW.help.short([w.title, w.by].filter(Boolean).join(', '), 60);
@@ -333,7 +350,7 @@
       if (p.mesh) { p.mesh.group.visible = !!here; if (p.mesh.pins) p.mesh.pins.group.visible = !!here && p.mesh.l === I.level; } // from outside the walls hide it all anyway
       if (!here && p.X.ways.length && d < nd && up) { nd = d; near = p; }
     }
-    if (on && on.X && on.X.wd) hang(on, I.level); else if (hung && !on) unhang();
+    if (on && on.X && (on.X.wd || I.shows.size)) hang(on, I.level); else if (hung && !on) unhang();
     I.near = near; I.room = null;
     if (on) { on.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); for (const r of on.polys) if (r.lv.includes(I.level) && inPoly(r.xz, tmp[0], tmp[2])) { I.room = r; if (r.kind === 'room') break; } }
     const s = (on ? I.nameOf(on) + '|' + I.level + '|' + on.levels.join() + '|' + (I.room ? I.room.name || I.room.what : '') : '') + '/' + (near ? near.k : ''); if (s !== sig) { sig = s; if (OW.ui && OW.ui.inside) OW.ui.inside(); }

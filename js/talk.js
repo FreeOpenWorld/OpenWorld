@@ -131,7 +131,7 @@ ${re ? '' : '<label><input type="radio" name="to" value="keeper"><span><b>The ke
   };
 
   /* ---- the keeper ---- */
-  T.unshelve = async id => { await me.db.fix('weaves', id, { public: false }); if (OW.weave.gone) OW.weave.gone(id); };
+  T.unshelve = async id => { await me.db.fix('weaves', id, { public: false, link: false }).catch(() => me.db.fix('weaves', id, { public: false })); /* off the shelf, and its link off as well */ if (OW.weave.gone) OW.weave.gone(id); };
   T.unnote = async (id, item) => { const s = OW.weave.doc(id); if (!s) throw new Error('gone'); const items = (s.items || []).filter(i => i && i.id !== item); await me.db.fix('weaves', id, { items }); OW.weave.put({ ...s, items }); };
   T.desk = () => OW.profile.open('desk');
   T.deskIn = async host => {

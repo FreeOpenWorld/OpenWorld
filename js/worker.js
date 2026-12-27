@@ -622,8 +622,26 @@ OW.workerMain = function () {
   }
   const tidy = P => { const out = []; for (let i = 0; i < P.length; i++) { const q = P[(i + 1) % P.length]; if (Math.hypot(P[i][0] - q[0], P[i][1] - q[1]) > 1e-4) out.push(P[i]); } return out.length >= 3 ? out : null; }; // drops corners that fell onto the next one
 
-  async function city({ x, y, tags }) {
-    const z = 14, [T, D] = await Promise.all([vector(z, x, y), dem(15, x * 2, y * 2)]);
+  /* ------------------------------------------------------------------ houses nobody has drawn yet
+     In much of the world, India above all, OpenStreetMap knows the streets and hardly any houses. The Overture Maps
+     Foundation publishes every outline that is open, OpenStreetMap's and beside them the ones Google and Microsoft had
+     traced from the air by machine. They lie in one very large file (PMTiles), of which only the few pieces round a block
+     of houses are read: a first list, usually one more list, and the block itself. What is in OpenStreetMap already is
+     passed over; a traced outline that stands where a drawn house stands is passed over too. */
+  const more = { url: null, head: null, lists: new LRU(24) };
+  const piece = async (url, from, n) => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 30000); try { const r = await fetch(url, { headers: { Range: `bytes=${from}-${from + n - 1}` }, signal: ac.signal }); if (r.status !== 206) throw new Error('HTTP ' + r.status); return new Uint8Array(await r.arrayBuffer()); } finally { clearTimeout(to); } };
+  const wide = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  function listOf(b) { let p = 0; const v = () => { let r = 0, m = 1, c; do { c = b[p++]; r += (c & 127) * m; m *= 128; } while (c & 128); return r; }, n = v(), id = new Float64Array(n), run = new Float64Array(n), len = new Float64Array(n), off = new Float64Array(n); let q = 0; for (let i = 0; i < n; i++) id[i] = q += v(); for (let i = 0; i < n; i++) run[i] = v(); for (let i = 0; i < n; i++) len[i] = v(); for (let i = 0; i < n; i++) { const o = v(); off[i] = o === 0 && i ? off[i - 1] + len[i - 1] : o - 1; } return { n, id, run, len, off }; }
+  const lookup = (l, k) => { let a = 0, b = l.n - 1; if (b < 0 || l.id[0] > k) return -1; while (a < b) { const m = (a + b + 1) >> 1; if (l.id[m] <= k) a = m; else b = m - 1; } return a; };
+  /* the number of a tile along the winding line (Hilbert's) on which the file is sorted */
+  const along = (z, x, y) => { let d = (4 ** z - 1) / 3; for (let s = 2 ** (z - 1); s >= 1; s /= 2) { const rx = x & s ? 1 : 0, ry = y & s ? 1 : 0; d += s * s * ((3 * rx) ^ ry); x &= s - 1; y &= s - 1; if (!ry) { if (rx) { x = s - 1 - x; y = s - 1 - y; } const t = x; x = y; y = t; } } return d; };
+  async function traced(url, z, x, y) {
+    if (more.url !== url) { more.url = url; more.head = piece(url, 0, 16384).then(async h => { const d = new DataView(h.buffer), L = o => Number(d.getBigUint64(o, true)); if (td.decode(h.subarray(0, 7)) !== 'PMTiles' || h[7] !== 3 || h[97] !== 2 || h[98] !== 2) throw new Error('not that kind of file'); const at = L(8), n = L(16), root = at + n <= h.length ? h.subarray(at, at + n) : await piece(url, at, n); return { root: listOf(await wide(root)), leaf: L(40), data: L(56) }; }); more.head.catch(() => { more.url = null; }); }
+    const H = await more.head, k = along(z, x, y); let l = H.root; for (let hop = 0; hop < 4; hop++) { const i = lookup(l, k); if (i < 0) return null; if (l.run[i] > 0) { if (k >= l.id[i] + l.run[i] || l.len[i] > 6e6) return null; return readTile((await wide(await piece(url, H.data + l.off[i], l.len[i]))).buffer); } const from = H.leaf + l.off[i], n = l.len[i]; l = await memo(more.lists, from, async () => listOf(await wide(await piece(url, from, n)))); } return null;
+  }
+
+  async function city({ x, y, tags, extra }) {
+    const z = 14, T2 = extra ? await traced(extra, z, x, y).catch(() => null) : null, [T, D] = await Promise.all([vector(z, x, y), dem(15, x * 2, y * 2)]);
     const s = 2 ** z, put = local(z, x, y), L = T.layers.building, ext = L ? L.extent : 4096, mpu = (2 * PI * R * Math.cos(latOf((y + 0.5) / s))) / s / ext;
     const lat = (latOf((y + 0.5) / s) * 180) / PI, lon = ((x + 0.5) / s) * 360 - 180, RG = region(lat, lon);
     const high = (mx, my) => hAt(D, mx, my);
@@ -650,6 +668,16 @@ OW.workerMain = function () {
       const tag = colour(f.p.colour), H = f.p.render_height > 0 ? f.p.render_height : 5, lift = f.p.render_min_height > 0 ? f.p.render_min_height : 0;
       if (lift < H) for (const poly of T.geom(f)) { const o = poly[0], cell = (v => (v < 0 ? 0 : v > 3 ? 3 : v)), ar = Math.abs(area2(o) / 2) * mpu * mpu; jobs.push([ar * H, poly, tag, H, lift, cell(Math.floor((o[0] / ext) * 4)) + 4 * cell(Math.floor((o[1] / ext) * 4)), null, ar, !(f.p.render_height > 0) || f.p.render_height === 5]); } // the last: nobody has mapped how high it is (the tiles then say 5 m)
     }
+    /* the traced ones: no more than fill the gaps, the largest first where there are very many */
+    const drawn = jobs.length; let filled = 0;
+    if (T2 && T2.layers.building) { const B2 = T2.layers.building, k = ext / B2.extent, GR = 40, grid = new Map(), cells2 = b => { const l = []; for (let q = Math.max(0, Math.floor((b[1] / ext) * GR)); q <= Math.min(GR - 1, Math.floor((b[3] / ext) * GR)); q++) for (let p = Math.max(0, Math.floor((b[0] / ext) * GR)); p <= Math.min(GR - 1, Math.floor((b[2] / ext) * GR)); p++) l.push(q * GR + p); return l; }, mid = o => { let a = 0, b = 0; const n = o.length / 2 - 1; for (let i = 0; i < n; i++) { a += o[i * 2]; b += o[i * 2 + 1]; } return [a / n, b / n]; };
+      for (const j of jobs) for (const c of cells2(j[1].box)) { let l = grid.get(c); if (!l) grid.set(c, (l = [])); l.push(j[1]); }
+      const cand = []; for (const f of B2.feats) { if (f.type !== 3 || /openstreetmap/i.test(f.p['@geometry_source'] || f.p.sources || 'openstreetmap') || f.p.is_underground) continue; for (const poly of T2.geom(f)) { if (k !== 1) for (const r of poly) for (let i = 0; i < r.length; i++) r[i] *= k; if (k !== 1) poly.box = poly.box.map(v => v * k); const ar = Math.abs(area2(poly[0]) / 2) * mpu * mpu; if (ar >= 9) cand.push([ar, poly, f.p]); } }
+      cand.sort((a, b) => b[0] - a[0]); const cell = v => (v < 0 ? 0 : v > 3 ? 3 : v);
+      for (const [ar, poly, p] of cand.slice(0, 7000)) { const o = poly[0], m = mid(o); let clash = false; for (const c of cells2(poly.box)) { for (const q of grid.get(c) || []) { if (q.box[0] > poly.box[2] || q.box[2] < poly.box[0] || q.box[1] > poly.box[3] || q.box[3] < poly.box[1]) continue; const n = mid(q[0]); if (ringHas(q[0], m[0], m[1]) || ringHas(o, n[0], n[1])) { clash = true; break; } } if (clash) break; } if (clash) continue;
+        /* nobody has measured these: a small one stands low, a larger one a storey or two higher, each a little different */
+        const v = hash(Math.round(x * 4096 + o[0]), Math.round(y * 4096 + o[1])), H = p.height > 1 ? Math.min(400, p.height) : p.num_floors > 0 ? p.num_floors * 3.1 + 0.6 : ar < 30 ? 2.9 + v * 0.5 : ar < 70 ? (v < 0.6 ? 3.4 : 6.4) + v * 0.4 : ar < 260 ? (v < 0.35 ? 3.6 : v < 0.8 ? 6.8 : 9.9) + v * 0.4 : ar < 1500 ? 6.8 + v * 5 : 8 + v * 3; filled++;
+        jobs.push([ar * H, poly, null, H, 0, cell(Math.floor((o[0] / ext) * 4)) + 4 * cell(Math.floor((o[1] / ext) * 4)), null, ar, false]); } }
     // what OpenStreetMap says about roofs: each line goes to the outline its point falls in, and of stacked parts to the one whose height fits
     if (tags && jobs.length) {
       const rows = readTags(tags, x, y, s, ext), G = 48, cells = new Map(), key = (i, j) => j * G + i;
@@ -792,7 +820,7 @@ OW.workerMain = function () {
       }
     }
     while (at < 15) { at++; cells.fill(idx.n, at * 4, at * 4 + 4); }
-    const out = { y0, cells, boxes, pos: pos.done(), nrm: nrm.done(), uvs: uvs.done(), col: col.done(), idx: idx.done(), ring: ring.done(), start: new Uint32Array(start), hole: hole.done(), hstart: new Uint32Array(hstart), hown: new Uint32Array(hown), solid: solid.done(), roofp: roofp.done(), info: info.done(), trees: plant(T, x, y, z, high, put, y0, lat) };
+    const out = { y0, cells, boxes, pos: pos.done(), nrm: nrm.done(), uvs: uvs.done(), col: col.done(), idx: idx.done(), ring: ring.done(), start: new Uint32Array(start), hole: hole.done(), hstart: new Uint32Array(hstart), hown: new Uint32Array(hown), solid: solid.done(), roofp: roofp.done(), info: info.done(), trees: plant(T, x, y, z, high, put, y0, lat), drawn, filled, looked: !extra || !!T2 };
     return [out, [out.pos.buffer, out.nrm.buffer, out.uvs.buffer, out.col.buffer, out.idx.buffer, out.ring.buffer, out.start.buffer, out.hole.buffer, out.hstart.buffer, out.hown.buffer, out.solid.buffer, out.roofp.buffer, out.info.buffer, out.trees.at.buffer, out.trees.look.buffer, cells.buffer, boxes.buffer]];
   }
   /* flat shapes cut into triangles for the page: [{ ring: [x, z, ...], holes: [[x, z, ...]] }] */

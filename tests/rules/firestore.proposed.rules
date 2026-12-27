@@ -28,7 +28,7 @@ service cloud.firestore {
       // Before, "home" could hold anything at all, up to the megabyte a document may weigh, so one visitor
       // could fill the free database for everybody with a few hundred entries.
       function placed(h) {
-        return h.keys().hasOnly(['lat', 'lon', 'name', 'turn', 'size', 'lift', 'form', 'life', 'words', 'made', 'shown', 'versions', 'first', 'level', 'solid'])
+        return h.keys().hasOnly(['lat', 'lon', 'name', 'turn', 'size', 'lift', 'form', 'life', 'words', 'made', 'shown', 'versions', 'first', 'level', 'solid', 'clip'])
           && (!('lat' in h) || (h.lat is number && h.lat >= -90 && h.lat <= 90))
           && (!('lon' in h) || (h.lon is number && h.lon >= -180 && h.lon <= 180))
           && (!('name' in h) || (h.name is string && h.name.size() <= 60))
@@ -41,9 +41,10 @@ service cloud.firestore {
           && (!('made' in h) || (h.made is string && h.made.size() <= 40000))
           && (!('shown' in h) || h.shown is number || (h.shown is string && h.shown.size() <= 80))
           && (!('first' in h) || (h.first is string && h.first.size() <= 60))
-          // proposed (link): the floor of a house an exhibition hangs on, and whether a model's walls stop you
+          // proposed (link): the floor of a house an exhibition hangs on, whether a model's walls stop you, and which of its movements plays
           && (!('level' in h) || (h.level is number && h.level >= -20 && h.level <= 200))
           && (!('solid' in h) || h.solid is bool)
+          && (!('clip' in h) || (h.clip is number && h.clip >= -2 && h.clip <= 99))
           && (!('versions' in h) || (h.versions is list && h.versions.size() <= 12));
       }
       function sound(d) {

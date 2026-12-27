@@ -25,14 +25,14 @@ const plain = fields => dec({ mapValue: { fields } });
 /* ---- a reading of firestore.rules in JavaScript, for the stand-in only ---- */
 const CAP = 150; /* as in firestore.rules (proposed) and js/me.js */
 const isStr = (v, max, min = 0) => typeof v === 'string' && v.length <= max && v.length >= min;
-const soundWeave = (d, uid) => Object.keys(d).every(k => ['owner', 'by', 'kind', 'ref', 'name', 'public', 'home', 'items', 'at'].includes(k)) && d.owner === uid && isStr(d.by, 40) && isStr(d.kind, 12) && isStr(d.ref, 600) && isStr(d.name, 60, 1) && typeof d.public === 'boolean' && d.home && typeof d.home === 'object' && !Array.isArray(d.home) && typeof d.at === 'number' && (!('items' in d) || (Array.isArray(d.items) && d.items.length <= 300));
+const soundWeave = (d, uid) => Object.keys(d).every(k => ['owner', 'by', 'kind', 'ref', 'name', 'public', 'link', 'home', 'items', 'at'].includes(k)) && (!('link' in d) || typeof d.link === 'boolean') && d.owner === uid && isStr(d.by, 40) && isStr(d.kind, 12) && isStr(d.ref, 600) && isStr(d.name, 60, 1) && typeof d.public === 'boolean' && d.home && typeof d.home === 'object' && !Array.isArray(d.home) && typeof d.at === 'number' && (!('items' in d) || (Array.isArray(d.items) && d.items.length <= 300));
 function allowed(db, op, coll, id, uid, now, next) {
   const cur = db.get(coll + '/' + id), keeper = uid === KEEPER;
   if (coll === 'weaves') {
     const mine = !!uid && cur && cur.owner === uid;
-    if (op === 'get') return !!cur && (cur.public === true || mine);
+    if (op === 'get') return !!cur && (cur.public === true || mine || cur.link === true); /* shown by its link: whoever has its name */
     if (op === 'create') return !!uid && soundWeave(next, uid);
-    if (op === 'update') { if (mine && soundWeave(next, uid)) return true; const changed = [...new Set([...Object.keys(cur), ...Object.keys(next)])].filter(k => JSON.stringify(cur[k]) !== JSON.stringify(next[k])); return keeper && cur.public === true && changed.every(k => ['public', 'items'].includes(k)) && (next.public === false || next.public === cur.public) && (next.items || []).length <= (cur.items || []).length; }
+    if (op === 'update') { if (mine && soundWeave(next, uid)) return true; const changed = [...new Set([...Object.keys(cur), ...Object.keys(next)])].filter(k => JSON.stringify(cur[k]) !== JSON.stringify(next[k])); return keeper && (cur.public === true || cur.link === true) && (!next.link || cur.link === true) && changed.every(k => ['public', 'link', 'items'].includes(k)) && (next.public === false || next.public === cur.public) && (next.items || []).length <= (cur.items || []).length; }
     if (op === 'delete') return mine;
   }
   if (coll === 'counts') return op === 'get' ? !!uid && uid === id : false; /* a count is only ever written in one step with a thing: see commit() */

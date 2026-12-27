@@ -179,9 +179,9 @@
     tell({ type: 'config', cfg: { vector: W.source, page: /^http/.test(location.protocol) ? location.origin + '/' : '', winter: OW.sky.winter(OW.cam.lat, OW.time.ms()), fonts: [font('sofiasans-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+2000-206F'), font('sofiasans-latin-ext.woff2', 'U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF')] } }); W.started = true;
   };
   /* a block of houses: straight away with the roof shapes this browser already knows, later once more if OpenStreetMap has better ones */
-  function askCity(c, tags) {
-    const p = owner(14, c.x, c.y); c.busy = true;
-    return ask(p, { type: 'city', x: c.x, y: c.y, tags }).then(o => { c.busy = false; if (W.cities.get(c.k) === c) buildCity(c, o); }, e => { c.busy = false; c.retry = performance.now() + 6000; W.lastError = e.message; });
+  function askCity(c, tags, extra = c.extra) {
+    const p = owner(14, c.x, c.y); c.busy = true; c.tags = tags;
+    return ask(p, { type: 'city', x: c.x, y: c.y, tags, extra }).then(o => { c.busy = false; if (W.cities.get(c.k) === c) { c.drawn = o.drawn; c.filled = o.filled; if (extra && o.looked) c.extra = extra; buildCity(c, o); if (o.filled && !W.traced) { W.traced = true; if (OW.ui && OW.ui.credits) OW.ui.credits(); } } return o; }, e => { c.busy = false; c.retry = performance.now() + 6000; W.lastError = e.message; });
   }
   function startCity(c) { c.busy = true; const R = OW.osm; (R ? R.known(c.x, c.y) : Promise.resolve(null)).then(t => { if (t !== null) c.roofs = 2; askCity(c, t); }, () => askCity(c, null)); }
   let roofBusy = false;
@@ -190,6 +190,17 @@
     for (const c of W.cities.values()) if (c.ready && !c.busy && !c.roofs && c.d < 650 && now > (c.roofRetry || 0) && (!best || c.d < best.d)) best = c;
     if (!best) return; roofBusy = true; best.roofs = 1;
     R.roofs(best.x, best.y).then(t => { roofBusy = false; best.roofs = 2; if (t && t.length > 12 && W.cities.get(best.k) === best) askCity(best, t); }, () => { roofBusy = false; best.roofs = 0; best.roofRetry = performance.now() + 90000; });
+  }
+  /* Where the map knows few houses (much of India, most villages of the world), the outlines that Google and Microsoft
+     traced from the air and gave away are added: one block at a time, the nearest first, when you are low and unhurried,
+     and only for blocks with fewer than nine hundred drawn houses. Which file holds them changes every month; the
+     catalogue of the Overture Maps Foundation names the newest. W.fill = false switches this off. */
+  let fillBusy = false, fillFile = null, fillAt = 0; W.fill = true; const THIN = 900;
+  function fill(cam, now) {
+    if (!W.fill || fillBusy || cam.flight || cam.agl > 2500 || cam.speed > 120 || now < fillAt) return; let best = null;
+    for (const c of W.cities.values()) if (c.ready && !c.busy && c.fill !== 2 && c.drawn < THIN && c.d < 1100 && (!best || c.d < best.d)) best = c; if (!best) return; fillBusy = true;
+    const file = fillFile || (fillFile = OW.net.json('https://stac.overturemaps.org/catalog.json', { keep: 86400, tries: 1, timeout: 12000 }).then(j => { if (!/^\d{4}-\d\d-\d\d\.\d+$/.test(j.latest || '')) throw new Error('no release named'); return `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/${j.latest}/buildings.pmtiles`; }));
+    file.then(u => askCity(best, best.tags, u)).then(o => { fillBusy = false; best.fill = 2; if (o && !o.looked) { best.tries = (best.tries || 0) + 1; if (best.tries < 3) best.fill = 0; fillAt = performance.now() + 20000 * best.tries; } }, () => { fillBusy = false; fillFile = null; fillAt = performance.now() + 120000; });
   }
   let clock = 0;
   W.update = (dt, cam) => {
@@ -225,7 +236,7 @@
     }
     W.stats.buildings = built; W.stats.trees = nt;
     OW.sky.urban = Math.min(1, built / 5000) * (cam.agl > 5200 ? 0.6 : 1);
-    if (W.tick % 4 === 0) roofs(cam, now);
+    if (W.tick % 4 === 0) roofs(cam, now); else if (W.tick % 4 === 2) fill(cam, now);
   };
   W.busy = () => W.stats.missing || 0;
   /* the graphics card was reset: forget everything it held and stream it again, a little lighter */

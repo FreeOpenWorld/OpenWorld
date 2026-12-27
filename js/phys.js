@@ -4,11 +4,12 @@
    its roof. You are a standing cylinder when you walk and a small ball when you fly. Each step is taken in short
    pieces, and after each piece you are moved out of whatever wall you touch, which is what makes you slide along it.
    A house with a mapped interior (js/indoor.js) hands over its own walls and floors instead, doors left open: that
-   holds on the floors that are mapped, and above and below them the house is as solid as any other. */
+   holds on the floors that are mapped, and above and below them the house is as solid as any other.
+   What people set down themselves (a model, an installation, a gallery) is asked in js/solid.js: M below. */
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, W = OW.world, P = [0, 0, 0], clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  const Ph = (OW.phys = { walkR: 0.4, flyR: 0.7, eye: 1.7 });
+  const M = OW.solid, Ph = (OW.phys = { walkR: 0.4, flyR: 0.7, eye: 1.7 });
   const done = new Set();
   /* every house whose outline could be within reach of a spot: fn(c, b, x, z), with the spot in that block's own metres */
   function near(lat, lon, reach, lo, fn) {
@@ -59,13 +60,14 @@
         if (W.inside(c, b, x, z)) { if (lo >= Ph.roofAt(c, b, x, z) - 0.05) return; mx += ((e.x - x) / d) * (e.d + r); mz += ((e.z - z) / d) * (e.d + r); any = true; } // inside a wall: out by the nearest side (unless you stand on its roof)
         else if (e.d < r) { if (lo >= Ph.roofAt(c, b, e.x, e.z) - 0.05) return; mx += ((x - e.x) / d) * (r - e.d); mz += ((z - e.z) / d) * (r - e.d); any = true; }
       });
+      const m = M.push(la, lo2, lo + 0.1, hi, r); if (Math.abs(m[0]) + Math.abs(m[1]) > 1e-4) { any = true; mx += m[0]; mz -= m[1]; } /* a thing somebody set down: a step of it may be a hand higher than the knee */
       if (!any) break; const l = Math.hypot(mx, mz), k = l > 60 ? 60 / l : 1; east += mx * k; north -= mz * k; const q = G.offset(lat, lon, east, north); la = q[0]; lo2 = q[1];
     }
     out[0] = east; out[1] = north; return out;
   }
   /* is there room to stand here? */
   Ph.free = (lat, lon, lo, hi, r) => {
-    let ok = true;
+    let ok = !M.touches(lat, lon, lo + 0.1, hi, r * 0.9); if (!ok) return false;
     near(lat, lon, r + 0.3, lo, (c, b, x, z) => {
       if (!ok || !W.standing(c, b)) return; const w = open(c, b, lo, hi, x, z);
       if (w) { loose(w, x, z, r * 0.9, () => { ok = false; }); return; }
@@ -100,19 +102,30 @@
       if (!W.standing(c, b) || !W.inside(c, b, x, z)) return; const top = Ph.roofAt(c, b, x, z); if (top <= feet + tol) { if (top > roof) roof = top; return; }
       const pl = plan(c, b); if (pl) { const f = pl.floorAt(feet + tol); if (f !== null && (own === null || f > own)) own = f; }
     });
-    return Math.max(own !== null ? own : g, roof);
+    const set = M.floor(lat, lon, feet + tol); /* the floor, the stairs or the roof of something that was set down here */
+    return Math.max(own !== null ? own : g, roof, set === null ? -1e9 : set);
   };
   /* the lowest thing over your head: a house built across a passage, or a ceiling inside */
   Ph.ceiling = (lat, lon, head) => {
-    let h = 1e9;
+    let h = M.ceiling(lat, lon, head - 0.4);
     near(lat, lon, 0.1, -1e9, (c, b, x, z) => { if (!W.standing(c, b) || !W.inside(c, b, x, z)) return; const pl = plan(c, b); if (pl) { const q = pl.ceilingAt(head); if (q !== null && q < h) h = q; return; } const bot = Ph.bottom(c, b); if (bot >= head - 0.4 && bot < h) h = bot; });
     return h;
   };
   /* metres to the nearest wall or roof, up to 60: the near edge of sight is set from this */
   Ph.clear = (lat, lon, h) => {
-    let d = 60;
+    let d = Math.min(60, M.clear(lat, lon, h));
     near(lat, lon, 60, h - 60, (c, b, x, z) => { if (!W.standing(c, b)) return; const top = c.o.info[b * 8 + 1], bot = Ph.bottom(c, b), v = h > top ? h - top : h < bot ? bot - h : 0; if (v >= d) return; const q = W.inside(c, b, x, z) ? 0 : edge(c, b, x, z, hA).d, k = Math.hypot(q, v); if (k < d) d = k; });
     return d;
+  };
+  /* The wall you point at: p is what OW.view.pick gave, a spot on the side of a house. Gives the spot on the wall, the way the
+     wall faces (azimuth, outwards, towards whoever looks) and how high above the street the spot is; null if it is no wall. */
+  Ph.wallAt = (p, eye) => {
+    if (!p || !(p.dist < 400)) return null; const street = W.heightAt(p.lat, p.lon); if (street === null || p.h - street < 0.6) return null; let best = null;
+    near(p.lat, p.lon, 2, -1e9, (c, b, x, z) => { if (!W.standing(c, b)) return; const o = c.o, top = Ph.roofAt(c, b, x, z); if (p.h > top + 0.6) return;
+      const ring = (a, i0, i1) => { for (let i = i0, j = i1 - 1; i < i1; j = i++) { const ax = a[j * 2], az = a[j * 2 + 1], ex = a[i * 2] - ax, ez = a[i * 2 + 1] - az, len = Math.hypot(ex, ez); if (len < 0.4) continue; const t = clamp(((x - ax) * ex + (z - az) * ez) / (len * len), 0, 1), qx = ax + ex * t, qz = az + ez * t, d = Math.hypot(x - qx, z - qz); if (d < (best ? best.d : 1.6)) best = { d, c, x: qx, z: qz, nx: -ez / len, nz: ex / len, len, top }; } };
+      ring(o.ring, o.start[b], o.start[b + 1]); if (o.hown) for (let h = o.hown[b]; h < o.hown[b + 1]; h++) ring(o.hole, o.hstart[h], o.hstart[h + 1]); });
+    if (!best) return null; const e = eye || OW.cam; best.c.frame.toWorld(e.lat, e.lon, 0, P); if ((P[0] - best.x) * best.nx + (P[2] - best.z) * best.nz < 0) { best.nx = -best.nx; best.nz = -best.nz; }
+    const g = best.c.frame.toGeo(best.x, 0, best.z), n = best.c.frame.toGeo(best.x + best.nx * 5, 0, best.z + best.nz * 5), foot = W.heightAt(n.lat, n.lon) ?? street; return { lat: g.lat, lon: g.lon, azimuth: G.bearing(g.lat, g.lon, n.lat, n.lon), up: p.h - foot, foot, tall: best.top - foot, long: best.len };
   };
   Ph.near = near; Ph.edge = edge;
 })();
