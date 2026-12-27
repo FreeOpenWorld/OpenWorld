@@ -18,7 +18,7 @@
    Only pictures near you are loaded, small at first. The one you walk up to is loaded again, large enough to see the paint. */
 (function () {
   'use strict';
-  const OW = window.OW, T = THREE, W = OW.world, I = OW.indoor, H = OW.help, cam = OW.cam, { floorOf, geoAt, matPic, inPoly, clamp } = I.kit;
+  const OW = window.OW, T = THREE, W = OW.world, I = OW.indoor, H = OW.help, cam = OW.cam, { floorOf, geoAt, matPic, inPoly, clamp, mid } = I.kit;
   const small = matchMedia('(pointer: coarse)').matches, MOST = small ? 26 : 48, asker = { signal: new AbortController().signal }, tmp = [0, 0, 0];
   const A = (OW.hang = { on: null });
 
@@ -134,6 +134,10 @@
     return { img: w.img, title: w.title, sub: [w.by, w.year].filter(Boolean).join(', '), text: text.trim(), link: w.page, linkText: w.linkText || 'Its page on Wikimedia Commons', credit: w.credit };
   }
 
+  /* Does a wall stand between you and this picture? Looked up in the walls of its own part of the house */
+  const crosses = (ax, az, bx, bz, s) => { const d1 = (s[2] - s[0]) * (az - s[1]) - (s[3] - s[1]) * (ax - s[0]), d2 = (s[2] - s[0]) * (bz - s[1]) - (s[3] - s[1]) * (bx - s[0]); if (d1 > 0 === d2 > 0) return false; const d3 = (bx - ax) * (s[1] - az) - (bz - az) * (s[0] - ax), d4 = (bx - ax) * (s[3] - az) - (bz - az) * (s[2] - ax); return d3 > 0 !== d4 > 0; };
+  const clear = (k, p) => { const x = k.x + k.nx * 0.2, z = k.z + k.nz * 0.2; for (const l of [k.F.inner, k.F.shell]) for (const s of l) if (crosses(p[0], p[1], x, z, s)) return false; return true; };
+
   /* ---- the floor you are on ---- */
   let cur = null, clock = 0;
   const off = () => { const me = cur; cur = null; A.on = null; if (!me) return; for (const k of me.hooks) drop(k); for (const g of me.groups.values()) { OW.unplace(g); OW.view.scene.remove(g); } if (me.pins) me.pins.off(); };
@@ -147,8 +151,10 @@
   function start(on, l, key) {
     const X = on.X, c0 = new Map(), me = (cur = A.on = { key, X, l, hooks: [], rooms: [], near: new Set(), groups: new Map(), pins: null, sig: '', at: c => { let p = c0.get(c); if (!p) { c.frame.toWorld(cam.lat, cam.lon, 0, tmp); c0.set(c, (p = [tmp[0], tmp[2]])); } return p; }, moved: () => c0.clear(), parts: X.parts.filter(q => q.ready && q.levels.includes(l)).map(q => ({ q, F: floorOf(q, l) })) });
     const theirs = [...I.shows.values()].filter(s => s.level === l && holds(X, s)), high = X.hL; if (theirs.length) { framed(theirs.flatMap(s => s.works)).then(w => { if (cur === me && w.length) anywhere(me, w); }); return; } if (!X.wd) return;
-    /* the rooms of this floor, those that share a number together (one hall can be drawn in two pieces) */
-    const room = (k, place, ask, r, q, F) => { let g = me.rooms.find(x => x.k === k); if (!g) me.rooms.push((g = { k, place, ask, high, list: [], state: 0 })); if (!g.list.some(e => e.r.id === r.id)) g.list.push({ r, q, F }); return g; }, each = fn => { for (const { q, F } of me.parts) for (const r of F.rooms) fn(r, q, F); };
+    /* the rooms of this floor, those that share a number together: one hall can be drawn in two pieces. It can also be drawn
+       twice, once as a room and once as an open area, or lie in two parts of the house at once; then one of them is enough */
+    const holds2 = (e, f) => { const m = mid(f.r.xz), g = f.q.c.frame.toGeo(m[0], 0, m[1]); e.q.c.frame.toWorld(g.lat, g.lon, 0, tmp); return inPoly(e.r.xz, tmp[0], tmp[2]); }, better = e => (e.r.kind === 'room' ? 1 : 0), add = (list, e) => { const i = list.findIndex(f => f.r.id === e.r.id || holds2(f, e) || holds2(e, f)); if (i < 0) list.push(e); else if (better(e) > better(list[i])) list[i] = e; };
+    const room = (k, place, ask, r, q, F) => { let g = me.rooms.find(x => x.k === k); if (!g) me.rooms.push((g = { k, place, ask, high, list: [], state: 0 })); add(g.list, { r, q, F }); return g; }, each = fn => { for (const { q, F } of me.parts) for (const r of F.rooms) fn(r, q, F); };
     const own = OWN[X.wd];
     if (own) { H.script(`data/${own.file}.js`).then(() => { if (cur !== me) return; const D = OW.HUNG[own.file], day = new Date(D.day + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       each((r, q, F) => { const l2 = D.rooms[r.ref]; if (!l2) return; const place = H.short(r.name.replace(/^.*\s-\s/, ''), 40) || 'room ' + r.ref; room(r.ref, place, async () => l2.map(w => { const h = w[5] / 100, r2 = w[8] || w[6] / w[5]; return { id: w[0], title: w[1], by: w[2], year: w[3], img: own.img(w, 512), large: own.img(w, 1400), ratio: r2, hc: w[5], wc: w[6], real: h > 0, h: h || 0.6, w: (h || 0.6) * r2, side: w[7], wall: w[7], place, whose: own.name + '’s', day, page: own.page(w), linkText: 'Its page at the gallery', credit: own.credit, work: true }; }), r, q, F); }); }).catch(() => {}); return; }
@@ -170,9 +176,9 @@
     const key = [X.wd, l, X.parts.length, X.parts.reduce((s, q) => s + q.polys.length + q.doors.length, 0), F.y.toFixed(1), [...I.shows.values()].filter(s => s.level === l).map(s => s.id + s.works.length).join()].join('|');
     if (!cur || cur.key !== key) { off(); start(on, l, key); } const me = cur; if ((clock += 1) % 2 && me.sig) return; me.moved(); // twice in three tenths of a second is enough
     if (!(me.rest > performance.now())) askRooms(me);
-    for (const k of me.hooks) { const p = me.at(k.q.c), x = p[0] - k.x, z = p[1] - k.z; k.d = Math.hypot(x, z); k.sees = x * k.nx + z * k.nz > 0; }
-    const near = me.hooks.filter(k => k.d < 34 && (k.sees || k.mesh) && !(k.bad > 1)).sort((a, b) => a.d + (a.sees ? 0 : 30) - b.d - (b.sees ? 0 : 30)).slice(0, MOST), now = new Set(near); for (const k of me.near) if (!now.has(k)) drop(k); me.near = now;
+    for (const k of me.hooks) { const p = me.at(k.q.c), x = p[0] - k.x, z = p[1] - k.z; k.d = Math.hypot(x, z); k.sees = k.d < 40 && x * k.nx + z * k.nz > 0 && clear(k, p); }
+    const near = me.hooks.filter(k => k.d < (k.sees ? 40 : 16) && !(k.bad > 1)).sort((a, b) => a.d + (a.sees ? 0 : 30) - b.d - (b.sees ? 0 : 30)).slice(0, MOST) /* what you see first, then what is round the corner */, now = new Set(near); for (const k of me.near) if (!now.has(k)) drop(k); me.near = now;
     let close = 0; for (const k of near) { const want = k.k.large && k.sees && k.d < Math.max(2.6, Math.max(k.w, k.h) * 1.5) && close < 3; if (want) close++; if (!k.mesh) show(me, k, false); else if (want && !k.large) show(me, k, true); else if (k.large && k.d > 9 + Math.max(k.w, k.h) * 2) show(me, k, false); }
-    const sig = near.map(k => k.k.id).join(); if (sig !== me.sig) { me.sig = sig || '-'; const items = near.map(k => ({ ...geoAt(k.q, k.x + k.nx * 0.1, k.z + k.nz * 0.1, k.F.y + Math.max(0.34, k.y - k.h / 2 - k.fr - 0.16)), icon: 'photo', size: 0.38, title: nameOf(k.k), card: card(me, k) })); if (!me.pins) me.pins = OW.pins.make({ color: '#f6cea0', noGhost: true, noStem: true, labelRange: 7 }); me.pins.set(items); }
+    const seen = near.filter(k => k.sees && k.d < 24), sig = seen.map(k => k.k.id).join(); if (sig !== me.sig) { me.sig = sig || '-'; const items = seen.map(k => ({ ...geoAt(k.q, k.x + k.nx * 0.1, k.z + k.nz * 0.1, k.F.y + Math.max(0.34, k.y - k.h / 2 - k.fr - 0.16)), icon: 'photo', size: 0.38, title: nameOf(k.k), card: card(me, k) })); if (!me.pins) me.pins = OW.pins.make({ color: '#f6cea0', noGhost: true, noStem: true, labelRange: 7 }); me.pins.set(items); }
   };
 })();
