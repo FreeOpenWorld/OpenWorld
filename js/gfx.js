@@ -197,6 +197,20 @@ void main() {
      Rooms mark with 3 and the photographed city with 1, so what stands in the street can tell the two apart: on a floor below
      the street (OW.indoor.below) it is kept out of the rooms as well. 517: not equal, 519: always, 7680: keep, 7681: replace */
   const STENCIL = { keepOut: { stencilWrite: true, stencilFunc: 517, stencilRef: 1, stencilFuncMask: 1, stencilWriteMask: 0, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7680 }, mark: { stencilWrite: true, stencilFunc: 519, stencilRef: 3, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7681 }, street: { stencilWrite: true, stencilFunc: 519, stencilRef: 3, stencilFuncMask: 2, stencilWriteMask: 0, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7680 } };
+  const ABOVE = /* glsl */ `
+/* The photo on the ground shows the roofs as well. Three copies of the ground seen from straight above are kept, each four
+   times wider than the last: a roof takes its picture from the sharpest one that reaches it, with a soft join between them. */
+vec4 above(sampler2D t, vec3 box, vec2 p, vec2 dx, vec2 dy, out float w) {
+  vec2 q = (p - box.xy) * box.z; w = 1. - smoothstep(.43, .49, max(abs(q.x), abs(q.y)));
+  return w > 0. ? textureGrad(t, vec2(.5 + q.x, .5 - q.y), vec2(dx.x, -dx.y) * box.z, vec2(dy.x, -dy.y) * box.z) : vec4(0.);
+}
+vec4 fromAbove(vec2 p) {
+  vec2 dx = dFdx(p), dy = dFdy(p); float wa, wb, wc;
+  vec4 a = above(uTopA, uBoxA, p, dx, dy, wa); if (wa > .999) return a;
+  vec4 b = above(uTopB, uBoxB, p, dx, dy, wb); if (wb > .999) return mix(b, a, wa);
+  vec4 c = above(uTopC, uBoxC, p, dx, dy, wc); return mix(mix(c * wc, b, wb), a, wa);
+}
+`;
   /* ---------------------------------------------------------------- a city as a plane photographed it, in 3D (js/mesh.js)
      One photographed surface, cut into pieces. Like the aerial photo on the ground it brings the light of its own day, so it is
      lit evenly and only dimmed by the hour. Each piece marks the picture where it stands (the stencil), and the land is not
@@ -210,17 +224,18 @@ void main() {
   const photoVS = AIRV + /* glsl */ `
 varying vec3 vP, vUp; varying vec2 vUv;
 #ifdef COL
-attribute vec4 aCol; varying vec3 vCol;
+attribute vec4 aCol; varying vec4 vCol;
 #endif
 void main() { vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; vUv = uv; vUp = normalize(p.xyz - uEarth); air(vP); gl_Position = projectionMatrix * viewMatrix * p;
 #ifdef COL
-  vCol = aCol.rgb;
+  vCol = aCol;
 #endif
 }`;
   const photoFS = AIRF + /* glsl */ `
 uniform sampler2D uMap, uSolid; uniform vec3 uSolidBox; uniform vec4 uPart; uniform float uGlow, uPartH; varying vec3 vP, vUp; varying vec2 vUv;
 #ifdef COL
-varying vec3 vCol;
+varying vec4 vCol; uniform float uRoofs; uniform sampler2D uTopA, uTopB, uTopC; uniform vec3 uBoxA, uBoxB, uBoxC;
+${ABOVE}
 #endif
 void main() {
   vec3 up = normalize(vUp);
@@ -229,14 +244,14 @@ void main() {
 #endif
   vec3 alb = texture(uMap, vUv).rgb;
 #ifdef COL
-  alb = mix(alb, vec3(1.), step(vUv.x, -1.)) * vCol; // a face without a photo carries its plain colour in its corners (js/tiles.js)
+  if (vUv.x < -1.) { alb = vCol.rgb; if (vCol.a > .5 && uRoofs > 0.) { vec4 t = fromAbove(vP.xz); alb = mix(alb, t.rgb, t.a * uRoofs); } } else alb *= vCol.rgb; // a face without a photo of its own carries a plain colour in its corners (js/tiles.js); a roof among them (a: 1) wears the photo on the ground
 #endif
   alb *= 1. - .6 * uGlow;
   vec3 c = alb * once(litBy(up, up, 1.)) + lamp(alb * uGlow * mix(.25 + .5 * uCloud, 1., vNit));
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
   /* land: false for a model that holds houses only: the land is drawn round its feet as ever. col: its faces have colours of their own */
-  const photo = ({ land = true, col = false } = {}) => { const m = material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH'], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: land ? 7681 : 7680 }); if (col) m.defines.COL = 1; return m; };
+  const photo = ({ land = true, col = false } = {}) => { const m = material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH'], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: land ? 7681 : 7680 }); if (col) { m.defines.COL = 1; for (const k of ['uRoofs', 'uTopA', 'uTopB', 'uTopC', 'uBoxA', 'uBoxB', 'uBoxC']) m.uniforms[k] = U[k]; } return m; };
   const ground = () => material({ side: T.DoubleSide, ...STENCIL.keepOut, vs: groundVS, fs: groundFS, also: ['uGlow', 'uCity', 'uRoad', 'uContour', 'uTop'], uniforms: { uMap: { value: null }, uMask: { value: null }, uGrain: { value: 16 }, uTiny: { value: 1 }, uPhoto: { value: 0 } } });
 
   /* ---------------------------------------------------------------- buildings */
@@ -253,19 +268,7 @@ void main() {
 }`;
   const cityFS = NEARF + /* glsl */ `
 uniform float uLit, uAge, uGhost, uGlow, uRoofs; uniform sampler2D uTopA, uTopB, uTopC, uSat; uniform vec3 uBoxA, uBoxB, uBoxC, uSatBox; varying vec3 vP, vN, vC, vUp; varying vec2 vUv; varying float vLow; flat varying float vKind, vSeed, vYear;
-/* The photo on the ground shows the roofs as well. Three copies of the ground seen from straight above are kept, each four
-   times wider than the last: a roof takes its picture from the sharpest one that reaches it, with a soft join between them. */
-vec4 above(sampler2D t, vec3 box, vec2 p, vec2 dx, vec2 dy, out float w) {
-  vec2 q = (p - box.xy) * box.z; w = 1. - smoothstep(.43, .49, max(abs(q.x), abs(q.y)));
-  return w > 0. ? textureGrad(t, vec2(.5 + q.x, .5 - q.y), vec2(dx.x, -dx.y) * box.z, vec2(dy.x, -dy.y) * box.z) : vec4(0.);
-}
-vec4 fromAbove(vec2 p) {
-  vec2 dx = dFdx(p), dy = dFdy(p); float wa, wb, wc;
-  vec4 a = above(uTopA, uBoxA, p, dx, dy, wa); if (wa > .999) return a;
-  vec4 b = above(uTopB, uBoxB, p, dx, dy, wb); if (wb > .999) return mix(b, a, wa);
-  vec4 c = above(uTopC, uBoxC, p, dx, dy, wc); return mix(mix(c * wc, b, wb), a, wa);
-}
-/* share of a pixel of width w covered by the span a..b of a repeating cell */
+${ABOVE}/* share of a pixel of width w covered by the span a..b of a repeating cell */
 float span(float a, float b, float x, float w) { float f = fract(x), s = clamp((min(f + w * .5, b) - max(f - w * .5, a)) / max(w, 1e-4), 0., 1.); return mix(s, b - a, smoothstep(.55, 1.3, w)); }
 vec3 ages(float y) { // oldest deep red, newest pale blue
   float t = clamp((y - 1840.) / 180., 0., 1.);

@@ -29,7 +29,7 @@
   /* ---- the worker: fetches one piece, unpacks it, and turns its corners into metres round the middle of the piece ---- */
   const worker = function () {
     const R = 6371008.8, D = Math.PI / 180, A = 6378137, F = 1 / 298.257223563, E2 = F * (2 - F), B = A * (1 - F), EP = (A * A - B * B) / (B * B), jobs = new Map();
-    const KIND = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, FULL = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535, 5125: 4294967295, 5126: 1 }, WIDE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
+    const KIND = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, FULL = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535, 5125: 4294967295, 5126: 1 }, WIDE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, PLASTER = [0.62, 0.59, 0.54];
     let pending = null; const draco = () => pending || (pending = new Promise(yes => { self.DracoDecoderModule({ onModuleLoaded: d => yes({ d }) }); })); /* the module pretends to be a promise itself, so it travels wrapped */
     const words = (b, o, n) => new TextDecoder().decode(new Uint8Array(b, o, n));
     const times = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
@@ -85,12 +85,12 @@
         }
         const k = p.idx ? p.idx.length : n, cell = cells.get(textured(p)), base = (p.mat.pbrMetallicRoughness || {}).baseColorFactor || [1, 1, 1, 1];
         for (let i = 0; i + 2 < k; i += 3) {
-          const t = [0, 1, 2].map(j => (p.idx ? p.idx[i + j] : i + j)); let light = 1;
-          if (!cell) { /* a face without a photo is a plain colour, a little darker the further it turns from a sun in the south-west, so that a white house still has edges */ const [a, b, c] = t.map(j => j * 3), ux = q[b] - q[a], uy = q[b + 1] - q[a + 1], uz = q[b + 2] - q[a + 2], vx = q[c] - q[a], vy = q[c + 1] - q[a + 1], vz = q[c + 2] - q[a + 2], nx1 = uy * vz - uz * vy, ny1 = uz * vx - ux * vz, nz1 = ux * vy - uy * vx, l = Math.hypot(nx1, ny1, nz1) || 1; light = 0.42 + 0.5 * Math.max(0, (nx1 * -0.45 + ny1 * 0.7 + nz1 * 0.55) / l); }
+          const t = [0, 1, 2].map(j => (p.idx ? p.idx[i + j] : i + j)); let light = 1, roof = 0, wash = null;
+          if (!cell) { /* a face without a photo is a plain colour, darker the further it turns from a sun in the south-west, so that a white house still has edges. White means nobody knows: that is plaster here. A roof is marked, because it can wear the photo on the ground (js/gfx.js) */ const [a, b, c] = t.map(j => j * 3), ux = q[b] - q[a], uy = q[b + 1] - q[a + 1], uz = q[b + 2] - q[a + 2], vx = q[c] - q[a], vy = q[c + 1] - q[a + 1], vz = q[c + 2] - q[a + 2], nx1 = uy * vz - uz * vy, ny1 = uz * vx - ux * vz, nz1 = ux * vy - uy * vx, l = Math.hypot(nx1, ny1, nz1) || 1; light = 0.36 + 0.62 * Math.max(0, (nx1 * -0.45 + ny1 * 0.7 + nz1 * 0.55) / l); roof = ny1 / l > 0.35 ? 255 : 0; if (!p.col && base[0] + base[1] + base[2] > 2.8) wash = PLASTER; else if (p.col && [0, 1, 2].every(c => base[c] * p.col[t[0] * p.wide + c] > 0.93)) wash = PLASTER; }
           for (const j of t) {
             const x = q[j * 3], y = q[j * 3 + 1], z = q[j * 3 + 2]; pos[o * 3] = x; pos[o * 3 + 1] = y; pos[o * 3 + 2] = z; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
             if (cell) { uv[o * 2] = cell[0] + p.uv[j * 2] * cell[2]; uv[o * 2 + 1] = cell[1] + p.uv[j * 2 + 1] * cell[3]; } else uv[o * 2] = uv[o * 2 + 1] = -9; /* -9: no photo here (js/gfx.js) */
-            if (col) for (let c = 0; c < 3; c++) col[o * 4 + c] = Math.round(255 * Math.min(1, Math.max(0, base[c] * (p.col ? p.col[j * p.wide + c] : 1) * light)));
+            if (col) { for (let c = 0; c < 3; c++) col[o * 4 + c] = Math.round(255 * Math.min(1, Math.max(0, (wash ? wash[c] : base[c] * (p.col ? p.col[j * p.wide + c] : 1)) * light))); col[o * 4 + 3] = roof; }
             o++;
           }
         }
@@ -138,7 +138,7 @@
     const add = (t, url, T, up, more = {}) => {
       if (t.transform) T = T ? times(T, t.transform) : t.transform; const s = space(t.boundingVolume, T), g = sea(s.lat, s.lon), ge = t.geometricError || 0, c = t.content || (t.contents || [])[0], to = c && new URL(c.uri || c.url, url).href, tree = to && /\.json(\?|$)/i.test(to), i = next++, holds = to && !tree, least = def.fine || 380;
       /* th: how many dots wide a piece may look before its finer ones take over. The tileset says how many metres it is out (ge); what is allowed is SHARP dots of that, within bounds that keep the number of pieces in the picture steady */
-      const n = { i, kids: [], ext: null, th: !holds ? Math.min(420, least) : ge > 0 ? Math.max(least, Math.min(900, (2 * s.r * SHARP) / ge)) : 900, last: !tree && !(t.children || []).length, c: [s.lon, s.lat, s.h - g[0]], lat: s.lat, lon: s.lon, r: s.r, reach: s.reach, res: holds ? to : null, sea: g, T, up, add: /^add$/i.test(t.refine || more.refine || ''), state: 0, used: 0, mesh: null, ...(more.name ? { name: more.name, year: more.year } : null) }; nodes.set(i, n);
+      const n = { i, kids: [], ext: null, th: !holds ? Math.min(420, least) : ge > 0 ? Math.max(least, Math.min(900, (2 * s.r * SHARP) / ge)) : 900, last: !tree && !(t.children || []).length, c: [s.lon, s.lat, s.h - g[0]], lat: s.lat, lon: s.lon, r: s.r, reach: s.reach, res: holds ? to : null, sea: g, T, up, add: /^add$/i.test(t.refine || more.refine || ''), state: 0, used: 0, mesh: null, ...('name' in more ? { name: more.name, year: more.year } : null) }; nodes.set(i, n);
       if (tree) n.ext = { url: to, T }; for (const k of t.children || []) n.kids.push(add(k, url, T, up, { refine: t.refine || more.refine })); return i;
     };
     const load = async (url, keep) => { const j = await OW.net.json(url, { signal: on.signal, keep, parallel: 6, timeout: 30000 }); if (!j.root) throw new Error('no tree of pieces'); return j; };
