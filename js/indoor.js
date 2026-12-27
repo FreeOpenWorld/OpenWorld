@@ -41,7 +41,7 @@
       const t = e.tags || {};
       if (t.highway === 'steps' && e.type === 'way' && e.geometry) { // a line of steps; a closed one is the outline of a staircase, and is read as a room below
         const pts = e.geometry.filter(Boolean).map(p => [p.lat, p.lon]), z = pts[pts.length - 1]; if (pts.length < 2) continue;
-        if (!(pts.length > 3 && pts[0][0] === z[0] && pts[0][1] === z[1])) { const v = spanOf(t.level), c = mid(pts), w = parseFloat(t.width), i = String(t.incline || ''); if (v && v.every(Number.isInteger) && v[1] > v[0]) cell.steps.push({ id: 'w' + e.id, pts, lo: v[0], hi: v[1], up: /^up$|^\+?\d*[1-9]/.test(i) ? 1 : /^down$|^-\d*[1-9]/.test(i) ? -1 : 0, w: w > 0 ? clamp(w, 1.1, 6) : /^(yes|forward|backward|reversible)$/.test(t.conveying || '') ? 1.2 : 1.5, lat: c[0], lon: c[1] }); continue; }
+        if (!(pts.length > 3 && pts[0][0] === z[0] && pts[0][1] === z[1])) { const v = spanOf(t.level), c = mid(pts), w = parseFloat(t.width), i = String(t.incline || ''); if (v && v[1] > v[0]) cell.steps.push({ id: 'w' + e.id, pts, lo: v[0], hi: v[1], up: /^up$|^\+?\d*[1-9]/.test(i) ? 1 : /^down$|^-\d*[1-9]/.test(i) ? -1 : 0, w: w > 0 ? clamp(w, 1.1, 6) : /^(yes|forward|backward|reversible)$/.test(t.conveying || '') ? 1.2 : 1.5, lat: c[0], lon: c[1] }); continue; }
         if (!t.indoor) t.indoor = 'area';
       }
       if (!t.indoor && !t.door && !t.entrance) { // what a house is called: best from its own outline, else from the library, station or museum in it
@@ -168,12 +168,17 @@
 
   /* ---- the stairs of one part ----
      A line of steps is taken as it is drawn. A line too short for all the floors it names is one storey of a staircase that
-     goes round and round, drawn once for all of them. A room that is only marked as a stairwell gets flights of our own. */
+     goes round and round, drawn once for all of them. Large stations are drawn flight by flight, with landings on floors like
+     -0.7 and -0.3: those are put together again from floor to floor. A room that is only marked as a stairwell gets flights of
+     our own. */
   function climb(p) {
     const L = p.levels, within = q => W.inside(p.c, p.b, q[0], q[1]), on = (l, q) => (p.polys.some(r => r.lv.includes(l) && inPoly(r.xz, q[0], q[1])) ? 1 : 0);
     const add = (pts, w, a, b, more) => { if (p.flights.length < 160 && within(pts[0]) && within(pts[pts.length - 1])) p.flights.push(S.flight(pts, w, a, b, fy(p, a), fy(p, b), more)); };
+    const odd = p.steps.filter(s => !(Number.isInteger(s.lo) && Number.isInteger(s.hi)) && s.up).map(s => ({ s, lo: s.lo, hi: s.hi, foot: s.xz[s.up > 0 ? 0 : s.xz.length - 1], head: s.xz[s.up > 0 ? s.xz.length - 1 : 0] }));
+    for (const f of odd) { if (!L.includes(f.lo)) continue; const chain = [f]; let t = f; while (!Number.isInteger(t.hi) && chain.length < 12) { let best = null, bd = 6; for (const n of odd) { const d = Math.hypot(n.foot[0] - t.head[0], n.foot[1] - t.head[1]); if (!chain.includes(n) && Math.abs(n.lo - t.hi) < 0.06 && d < bd) { bd = d; best = n; } } if (!best) break; chain.push(best); t = best; } if (!L.includes(t.hi)) continue;
+      const a = f.lo, b = t.hi, pts = []; let w = 6; for (const c of chain) { const l = S.line(c.s.xz, (c.hi - c.lo) * p.X.hL, c.s.up); if (!l) { w = 0; break; } w = Math.min(w, c.s.w); for (const q of l) { const h = (c.lo + q[2] * (c.hi - c.lo) - a) / (b - a), z = pts[pts.length - 1]; if (z && Math.hypot(q[0] - z[0], q[1] - z[1]) < 0.1) z[2] = h; else pts.push([q[0], q[1], h]); } } if (w) add(pts, w, a, b); }
     for (const s of p.steps) {
-      const lv = L.filter(l => l >= s.lo && l <= s.hi), n = lv.length; if (n < 2) continue; const a = lv[0], b = lv[n - 1], e0 = s.xz[0], e1 = s.xz[s.xz.length - 1], up = s.up || (on(b, e1) + on(a, e0) - on(a, e1) - on(b, e0) < 0 ? -1 : 1); // where nobody says which end is up, the rooms on both floors may tell
+      if (!Number.isInteger(s.lo) || !Number.isInteger(s.hi)) continue; const lv = L.filter(l => l >= s.lo && l <= s.hi), n = lv.length; if (n < 2) continue; const a = lv[0], b = lv[n - 1], e0 = s.xz[0], e1 = s.xz[s.xz.length - 1], up = s.up || (on(b, e1) + on(a, e0) - on(a, e1) - on(b, e0) < 0 ? -1 : 1); // where nobody says which end is up, the rooms on both floors may tell
       const whole = S.line(s.xz, fy(p, b) - fy(p, a), up); if (whole) { add(whole, s.w, a, b); continue; } for (let k = 0; k + 1 < n; k++) { const one = S.line(s.xz, fy(p, lv[k + 1]) - fy(p, lv[k]), up); if (one) add(one, s.w, lv[k], lv[k + 1]); }
     }
     for (const r of p.polys) { r.own = null; r.ways = null; }
