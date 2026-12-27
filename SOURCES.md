@@ -190,8 +190,8 @@ Some layers use the best open source of whichever country or city you are in. Th
 |---|---|---|
 | Czechia | [ČÚZK](https://geoportal.cuzk.gov.cz) | CC BY 4.0 |
 | Switzerland, Liechtenstein | [swisstopo](https://www.swisstopo.admin.ch), SWISSIMAGE | Free geodata, credit required |
-| France | [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
-| Spain | [IGN España, PNOA](https://pnoa.ign.es) | CC BY 4.0 |
+| France, with Réunion, Mayotte, Guadeloupe, Martinique, French Guiana, Saint-Pierre-et-Miquelon, Saint-Martin and Saint-Barthélemy | [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
+| Spain, with the Canaries, Ceuta and Melilla | [IGN España, PNOA](https://pnoa.ign.es) | CC BY 4.0 |
 | Netherlands | [Beeldmateriaal Nederland via PDOK](https://www.pdok.nl) | CC BY 4.0 |
 | Austria | [basemap.at](https://basemap.at) | CC BY 4.0 |
 | Poland | [GUGiK](https://www.geoportal.gov.pl) | Open data, credit required |
@@ -208,6 +208,8 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Germany: Rhineland-Palatinate | [GeoBasis-DE / LVermGeoRP](https://lvermgeo.rlp.de) | DL-DE BY 2.0 |
 | Germany: Saarland | [LVGL Saarland](https://www.saarland.de/lvgl) | DL-DE BY 2.0 |
 | Germany: Mecklenburg-Vorpommern | [GeoBasis-DE / MV](https://www.laiv-mv.de) | CC BY 4.0 |
+| Germany: Schleswig-Holstein | [GeoBasis-DE / LVermGeo SH](https://www.schleswig-holstein.de/DE/landesregierung/ministerien-behoerden/LVERMGEOSH) | CC BY 4.0 |
+| Germany: Bremen and Bremerhaven | [Landesamt GeoInformation Bremen](https://www.geo.bremen.de), orthophoto of 2023 | CC BY, credit "Landesamt GeoInformation Bremen" |
 | Italy: South Tyrol | [Autonomous Province of Bolzano](https://geoportal.buergernetz.bz.it), orthophoto of 2023 | CC BY 4.0 |
 | Sweden: Gothenburg | [City of Gothenburg](https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data) | CC0 |
 | United States | [USGS](https://www.usgs.gov/programs/national-geospatial-program/national-map), NAIP | Public domain |
