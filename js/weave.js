@@ -391,7 +391,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
         const p = { t: H.short(x.name.replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), 60), at: e.at || new Date(x.lastModified || Date.now()).toISOString() }; if (isFinite(e.lat)) { p.lat = +e.lat.toFixed(6); p.lon = +e.lon.toFixed(6); placed++; } s.pics.push(p); } catch (e) { lost++; } }
     const n = s.pics.length; if (!n) bad('This browser could not open these pictures. Photos from an iPhone may have to be saved as JPEG first');
     if (!keepLocal([...local(), s])) bad('This browser will not keep them'); const d = show(mine(s)); L.turnOn(d.id); if (OW.ui && OW.ui.show) OW.ui.show(d.id);
-    const first = s.pics.find(p => isFinite(p.lat)); if (first && placed === n) OW.go({ lat: first.lat, lon: first.lon, agl: 420, pitch: -35 });
+    const first = s.pics.find(p => isFinite(p.lat)); if (first && placed === n) OW.see({ lat: first.lat, lon: first.lon, agl: 420, pitch: -35 });
     return `${n} ${n === 1 ? 'picture hangs' : 'pictures hang'} in the world: ` + (placed === n ? (n === 1 ? 'where it was taken' : 'each where it was taken') : placed ? `${placed} where ${placed === 1 ? 'it was' : 'they were'} taken, the others in a ring where you were` : 'in a ring where you were') + '. They are kept in this browser only' + (lost ? `. ${lost} could not be opened` : '') + (files.length > max ? `. An exhibition holds ${max} pictures here` : '');
   }
 
@@ -492,7 +492,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
     let d, kept = true; if (w.pick) { kept = text.length < 900000 && keepLocal([...local(), s]); if (!kept) mem.set(s.id, s); d = show(mine(s)); } else { await keep(s); d = put(s); }
     if (where) for (const c of d.controls) if (c.id === 'where') c.value = where;
     L.turnOn(d.id); if (OW.ui && OW.ui.show) OW.ui.show(d.id);
-    const p = !w.write && items.find(i => isFinite(i.lat) && isFinite(i.lon)); if (p) OW.go({ lat: p.lat, lon: p.lon, agl: 600, pitch: -35 });
+    const p = !w.write && items.find(i => isFinite(i.lat) && isFinite(i.lon)); if (p) OW.see({ lat: p.lat, lon: p.lon, agl: 600, pitch: -35 });
     const one1 = items.length === 1 && items[0].doc, cloth1 = one1 && items[0].raw && (!form || form === 'auto' || form === 'cloth'); return (w.gather ? `${items.length} ${items.length === 1 ? 'picture hangs' : 'pictures hang'} in a ring where you were` + (told ? '. ' + told : '') : cloth1 || form === 'cloth' ? 'Woven into a cloth. It hangs a few steps from where you were: every line a row, every character a thread. The text is folded into its card' : one1 ? 'One text woven in. It stands as a page where you were, for you to walk up to' : `${items.length.toLocaleString('en')} ${items.length === 1 ? 'thing' : 'things'} woven in`) + (kept ? '' : '. Too big to keep: it will be gone when you close the page');
   }
   /* a model: the spot in the middle of the picture, facing the way you look; and no more of them than the plan holds */

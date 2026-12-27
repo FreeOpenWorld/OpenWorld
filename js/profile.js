@@ -31,7 +31,7 @@
   const text = (value, max, ph) => { const i = el('input'); i.type = 'text'; i.maxLength = max; i.value = value || ''; i.autocomplete = 'off'; if (ph) i.placeholder = ph; return i; };
   const spot = () => { const p = OW.view.pick(innerWidth / 2, innerHeight / 2), at = p && p.dist < 900 ? p : cam; return { lat: +at.lat.toFixed(6), lon: +at.lon.toFixed(6) }; }; /* where you are looking in the world behind this page */
   const latlon = (a, b) => `${Math.abs(a).toFixed(4)}° ${a < 0 ? 'S' : 'N'}, ${Math.abs(b).toFixed(4)}° ${b < 0 ? 'W' : 'E'}`;
-  const go = p => { P.close(); OW.go(p); };
+  const go = p => { P.close(); OW.see(p); }; /* to a thing of yours: with it in the middle of the picture */
 
   /* ---------------------------------------------------------------- what you wove in */
   const KIND = { marks: 'Notes left in the world', show: 'An exhibition of pictures', made: 'An installation made from words', model: 'A 3D model', file: 'A file from this device', feed: 'A feed or a table on the web' };
