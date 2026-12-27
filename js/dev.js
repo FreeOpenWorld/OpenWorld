@@ -18,7 +18,7 @@
    code as if it were this site. */
 (async function () {
   'use strict';
-  const REPO = 'ranaji10/OpenWorld', API = 'https://api.github.com/repos/' + REPO, CDN = 'https://cdn.jsdelivr.net/gh/' + REPO + '@';
+  const REPO = 'FreeOpenWorld/OpenWorld', API = 'https://api.github.com/repos/' + REPO, CDN = 'https://cdn.jsdelivr.net/gh/' + REPO + '@';
   const say = t => { const p = document.getElementById('say'); if (p) p.textContent = t; };
   const HEX = /^[0-9a-f]{40}$/, NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
   const b = new URLSearchParams(location.search).get('b') || 'main';

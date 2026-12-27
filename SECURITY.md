@@ -17,7 +17,7 @@ What helps most: what you did, what happened, what you expected, and the address
 
 ## What is in scope
 
-The page at https://ranaji10.github.io/OpenWorld/ and the code in this repository, including the database rules
+The page at https://freeopenworld.github.io/OpenWorld/ and the code in this repository, including the database rules
 (`firestore.rules`) and the workshop script.
 
 The open data services the layers read from, GitHub Pages itself, Firebase and OpenRouter are other people's

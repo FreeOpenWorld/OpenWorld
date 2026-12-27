@@ -2,7 +2,7 @@
 
 The real Earth in a browser window, built only from open data. Walk, fly, or pull back until you see the whole planet. The ground and the roofs are the aerial photo of the country you are over, wherever that country has opened one. 93 more layers are waiting as switches, and a stream of your own can be woven in.
 
-**It is online: https://ranaji10.github.io/OpenWorld/**
+**It is online: https://freeopenworld.github.io/OpenWorld/**
 
 No installation and no server of its own: everything is plain files in this folder. You look around without an account. Only weaving in something of your own asks you to sign in.
 
@@ -181,7 +181,7 @@ The world is the picture and the interface is its caption. It keeps to the edges
 
 ## How it is published
 
-The folder is the website. It lives in the repository [ranaji10/OpenWorld](https://github.com/ranaji10/OpenWorld), and GitHub Pages serves the `main` branch as it is, at no cost. To publish a change, commit it to `main`. In `index.html`, every file name ends in `?v=` and a date: replace that date everywhere in the file when you publish, so returning visitors never get a mix of old and new files.
+The folder is the website. It lives in the repository [FreeOpenWorld/OpenWorld](https://github.com/FreeOpenWorld/OpenWorld), and GitHub Pages serves the `main` branch as it is, at no cost. To publish a change, commit it to `main`. In `index.html`, every file name ends in `?v=` and a date: replace that date everywhere in the file when you publish, so returning visitors never get a mix of old and new files.
 
 `dev.html?b=<branch>` runs the world from another branch of this repository, to try a change before it goes live. A test build runs at the site's own address, signed in as you are, so the loader (`js/dev.js`) opens one thing only: the newest commit of a branch that exists in this repository right now, fetched by the full hash of that commit. A commit can also be named by its hash, if a branch stands at it. Anything else is refused: another repository, a commit in somebody's fork, an old version no branch points at. So delete a branch once it is merged; while it exists, its version can still be opened this way. Add `&first` (or `?first` on the site itself) to be shown the way in again as on a first visit.
 
