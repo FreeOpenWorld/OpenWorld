@@ -889,7 +889,23 @@ OW.workerMain = function () {
   }
   async function relief({ z, x, y }) { const t = await demTile(z, x, y); if (!t) return [null, []]; const h = t.h.slice(); return [{ n: t.n, h }, [h.buffer]]; }
 
-  const JOBS = { ground, city, pois, features, tri, waters, relief };
+  /* for js/sim.js: what the map has on each cell of a square of land. 0 nothing it knows of, 1 water, 2 wood, 3 meadow, field
+     or park, 4 street, 5 house, 6 sand, rock or ice. Each of them is drawn by itself on a small sheet, a dot to a cell;
+     what is drawn later counts more. A street is drawn at least a cell and a half wide, so that it does not fall apart */
+  async function plot({ lat, lon, side, n }) {
+    const z = side > 5200 ? 13 : 14, s = 2 ** z, sl = Math.sin((lat * PI) / 180), w = (side / (2 * PI * R * Math.cos((lat * PI) / 180))) * s, x0 = (lon / 360 + 0.5) * s - w / 2, y0 = (0.5 - Math.log((1 + sl) / (1 - sl)) / (4 * PI)) * s - w / 2, k = n / w, out = new Uint8Array(n * n), { x: g } = canvas(n, 'plot'), tiles = [];
+    if (!(w > 0) || w > 8 || Math.abs(lat) > 84.9) return [out, [out.buffer]];
+    for (let y = Math.floor(y0); y <= Math.floor(y0 + w); y++) for (let x = Math.floor(x0); x <= Math.floor(x0 + w); x++) if (y >= 0 && y < s) tiles.push(vector(z, ((x % s) + s) % s, y).then(T => [x, y, T])); const got = await Promise.all(tiles);
+    const pass = (code, draw) => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
+      for (const [x, y, T] of got) { if (code === 1 && T.sea) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillRect((x - x0) * k, (y - y0) * k, k, k); continue; } g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect((x - x0) * k, (y - y0) * k, k, k); g.clip(); /* a tile knows a little more than its own square: only that square counts */
+        const each = (name, test, line) => { const l = T.layers[name]; if (!l) return; const q = k / l.extent, m = n / side / q; g.setTransform(q, 0, 0, q, (x - x0) * k, (y - y0) * k); for (const f of l.feats) { const wide = test(f.p, f); if (!wide) continue; for (const r of T.geom(f)) { g.beginPath(); if (line) { if (f.type !== 2) continue; g.lineWidth = Math.max(wide * m, 1.5 / q); pathOf(g, r); g.stroke(); } else if (f.type === 3) { pathOf(g, r, true); g.fill(); } } } }; draw(each); g.restore(); }
+      const D = g.getImageData(0, 0, n, n).data; for (let i = 0; i < n * n; i++) if (D[i * 4 + 3] > 127) out[i] = code; };
+    pass(3, e => { e('landcover', p => /^(grass|farmland|wetland)$/.test(p.class)); e('landuse', p => /^(cemetery|pitch|zoo|theme_park|playground)$/.test(p.class)); }); pass(2, e => e('landcover', p => p.class === 'wood')); pass(6, e => e('landcover', p => /^(sand|rock|ice)$/.test(p.class)));
+    pass(1, e => { e('water', p => p.brunnel !== 'tunnel' && p.class !== 'swimming_pool'); e('waterway', p => (p.brunnel === 'tunnel' ? 0 : { river: 14, canal: 8 }[p.class] || (side / n < 5 && p.class === 'stream' ? 2.5 : 0)), true); });
+    pass(4, e => e('transportation', p => (p.brunnel === 'tunnel' || (/^(path|track)$/.test(p.class) && side / n > 4) ? 0 : (ROAD[p.class] || [0])[0]), true)); pass(5, e => e('building', p => !p.hide_3d)); return [out, [out.buffer]];
+  }
+
+  const JOBS = { ground, city, pois, features, tri, waters, relief, plot };
   self.onmessage = async e => {
     const m = e.data;
     if (m.type === 'config') { Object.assign(cfg, m.cfg); letters(m.cfg.fonts); return; }
