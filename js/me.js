@@ -54,7 +54,34 @@
      always written as one piece of the path (encodeURIComponent): a name with a question mark, a hash or a per cent
      sign in it then still means that entry, and cannot turn the keeper's or the owner's request towards another one. */
   const at = (coll, id) => `/${coll}/${encodeURIComponent(String(id))}`;
-  me.db = { public: () => find('public', true, false), mine: () => find('owner', me.user.uid, true), put: (id, d) => ask(at('weaves', id, d && d.public === true && OW.help.coverAll && OW.help.coverAll(d)), { method: 'PATCH', body: { fields: enc(d).mapValue.fields } }), drop: id => ask(at('weaves', id), { method: 'DELETE' }),
+  /* How many things one account may keep. The database is shared and free, so its room is everybody's: without a
+     limit one account could fill it. The count is an entry of its own, counts/<your id>, and the rules of the
+     database (firestore.rules) let a thing be made only together with a count one higher, and taken out together with
+     a count one lower, in one step that happens whole or not at all. So the count cannot be skipped or set by hand.
+     Your settings entry is no thing and is not counted. Things kept before the count existed are not counted either.
+     tally() answers null when the database has no count yet (rules from before the cap): then things are kept as before. */
+  const CAP = 150, kept = new Set(), doc = (coll, id) => `projects/${cfg.projectId}/databases/(default)/documents/${coll}/${id}`, code = e => +(/HTTP (\d+)/.exec(String(e && e.message)) || [])[1] || 0;
+  const tally = async () => { try { const d = await ask(at('counts', me.user.uid)); return { n: +dec((d.fields || {}).n || { integerValue: '0' }) || 0, time: d.updateTime || null }; } catch (e) { if (code(e) === 404) return { n: 0, time: null }; if (code(e) === 403) return null; throw e; } };
+  const count = (t, step, id) => ({ update: { name: doc('counts', me.user.uid), fields: enc({ n: t.n + step, last: String(id) }).mapValue.fields }, currentDocument: t.time ? { updateTime: t.time } : { exists: false } });
+  const commit = writes => ask(':commit', { method: 'POST', body: { writes } });
+  const full = () => { if (OW.ui && OW.ui.toast) OW.ui.toast(`Your shelf is full: an account keeps ${CAP} things at most. Take one out first`, 9000); return new Error('full'); };
+  async function put(id, d) {
+    if (d && d.public === true && OW.help.coverAll) OW.help.coverAll(d);
+    const plain = () => ask(at('weaves', id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields } });
+    if (kept.has(id) || id === selfId()) return plain();
+    for (let go = 0; go < 2; go++) { /* a new thing: made and counted in one step */
+      const t = await tally(); if (!t) break; if (t.n >= CAP) throw full();
+      try { const r = await commit([{ update: { name: doc('weaves', id), fields: enc(d).mapValue.fields }, currentDocument: { exists: false } }, count(t, 1, id)]); kept.add(id); return r; }
+      catch (e) { if (code(e) === 409 && go === 0) { let there = false; try { await ask(at('weaves', id)); there = true; } catch (x) { /* not there: the count was written from another tab meanwhile, so ask it again */ } if (there) break; continue; } if (code(e) === 400 && go === 0) continue; /* the count moved meanwhile (another tab): read it again, once */ throw e; }
+    }
+    const r = await plain(); kept.add(id); return r;
+  }
+  async function drop(id) {
+    if (id !== selfId()) { const t = await tally(); if (t && t.n > 0) try { const r = await commit([{ delete: doc('weaves', id), currentDocument: { exists: true } }, count(t, -1, id)]); kept.delete(id); return r; } catch (e) { if (![400, 403, 404, 409].includes(code(e))) throw e; /* not counted, or gone already: the plain way below */ } }
+    const r = await ask(at('weaves', id), { method: 'DELETE' }); kept.delete(id); return r;
+  }
+  me.cap = CAP;
+  me.db = { public: () => find('public', true, false), mine: async () => { const l = await find('owner', me.user.uid, true); for (const x of l) kept.add(x.id); return l; }, put, drop, room: async () => { const t = await tally(); return t ? { n: t.n, cap: CAP } : null; }, uncount: () => ask(at('counts', me.user.uid), { method: 'DELETE' }).catch(() => {}),
     find: all, add: (coll, id, d) => ask(at(coll, id, coll === 'words' && d && d.open === true && OW.help.coverAll && OW.help.coverAll(d)), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(at(coll, id), { method: 'DELETE' }),
     fix: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') + '&currentDocument.exists=true' }) };
   /* A few settings of your own (has the welcome been shown), kept as one private entry on your shelf under a name only you

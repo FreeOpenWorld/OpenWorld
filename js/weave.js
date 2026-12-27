@@ -531,6 +531,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
   async function erase() {
     if (!me || !me.user) throw new Error('signed-out'); const uid = me.user.uid;
     for (let pass = 0; pass < 60; pass++) { const l = await me.db.mine(); if (!l.length) break; for (const s of l) { await me.db.drop(s.id); const k = 'w' + s.id; if (L.byId.has(k)) drop(k); docs.delete(k); if (ambient.delete(s.id)) renote(); } }
+    await me.db.uncount(); /* the count of your things goes with them (it can only be removed once it stands at none) */
     if (OW.talk) await OW.talk.forgetMe();
     for (const s of local().filter(x => x.of === uid)) await forget(s.id);
     for (const [id, s] of [...mem]) if (s.of === uid) drop(id);

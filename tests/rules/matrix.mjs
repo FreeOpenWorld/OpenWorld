@@ -11,7 +11,7 @@
 import { test, describe, before, after, beforeEach } from 'node:test';
 import fs from 'node:fs';
 import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, limit } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, limit, writeBatch } from 'firebase/firestore';
 
 const [HOST, PORT] = (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8085').split(':');
 const A = 'aliceOwnerSynthetic0000000001', B = 'bobWriterSynthetic00000000002', C = 'carolStrangerSynthetic0000003';   // nobody real
@@ -25,7 +25,13 @@ export function suite(file, { strict }) {
   const weave = (owner, more = {}) => ({ owner, by: 'A name', kind: 'marks', ref: '', name: 'Notes I left', public: true, home: { lat: 12.3, lon: 23.4, name: 'Testville' }, at: now(), items: [{ id: 'n1', text: 'first note', lat: 12.3, lon: 23.4 }, { id: 'n2', text: 'second note', lat: 12.31, lon: 23.41 }], ...more });
   const word = (from, more = {}) => { const at = more.at ?? now(); return { id: `${from}_${Math.floor(at / 15000)}`, data: { weave: 'pubA', about: 'pubA/n1', title: '', owner: A, to: A, from, by: 'A name', text: 'hello', open: true, at, ...more } }; };
   const report = (from, more = {}) => { const at = more.at ?? now(); return { id: `${from}_${Math.floor(at / 60000)}`, data: { weave: 'pubA', about: 'pubA/n1', title: 'first note', why: 'something is off', from, by: 'A name', at, ...more } }; };
-  const put = (who, path, data) => setDoc(doc(as(who), path), data);
+  /* Rules with the cap (a match for /counts/): a thing is made in one batch with its owner's count going up by one. put() does
+     that wherever the rules ask for it, so every older case says what it always said; bare() writes the entry alone. */
+  const capped = /match \/counts\//.test(rules), bare = (who, path, data) => setDoc(doc(as(who), path), data);
+  const counted = async who => { let n = 0; await env.withSecurityRulesDisabled(async ctx => { const d = await getDoc(doc(ctx.firestore(), 'counts/' + who)); n = d.exists() ? d.data().n : 0; }); return n; };
+  const seedCount = (who, n, last = 'seeded') => env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'counts/' + who), { n, last }));
+  const put = async (who, path, data) => { const [coll, ...rest] = path.split('/'), id = rest.join('/'); if (!capped || coll !== 'weaves' || !who || id.endsWith('-self')) return bare(who, path, data); const s = as(who), b = writeBatch(s); b.set(doc(s, 'weaves', id), data); b.set(doc(s, 'counts/' + who), { n: (await counted(who)) + 1, last: id }); return b.commit(); };
+  const take = async (who, id, step = -1) => { const s = as(who), b = writeBatch(s); b.delete(doc(s, 'weaves', id)); b.set(doc(s, 'counts/' + who), { n: (await counted(who)) + step, last: id }); return b.commit(); };
 
   describe(`${strict ? 'proposed' : 'published'} rules: ${file.split('/').slice(-2).join('/')}`, () => {
     before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-openworld', firestore: { host: HOST, port: +PORT, rules } }); if (!K) throw new Error('no keeper named in the rules'); });
@@ -59,6 +65,31 @@ export function suite(file, { strict }) {
       test('nobody else can list an owner\'s streams', () => assertFails(getDocs(query(collection(as(C), 'weaves'), where('owner', '==', A)))));
       test('the keeper cannot list an owner\'s streams either', () => assertFails(getDocs(query(collection(as(K), 'weaves'), where('owner', '==', A)))));
       test('the private ones cannot be listed by asking for public == false', () => assertFails(getDocs(query(collection(as(C), 'weaves'), where('public', '==', false)))));
+    });
+
+    describe('how many things one account may keep (the cap)', () => {
+      const cap = capped ? {} : { todo: 'the cap is proposed, not published: these rules have none' };
+      test('a thing cannot be made without being counted', cap, () => assertFails(bare(C, 'weaves/newC', weave(C))));
+      test('a thing made together with its count is kept, and the count says one', cap, async () => { await assertSucceeds(put(C, 'weaves/newC', weave(C))); if ((await counted(C)) !== 1) throw new Error('the count is ' + (await counted(C))); });
+      test('the count cannot be written by itself', cap, () => assertFails(bare(C, 'counts/' + C, { n: 1, last: 'newC' })));
+      test('nor for a thing that was there before', cap, () => assertFails(bare(A, 'counts/' + A, { n: 1, last: 'pubA' })));
+      test('one thing cannot be counted as none: a count that stays where it was', cap, async () => { await seedCount(C, 3); const s = as(C), b = writeBatch(s); b.set(doc(s, 'weaves/newC'), weave(C)); b.set(doc(s, 'counts/' + C), { n: 3, last: 'newC' }); await assertFails(b.commit()); });
+      test('two things cannot be made on one count', cap, async () => { const s = as(C), b = writeBatch(s); b.set(doc(s, 'weaves/newC'), weave(C)); b.set(doc(s, 'weaves/newC2'), weave(C)); b.set(doc(s, 'counts/' + C), { n: 1, last: 'newC' }); await assertFails(b.commit()); });
+      test('the count cannot name somebody else\'s new thing', cap, async () => { const s = as(C), b = writeBatch(s); b.set(doc(s, 'counts/' + C), { n: 1, last: 'pubB' }); await assertFails(b.commit()); });
+      test('nobody writes another account\'s count', cap, async () => { const s = as(C), b = writeBatch(s); b.set(doc(s, 'weaves/newC'), weave(C)); b.set(doc(s, 'counts/' + B), { n: 1, last: 'newC' }); await assertFails(b.commit()); });
+      test('at the limit nothing more can be made', cap, async () => { await seedCount(C, 150); await assertFails(put(C, 'weaves/newC', weave(C))); });
+      test('one below the limit one more can', cap, async () => { await seedCount(C, 149); await assertSucceeds(put(C, 'weaves/newC', weave(C))); });
+      test('the count cannot be set back by hand', cap, async () => { await seedCount(C, 150); await assertFails(bare(C, 'counts/' + C, { n: 0, last: 'seeded' })); await assertFails(updateDoc(doc(as(C), 'counts/' + C), { n: 149 })); });
+      test('a counted thing is taken out together with its count going down', cap, async () => { await put(C, 'weaves/newC', weave(C)); await assertSucceeds(take(C, 'newC')); if ((await counted(C)) !== 0) throw new Error('the count is ' + (await counted(C))); });
+      test('a counted thing cannot be taken out while the count stays', cap, async () => { await put(C, 'weaves/newC', weave(C)); await assertFails(deleteDoc(doc(as(C), 'weaves/newC'))); });
+      test('the count cannot go down for a thing that stays', cap, async () => { await put(C, 'weaves/newC', weave(C)); await assertFails(bare(C, 'counts/' + C, { n: 0, last: 'newC' })); });
+      test('nor twice for one thing', cap, async () => { await put(C, 'weaves/newC', weave(C)); await put(C, 'weaves/newC2', weave(C)); await assertFails(take(C, 'newC', -2)); });
+      test('a thing from before the count can be taken out without it', cap, () => assertSucceeds(deleteDoc(doc(as(A), 'weaves/pubA'))));
+      test('the settings entry is not counted', cap, async () => { await assertSucceeds(bare(C, `weaves/${C}-self`, weave(C, { public: false, kind: 'self', ref: '{}', name: 'me', home: {}, by: '', items: [] }))); await assertSucceeds(deleteDoc(doc(as(C), `weaves/${C}-self`))); });
+      test('the settings entry cannot stand in for a thing in the count', cap, async () => { const s = as(C), b = writeBatch(s); b.set(doc(s, `weaves/${C}-self`), weave(C, { public: false })); b.set(doc(s, 'counts/' + C), { n: 1, last: C + '-self' }); await assertFails(b.commit()); });
+      test('a count can be read by its account and by nobody else', cap, async () => { await seedCount(C, 2); await assertSucceeds(getDoc(doc(as(C), 'counts/' + C))); await assertFails(getDoc(doc(as(B), 'counts/' + C))); await assertFails(getDoc(doc(as(K), 'counts/' + C))); await assertFails(getDoc(doc(as(null), 'counts/' + C))); });
+      test('a count can be removed only when it stands at none', cap, async () => { await seedCount(C, 2); await assertFails(deleteDoc(doc(as(C), 'counts/' + C))); await seedCount(C, 0); await assertSucceeds(deleteDoc(doc(as(C), 'counts/' + C))); });
+      test('a count holds nothing but the number and the name', cap, async () => { const s = as(C), b = writeBatch(s); b.set(doc(s, 'weaves/newC'), weave(C)); b.set(doc(s, 'counts/' + C), { n: 1, last: 'newC', stuffing: 'x'.repeat(1000) }); await assertFails(b.commit()); });
     });
 
     describe('making and changing a stream', () => {

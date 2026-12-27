@@ -23,6 +23,7 @@ export const dec = v => ('stringValue' in v ? v.stringValue : 'booleanValue' in 
 const plain = fields => dec({ mapValue: { fields } });
 
 /* ---- a reading of firestore.rules in JavaScript, for the stand-in only ---- */
+const CAP = 150; /* as in firestore.rules (proposed) and js/me.js */
 const isStr = (v, max, min = 0) => typeof v === 'string' && v.length <= max && v.length >= min;
 const soundWeave = (d, uid) => Object.keys(d).every(k => ['owner', 'by', 'kind', 'ref', 'name', 'public', 'home', 'items', 'at'].includes(k)) && d.owner === uid && isStr(d.by, 40) && isStr(d.kind, 12) && isStr(d.ref, 600) && isStr(d.name, 60, 1) && typeof d.public === 'boolean' && d.home && typeof d.home === 'object' && !Array.isArray(d.home) && typeof d.at === 'number' && (!('items' in d) || (Array.isArray(d.items) && d.items.length <= 300));
 function allowed(db, op, coll, id, uid, now, next) {
@@ -34,6 +35,7 @@ function allowed(db, op, coll, id, uid, now, next) {
     if (op === 'update') { if (mine && soundWeave(next, uid)) return true; const changed = [...new Set([...Object.keys(cur), ...Object.keys(next)])].filter(k => JSON.stringify(cur[k]) !== JSON.stringify(next[k])); return keeper && cur.public === true && changed.every(k => ['public', 'items'].includes(k)) && (next.public === false || next.public === cur.public) && (next.items || []).length <= (cur.items || []).length; }
     if (op === 'delete') return mine;
   }
+  if (coll === 'counts') return op === 'get' ? !!uid && uid === id : false; /* a count is only ever written in one step with a thing: see commit() */
   if (coll === 'words') {
     if (op === 'get') return !!cur && (cur.open === true || (!!uid && (cur.from === uid || cur.to === uid)));
     if (op === 'create') { const d = next; if (!uid || !Object.keys(d).every(k => ['weave', 'about', 'title', 'owner', 'to', 'from', 'by', 'text', 'open', 'at', 'lat', 'lon', 're'].includes(k))) return false;
@@ -54,7 +56,7 @@ function allowed(db, op, coll, id, uid, now, next) {
 const queryOk = (coll, filters, uid) => { const has = (f, v) => filters.some(([k, x]) => k === f && x === v); return coll === 'weaves' ? has('public', true) || (!!uid && has('owner', uid)) : coll === 'words' ? has('open', true) || (!!uid && (has('to', uid) || has('from', uid))) : coll === 'reports' ? uid === KEEPER : false; };
 
 export async function startWorld({ root, port = 8443 }) {
-  const log = [], db = new Map(), state = { github: { branches: {}, elsewhere: [] }, fail: null, ai: { content: '{"form":"auto","where":null,"vis":null}', calls: [] }, station: null, feeds: new Map(), down: new Set(), photonReverse: null };
+  const log = [], db = new Map(), state = { capped: true, countTime: new Map(), tick: 0, github: { branches: {}, elsewhere: [] }, fail: null, ai: { content: '{"form":"auto","where":null,"vis":null}', calls: [] }, station: null, feeds: new Map(), down: new Set(), photonReverse: null };
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS', 'Cache-Control': 'no-store' };
   const send = (res, code, body, type = 'application/json', extra = {}) => { const b = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)); res.writeHead(code, { 'Content-Type': type, 'Content-Length': b.length, ...cors, ...extra }); res.end(b); };
   const PIXEL = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64');
@@ -67,13 +69,26 @@ export async function startWorld({ root, port = 8443 }) {
       if (!queryOk(coll, fl, uid)) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } });
       const out = []; for (const [k, d] of db) { const [c, id] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]; if (c !== coll || !fl.every(([f, v]) => d[f] === v)) continue; out.push({ document: { name: name(c, id), fields: enc(d).mapValue.fields } }); if (out.length >= (q.limit || 1e9)) break; }
       return send(res, 200, out.length ? out : [{ readTime: new Date().toISOString() }]); }
+    /* one step for a thing and its count (js/me.js): a thing appears with the count one higher, or goes with it one lower.
+       Both happen or neither. Anything else sent this way is refused. */
+    if (m[2] === ':commit') { const no = (c, st) => send(res, c, { error: { code: c, status: st } }), ws = body.writes || [], idOf = n => { const q = /\/documents\/([^/]+)\/(.+)$/.exec(n || ''); return q ? [q[1], q[2]] : ['', '']; };
+      if (!state.capped || !uid || ws.length !== 2) return no(403, 'PERMISSION_DENIED');
+      const w = ws.find(x => idOf(x.delete || (x.update && x.update.name))[0] === 'weaves'), c = ws.find(x => x.update && idOf(x.update.name)[0] === 'counts'); if (!w || !c) return no(403, 'PERMISSION_DENIED');
+      const [, wid] = idOf(w.delete || w.update.name), [, cid] = idOf(c.update.name), was = db.get('counts/' + uid), cnt = plain(c.update.fields || {}), thing = db.get('weaves/' + wid), pre = c.currentDocument || {};
+      if (('exists' in pre && pre.exists !== !!was) || ('updateTime' in pre && (!was || pre.updateTime !== state.countTime.get(uid)))) return 'exists' in pre ? no(409, 'ALREADY_EXISTS') : no(400, 'FAILED_PRECONDITION');
+      if (cid !== uid || cnt.last !== wid || !Number.isInteger(cnt.n) || cnt.n < 0 || cnt.n > CAP || Object.keys(cnt).some(k => !['n', 'last'].includes(k)) || wid === uid + '-self') return no(403, 'PERMISSION_DENIED');
+      if (w.update) { if (thing) return no(409, 'ALREADY_EXISTS'); const next = plain(w.update.fields || {}); if (cnt.n !== ((was || {}).n || 0) + 1 || !allowed(db, 'create', 'weaves', wid, uid, now, next)) return no(403, 'PERMISSION_DENIED'); db.set('weaves/' + wid, next); }
+      else { if (!thing) return no(404, 'NOT_FOUND'); if (cnt.n !== ((was || {}).n || 0) - 1 || !allowed(db, 'delete', 'weaves', wid, uid, now)) return no(403, 'PERMISSION_DENIED'); db.delete('weaves/' + wid); }
+      db.set('counts/' + uid, cnt); const t = new Date(now).toISOString().replace('Z', String(++state.tick).padStart(3, '0') + 'Z'); state.countTime.set(uid, t); return send(res, 200, { writeResults: [{ updateTime: t }, { updateTime: t }], commitTime: t }); }
     const p = /^\/([^/]+)\/(.+)$/.exec(m[2]); if (!p) return send(res, 400, { error: 'bad path' }); const [, coll, id] = p, key = coll + '/' + id, cur = db.get(key);
-    if (req.method === 'GET') { if (!allowed(db, 'get', coll, id, uid, now)) return send(res, cur ? 403 : 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); return send(res, 200, { name: name(coll, id), fields: enc(cur).mapValue.fields }); }
-    if (req.method === 'DELETE') { if (!cur) return send(res, 200, {}); if (!allowed(db, 'delete', coll, id, uid, now)) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); db.delete(key); return send(res, 200, {}); }
+    if (coll === 'counts' && !state.capped) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); /* rules from before the cap know no counts */
+    if (req.method === 'GET') { if (!allowed(db, 'get', coll, id, uid, now)) return send(res, cur ? 403 : 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); if (!cur) return send(res, 404, { error: { code: 404, status: 'NOT_FOUND' } }); return send(res, 200, { name: name(coll, id), fields: enc(cur).mapValue.fields, ...(coll === 'counts' ? { updateTime: state.countTime.get(id) } : {}) }); }
+    const self = coll === 'weaves' && !!uid && id === uid + '-self', tally = () => ((db.get('counts/' + uid) || {}).n || 0), no = () => send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } });
+    if (req.method === 'DELETE') { if (coll === 'counts') { if (!cur || uid !== id || cur.n !== 0) return cur ? no() : send(res, 200, {}); db.delete(key); return send(res, 200, {}); } if (!cur) return send(res, 200, {}); if (!allowed(db, 'delete', coll, id, uid, now)) return no(); if (state.capped && coll === 'weaves' && !self && tally() > 0) return no(); /* a counted thing leaves together with its count */ db.delete(key); return send(res, 200, {}); }
     if (req.method === 'PATCH') { const must = u.searchParams.get('currentDocument.exists'), mask = u.searchParams.getAll('updateMask.fieldPaths'), sent = plain(body.fields || {});
       if (must === 'false' && cur) return send(res, 409, { error: { code: 409, status: 'ALREADY_EXISTS' } }); if (must === 'true' && !cur) return send(res, 404, { error: { code: 404, status: 'NOT_FOUND' } });
       const next = mask.length && cur ? { ...cur, ...Object.fromEntries(mask.map(k => [k, sent[k]])) } : sent;
-      if (!allowed(db, cur ? 'update' : 'create', coll, id, uid, now, next)) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); db.set(key, next); return send(res, 200, { name: name(coll, id), fields: enc(next).mapValue.fields }); }
+      if (!allowed(db, cur ? 'update' : 'create', coll, id, uid, now, next)) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } }); if (state.capped && coll === 'weaves' && !cur && !self) return no(); /* a new thing is made together with its count */ db.set(key, next); return send(res, 200, { name: name(coll, id), fields: enc(next).mapValue.fields }); }
     return send(res, 405, {});
   };
 

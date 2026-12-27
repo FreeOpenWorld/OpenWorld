@@ -24,7 +24,7 @@ const feed = (owner, by, id, more = {}) => L.world.db.set('weaves/' + id, { owne
 
 before(async () => { L = await lab(); const seal = await L.sealed(); for (const [h, a] of Object.entries(seal)) assert.match(a, /^(200|404) /, `${h} was not answered by the stand-in: ${a}`); }, { timeout: 120000 });
 after(async () => { if (L) await L.close(); });
-beforeEach(() => { L.world.db.clear(); const s = L.world.state; s.fail = null; s.station = null; s.down.clear(); s.feeds.clear(); s.ai.calls.length = 0; s.github = { branches: {}, elsewhere: [] }; s.feeds.set('feeds.example/a.json', { body: { items: [{ id: 'f1', title: 'R&D "report" <draft>', content_text: 'A synthetic feed item', image: 'https://images.example/missing.jpg', url: 'https://links.example/one' }, { id: 'f2', title: 'Second', content_text: 'Another', url: 'javascript:void(0)' }] } }); });
+beforeEach(() => { L.world.db.clear(); const s = L.world.state; s.fail = null; s.capped = true; s.countTime.clear(); s.station = null; s.down.clear(); s.feeds.clear(); s.ai.calls.length = 0; s.github = { branches: {}, elsewhere: [] }; s.feeds.set('feeds.example/a.json', { body: { items: [{ id: 'f1', title: 'R&D "report" <draft>', content_text: 'A synthetic feed item', image: 'https://images.example/missing.jpg', url: 'https://links.example/one' }, { id: 'f2', title: 'Second', content_text: 'Another', url: 'javascript:void(0)' }] } }); });
 
 describe('a visitor who only looks around', () => {
   test('the page keeps to its own safety line, and fetches no code of Google\'s', T, async () => { const t0 = Date.now(), { v, p } = await visit(); await enter(p); await sleep(15000);
@@ -53,6 +53,29 @@ describe('a visitor who only looks around', () => {
     { const { v, p } = await visit(ORIGIN + '/dev.html?b=' + encodeURIComponent('x/../../attacker/repo@main')); await sleep(4000); assert.equal(p.url(), TESTS); await v.close(); }
     const t0 = Date.now(), { v, p } = await visit(TESTS + '?b=try-me'); await enter(p); await sleep(5000); assert.equal(new URL(p.url()).origin, 'https://ranaji10.github.io');
     assert.deepEqual(await csp(p), []); for (const e of L.world.since(t0).filter(x => x.host === 'cdn.jsdelivr.net')) assert.ok(e.path.startsWith(`/gh/FreeOpenWorld/OpenWorld@${HEAD}/`), e.path); assert.equal(await p.evaluate(() => /cdn\.jsdelivr\.net\/gh\/FreeOpenWorld\/OpenWorld@a{40}\//.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content)), true); await v.close(); });
+});
+
+describe('how many things one account may keep', () => {
+  const count = u => (L.world.db.get('counts/' + u.uid) || {}).n, things = u => shelfOf(L.world).filter(d => d.owner === u.uid && d.kind !== 'self').length;
+  test('a thing is counted when it is made and when it is taken out; a full shelf says so and keeps nothing more', T, async () => { const { v, p } = await inWorld(BOB);
+    assert.equal(await leaveNote(p, 'A first synthetic note', 'me'), 'kept'); await sleep(800); assert.equal(things(BOB), 1); assert.equal(count(BOB), 1);
+    assert.deepEqual(await p.evaluate(() => OW.me.db.room()), { n: 1, cap: 150 });
+    /* a second thing, straight through the door the page uses */
+    assert.equal(await p.evaluate(async () => { const id = OW.me.newId(); await OW.me.db.put(id, { owner: OW.me.user.uid, by: '', kind: 'feed', ref: 'https://feeds.example/a.json', name: 'A second thing', public: false, home: { lat: 1, lon: 2 }, at: Date.now() }); await OW.me.db.put(id, { owner: OW.me.user.uid, by: '', kind: 'feed', ref: 'https://feeds.example/a.json', name: 'Renamed', public: false, home: { lat: 1, lon: 2 }, at: Date.now() }); await OW.me.db.drop(id); return 'made, changed, gone'; }), 'made, changed, gone'); assert.equal(count(BOB), 1); assert.equal(things(BOB), 1);
+    /* the shelf is full: the page refuses before the database has to, and says why */
+    L.world.db.set('counts/' + BOB.uid, { n: 150, last: 'x' });
+    assert.match(await p.evaluate(async () => { try { await OW.me.db.put(OW.me.newId(), { owner: OW.me.user.uid, by: '', kind: 'feed', ref: '', name: 'One too many', public: false, home: {}, at: Date.now() }); return 'kept'; } catch (e) { return e.message + ' | ' + document.querySelector('#hint').textContent; } }), /^full \|.*150 things/); assert.equal(things(BOB), 1);
+    /* and the database refuses whoever leaves the count out */
+    assert.equal(await p.evaluate(async () => { const t = await OW.me.token(), r = await fetch(`https://firestore.googleapis.com/v1/projects/demo-openworld/databases/(default)/documents/weaves/sneaked?key=x`, { method: 'PATCH', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { owner: { stringValue: OW.me.user.uid }, by: { stringValue: '' }, kind: { stringValue: 'feed' }, ref: { stringValue: '' }, name: { stringValue: 'Not counted' }, public: { booleanValue: false }, home: { mapValue: { fields: {} } }, at: { integerValue: String(Date.now()) } } }) }); return r.status; }), 403);
+    await v.close(); });
+  test('deleting the account takes every thing out, counted or from before the count, and the count with them', T, async () => { notes(BOB, 'Bob Sample'); const { v, p } = await inWorld(BOB);
+    await p.evaluate(async () => { for (let k = 0; k < 3; k++) await OW.me.db.put(OW.me.newId(), { owner: OW.me.user.uid, by: '', kind: 'feed', ref: 'https://feeds.example/a.json', name: 'Thing ' + k, public: false, home: {}, at: Date.now() }); }); assert.equal(count(BOB), 3); assert.equal(things(BOB), 4);
+    await p.evaluate(async () => { for (const s of await OW.me.db.mine()) await OW.me.db.drop(s.id); await OW.me.db.uncount(); }); assert.equal(shelfOf(L.world).filter(d => d.owner === BOB.uid).length, 0); assert.equal(L.world.db.has('counts/' + BOB.uid), false);
+    await v.close(); });
+  test('with the rules from before the cap the page keeps things as it always did', T, async () => { L.world.state.capped = false; const { v, p } = await inWorld(BOB);
+    assert.equal(await leaveNote(p, 'A synthetic note before the cap', 'me'), 'kept'); await sleep(800); assert.equal(things(BOB), 1); assert.equal(count(BOB), undefined);
+    assert.equal(await p.evaluate(() => OW.me.db.room()), null);
+    await p.evaluate(async () => { for (const s of await OW.me.db.mine()) await OW.me.db.drop(s.id); }); assert.equal(things(BOB), 0); await v.close(); });
 });
 
 describe('files from the device, and two accounts on one browser', () => {
