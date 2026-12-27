@@ -524,10 +524,11 @@ void main() {
   /* the shadow picture must exist before anything reads it */
   const ready = renderer => { renderer.setRenderTarget(shadowRT); renderer.clear(); renderer.setRenderTarget(null); last.ok = false; U.uShadowOn.value = 0; retop(); };
 
-  /* What is painted in the background, the ground and the photos of a city, comes over as a finished bitmap. Safari can stand
-     still for good in the moment such a bitmap, made by a worker, is handed to the graphics card: seen on 27 December 2026 in
-     Safari 27.2, in two starts of three, with the very first piece of ground. So for Apple's browsers the workers send the
-     plain pixels instead (raw), and here they become the same texture. */
+  /* What is painted in the background, the ground and the photos of a city, comes over as a finished bitmap. Safari keeps such
+     a bitmap in a process of its own and has to ask for it again when it goes to the graphics card. On GitHub's virtual Macs,
+     where that process does not answer for flat pictures, the page stood still in this very call (Safari 27.2, 27 December
+     2026). A real Mac may well be fine, but plain pixels need no such question and are just as fast. So for Apple's browsers
+     the workers send the pixels themselves (raw), and here they become the same texture. */
   const raw = /^Apple/.test(navigator.vendor || '');
   const picture = b => {
     const t = b.data ? new T.DataTexture(new Uint8Array(b.data.buffer), b.width, b.height, T.RGBAFormat) : new T.Texture(b); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.needsUpdate = true;

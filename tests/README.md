@@ -66,3 +66,9 @@ requests), and visits a dozen places: the start as a stranger from far away, Dej
 the Louvre, the South Pole, a simulation, files from the device, the menus. It fails if an error is written, the
 safety line is crossed, or something stands outside the screen. Pictures go into the log as text; `pictures.mjs` makes files
 of them again: `gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<number>/logs > log.txt; node browsers/pictures.mjs log.txt out`.
+
+Three things to know when a run looks bad. Safari on GitHub's Macs shows no 3D picture at all, not even a plain green square,
+so its pictures of the screen are black where the world should be; `safari-…-world` is the world as the graphics card holds
+it. In the same way it sometimes falls silent for a quarter of a minute whenever a flat canvas is asked for: that is the
+machine, not the page. And GitHub can run out of Macs: a job that finds none for a quarter of an hour is given up and shown
+as cancelled. Start it again.
