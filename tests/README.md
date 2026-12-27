@@ -39,7 +39,7 @@ and with no proxy, so a request that is not answered by the stand-in is answered
 run proves that: it asks for the real database's host name and must get the stand-in's answer.
 
 - `regression.test.mjs`: one test for each thing the review of 26 December 2026 found wrong, and since then for what must not leave the page (a figure's file) and who sees a thing shown by link.
-- `places.test.mjs`: the poles, a photographed town in 3D Tiles, windows, a world from a phone, a city from Cities: Skylines II, simulations of one's own.
+- `places.test.mjs`: the poles, a photographed town in 3D Tiles, windows, a museum whose works hang in their own room, a world from a phone, a city from Cities: Skylines II, simulations of one's own.
 - `scenarios/`: the longer walks through the site that the review's findings came from. They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).

@@ -27,7 +27,7 @@
     Q214867: {
       file: 'nga', blind: true, name: 'the gallery', // blind: these halls are lit from above, and their outer walls have no windows
       img: (w, px) => { const u = w[4]; return `https://api.nga.gov/iiif/${u.slice(0, 8)}-${u.slice(8, 12)}-${u.slice(12, 16)}-${u.slice(16, 20)}-${u.slice(20)}/full/!${px},${px}/0/default.jpg`; },
-      page: w => `https://www.nga.gov/artworks/${w[0]}`, credit: 'National Gallery of Art, Washington, open access (CC0)',
+      page: w => `https://www.nga.gov/collection/art-object-page.${w[0]}.html`, credit: 'Courtesy National Gallery of Art, Washington, open access (CC0)', // the page of a work has its title in its address; from this older address, made of the number alone, the gallery sends on to it
     },
   });
   A.blind = X => !!(X && OWN[X.wd] && OWN[X.wd].blind);
