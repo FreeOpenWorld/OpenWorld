@@ -193,8 +193,10 @@ void main() {
   c += lamp(alb * uGlow * mix(.25 + .5 * uCloud, 1., night)); // under a grey sky a photo would turn dull: it keeps more of the light it was taken in
   gl_FragColor = vec4(tone(high ? haze(c, vP) : veil(c)), 1.);
 }`;
-  /* The land is not drawn over anything that has marked its spot in the picture: the inside of a house built into a slope (js/indoor.js). 517: not equal, 519: always, 7680: keep, 7681: replace */
-  const STENCIL = { keepOut: { stencilWrite: true, stencilFunc: 517, stencilRef: 1, stencilFuncMask: 1, stencilWriteMask: 0, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7680 }, mark: { stencilWrite: true, stencilFunc: 519, stencilRef: 1, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7681 } };
+  /* The land is not drawn over anything that has marked its spot in the picture: the inside of a house built into a slope (js/indoor.js).
+     Rooms mark with 3 and the photographed city with 1, so what stands in the street can tell the two apart: on a floor below
+     the street (OW.indoor.below) it is kept out of the rooms as well. 517: not equal, 519: always, 7680: keep, 7681: replace */
+  const STENCIL = { keepOut: { stencilWrite: true, stencilFunc: 517, stencilRef: 1, stencilFuncMask: 1, stencilWriteMask: 0, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7680 }, mark: { stencilWrite: true, stencilFunc: 519, stencilRef: 3, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7681 }, street: { stencilWrite: true, stencilFunc: 519, stencilRef: 3, stencilFuncMask: 2, stencilWriteMask: 0, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7680 } };
   /* ---------------------------------------------------------------- a city as a plane photographed it, in 3D (js/mesh.js)
      One photographed surface, cut into pieces. Like the aerial photo on the ground it brings the light of its own day, so it is
      lit evenly and only dimmed by the hour. Each piece marks the picture where it stands (the stencil), and the land is not
@@ -219,7 +221,7 @@ void main() {
   vec3 c = alb * once(litBy(up, up, 1.)) + lamp(alb * uGlow * mix(.25 + .5 * uCloud, 1., vNit));
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
-  const photo = () => material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH'], uniforms: { uMap: { value: null } }, stencilWrite: true, stencilFunc: 519, stencilRef: 1, stencilFail: 7680, stencilZFail: 7680, stencilZPass: 7681 });
+  const photo = () => material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH'], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: 7681 });
   const ground = () => material({ side: T.DoubleSide, ...STENCIL.keepOut, vs: groundVS, fs: groundFS, also: ['uGlow', 'uCity', 'uRoad', 'uContour', 'uTop'], uniforms: { uMap: { value: null }, uMask: { value: null }, uGrain: { value: 16 }, uTiny: { value: 1 }, uPhoto: { value: 0 } } });
 
   /* ---------------------------------------------------------------- buildings */
@@ -293,7 +295,7 @@ void main() {
   float a = 1.; if (uGhost > 0.) { a = 1. - uGhost * .72; if (hash1(gl_FragCoord.xy) > a) discard; }
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
-  const city = () => material({ vs: cityVS, fs: cityFS, also: ['uLit', 'uYear', 'uStand', 'uAge', 'uGhost', 'uGlow', 'uRoofs', 'uTopA', 'uTopB', 'uTopC', 'uBoxA', 'uBoxB', 'uBoxC', 'uSat', 'uSatBox', ...NEARU] });
+  const city = () => material({ ...STENCIL.street, vs: cityVS, fs: cityFS, also: ['uLit', 'uYear', 'uStand', 'uAge', 'uGhost', 'uGlow', 'uRoofs', 'uTopA', 'uTopB', 'uTopC', 'uBoxA', 'uBoxB', 'uBoxC', 'uSat', 'uSatBox', ...NEARU] });
   const cityDepth = () => new T.ShaderMaterial({ uniforms: { uYear: U.uYear, uStand: U.uStand }, vertexShader: RISE + 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(raised(),1.);}', fragmentShader: 'void main(){gl_FragColor=vec4(1.);}' });
 
   /* ---------------------------------------------------------------- trees */
@@ -345,7 +347,7 @@ void main() {
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
   const winter = { value: 0 };
-  const tree = size => material({ vs: treeVS, fs: treeFS, also: ['uWind', ...NEARU], uniforms: { uWinter: winter, uTwigs: { value: twigs }, uSize: { value: size || 1 } }, side: T.DoubleSide });
+  const tree = size => material({ ...STENCIL.street, vs: treeVS, fs: treeFS, also: ['uWind', ...NEARU], uniforms: { uWinter: winter, uTwigs: { value: twigs }, uSize: { value: size || 1 } }, side: T.DoubleSide });
   const treeDepth = size => new T.ShaderMaterial({ uniforms: { uWind: U.uWind, uWinter: winter, uTwigs: { value: twigs }, uSize: { value: size || 1 } }, vertexShader: TREE + 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(iAt.xyz+grown(position),1.);}', fragmentShader: 'uniform sampler2D uTwigs; varying vec2 vTwig; void main(){ if (vTwig.x >= 0. && texture2D(uTwigs, vTwig).a < .3) discard; gl_FragColor=vec4(1.);}', side: T.DoubleSide });
 
   function welded(g) { // share equal corners: far fewer points for the graphics card to move

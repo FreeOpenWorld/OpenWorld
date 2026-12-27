@@ -118,6 +118,7 @@
   /* ---- buildings and trees, one block per map tile ---- */
   let matCity, matDepth, treeNear, treeFar, matTree, matTreeDepth;
   function cityMaterials() { matCity = OW.gfx.city(); matDepth = OW.gfx.cityDepth(); treeNear = OW.gfx.treeShape(1); treeFar = OW.gfx.treeShape(0); matTree = OW.gfx.tree(); matTreeDepth = OW.gfx.treeDepth(); W.matCity = matCity; }
+  W.street = shown => { for (const m of [matCity, matTree]) if (m) m.stencilFunc = shown ? 519 : 517; }; // whether houses and trees may stand in the picture of a room (js/gfx.js, STENCIL)
   const instanced = (base, at, look) => { const g = new T.InstancedBufferGeometry(); for (const k in base.attributes) g.setAttribute(k, base.attributes[k]); g.setIndex(base.index); g.setAttribute('iAt', at); g.setAttribute('iLook', look); return g; };
   const discard = group => { OW.unplace(group); scene().remove(group); group.traverse(m => { if (m.geometry) { OW.gfx.dropShadow(m); if (m.material !== matCity) { for (const k of ['position', 'normal', 'aPart']) m.geometry.deleteAttribute(k); m.geometry.setIndex(null); } m.geometry.dispose(); } }); };
   function buildCity(c, o) {
