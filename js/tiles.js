@@ -48,7 +48,7 @@
     /* the file: maybe several in one (cmpt), maybe a b3dm wrapped round it, then a glTF with its text and its numbers */
     function open(b) {
       const v = new DataView(b); let o = 0, rtc = null; const kind = v.getUint32(0, true);
-      if (kind === 0x74706d63) { const l = []; for (let k = 0, p = 16; k < v.getUint32(12, true) && p + 12 < b.byteLength; k++) { const n = v.getUint32(p + 8, true); if (v.getUint32(p, true) !== 0x6d643369) l.push(...open(b.slice(p, p + n))); p += n; } return l; }
+      if (kind === 0x74706d63) { const l = []; for (let k = 0, p = 16; k < v.getUint32(12, true) && p + 12 < b.byteLength; k++) { const n = v.getUint32(p + 8, true); if ([0x6d643362, 0x74706d63, 0x46546c67].includes(v.getUint32(p, true))) l.push(...open(b.slice(p, p + n))); p += Math.max(12, n); } return l; } /* what else such a bundle may hold (outlines for clicks, copies, points) is passed over */
       if (kind === 0x6d643362) { const l = [12, 16, 20, 24].map(k => v.getUint32(k, true)); if (l[0] > 1) { const t = JSON.parse(words(b, 28, l[0])), c = t.RTC_CENTER; if (Array.isArray(c)) rtc = c; else if (c && c.byteOffset !== undefined) rtc = [0, 4, 8].map(k => v.getFloat32(28 + l[0] + c.byteOffset + k, true)); } o = 28 + l[0] + l[1] + l[2] + l[3]; }
       const age = v.getUint32(o + 4, true); if (v.getUint32(o, true) !== 0x46546c67 || (age !== 1 && age !== 2)) throw new Error('a kind of piece this page cannot read');
       const n = v.getUint32(o + 12, true), t = JSON.parse(words(b, o + 20, n)), g = age === 1 ? counted(t) : t; if (g.extensions && g.extensions.CESIUM_RTC) rtc = g.extensions.CESIUM_RTC.center;
@@ -106,7 +106,7 @@
           }
         }
       }
-      if (!o) { if (bm) bm.close(); throw new Error('an empty piece'); }
+      if (!o) { if (bm) bm.close(); return { pos: new Float32Array(9), uv: new Float32Array(6), col: null, bm: null, ball: [0, 0, 0, 0.1], box: [0, 0, 0, 0] }; } // a piece with nothing in it: one point, so that it counts as arrived
       return { pos: o === total ? pos : pos.slice(0, o * 3), uv: o === total ? uv : uv.slice(0, o * 2), col: col && (o === total ? col : col.slice(0, o * 4)), bm, ball: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2], box: [x0, z0, x1, z1] };
     }
     self.onmessage = async e => {
