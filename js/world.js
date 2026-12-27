@@ -169,6 +169,7 @@
   function sendDrapes() { const l = [...drapes.values()].map(({ seen, ...o }) => o).sort((a, b) => (a.order || 0) - (b.order || 0)); tell({ type: 'overlays', list: l }); W.version++; U.uGlow.value = Math.max(0, ...l.map(o => o.glow || 0)); U.uCity.value = l.some(o => o.emit) ? 0.95 : 0; U.uGhost.value = Math.max(0, ...l.map(o => o.ghost || 0)); W.photo = l.some(o => o.roofs); U.uRoofs.value = W.photo ? 1 : 0; } // roofs: an aerial photo sharp enough to show the roofs, which the houses then wear (js/gfx.js)
   W.drape = o => { const id = 'd' + nextId++, box = o.area && [merc.x(o.area[0]), merc.y(o.area[3]), merc.x(o.area[2]), merc.y(o.area[1])]; drapes.set(id, { ...o, id, box }); sendDrapes(); const seen = { hit: 0, miss: 0 }; drapes.get(id).seen = seen; return { seen, set: p => { if (!drapes.has(id)) return; Object.assign(drapes.get(id), p); sendDrapes(); }, shapes: d => { tell({ type: 'shapes', id, data: d }); W.version++; }, off: () => { if (drapes.delete(id)) { tell({ type: 'shapes', id, data: null }); sendDrapes(); } } }; };
   W.pois = (x, y) => ask(owner(14, x, y), { type: 'pois', x, y });
+  W.waters = (z, x, y) => ask(pool[Math.abs(x * 7 + y * 13) % pool.length], { type: 'waters', z, x, y }); W.relief = (z, x, y) => ask(pool[Math.abs(x * 7 + y * 13) % pool.length], { type: 'relief', z, x, y });
   W.features = q => ask(pool[Math.abs(q.x * 7 + q.y * 13) % pool.length], { type: 'features', ...q });
 
   /* ---- keep up with the camera ---- */

@@ -868,7 +868,16 @@ OW.workerMain = function () {
     return [out, []];
   }
 
-  const JOBS = { ground, city, pois, features, tri };
+  /* for js/runoff.js: the rivers of one map tile, each the way it runs, with the outlines of the sea; and the heights of one terrain tile */
+  async function waters({ z, x, y }) {
+    const T = await vector(z, x, y); if (T.sea) return [null, []]; const s = 2 ** z, W = T.layers.waterway, S = T.layers.water, lines = [], sea = [], out = (a, e, to) => { for (let i = 0; i < a.length; i += 2) { to[i] = (x + a[i] / e) / s; to[i + 1] = (y + a[i + 1] / e) / s; } return to; };
+    if (W) for (const f of W.feats) if (f.type === 2) for (const g of T.geom(f)) for (const a of g) if (a.length > 3) lines.push({ c: f.p.class || '', n: f.p['name:latin'] || f.p.name || '', p: out(a, W.extent, new Float64Array(a.length)) });
+    if (S) for (const f of S.feats) if (f.p.class === 'ocean' && f.type === 3) for (const g of T.geom(f)) sea.push(g.map(a => out(a, S.extent, new Float64Array(a.length))));
+    return [{ lines, sea }, []];
+  }
+  async function relief({ z, x, y }) { const t = await demTile(z, x, y); if (!t) return [null, []]; const h = t.h.slice(); return [{ n: t.n, h }, [h.buffer]]; }
+
+  const JOBS = { ground, city, pois, features, tri, waters, relief };
   self.onmessage = async e => {
     const m = e.data;
     if (m.type === 'config') { Object.assign(cfg, m.cfg); letters(m.cfg.fonts); return; }
