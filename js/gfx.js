@@ -209,19 +209,34 @@ void main() {
      more slowly, so only the few pieces that reach into the shaft are drawn that way (PART, set by js/mesh.js). */
   const photoVS = AIRV + /* glsl */ `
 varying vec3 vP, vUp; varying vec2 vUv;
-void main() { vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; vUv = uv; vUp = normalize(p.xyz - uEarth); air(vP); gl_Position = projectionMatrix * viewMatrix * p; }`;
+#ifdef COL
+attribute vec4 aCol; varying vec3 vCol;
+#endif
+void main() { vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; vUv = uv; vUp = normalize(p.xyz - uEarth); air(vP); gl_Position = projectionMatrix * viewMatrix * p;
+#ifdef COL
+  vCol = aCol.rgb;
+#endif
+}`;
   const photoFS = AIRF + /* glsl */ `
 uniform sampler2D uMap, uSolid; uniform vec3 uSolidBox; uniform vec4 uPart; uniform float uGlow, uPartH; varying vec3 vP, vUp; varying vec2 vUv;
+#ifdef COL
+varying vec3 vCol;
+#endif
 void main() {
   vec3 up = normalize(vUp);
 #ifdef PART
   if (uPart.w > 0.) { vec3 d = vP - uPart.xyz; float h = dot(d, up), r = length(d - up * h); if (r < uPart.w && h > .3 && h < uPartH) { vec2 q = (vP.xz - uSolidBox.xy) * uSolidBox.z + .5; float house = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? textureLod(uSolid, q, 0.).r : 0.; if (house < .5 && r < uPart.w * .9) discard; } } /* a clean edge: a stippled one shimmered like grain whenever you moved */
 #endif
-  vec3 alb = texture(uMap, vUv).rgb * (1. - .6 * uGlow);
+  vec3 alb = texture(uMap, vUv).rgb;
+#ifdef COL
+  alb = mix(alb, vec3(1.), step(vUv.x, -1.)) * vCol; // a face without a photo carries its plain colour in its corners (js/tiles.js)
+#endif
+  alb *= 1. - .6 * uGlow;
   vec3 c = alb * once(litBy(up, up, 1.)) + lamp(alb * uGlow * mix(.25 + .5 * uCloud, 1., vNit));
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
-  const photo = () => material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH'], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: 7681 });
+  /* land: false for a model that holds houses only: the land is drawn round its feet as ever. col: its faces have colours of their own */
+  const photo = ({ land = true, col = false } = {}) => { const m = material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH'], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: land ? 7681 : 7680 }); if (col) m.defines.COL = 1; return m; };
   const ground = () => material({ side: T.DoubleSide, ...STENCIL.keepOut, vs: groundVS, fs: groundFS, also: ['uGlow', 'uCity', 'uRoad', 'uContour', 'uTop'], uniforms: { uMap: { value: null }, uMask: { value: null }, uGrain: { value: 16 }, uTiny: { value: 1 }, uPhoto: { value: 0 } } });
 
   /* ---------------------------------------------------------------- buildings */
