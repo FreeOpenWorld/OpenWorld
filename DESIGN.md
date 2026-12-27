@@ -94,8 +94,10 @@ Both are open (SIL Open Font Licence) and served from `fonts/`; the page fetches
 the name: the browser tab (`favicon.svg`), a phone's home screen (`apple-touch-icon.png`), the place of a face when
 nobody is signed in. `brand/mark.svg` is the drawing.
 
-**The picture for a shared link** (`preview.jpg`, 1200 by 630) is the name over the world itself, with a shade from
-the left as on the title. It carries the credit of the photograph. `index.html` names it for Open Graph and Twitter.
+**The picture for a shared link** (`preview.jpg`, 1200 by 630) is the name over the world itself, with a shade
+behind it. Apps cut this picture to squares and other shapes, so everything written in it stands in the middle square;
+only the ground runs to the edges. It carries the credit of the photograph. `brand/make-preview.mjs` draws it and refuses
+to if something leaves the middle. `index.html` names it for Open Graph and Twitter, with words of at most 40 letters.
 
 ## Colour
 
