@@ -17,8 +17,11 @@ than 600 parts or more than 1.5 million triangles. What this script writes stays
 
 Nothing here touches the network. It only reads and writes inside its own folder.
 """
+import gzip
 import json
+import mmap
 import os
+import re
 import shutil
 import struct
 import sys
@@ -29,7 +32,7 @@ import zipfile
 
 import bpy
 
-VERSION = '2026-12-26a'
+VERSION = '2026-12-27a'
 HERE = os.path.dirname(os.path.abspath(__file__))
 IN, OUT, DONE, FAILED, WORK, LOG = (os.path.join(HERE, d) for d in ('in', 'out', 'done', 'failed', 'work', 'log'))
 QUIET = 6.0           # seconds the folder "in" must lie still before its content is taken
@@ -263,6 +266,123 @@ def box_of(meshes):
         co = co.reshape(-1, 3)
         lo, hi = np.minimum(lo, co.min(axis=0)), np.maximum(hi, co.max(axis=0))
     return (lo, hi) if hi[0] >= lo[0] else (np.zeros(3), np.zeros(3))
+
+
+# ---- nothing from outside the folder ------------------------------------------------------------------------------
+#
+# A model file can name other files: a picture at C:\Users\..., a share on the network (\\server\...), a web address,
+# a .blend to link from. Blender follows such names when it reads the model. Two guards keep the workshop inside its
+# own folder:
+#
+# 1. disarm() runs before Blender sees a file. Every name in it that points out of the folder (a drive, a share, a web
+#    address, a path from the root, a climb with ..) has its leading part overwritten with underscores, letter for
+#    letter, so the file keeps its length and its structure and the name no longer leads anywhere. The file's own
+#    name survives, so a picture that lies in the folder is still found. The file as it came is kept beside it
+#    (.as-it-came). A packed .blend is unpacked first, so that its names can be seen.
+# 2. keep_inside() runs after reading: whatever the scene still names outside the folder is let go of before
+#    anything is written, so that no file from elsewhere on this computer can end up inside a .glb.
+#
+# What the first guard cannot see: names inside packed parts of a file (binary USD, .usdz). There the second guard
+# still keeps them out of the result, but Blender may already have tried to open them.
+
+TAIL = rb'(?=[\x20-\x7e]{12}|[\x20-\x7e]{1,240}?\.(?:png|jpe?g|tga|bmp|tiff?|exr|hdr|dds|webp|gif|psd|ktx2?|blend|fbx|obj|mtl|usd[acz]?|abc|bin|gltf|glb|vdb|ttf|otf|wav|mp[34]|mov|avi)(?![A-Za-z0-9]))'
+OUTSIDE = re.compile(rb'(?i)(?:(?:https?|ftp|file|smb|dav|webdav)://+|(?<![A-Za-z0-9])[A-Za-z]:(?:\\\\|\\|/)' + TAIL + rb'|(?:\\\\\\\\|\\\\)(?=[A-Za-z0-9_.$-]{1,63}(?:\\\\|\\|/))' + TAIL + rb'|(?<![A-Za-z0-9_.~/\\-])/+(?=(?:Users|home|mnt|Volumes|etc|var|tmp|root|media|net|private|proc|dev|srv|opt|usr)/)|\.\.(?=\\\\|\\|/)' + TAIL + rb')')
+MODELS_AND_SIDE = {'.fbx', '.obj', '.mtl', '.gltf', '.glb', '.ply', '.stl', '.usd', '.usda', '.usdc', '.abc', '.dae', '.x3d', '.wrl', '.3ds', '.blend'}
+
+
+def unpacked_blend(path):
+    """A .blend saved packed (zstd since Blender 3.0, gzip before) is rewritten plain, so that its names can be read."""
+    with open(path, 'rb') as f:
+        head = f.read(4)
+    tmp = path + '.plain'
+    if head[:4] == b'\x28\xb5\x2f\xfd':
+        try:
+            import zstandard
+        except ImportError:
+            raise Refuse('This .blend is saved packed and this Blender cannot unpack it for checking. Save it in Blender with "Compress" switched off and drop it in again.')
+        with open(path, 'rb') as a, open(tmp, 'wb') as b:
+            zstandard.ZstdDecompressor().copy_stream(a, b)
+    elif head[:2] == b'\x1f\x8b':
+        with gzip.open(path, 'rb') as a, open(tmp, 'wb') as b:
+            shutil.copyfileobj(a, b)
+    else:
+        return False
+    os.replace(tmp, path)
+    return True
+
+
+def disarm(folder):
+    """Guard 1, see above. Returns how many names were made harmless, per file."""
+    found = {}
+    for base, dirs, files in os.walk(folder):
+        for name in files:
+            path = os.path.join(base, name)
+            if os.path.splitext(name)[1].lower() not in MODELS_AND_SIDE or os.path.islink(path):
+                continue
+            kept = False
+            if name.lower().endswith('.blend'):
+                shutil.copy2(path, path + '.as-it-came')
+                kept = True
+                unpacked_blend(path)
+            if os.path.getsize(path) == 0:
+                continue
+            n = 0
+            with open(path, 'r+b') as f:
+                mm = mmap.mmap(f.fileno(), 0)
+                try:
+                    hits = [(m.start(), m.end()) for m in OUTSIDE.finditer(mm)]
+                    if hits and not kept:
+                        mm.close()
+                        mm = None
+                        shutil.copy2(path, path + '.as-it-came')
+                        kept = True
+                        mm = mmap.mmap(f.fileno(), 0)
+                    for a, b in hits:
+                        mm[a:b] = b'_' * (b - a)
+                        n += 1
+                    if hits:
+                        mm.flush()
+                finally:
+                    if mm is not None:
+                        mm.close()
+            if n:
+                found[os.path.relpath(path, folder)] = n
+            elif kept and name.lower().endswith('.blend'):
+                same = os.path.getsize(path) == os.path.getsize(path + '.as-it-came')
+                if same:
+                    os.remove(path + '.as-it-came')
+    return found
+
+
+def keep_inside(root, notes):
+    """Guard 2, see above."""
+    home = os.path.normcase(os.path.realpath(root)) + os.sep
+    gone = 0
+    for kind in ('images', 'movieclips', 'sounds', 'fonts', 'volumes', 'cache_files', 'libraries'):
+        coll = getattr(bpy.data, kind, None)
+        for d in list(coll or []):
+            p = getattr(d, 'filepath', '') or ''
+            if not p or p.startswith('<') or getattr(d, 'packed_file', None):
+                continue
+            try:
+                full = os.path.normcase(os.path.realpath(bpy.path.abspath(p, library=getattr(d, 'library', None))))
+            except Exception:
+                full = ''
+            if (full + os.sep).startswith(home):
+                continue
+            if kind == 'libraries':
+                raise Refuse('This .blend takes parts from another file outside its folder (%s). Put that file into the same folder, or make the parts local in Blender, and drop it in again.' % os.path.basename(p.replace('\\', '/')))
+            try:
+                coll.remove(d)
+                gone += 1
+            except Exception:
+                try:
+                    d.filepath = ''
+                    gone += 1
+                except Exception:
+                    raise Refuse('This model names a file outside its folder that could not be let go of: ' + os.path.basename(p.replace('\\', '/')))
+    if gone:
+        notes.append('%d file%s the model names outside its own folder %s left out.' % (gone, '' if gone == 1 else 's', 'was' if gone == 1 else 'were'))
 
 
 def read_model(src, ext, notes):
@@ -622,6 +742,7 @@ def convert(src, dst, S, root):
         bpy.ops.file.find_missing_files(directory=root, find_all=False)
     except Exception:
         pass
+    keep_inside(root, notes)
     stand(scene, S, notes)
     objs = bake(scene, notes)
     if not objs:
@@ -778,8 +899,20 @@ def run_job(job):
     S = dict(DEFAULTS)
     S.update(read_settings(os.path.join(HERE, 'settings.txt')))
     S.update(read_settings(os.path.join(folder, 'settings.txt')))
-    models = models_in(folder)
+    if not st.get('safe'):
+        beat('checking what the files name')
+        try:
+            st['disarmed'] = disarm(folder)
+        except Refuse as err:
+            st['refused'] = str(err)
+        st['safe'] = True
+        write(state_path, json.dumps(st))
+        for rel, n in sorted((st.get('disarmed') or {}).items()):
+            say('   %s: %d name%s that pointed out of the folder made harmless (the file as it came is kept beside it).' % (rel, n, '' if n == 1 else 's'))
+    models = [m for m in models_in(folder) if not m.endswith('.as-it-came')]
     for rel in models:
+        if st.get('refused') and rel not in st['done'] and rel not in st['bad']:
+            st['bad'][rel] = st['refused']
         if rel in st['done'] or rel in st['bad']:
             continue
         st['current'] = rel

@@ -31,10 +31,13 @@ Close the window to stop the workshop. It needs Blender in the folder BlenderSof
 beside this one. The script itself reads and writes only inside this folder and never uses
 the network.
 
-Only drop in models you trust. Blender follows whatever a model file names: a picture at
-another path on this computer, or on a network share, is fetched from there and can end up
-inside the .glb. And a model file is read by Blender's own readers, which are not built to
-withstand a file made to break them.
+A model file can name other files: a picture at another path on this computer, a share on
+the network, a web address. Before Blender reads a file, the workshop makes every such name
+harmless (the file as it came is kept beside it, ending in .as-it-came), and before it
+writes a .glb it lets go of anything the model still names outside its own folder. What it
+cannot look into are the packed parts of binary USD files (.usdc, .usdz): put in only such
+files as you trust. And a model file is read by Blender's own readers, which are not built
+to withstand a file made to break them, so the same goes for files from strangers.
 
 When workshop.py is replaced by a newer one, the running workshop starts again with it.
 So whoever can change that file runs code on this computer: keep the folder to yourself.
