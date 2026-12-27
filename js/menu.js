@@ -10,8 +10,9 @@
 
    What you can do      tiles. One opens at a time and says how the thing goes: in steps, or as the exchange it is
    Make it with words   a conversation. Describe an installation and it is built and set down (js/make.js); say what
-                        to change and it changes; ask how something is done. With an AI of your own connected
-                        (js/guide.js) it listens more closely; without one the page builds from your words itself
+                        to change and it changes; ask how something is done. Nothing can be written there until
+                        the visitor's own OpenRouter account is connected (js/guide.js). Should that AI fail in the
+                        middle, the page builds from the words itself and says so
    How to move          what the round ? in the lower right corner shows on a large screen
    About and sources    whom to thank, how to mend the map, what is kept about you, where the code lives        */
 (function () {
@@ -85,8 +86,9 @@
       } catch (e) { if (kind === 'ask') return { text: A.why(e), acts: /ai-key|no-ai/.test(String(e && e.message)) ? [connect] : null }; note = A.why(e) + ' Meanwhile the page built from your words itself. '; }
     }
     if (!got) {
-      if (kind === 'ask') return { text: 'Questions are answered by an AI of your own, and none is connected in this browser. Building needs none: describe what should stand where, for instance “a tribute to the lighthouse keepers, in the middle of the harbour square”.', acts: A && me && me.can ? [connect] : null };
-      if (kind === 'change') { const t = K().tweak(plan, text); if (!t) return { text: 'I could not tell what to change. Without an AI the page understands plain words: taller, lower, bigger, smaller, wider, more or fewer round it, a number, a material or colour (bronze, gold, marble, glass, red), glowing, turning, floating, standing still.' + (A && !A.ready() ? ' With an AI of your own connected, say it any way you like.' : ''), acts: A && !A.ready() ? [connect] : null }; got = { spec: { ...t.plan, title: plan.title, plaque: plan.plaque }, change: true, did: t.did }; }
+      if (!(A && A.ready())) return { text: 'Connect your OpenRouter account first. Until then nothing can be written here.', acts: A ? [connect] : null }; /* the form is closed until then; this is the door behind the door */
+      if (kind === 'ask') return { text: 'The AI gave no answer that could be read. Ask once more.' };
+      if (kind === 'change') { const t = K().tweak(plan, text); if (!t) return { text: note + 'I could not tell what to change. Say it once more, or in plain words: taller, lower, bigger, smaller, wider, more or fewer round it, a number, a material or colour (bronze, gold, marble, glass, red), glowing, turning, floating, standing still.' }; got = { spec: { ...t.plan, title: plan.title, plaque: plan.plaque }, change: true, did: t.did }; }
       else got = { spec: K().compose(text) };
     }
     if (!signed()) return { text: 'It is designed. To set it down in the world, sign in first, so that it is kept for you and follows you to every device.', acts: [{ name: 'Sign in', go: () => W().enter(() => { P().open('say'); send(text); }) }] };
@@ -96,34 +98,35 @@
   }
   const why = e => { const m = String((e && e.message) || e); return m.startsWith('say:') ? m.slice(4) : /signed-out/.test(m) ? 'You were signed out meanwhile. Sign in again and say it once more.' : /HTTP 4/.test(m) ? 'The shelf did not take it. Try again in a moment.' : 'That did not work. Try again in a moment.'; };
   async function send(text) {
-    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!text || S.busy) return; say('you', text); S.busy = true; paint(); let r;
+    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!text || S.busy) return; if (!(OW.ai && OW.ai.ready())) { paint(); return; } /* no words before an AI of the visitor's own is connected */ say('you', text); S.busy = true; paint(); let r;
     try { r = await answer(text); } catch (e) { r = { text: why(e) }; } S.busy = false; say('it', r.text, r.acts); paint();
     if (r.fresh && r.made) { OW.ui.toast(`Set down. Its card lets you change it with a few more words.`, 6500); M.see(r.made); } /* the first sight of a new thing is the thing itself, not a line about it */
   }
   function paint() {
-    const box = S.box; if (!box || !box.isConnected) return; const th = box.querySelector('.thread'), A = OW.ai, st = box.querySelector('.aiState'); if (!th) return;
+    const box = S.box; if (!box || !box.isConnected) return; const th = box.querySelector('.thread'), A = OW.ai, st = box.querySelector('.aiState'), on = !!(A && A.ready()); if (!th) return; box.dataset.on = on ? '1' : '0';
     th.replaceChildren(...S.thread.map(t => { const p = el('div', t.who === 'you' ? 'you' : 'it'); p.append(el('small', '', t.who === 'you' ? 'You' : 'The world'), el('p', '', esc(t.text))); if (t.acts && t.acts.length) { const a = el('div', 'pair'); for (const x of t.acts) a.append(btn(x.name, x.go, x.quiet ? 'quiet' : 'act')); p.append(a); } return p; }));
     if (S.busy) th.append(el('div', 'it busy', '<small>The world</small><p>Working on it</p>'));
     const cur = S.cur && W().docs.get(S.cur); box.querySelector('.about').textContent = cur ? `You are talking about “${cur.name}”. Say what should be different, or describe something new.` : '';
     /* who reads your words is said in one plain line, with a light that is on or off, so that nobody has to guess */
     st.replaceChildren(); st.dataset.on = A && A.ready() ? '1' : '0';
     if (A && A.ready()) st.append(el('b', '', 'Your AI is connected'), el('span', '', ' An AI model at OpenRouter reads what you write here, on your free account there. '), btn('Disconnect', () => { A.forget(); paint(); }, 'quiet'));
-    else if (A && me && me.can) st.append(el('b', '', 'No AI connected'), el('span', '', ' This page reads your words by itself. It can build, but it cannot answer questions. '), btn('Connect an AI of your own', () => { st.querySelector('span').textContent = ' Going to OpenRouter '; A.connect().catch(() => { st.querySelector('span').textContent = ' That did not work in this browser. '; }); }, 'quiet'));
-    th.scrollTop = th.scrollHeight; const i = box.querySelector('textarea'); if (i) i.disabled = S.busy;
+    else if (A) st.append(el('b', '', 'Connect your OpenRouter account to write here'), el('span', '', ' An AI of your own reads what you write on this page, so the box below opens once it is connected. An account there is free, and connecting takes one click. '), btn('Connect OpenRouter', () => { st.querySelector('span').textContent = ' Going to OpenRouter '; A.connect().catch(() => { st.querySelector('span').textContent = ' That did not work in this browser. '; }); }, 'ring next'));
+    th.scrollTop = th.scrollHeight; const i = box.querySelector('textarea'), go = box.querySelector('.sayForm button'); if (i) { i.disabled = S.busy || !on; i.placeholder = on ? 'A tribute to the lighthouse keepers, in the middle of the harbour square' : 'Connect your OpenRouter account above, then write here'; if (!on) i.value = ''; } if (go) go.disabled = S.busy || !on; for (const b of box.querySelectorAll('.tries button')) b.disabled = !on;
   }
   M.say = (box, o) => {
     const A = OW.ai; if (o && o.id && W().plan(o.id)) { S.cur = o.id; say('it', `What should be different about “${W().docs.get(o.id).name}”?`); }
-    if (A && A.fresh) { A.fresh = false; say('it', 'Your OpenRouter account is connected, and stays connected in this browser until you disconnect it. A free model there now reads what you write here.'); } if (A && A.failed) { A.failed = false; say('it', 'OpenRouter did not hand over a key, so no AI is connected. You can try again; building from words works without one.'); }
+    if (A && A.fresh) { A.fresh = false; say('it', 'Your OpenRouter account is connected, and stays connected in this browser until you disconnect it. A free model there now reads what you write here.'); } if (A && A.failed) { A.failed = false; say('it', 'OpenRouter did not hand over a key, so no AI is connected. Connect once more to write here.'); }
     const wrap = el('div', 'saying one'); S.box = wrap;
-    wrap.innerHTML = '<h2>Make it with words</h2><p class="lead">Describe something that should stand somewhere, and it is built from simple shapes and set down there. Then say what should be different. Or ask how something is done here.</p><p class="aiState fine"></p><div class="thread" aria-live="polite"></div><p class="about fine"></p>' +
+    wrap.innerHTML = '<h2>Make it with words</h2><p class="lead">Describe an installation: something that should stand somewhere. An AI of your own designs it from simple shapes, and it is set down there. Then say what should be different. Or ask how something is done here.</p><p class="aiState fine"></p><div class="thread" aria-live="polite"></div><p class="about fine"></p>' +
       '<form class="sayForm"><textarea name="q" rows="2" maxlength="400" placeholder="A tribute to the lighthouse keepers, in the middle of the harbour square" aria-label="Say what should stand where, what to change, or ask a question"></textarea><button type="submit" class="ring next">Say it</button></form>' +
-      '<div class="tries"></div><details class="how"><summary>Who does the work, with and without an AI</summary><p><b>Without an AI,</b> this page reads your sentence itself, on your own device. It knows a few dozen ideas (remembrance, light, water, a gate, a tower), materials, colours and numbers, and turns them into a plan of simple shapes. The same words always give the same result. Nothing is sent anywhere. It cannot answer questions.</p><p><b>With an AI connected,</b> your sentence goes to <a href="https://openrouter.ai/" target="_blank" rel="noopener noreferrer">OpenRouter</a>, and a free AI model there writes the plan or the answer. That thinking runs on their computers and counts against your own free allowance there (50 questions a day), never against anybody else’s. The plan comes back as a list of shapes, and your device builds them. So write nothing private.</p><p>Either way, Open World has no computers of its own in between, and a thing made here is private until you open it to others.</p></details>';
+      '<div class="tries"></div><details class="how"><summary>Who does the work</summary><p><b>Why an account at OpenRouter:</b> Open World has no AI and no computers of its own, so the AI that reads your words is one you bring. Until it is connected, nothing can be written here.</p><p><b>Once it is connected,</b> your sentence goes to <a href="https://openrouter.ai/" target="_blank" rel="noopener noreferrer">OpenRouter</a>, and a free AI model there writes the plan or the answer. That thinking runs on their computers and counts against your own free allowance there (50 questions a day), never against anybody else’s. The plan comes back as a list of shapes, and your device builds them. So write nothing private.</p><p><b>If the AI fails</b> (its daily allowance is used up, or its answer cannot be read), this page turns your sentence into shapes itself, on your own device, and says that it did.</p><p>Open World has no computers of its own in between, and a thing made here is private until you open it to others.</p></details>';
     const f = wrap.querySelector('form'), q = f.q, tries = wrap.querySelector('.tries'); f.onsubmit = e => { e.preventDefault(); const t = q.value; q.value = ''; send(t); }; q.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); f.requestSubmit(); } };
     if (!S.thread.length) for (const t of ['A tribute to those who kept the lights on, with twelve figures in a ring', 'A gate of light, in gold', 'A tower of time: a spiral in glass, turning', 'How do I hang my photos as an exhibition?']) tries.append(btn(t, () => { q.value = t; q.focus(); }, 'quiet'));
     box.replaceChildren(wrap); paint(); if (matchMedia('(pointer: fine)').matches) q.focus({ preventScroll: true });
   };
   /* on the card of an installation of your own, where you stand before it: a few more words change it while you watch */
   M.reword = (box, id) => {
+    if (!(OW.ai && OW.ai.ready())) { const p = el('div', 'reword'); p.append(el('p', 'fine', 'Changing it with words needs your OpenRouter account, which is not connected in this browser.'), btn('Connect OpenRouter', () => P().open('say', { id }))); box.append(p); return; }
     const f = el('form', 'reword', '<label><span>Change it with words</span><input type="text" name="q" maxlength="300" placeholder="taller, in bronze, twelve round it" autocomplete="off"></label><button type="submit" class="act">Change it</button><p class="note" data-tone="none"></p>'), n = f.querySelector('.note'), tell = (t, tone) => { n.textContent = t; n.dataset.tone = tone || ''; };
     f.onsubmit = async e => { e.preventDefault(); const t = f.q.value.trim(); if (!t || S.busy) return; S.cur = id; S.busy = true; tell('Working on it', 'load'); say('you', t); let r; try { r = await answer(t, 'change'); } catch (x) { r = { text: why(x) }; } S.busy = false; say('it', r.text, r.acts); tell(r.text.split(' Say what else')[0], r.made ? '' : 'warn'); if (r.made) f.q.value = ''; };
     box.append(f);
