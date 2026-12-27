@@ -14,7 +14,9 @@
              a city wrote its heights above the sea into its model as they are (Helsinki did)
      land    false: the model holds houses only and stands on this world's own ground (Japan). Otherwise the model is one
              photographed surface and takes the place of the ground as well (Helsinki)
-     whole   pieces coarser than this many metres leave houses out, so they are never shown; the drawn houses stand there
+             There only the finest pieces hold every house. The coarser ones hold the fifteen or twenty largest, so the
+             drawn houses stay beside those (js/mesh.js)
+     fine    how many dots wide a piece may look, at the least, before its finer ones take over (380 if not said)
 
    Read: b3dm and glb pieces of glTF 2 with triangles, Draco or plain, one picture for each material (JPEG, PNG, WebP),
    plain colours and colours in the corners. Not read: implicit trees, points, Meshopt and KTX2.
@@ -134,9 +136,9 @@
   OW.tiles3d = (def, on, nodes, small) => {
     const SHARP = 16; let next = 0, sea = null; const towns = [];
     const add = (t, url, T, up, more = {}) => {
-      if (t.transform) T = T ? times(T, t.transform) : t.transform; const s = space(t.boundingVolume, T), g = sea(s.lat, s.lon), ge = t.geometricError || 0, c = t.content || (t.contents || [])[0], to = c && new URL(c.uri || c.url, url).href, tree = to && /\.json(\?|$)/i.test(to), i = next++, holds = to && !tree && !(def.whole && ge > def.whole);
+      if (t.transform) T = T ? times(T, t.transform) : t.transform; const s = space(t.boundingVolume, T), g = sea(s.lat, s.lon), ge = t.geometricError || 0, c = t.content || (t.contents || [])[0], to = c && new URL(c.uri || c.url, url).href, tree = to && /\.json(\?|$)/i.test(to), i = next++, holds = to && !tree, least = def.fine || 380;
       /* th: how many dots wide a piece may look before its finer ones take over. The tileset says how many metres it is out (ge); what is allowed is SHARP dots of that, within bounds that keep the number of pieces in the picture steady */
-      const n = { i, kids: [], ext: null, th: !holds ? def.far || 420 : ge > 0 ? Math.max(380, Math.min(def.near || 900, (2 * s.r * SHARP) / ge)) : 900, c: [s.lon, s.lat, s.h - g[0]], lat: s.lat, lon: s.lon, r: s.r, reach: s.reach, res: holds ? to : null, sea: g, T, up, add: /^add$/i.test(t.refine || more.refine || ''), state: 0, used: 0, mesh: null, ...(more.name ? { name: more.name, year: more.year } : null) }; nodes.set(i, n);
+      const n = { i, kids: [], ext: null, th: !holds ? Math.min(420, least) : ge > 0 ? Math.max(least, Math.min(900, (2 * s.r * SHARP) / ge)) : 900, last: !tree && !(t.children || []).length, c: [s.lon, s.lat, s.h - g[0]], lat: s.lat, lon: s.lon, r: s.r, reach: s.reach, res: holds ? to : null, sea: g, T, up, add: /^add$/i.test(t.refine || more.refine || ''), state: 0, used: 0, mesh: null, ...(more.name ? { name: more.name, year: more.year } : null) }; nodes.set(i, n);
       if (tree) n.ext = { url: to, T }; for (const k of t.children || []) n.kids.push(add(k, url, T, up, { refine: t.refine || more.refine })); return i;
     };
     const load = async (url, keep) => { const j = await OW.net.json(url, { signal: on.signal, keep, parallel: 6, timeout: 30000 }); if (!j.root) throw new Error('no tree of pieces'); return j; };

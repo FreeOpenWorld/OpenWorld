@@ -16,7 +16,9 @@
    A city is one line in CITIES below. Two kinds of source are read: Esri I3S scene services holding an integrated mesh
    (version 1.7 and later; here), and trees of 3D Tiles (tiles: true; js/tiles.js, which also says what such a line holds).
    Some models are one surface with the ground in it (Prague, Helsinki). Others hold the houses alone (land: false, the
-   cities of Japan): those stand on this world's own ground, and only the drawn houses make way for them. */
+   cities of Japan): those stand on this world's own ground, and only the drawn houses make way for them. They do so only
+   for the finest pieces, which hold every house; further off the large buildings of the coarser pieces stand among the
+   drawn houses, a touch nearer to the eye than these, so that where both are the same house the photographed one is seen. */
 (function () {
   'use strict';
   const OW = window.OW, T = THREE, G = OW.geo, L = OW.layers, cam = OW.cam, A = 6378137;
@@ -25,7 +27,7 @@
     /* its own list also names a bare height model without a photo (folder 1), which would poke through the streets: only the photographed tree is read. No geoid: its heights count from the sea already (measured on Senate Square) */
     { id: 'helsinki', name: 'Helsinki', year: 2024, tiles: true, url: 'https://kartta.hel.fi/3d/mesh/Helsinki_2024/2/tileset.json', box: [24.8, 60.126, 25.256, 60.314], by: ['3D model © City of Helsinki', 'https://hri.fi/data/en_GB/dataset/helsingin-3d-kaupunkimalli'], licence: 'CC BY 4.0' },
     /* The Ministry of Land, Infrastructure, Transport and Tourism of Japan has the houses of some three hundred cities and wards photographed. One address lists them all, always in their newest version */
-    { id: 'japan', name: 'Japan', tiles: true, sets: 'https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/all-bldg-lod2-texture-latest/tileset.json', box: [127, 26, 145.9, 45.6], geoid: 'geoid-japan', land: false, whole: 90, top: 9000, by: ['3D city models © Project PLATEAU, MLIT Japan', 'https://www.mlit.go.jp/plateau/'], licence: 'CC BY 4.0 (PLATEAU site policy)' },
+    { id: 'japan', name: 'Japan', tiles: true, sets: 'https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/all-bldg-lod2-texture-latest/tileset.json', box: [127, 26, 145.9, 45.6], geoid: 'geoid-japan', land: false, fine: 250, top: 9000, by: ['3D city models © Project PLATEAU, MLIT Japan', 'https://www.mlit.go.jp/plateau/'], licence: 'CC BY 4.0 (PLATEAU site policy)' },
   ];
   OW.meshCities = CITIES;
 
@@ -95,7 +97,7 @@
     };
     const build = (n, d) => { // a piece has arrived: hand it to the graphics card
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(d.pos, 3)); g.setAttribute('uv', new T.BufferAttribute(d.uv, 2)); if (d.col) g.setAttribute('aCol', new T.BufferAttribute(d.col, 4, true)); g.boundingSphere = new T.Sphere(new T.Vector3(d.ball[0], d.ball[1], d.ball[2]), d.ball[3]);
-      const m = OW.gfx.photo({ land: whole, col: !!d.col }); let t = bare; if (d.bm) { t = new T.Texture(d.bm); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = small ? 1 : 4; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; t.onUpdate = () => { if (d.bm && d.bm.close) d.bm.close(); t.onUpdate = null; }; } m.uniforms.uMap.value = t;
+      const m = OW.gfx.photo({ land: whole, col: !!d.col }); if (!whole && !n.last) { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -12; } let t = bare; if (d.bm) { t = new T.Texture(d.bm); t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.magFilter = T.LinearFilter; t.anisotropy = small ? 1 : 4; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; t.needsUpdate = true; t.onUpdate = () => { if (d.bm && d.bm.close) d.bm.close(); t.onUpdate = null; }; } m.uniforms.uMap.value = t;
       n.box = d.box; n.bytes = d.pos.byteLength + d.uv.byteLength + (d.col ? d.col.byteLength : 0) + (d.bm ? d.bm.width * d.bm.height * 5.4 : 0); bytes += n.bytes; loaded++;
       n.mesh = new T.Mesh(g, m); n.mesh.renderOrder = -3; n.mesh.visible = false; OW.view.scene.add(n.mesh); OW.place(n.mesh, n.lat, n.lon, 0); n.state = 2; // drawn before the land and the drawn houses, so they can make way for it
     };
@@ -125,7 +127,7 @@
         const c3 = OW.view.camera; pm.multiplyMatrices(c3.projectionMatrix, c3.matrixWorldInverse); frustum.setFromProjectionMatrix(pm); walk(root, show);
       }
       if (live) thin = show.length > AIM ? Math.min(5, thin + 0.2) : show.length < AIM * 0.7 ? Math.max(0, thin - 0.05) : thin;
-      const now = new Set(show); for (const n of shown) if (!now.has(n) && n.mesh) n.mesh.visible = false; for (const n of show) { n.mesh.visible = true; n.used = tick; } shown.clear(); fine = []; for (const n of show) { shown.add(n); if (n.r < FINE || !n.vis) fine.push(n); }
+      const now = new Set(show); for (const n of shown) if (!now.has(n) && n.mesh) n.mesh.visible = false; for (const n of show) { n.mesh.visible = true; n.used = tick; } shown.clear(); fine = []; for (const n of show) { shown.add(n); if (whole ? n.r < FINE || !n.vis : n.last) fine.push(n); }
       const pw = OW.U.uPart.value, below = !!(OW.indoor && OW.indoor.below); for (const n of show) { let near = false; n.mesh.material.stencilFunc = below ? 517 : 519; /* a park above an underground hall does not hang through its ceiling */ if (pw.w > 0) { OW.frame.toWorld(n.lat, n.lon, n.c[2], P); near = Math.hypot(P[0] - pw.x, P[1] - pw.y, P[2] - pw.z) < n.r + pw.w + 8; } const m = n.mesh.material; if (whole && !!m.defines.PART !== near) { if (near) m.defines.PART = 1; else delete m.defines.PART; m.needsUpdate = true; } } /* only the pieces that reach into the shaft round walker or car are drawn with holes: that way of drawing is slower */
       asks.sort((a, b) => a[0] - b[0]); let busy = jobs.size; for (const [, n] of asks) { if (busy >= (small ? 5 : 12)) break; if (want(n)) busy++; }
       for (const [id, j] of jobs) if (j.n.wanted < tick - 8) { j.n.w.postMessage({ type: 'drop', id }); } // nobody is waiting for it any more
