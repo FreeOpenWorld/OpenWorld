@@ -398,7 +398,7 @@
   /* a picture or a sheet of lettering inside a house: one material for each, they share their program */
   const matPic = () => OW.gfx.material({ ...OW.gfx.STENCIL.mark, side: T.DoubleSide, uniforms: { uTex: { value: null } },
     vs: `varying vec2 vQ; varying vec3 vP; void main(){ vQ = uv; vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
-    fs: `uniform sampler2D uTex; varying vec2 vQ; varying vec3 vP; void main(){ vec3 c = pow(texture(uTex, vQ).rgb, vec3(2.2)) * mix(1., .72, smoothstep(6., 60., distance(vP, uCam))); gl_FragColor = vec4(tone(lamp(c * .6)), 1.); }` });
+    fs: `uniform sampler2D uTex; varying vec2 vQ; varying vec3 vP; void main(){ vec3 c = pow(texture(uTex, vQ).rgb, vec3(2.2)) * mix(1., .72, smoothstep(6., 60., distance(vP, uCam))); gl_FragColor = vec4(tone(lamp(c * .72)), 1.); }` });
   /* what js/hang.js needs to know of a floor and its walls */
   I.kit = { floorOf, geoAt, matPic, inPoly, onto, clamp, mid };
 

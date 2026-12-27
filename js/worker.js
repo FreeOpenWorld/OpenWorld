@@ -640,6 +640,21 @@ OW.workerMain = function () {
     const H = await more.head, k = along(z, x, y); let l = H.root; for (let hop = 0; hop < 4; hop++) { const i = lookup(l, k); if (i < 0) return null; if (l.run[i] > 0) { if (k >= l.id[i] + l.run[i] || l.len[i] > 6e6) return null; return readTile((await wide(await piece(url, H.data + l.off[i], l.len[i]))).buffer); } const from = H.leaf + l.off[i], n = l.len[i]; l = await memo(more.lists, from, async () => listOf(await wide(await piece(url, from, n)))); } return null;
   }
 
+  /* Where a house has been mapped in parts, its outline is marked as not to be drawn, for the parts stand in its place. But
+     of many a palace only the towers and pavilions are mapped as parts: of the Louvre nothing else was left. So an outline
+     is drawn all the same where its parts leave a third of it or more open. How high such a house stands is not known well:
+     the height given for it is often that of its tower. It is taken to stand as high as its lower parts, and 20 m at most. */
+  function bare(outlines, T, parts, mpu) {
+    const out = [], has = (poly, x, y) => ringHas(poly[0], x, y) && !poly.slice(1).some(r => ringHas(r, x, y)), size = poly => poly.reduce((s, r, i) => s + (i ? -1 : 1) * Math.abs(area2(r) / 2), 0) * mpu * mpu;
+    for (const f of outlines) for (const poly of T.geom(f)) {
+      const ar = size(poly), b = poly.box; if (ar < 150) continue; let sum = 0; const mine = [], tops = [];
+      for (const j of parts) { const c = j[1].box; if (j[4] > 3 || c[0] > b[2] || c[2] < b[0] || c[1] > b[3] || c[3] < b[1]) continue; mine.push(j[1]); if (has(poly, (c[0] + c[2]) / 2, (c[1] + c[3]) / 2)) { sum += j[7]; tops.push(j[3]); } }
+      if (sum > ar * 0.8) continue; let all = 0, open = 0; const n = 18; for (let q = 0; q < n; q++) for (let p = 0; p < n; p++) { const x = b[0] + ((b[2] - b[0]) * (p + 0.5)) / n, y = b[1] + ((b[3] - b[1]) * (q + 0.5)) / n; if (!has(poly, x, y)) continue; all++; if (!mine.some(m => has(m, x, y))) open++; }
+      if (!all || open < all * 0.33) continue; const H = f.p.render_height > 0 ? f.p.render_height : 5; tops.sort((p, q) => p - q); out.push([poly, Math.min(20, tops.length ? Math.max(H, Math.min(tops[tops.length >> 2], H * 1.6)) : H), colour(f.p.colour)]);
+    }
+    return out;
+  }
+
   async function city({ x, y, tags, extra }) {
     const z = 14, T2 = extra ? await traced(extra, z, x, y).catch(() => null) : null, [T, D] = await Promise.all([vector(z, x, y), dem(15, x * 2, y * 2)]);
     const s = 2 ** z, put = local(z, x, y), L = T.layers.building, ext = L ? L.extent : 4096, mpu = (2 * PI * R * Math.cos(latOf((y + 0.5) / s))) / s / ext;
@@ -662,12 +677,13 @@ OW.workerMain = function () {
     };
     const tri = (a, b, c) => { idx.need(3); const i = idx.n; idx.a[i] = a; idx.a[i + 1] = b; idx.a[i + 2] = c; idx.n += 3; };
 
-    const jobs = [];
+    const jobs = [], hidden = [], lay = (poly, tag, H, lift, guess) => { const o = poly[0], cell = v => (v < 0 ? 0 : v > 3 ? 3 : v), ar = Math.abs(area2(o) / 2) * mpu * mpu; jobs.push([ar * H, poly, tag, H, lift, cell(Math.floor((o[0] / ext) * 4)) + 4 * cell(Math.floor((o[1] / ext) * 4)), null, ar, guess]); }; // guess: nobody has mapped how high it is (the tiles then say 5 m)
     if (L) for (const f of L.feats) {
-      if (f.p.hide_3d) continue;
-      const tag = colour(f.p.colour), H = f.p.render_height > 0 ? f.p.render_height : 5, lift = f.p.render_min_height > 0 ? f.p.render_min_height : 0;
-      if (lift < H) for (const poly of T.geom(f)) { const o = poly[0], cell = (v => (v < 0 ? 0 : v > 3 ? 3 : v)), ar = Math.abs(area2(o) / 2) * mpu * mpu; jobs.push([ar * H, poly, tag, H, lift, cell(Math.floor((o[0] / ext) * 4)) + 4 * cell(Math.floor((o[1] / ext) * 4)), null, ar, !(f.p.render_height > 0) || f.p.render_height === 5]); } // the last: nobody has mapped how high it is (the tiles then say 5 m)
+      if (f.p.hide_3d) { hidden.push(f); continue; }
+      const H = f.p.render_height > 0 ? f.p.render_height : 5, lift = f.p.render_min_height > 0 ? f.p.render_min_height : 0;
+      if (lift < H) for (const poly of T.geom(f)) lay(poly, colour(f.p.colour), H, lift, !(f.p.render_height > 0) || f.p.render_height === 5);
     }
+    if (hidden.length) bare(hidden, T, jobs, mpu).forEach(([poly, H, tag]) => lay(poly, tag, H, 0, false));
     /* the traced ones: no more than fill the gaps, the largest first where there are very many */
     const drawn = jobs.length; let filled = 0;
     if (T2 && T2.layers.building) { const B2 = T2.layers.building, k = ext / B2.extent, GR = 40, grid = new Map(), cells2 = b => { const l = []; for (let q = Math.max(0, Math.floor((b[1] / ext) * GR)); q <= Math.min(GR - 1, Math.floor((b[3] / ext) * GR)); q++) for (let p = Math.max(0, Math.floor((b[0] / ext) * GR)); p <= Math.min(GR - 1, Math.floor((b[2] / ext) * GR)); p++) l.push(q * GR + p); return l; }, mid = o => { let a = 0, b = 0; const n = o.length / 2 - 1; for (let i = 0; i < n; i++) { a += o[i * 2]; b += o[i * 2 + 1]; } return [a / n, b / n]; };
