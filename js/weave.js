@@ -461,7 +461,15 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
   const put = s => { const id = 'w' + s.id, was = L.running.has(id); if (L.byId.has(id)) drop(id); if (ambient.delete(s.id)) renote(); let d = null; try { d = shelf(s); } catch (e) { d = null; /* an entry this page cannot read is left out; the rest of the shelf stands */ } if (d === AMBIENT) { renote(); return null; } if (!d) { docs.delete(id); return null; } show(d); if (was || asked.delete(id)) whenUp(() => L.turnOn(id)); return d; };
   const old = (a, b) => (a.at || 0) - (b.at || 0);
   async function stock(n = 0) { if (!me || !OW.firebase) return; let l; try { l = (await me.db.public()).sort(old); } catch (e) { console.info('[streams] the public shelf did not answer:', e.message || e); if (n < 2) setTimeout(() => stock(n + 1), n ? 15000 : 4000); return; } /* asked again, twice, if it did not answer */
-    for (const s of l) { if (docs.has('w' + s.id)) continue; try { put(s); } catch (e) { console.info('[streams] one entry on the public shelf could not be read and was left out'); } } } /* each entry by itself: whatever anybody puts on the shelf, the others still appear */
+    /* What other people built from words and opened to everybody stands in the world without being asked for, as their
+       notes do. Two that were set down on the same spot would stand inside each other, so each later one is moved
+       aside, in this picture only, to the nearest free place on a widening spiral round the spot its owner chose (the
+       older one keeps its place; nothing is written back). No more than forty are stood up, the newest first. */
+    const stood = [...docs.values()].filter(x => x.kind === 'made' && x.home && isFinite(+x.home.lat)).map(x => ({ lat: +x.home.lat, lon: +x.home.lon, r: 9 * (+x.home.size || 1) })), up = [];
+    for (const s of l) { if (docs.has('w' + s.id)) continue; try {
+      if (s.kind === 'made' && s.home && isFinite(+s.home.lat) && isFinite(+s.home.lon)) { const r = 9 * Math.min(4, +s.home.size || 1), free = (la, lo) => !stood.some(o => G.distance(la, lo, o.lat, o.lon) < o.r + r + 3); let la = +s.home.lat, lo = +s.home.lon; for (let k = 1; k < 60 && !free(la, lo); k++) { const q = G.dest(+s.home.lat, +s.home.lon, k * 137.5, (r + 6) * Math.sqrt(k)); la = q[0]; lo = q[1]; } if (la !== +s.home.lat) s.home = { ...s.home, lat: la, lon: lo, aside: true }; stood.push({ lat: la, lon: lo, r }); }
+      const d = put(s); if (d && s.kind === 'made') up.push(d.id); } catch (e) { console.info('[streams] one entry on the public shelf could not be read and was left out'); } }
+    for (const id of up.slice(-40)) { OW.weave.auto.add(id); whenUp(() => { if (!L.running.has(id)) L.turnOn(id); }); } } /* auto: what stands by itself is not named in the address you share */ /* each entry by itself: whatever anybody puts on the shelf, the others still appear */
   let who = null;
   let footSay = () => {}; // the line under the button in the list of layers; set once that list is built
   if (me) me.watch(async u => { const now = u ? u.uid : null; if (now === who) return; const before = who; who = now; footSay('', 'none');
@@ -619,6 +627,6 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
   }
 
   for (const s of localSeen()) { try { mine(s); } catch (e) { /* a stream that no longer reads is left out */ } } /* nobody is signed in yet: only what belongs to the browser itself. The rest comes with its account, above */
-  Object.assign(OW.weave, { WAYS, WAY, listed, loom, stock, make, remake, plan: id => { const s = docs.get(id); return s && s.kind === 'made' && OW.make ? OW.make.read((s.home || {}).made) : null; }, notes: notes0, discover, news, wish, byName, pictures, takePics, exif, take, enter: fn => loom('in', null, fn), doc: id => docs.get('w' + id), put, docs, own, change, forget, erase, picOf, signAs, versionsOf, gone: id => { const k = 'w' + id; if (L.byId.has(k)) drop(k); docs.delete(k); if (ambient.delete(id)) renote(); } }); // gone: the keeper took a thing off the public shelf (js/talk.js)
+  Object.assign(OW.weave, { WAYS, WAY, auto: new Set(), listed, loom, stock, make, remake, plan: id => { const s = docs.get(id); return s && s.kind === 'made' && OW.make ? OW.make.read((s.home || {}).made) : null; }, notes: notes0, discover, news, wish, byName, pictures, takePics, exif, take, enter: fn => loom('in', null, fn), doc: id => docs.get('w' + id), put, docs, own, change, forget, erase, picOf, signAs, versionsOf, gone: id => { const k = 'w' + id; if (L.byId.has(k)) drop(k); docs.delete(k); if (ambient.delete(id)) renote(); } }); // gone: the keeper took a thing off the public shelf (js/talk.js)
   stock();
 })();
