@@ -40,3 +40,21 @@
   H.coverAll = (d, depth = 0, found = []) => { if (!d || typeof d !== 'object' || depth > 6) return found; for (const k of Object.keys(d)) { const v = d[k]; if (typeof v === 'string') { if (LINKS.test(k) && !/^https?:/i.test(v)) continue; const r = /^https?:\/\/\S+$/i.test(v) ? inAddress(v) : LINKS.test(k) ? { found: [] } : H.cover(v); if (r.found.length) { d[k] = r.text; for (const f of r.found) if (!found.includes(f)) found.push(f); } } else if (v && typeof v === 'object') H.coverAll(v, depth + 1, found); } return found; };
   H.covered = found => (found && found.length ? `Covered before it went public: ${found.join(', ')}. Make it private again if more of it should not be read.` : '');
 })();
+
+/* How large a picture is, read from its first bytes without unpacking it: a picture file of a few hundred kilobytes
+   can claim a hundred thousand pixels a side, and unpacking that would take the visitor's memory. Pictures that other
+   people hang are asked this before they are drawn. Returns [width, height], or null when the bytes do not say. */
+(function () {
+  'use strict';
+  const H = window.OW.help;
+  H.picSize = async blob => {
+    const b = new Uint8Array(await blob.slice(0, 524288).arrayBuffer()), v = new DataView(b.buffer), n = b.length; if (n < 30) return null;
+    if (b[0] === 0x89 && b[1] === 0x50) return [v.getUint32(16), v.getUint32(20)]; // PNG
+    if (b[0] === 0x47 && b[1] === 0x49) return [v.getUint16(6, true), v.getUint16(8, true)]; // GIF
+    if (b[0] === 0x52 && b[8] === 0x57) { const k = String.fromCharCode(b[12], b[13], b[14], b[15]); if (k === 'VP8X') return [1 + (b[24] | (b[25] << 8) | (b[26] << 16)), 1 + (b[27] | (b[28] << 8) | (b[29] << 16))]; if (k === 'VP8 ') return [v.getUint16(26, true) & 0x3fff, v.getUint16(28, true) & 0x3fff]; if (k === 'VP8L') { const x = v.getUint32(21, true); return [1 + (x & 0x3fff), 1 + ((x >> 14) & 0x3fff)]; } return null; } // WebP
+    if (b[0] === 0xff && b[1] === 0xd8) { let i = 2; while (i + 9 < n) { if (b[i] !== 0xff) { i++; continue; } const m = b[i + 1]; if (m === 0xff) { i++; continue; } if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return [v.getUint16(i + 7), v.getUint16(i + 5)]; if (m === 0xd8 || (m >= 0xd0 && m <= 0xd7) || m === 0x01) { i += 2; continue; } i += 2 + v.getUint16(i + 2); } return null; } // JPEG: the first frame header
+    return null;
+  };
+  /* a picture of up to 60 million pixels is drawn (a large camera's photo); a larger one is not unpacked at all */
+  H.picFits = async (blob, most = 60e6) => { let s = null; try { s = await H.picSize(blob); } catch (e) { s = null; } if (s && s[0] * s[1] > most) throw new Error('say:That picture is too large to show (' + s[0] + ' by ' + s[1] + ' pixels).'); return blob; };
+})();
