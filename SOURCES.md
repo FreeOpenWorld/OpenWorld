@@ -233,6 +233,7 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Switzerland | The national map of every year, 1844 to 2018 | [swisstopo](https://www.swisstopo.admin.ch/en/timetravel) | Free geodata, credit required |
 | North Rhine-Westphalia | Prussian surveys of 1836 to 1850 and 1891 to 1912, map sheets of 1936 to 1945 | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
 | France | Cassini’s map (1750s to 1780s), staff map (1820 to 1866), aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) and BnF | Licence Ouverte 2.0 |
+| Spain | The first national map (sheets of 1875 to 1968), aerial photos of 1956 and 1957, the first map at 1:25,000 (1975 to 2003) | [IGN España](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign) | CC BY 4.0 |
 | Japan | Aerial photos from 1945 to 1990 | [GSI](https://maps.gsi.go.jp/development/ichiran.html) | GSI terms: free with credit |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
@@ -248,6 +249,10 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Spain | [Dirección General del Catastro](https://www.sedecatastro.gob.es) | Free with credit |
 | Poland | [GUGiK](https://www.geoportal.gov.pl) | Open data, credit required |
 | Germany: North Rhine-Westphalia | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
+| Germany: Bavaria | [Bayerische Vermessungsverwaltung](https://geodaten.bayern.de) | CC BY 4.0 |
+| Germany: Berlin | [Geoportal Berlin](https://gdi.berlin.de) | DL-DE Zero 2.0 |
+| Germany: Brandenburg | [GeoBasis-DE / LGB](https://geobasis-bb.de) | DL-DE BY 2.0 |
+| Germany: Saxony | [GeoSN](https://www.geodaten.sachsen.de) | DL-DE BY 2.0 |
 
 ### River levels
 
@@ -257,6 +262,7 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | England | [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) | Open Government Licence |
 | France | [Hub’Eau](https://hubeau.eaufrance.fr/page/api-hydrometrie) | Licence Ouverte 2.0 |
 | Switzerland | Federal Office for the Environment, through [existenz.ch](https://api.existenz.ch) | Open government data, credit required |
+| Poland \* | [IMGW-PIB](https://danepubliczne.imgw.pl) | Free for private, non-commercial use, with the institute's own credit; business use needs a contract with it |
 | United States | [USGS](https://waterdata.usgs.gov) | Public domain |
 | Canada | [Environment and Climate Change Canada](https://api.weather.gc.ca) | Open Government Licence, Canada |
 | Any river on Earth, by a click \* | [GloFAS](https://www.globalfloods.eu) through [Open-Meteo](https://open-meteo.com/en/docs/flood-api) | CC BY 4.0, free service for non-commercial use |
