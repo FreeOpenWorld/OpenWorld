@@ -91,7 +91,7 @@
     }
 
     /* Where several lines led on and the likeliest came to nothing, the others are tried, the last fork first. If all of them fail, the first end was the end */
-    const now = () => ({ n: path.length, s: state.length, parts: parts.slice() }), set = m => { path.length = m.n; state.length = m.s; parts.length = 0; parts.push(...m.parts); for (const l of [ends, marks]) while (l.length && l[l.length - 1].n > m.n) l.pop(); }, forks = [], ends = [], marks = []; let first = null, tries = 0;
+    const now = () => ({ n: path.length, s: state.length, parts: parts.slice() }), set = m => { path.length = m.n; state.length = m.s; parts.length = 0; parts.push(...m.parts); for (const l of [ends, marks, forks]) while (l.length && l[l.length - 1].n > m.n) l.pop(); }, forks = [], ends = [], marks = []; let first = null, tries = 0;
     const other = () => { if (!first) first = { ...now(), path: path.slice() }; while (forks.length && tries < 40) { const f = forks[forks.length - 1]; if (!f.alts.length || first.s - f.s > 5e5) { forks.pop(); continue; } tries++; set(f); hit = f.alts.shift(); mark = null; return true; } path.length = 0; path.push(...first.path); set(first); return false; };
     let hit = null, last = null, lost = 0, mark = null, turns = 0; const pool = new Set(); /* where water has gathered at the ends of rivers, in cells of about four hundred metres */ tell();
     for (let step = 0; step < 900 && live() && asked < 900; step++) {
