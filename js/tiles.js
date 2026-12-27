@@ -10,7 +10,8 @@
      sets    instead of url: a tileset.json that lists many towns, each with a tileset of its own (Japan)
      geoid   how far sea level lies above the ellipsoid that satellites measure from, in metres, at the four corners of
              box (south-west, south-east, north-west, north-east), or the name of a table in data/ for a whole country.
-             The pieces give their heights from the ellipsoid, the rest of this world counts from the sea.
+             The pieces give their heights from the ellipsoid, the rest of this world counts from the sea. Leave it out where
+             a city wrote its heights above the sea into its model as they are (Helsinki did)
      land    false: the model holds houses only and stands on this world's own ground (Japan). Otherwise the model is one
              photographed surface and takes the place of the ground as well (Helsinki)
      whole   pieces coarser than this many metres leave houses out, so they are never shown; the drawn houses stand there
