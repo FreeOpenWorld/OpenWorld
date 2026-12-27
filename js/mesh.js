@@ -61,7 +61,7 @@
         }
         let bm = null; if (tb) { bm = await createImageBitmap(tb, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); if (m.half && !m.raw && bm.width > 256) { const small = await createImageBitmap(bm, { resizeWidth: bm.width >> 1, resizeHeight: bm.height >> 1, resizeQuality: 'medium' }); bm.close(); bm = small; } }
         if (ac.signal.aborted) { if (bm) bm.close(); throw new Error('dropped'); }
-        if (bm && m.raw) { const k = m.half && bm.width > 256 ? 2 : 1, width = Math.floor(bm.width / k), height = Math.floor(bm.height / k), x = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'medium'; x.drawImage(bm, 0, 0, width, height); bm.close(); bm = { width, height, data: x.getImageData(0, 0, width, height).data }; } // plain pixels for Apple's browsers: see raw in js/gfx.js
+        if (bm && m.raw) { const k = m.half && bm.width > 256 ? 2 : 1, width = Math.floor(bm.width / k), height = Math.floor(bm.height / k), x = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'medium'; x.drawImage(bm, 0, 0, width, height); bm.close(); bm = { width, height, data: x.getImageData(0, 0, width, height).data }; } // plain pixels for Safari on a Mac: see raw in js/gfx.js
         self.postMessage({ id: m.id, ok: true, pos, uv, bm, ball: [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2], box: [x0, z0, x1, z1] }, [pos.buffer, uv.buffer, ...(bm ? [bm.data ? bm.data.buffer : bm] : [])]);
       } catch (err) { self.postMessage({ id: m.id, ok: false, error: String((err && err.message) || err) }); }
       jobs.delete(m.id);

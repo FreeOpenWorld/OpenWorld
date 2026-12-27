@@ -32,7 +32,7 @@
   const worker = function () {
     const R = 6371008.8, D = Math.PI / 180, A = 6378137, F = 1 / 298.257223563, E2 = F * (2 - F), B = A * (1 - F), EP = (A * A - B * B) / (B * B), jobs = new Map();
     const KIND = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array }, FULL = { 5120: 127, 5121: 255, 5122: 32767, 5123: 65535, 5125: 4294967295, 5126: 1 }, WIDE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 }, PLASTER = [0.62, 0.59, 0.54];
-    /* a picture painted by the processor, as large as asked. Apple's browsers get these instead of finished bitmaps: see raw in js/gfx.js */
+    /* a picture painted by the processor, as large as asked. Safari on a Mac gets these instead of finished bitmaps: see raw in js/gfx.js */
     const flat = (b, w, h) => { const c = new OffscreenCanvas(w, h), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'medium'; x.drawImage(b, 0, 0, w, h); shut(b); return c; }, shut = b => { if (b && b.close) b.close(); };
     let pending = null; const draco = () => pending || (pending = new Promise(yes => { self.DracoDecoderModule({ onModuleLoaded: d => yes({ d }) }); })); /* the module pretends to be a promise itself, so it travels wrapped */
     const words = (b, o, n) => new TextDecoder().decode(new Uint8Array(b, o, n));
