@@ -8,8 +8,13 @@
 
    A room with a name has it on a small plate over its door, on the side you come from, as in a real corridor.
 
+   The outer walls have windows, and through them you see the world outside as it is at this hour. They sit where the
+   drawn front of the house has its windows, on every floor that lies above the ground outside, and nowhere where another
+   house, a door or an inner wall stands in the way.
+
    What is real: the outline of every room, where the doors are, which floor a room is on, and its name.
-   What is not: the height of a storey (the house's height shared out over its floors), colours, ceilings, and windows.
+   What is not: the height of a storey (the house's height shared out over its floors), colours, ceilings, and where
+   the windows are.
    A room without a mapped door gets one on the side that looks onto a corridor. A house without a mapped entrance
    gets one way in at the wall nearest to its doors, and its sign says so.
 
@@ -20,7 +25,7 @@
   const OW = window.OW, T = THREE, G = OW.geo, W = OW.world, Ph = OW.phys, S = OW.stairs, cam = OW.cam, EYE = 1.7, DOOR_H = 2.25, NONE = new Float32Array(0);
   const I = (OW.indoor = { plans: new Map(), cells: new Map(), on: null, near: null, level: null, room: null, dirty: false, shows: new Map() }); // shows: exhibitions people hung on the walls of a floor (js/room.js)
   OW.icons.door = '!M3 1H12V14H3ZM4.5 2.5V12.5H10.5V2.5ZM8.4 7.5A.8.8 0 1 0 10 7.5A.8.8 0 1 0 8.4 7.5Z';
-  const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), tmp = [0, 0, 0];
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x)), tmp = [0, 0, 0], P0 = [0, 0, 0];
   const mid = r => { let a = 0, b = 0; for (const q of r) { a += q[0]; b += q[1]; } return [a / r.length, b / r.length]; };
   const inPoly = (r, x, z) => { let h = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) h = !h; return h; };
   /* nearest point of a piece of wall: how far, and where along it (0 to 1, not held to its ends when free is set) */
@@ -45,7 +50,7 @@
         if (!t.indoor) t.indoor = 'area';
       }
       if (!t.indoor && !t.door && !t.entrance) { // what a house is called: best from its own outline, else from the library, station or museum in it
-        const q = e.bounds, lat = q ? (q.minlat + q.maxlat) / 2 : e.lat, lon = q ? (q.minlon + q.maxlon) / 2 : e.lon; if (t.name && lat !== undefined) cell.names.push({ lat, lon, name: t.name, wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', rank: (t.building ? 0 : q ? 1 : 2) + (t.wikidata || t.wikipedia ? 0 : 0.4), size: q ? G.distance(q.minlat, q.minlon, q.maxlat, q.maxlon) : 0 }); continue; // of several names in one house, the one the encyclopedias know is the name of the house
+        const q = e.bounds, lat = q ? (q.minlat + q.maxlat) / 2 : e.lat, lon = q ? (q.minlon + q.maxlon) / 2 : e.lon; if (t.name && lat !== undefined) cell.names.push({ lat, lon, name: t.name, high: /^(museum|gallery)$/.test(t.tourism || '') || /^(palace|castle|museum)$/.test(t.building || '') || /^(castle|palace)$/.test(t.historic || ''), wd: /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', rank: (t.building ? 0 : q ? 1 : 2) + (t.wikidata || t.wikipedia ? 0 : 0.4), size: q ? G.distance(q.minlat, q.minlon, q.maxlat, q.maxlon) : 0 }); continue; // of several names in one house, the one the encyclopedias know is the name of the house
       }
       if (e.type === 'node') {
         if (!t.door && !t.entrance) continue; const w = parseFloat(t.width), lv = t.level !== undefined ? levelsOf(t.level) : [];
@@ -56,7 +61,7 @@
       let lv = levelsOf(t.level).concat(levelsOf(t.repeat_on)); if (!lv.length) lv = [0]; const closed = pts.length > 3 && pts[0][0] === pts[pts.length - 1][0] && pts[0][1] === pts[pts.length - 1][1], c = mid(pts);
       if (t.indoor === 'column') continue;
       if (t.indoor === 'wall' || !closed) { cell.lines.push({ id: e.type[0] + e.id, pts, lv, lat: c[0], lon: c[1] }); continue; }
-      cell.polys.push({ kind: t.indoor, pts: pts.slice(0, -1), lv, name: t.name || t.ref || '', what: String(t.room || t.shop || t.amenity || (stairwell(t) ? 'stairs' : '')).replace(/_/g, ' ').replace(/^yes$/, ''), stairs: stairwell(t), id: e.type[0] + e.id, lat: c[0], lon: c[1] });
+      cell.polys.push({ kind: t.indoor, pts: pts.slice(0, -1), lv, name: t.name || t.ref || '', ref: String(t.ref || ''), what: String(t.room || t.shop || t.amenity || (stairwell(t) ? 'stairs' : '')).replace(/_/g, ' ').replace(/^yes$/, ''), stairs: stairwell(t), id: e.type[0] + e.id, lat: c[0], lon: c[1] });
     }
     return cell;
   }
@@ -74,7 +79,7 @@
   /* ---- a part of a house that has rooms ---- */
   function planOf(c, b) {
     const a = (c.plans ||= []); let p = a[b]; if (p) return p;
-    p = a[b] = { k: c.k + ':' + b, c, b, polys: [], lines: [], doors: [], steps: [], flights: [], ids: new Set(), edges: null, floors: new Map(), levels: [], ready: false, dead: false, X: null, drawn: new Map(), making: false, gate: null, signs: null, hidden: false, keep: null };
+    p = a[b] = { k: c.k + ':' + b, c, b, polys: [], lines: [], doors: [], steps: [], flights: [], ids: new Set(), edges: null, floors: new Map(), levels: [], ready: false, dead: false, X: null, drawn: new Map(), making: false, gate: null, signs: null, hidden: 0, keep: null };
     I.plans.set(p.k, p); face(p); return p;
   }
   /* rooms go to every part their middle stands in (parts can lie over each other where a map tile ends) */
@@ -83,7 +88,7 @@
     const each = (o, fn) => { c.frame.toWorld(o.lat, o.lon, 0, tmp); const x = tmp[0], z = tmp[2]; if (Math.abs(x) > lim || Math.abs(z) > lim) return; const l = g.get(Math.floor(z / 32) * 4096 + Math.floor(x / 32)); if (l) for (const b of l) if (W.inside(c, b, x, z)) { fn(planOf(c, b)); n++; } };
     const once = (p, id) => !p.ids.has(id) && !!p.ids.add(id); // what lies across the edge of a box is in the answers for both
     const xz = pts => pts.map(q => { c.frame.toWorld(q[0], q[1], 0, tmp); return [tmp[0], tmp[2]]; });
-    for (const r of cell.data.polys) each(r, p => once(p, r.id) && p.polys.push({ kind: r.kind, lv: r.lv, name: r.name, what: r.what, stairs: r.stairs, id: r.id, xz: xz(r.pts) }));
+    for (const r of cell.data.polys) each(r, p => once(p, r.id) && p.polys.push({ kind: r.kind, lv: r.lv, name: r.name, ref: r.ref, what: r.what, stairs: r.stairs, id: r.id, xz: xz(r.pts) }));
     for (const w of cell.data.lines) each(w, p => once(p, w.id) && p.lines.push({ lv: w.lv, xz: xz(w.pts) }));
     for (const s of cell.data.steps) each(s, p => once(p, s.id) && p.steps.push({ lo: s.lo, hi: s.hi, up: s.up, w: s.w, xz: xz(s.pts) }));
     if (n) I.dirty = true;
@@ -91,12 +96,13 @@
   /* once per part: the pieces of its outline with the side that is outdoors, and how high it stands */
   function outline(p) {
     const c = p.c, o = c.o, b = p.b, cx = o.info[b * 8 + 4], cz = o.info[b * 8 + 5], S = o.solid; p.cx = cx; p.cz = cz; p.drop = (cx * cx + cz * cz) / (2 * G.R);
-    p.foot = S[b * 5] + p.drop; p.eave = S[b * 5 + 1] + p.drop; p.ridge = S[b * 5 + 2] + p.drop; p.edges = []; p.r = 0; p.pts = [];
+    p.foot = S[b * 5] + p.drop; p.eave = S[b * 5 + 1] + p.drop; p.ridge = S[b * 5 + 2] + p.drop; p.edges = []; p.panes = []; p.r = 0; p.pts = []; const kind = o.nrm ? o.nrm[o.info[b * 8 + 2] * 4 + 3] : 0; // what sort of house: a tower has wide windows, a hall few
     const ring = (a, i0, i1) => {
       let L = 0, e = -1; for (let i = i0, j = i1 - 1; i < i1; j = i++) { const l = Math.hypot(a[i * 2] - a[j * 2], a[i * 2 + 1] - a[j * 2 + 1]); if (l > L) { L = l; e = i; } } if (L < 0.05) return;
       const j0 = e === i0 ? i1 - 1 : e - 1, ex = a[e * 2] - a[j0 * 2], ez = a[e * 2 + 1] - a[j0 * 2 + 1], s = W.inside(c, b, (a[e * 2] + a[j0 * 2]) / 2 + (ez / L) * 0.05, (a[e * 2 + 1] + a[j0 * 2 + 1]) / 2 - (ex / L) * 0.05) ? -1 : 1; // which way round does this ring run?
       for (let i = i0, j = i1 - 1; i < i1; j = i++) {
         const ax = a[j * 2], az = a[j * 2 + 1], dx = a[i * 2] - ax, dz = a[i * 2 + 1] - az, len = Math.hypot(dx, dz); if (len < 0.05) continue; p.pts.push(ax, az); p.r = Math.max(p.r, Math.hypot(ax - cx, az - cz));
+        if (len >= 1.6) { const cols = Math.max(1, Math.round(len / (kind === 3 ? 5.5 : kind === 2 ? 3 : 2.75))), h = ((len / cols) * (kind === 2 ? 0.84 : 0.42)) / 2; for (let k = 0; k < cols; k++) p.panes.push({ x: ax + (dx * (k + 0.5)) / cols, z: az + (dz * (k + 0.5)) / cols, tx: dx / len, tz: dz / len, nx: (dz / len) * s, nz: (-dx / len) * s, h: Math.min(h, 1.4), wide: kind === 2 }); } // the same columns as js/worker.js gives the front
         const n = Math.ceil(len / 6); for (let k = 0; k < n; k++) p.edges.push({ ax: ax + (dx * k) / n, az: az + (dz * k) / n, bx: ax + (dx * (k + 1)) / n, bz: az + (dz * (k + 1)) / n, nx: (dz / len) * s, nz: (-dx / len) * s, len: len / n, q: null }); // pieces of six metres at most, so a wall can be open along part of its length
       }
     };
@@ -123,6 +129,7 @@
       const p = c.plans && c.plans[b]; if (!p || p.gy === undefined) return; let best = null, bd = 1.5; for (const e of p.edges) { const q = onto(e.ax, e.az, e.bx, e.bz, x, z); if (q.d < bd) { bd = q.d; best = { e, x: q.x, z: q.z }; } }
       if (best || W.inside(c, b, x, z)) p.doors.push({ x, z, lv: d.lv, w: d.w, ent: d.ent, main: d.main, e: best && bd < 0.9 && !best.e.q ? best.e : null, px: best ? best.x : x, pz: best ? best.z : z });
     });
+    for (const p of all) p.high = false; for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) if (n.high) Ph.near(n.lat, n.lon, 0.1, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (p && W.inside(c, b, x, z)) p.high = true; });
     const Xs = new Map(); for (const p of all) { const r = find(p); let x = Xs.get(r); if (!x) Xs.set(r, (x = { parts: [], name: '', ways: [], guessed: false })); x.parts.push(p); p.X = x; }
     for (const x of Xs.values()) {
       const some = new Set(), any = new Set(), ent = new Map(); let gy = -1e9, eave = -1e9, rooms = 0;
@@ -149,7 +156,7 @@
          on one side (the house is built into it, and the land is kept out of the picture) and below it on the other. */
       for (const w of cand) w.h = W.heightAt(w.lat, w.lon);
       const known = cand.filter(w => w.h !== null), ref = known.find(w => w.main) || known.sort((a, b) => a.h - b.h)[0];
-      const y0 = (ref ? ref.h : gy) + 0.12, wallH = Math.max(2.4, eave - y0), hL = clamp(wallH / Math.max(levels[levels.length - 1] - g + 1, Math.round(wallH / 3.4), 1), 2.6, 4.5);
+      const high = x.parts.some(p => p.high), y0 = (ref ? ref.h : gy) + 0.12, wallH = Math.max(2.4, eave - y0), hL = clamp(wallH / Math.max(levels[levels.length - 1] - g + 1, Math.round(wallH / (high ? 5.4 : 3.4)), 1), 2.6, high ? 6.5 : 4.5); // the halls of a museum or a palace are higher than the rooms of a house
       Object.assign(x, { levels, g, y0, hL, rooms });
       for (const p of x.parts) {
         p.levels = levels.filter(l => { const f = y0 + (l - g) * hL; return p.grounded ? l <= g || f + hL <= p.eave + 0.6 : f >= p.foot - 0.6 && f + hL <= p.eave + 0.6; }); // no floors above the roof, and none below a part that hangs in the air
@@ -163,7 +170,7 @@
     for (const p of all) { p.name = ''; p.named = 9; p.wd = ''; }
     for (const cell of I.cells.values()) if (cell.data) for (const n of cell.data.names) { let best = null, bd = n.rank >= 2 ? 0.01 : 30; Ph.near(n.lat, n.lon, 30, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (!p || !p.X || p.gy === undefined) return; const d = W.inside(c, b, x, z) ? 0 : Ph.edge(c, b, x, z, N).d; if (d < bd) { bd = d; best = p; } }); if (best && n.wd && !best.wd) best.wd = n.wd; if (best && n.rank < best.named && !(n.rank >= 1 && n.rank < 2 && n.size > best.r * 5)) { best.name = n.name; best.named = n.rank; if (n.wd) best.wd = n.wd; } }
     for (const x of Xs.values()) { let top = null; for (const p of x.parts) if (p.name && (!top || p.named < top.named || (p.named === top.named && p.polys.length > top.polys.length))) top = p; x.name = top ? top.name : ''; x.wd = (top && top.wd) || (x.parts.find(p => p.wd) || {}).wd || ''; }
-    for (const p of all) { if (p.hidden && (!I.on || !I.on.X || p.X !== I.on.X)) shell(p, false); marks(p); }
+    for (const p of all) { p.lies = null; shell(p, 0); marks(p); } // what was left out of the picture is judged afresh in the same moment (I.update)
   }
 
   /* ---- the stairs of one part ----
@@ -242,7 +249,35 @@
     };
     const ways = l === x.g ? x.ways.filter(w => w.p === p) : [], over = []; inner = cut(inner, doors, gaps); shell = cut(shell, ways, over);
     const y = fy(p, l), rail = [], stop = [], holes = p.flights.flatMap(f => S.holes(f, y)), lids = p.flights.flatMap(f => S.holes(f, y + x.hL)); for (const f of p.flights) { const o = S.fence(f, y); rail.push(...o.rail); stop.push(...o.wall); } // the openings stairs come up and go up through, and what keeps you from falling into them
-    F = { l, y, shell, inner, gaps, over, rooms, plates, ways, rail, holes, lids, flights: p.flights.filter(f => f.a <= l && f.b >= l), near: hash(shell.concat(inner, rail, stop)) }; p.floors.set(l, F); return F;
+    const panes = windows(p, l, y, shell, inner);
+    F = { l, y, shell, inner, gaps, over, panes, rooms, plates, ways, rail, holes, lids, flights: p.flights.filter(f => f.a <= l && f.b >= l), near: hash(shell.concat(inner, rail, stop)) }; p.floors.set(l, F); return F;
+  }
+  /* ---- the windows of one floor ----
+     A window of the front is kept where its whole width is still outer wall (no door, no other part of the house), where
+     the ground outside lies below its sill, and where no other house stands before it. An inner wall that meets the
+     front in the middle of a window makes it narrower. A room is often drawn a hand inside the outer wall: the window is
+     cut through both, and `deep` says how far they lie apart. Each window: its middle, half its width h, its sill and its head
+     (metres above the floor), and the walls it goes through. */
+  const lies = (s, w, most) => { // does this piece of wall run along that window? How far inside the front it lies, or null
+    const ex = s[2] - s[0], ez = s[3] - s[1], len = Math.hypot(ex, ez); if (len < 0.05 || Math.abs(ex * w.tx + ez * w.tz) / len < 0.97) return null;
+    const off = (w.x - s[0]) * w.nx + (w.z - s[1]) * w.nz; if (off < -0.12 || off > most) return null; const a = (s[0] - w.x) * w.tx + (s[1] - w.z) * w.tz, b = (s[2] - w.x) * w.tx + (s[3] - w.z) * w.tz; return { off, a: Math.min(a, b), b: Math.max(a, b) };
+  };
+  function windows(p, l, y, shell, inner) {
+    const X = p.X, out = []; if (!p.panes || (OW.hang && OW.hang.blind(X))) return out; // a museum lit from above has no windows, and its walls are full
+    const cap = X.hL - 0.3;
+    for (const w of p.panes) {
+      const sill = w.wide ? 0.5 : 0.9, head = Math.min(cap, w.wide ? X.hL * 0.88 : Math.max(2.25, Math.min(3.4, X.hL * 0.76))); if (head - sill < 0.7) continue;
+      { const on = []; for (const s of shell) { const k = lies(s, w, 0.12); if (k && k.b > -w.h - 0.1 && k.a < w.h + 0.1) on.push(k); } on.sort((q, r) => q.a - r.a); let to = -w.h - 0.1; for (const k of on) if (k.a < to + 0.02) to = Math.max(to, k.b); if (to < w.h + 0.1) continue; } // outer walls come in pieces of six metres: together they must reach across the window
+      let a = -w.h, b = w.h, deep = 0; const skin = [];
+      for (const s of inner) {
+        const k = lies(s, w, 0.9); if (k) { if (k.b > a && k.a < b) { deep = Math.max(deep, k.off); skin.push(s); } continue; }
+        for (let e = 0; e < 4; e += 2) { const off = (w.x - s[e]) * w.nx + (w.z - s[e + 1]) * w.nz, at = (s[e] - w.x) * w.tx + (s[e + 1] - w.z) * w.tz; if (off > -0.3 && off < 0.9 && at > a - 0.08 && at < b + 0.08) { if (at - a > b - at) b = Math.min(b, at - 0.12); else a = Math.max(a, at + 0.12); } }
+      }
+      if (b - a < 0.45) continue; const m = (a + b) / 2, x = w.x + w.tx * m, z = w.z + w.tz * m, g = p.c.frame.toGeo(x + w.nx * 0.7, 0, z + w.nz * 0.7), land = W.heightAt(g.lat, g.lon); if (land === null ? l < X.g : land > y + sill - 0.05) continue;
+      let shut = false; Ph.near(g.lat, g.lon, 0.1, -1e9, (c, q, qx, qz) => { if (!shut && W.inside(c, q, qx, qz) && Ph.roofAt(c, q, qx, qz) > y + sill + 0.5 && Ph.bottom(c, q) < y + head - 0.3) shut = true; }); if (shut) continue;
+      out.push({ x, z, tx: w.tx, tz: w.tz, nx: w.nx, nz: w.nz, h: (b - a) / 2, sill, head, deep, skin });
+    }
+    return out;
   }
   /* what js/phys.js asks of a part that can be entered */
   function face(p) {
@@ -267,7 +302,13 @@
     fs: `varying vec3 vC, vN, vP; varying float vR; void main(){ vec3 n = normalize(vN), up = normalize(vP - uEarth); float f = dot(n, up), k = f > .5 ? 1. : f < -.5 ? .92 : .74 + .26 * abs(dot(n, normalize(vec3(.42, 0., .91)))); k *= mix(.6, 1., smoothstep(0., 1.1, vR)) * mix(1., .7, smoothstep(6., 70., distance(vP, uCam))); gl_FragColor = vec4(tone(lamp(vC * k)), 1.); }`,
   }));
   const matGate = () => (matGate.m ||= OW.gfx.solid({ tint: true, shine: 0, self: 1.15 }));
-  const TONE = { room: [0.125, 0.098, 0.072], corridor: [0.098, 0.086, 0.074], area: [0.112, 0.094, 0.074], base: [0.04, 0.038, 0.036], tread: [0.17, 0.15, 0.128], riser: [0.105, 0.092, 0.078], side: [0.31, 0.285, 0.245], rail: [0.045, 0.032, 0.022], wall: [0.4, 0.365, 0.31], shell: [0.35, 0.32, 0.275], lid: [0.43, 0.41, 0.375] }; // sand plaster, dark timber, bare screed where nothing is mapped
+  /* Daylight that falls in through a window: a soft patch on the floor before it, as bright as the sky is now, and brighter where the sun stands before the window */
+  const matBeam = () => (matBeam.m ||= OW.gfx.material({
+    transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor,
+    vs: `varying vec2 vQ; varying vec3 vP, vN; void main(){ vQ = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
+    fs: `varying vec2 vQ; varying vec3 vP, vN; void main(){ float mu = dot(normalize(vP - uEarth), uSun), e = 1. - vQ.x * vQ.x; vec3 l = ambientAt(mu) * .8 + 1.6 * uDirect * sunTint(mu) * max(dot(vN, uSun), 0.); gl_FragColor = vec4(tone(l * .3) * e * e * pow(1. - vQ.y, 1.6) * smoothstep(0., .06, vQ.y) * .34, 1.); }`,
+  }));
+  const TONE = { reveal: [0.5, 0.475, 0.43], sash: [0.62, 0.6, 0.56], room: [0.125, 0.098, 0.072], corridor: [0.098, 0.086, 0.074], area: [0.112, 0.094, 0.074], base: [0.04, 0.038, 0.036], tread: [0.17, 0.15, 0.128], riser: [0.105, 0.092, 0.078], side: [0.31, 0.285, 0.245], rail: [0.045, 0.032, 0.022], wall: [0.4, 0.365, 0.31], shell: [0.35, 0.32, 0.275], lid: [0.43, 0.41, 0.375] }; // sand plaster, dark timber, bare screed where nothing is mapped
   const drop = m => { if (!m) return; OW.unplace(m.group); OW.view.scene.remove(m.group); m.group.traverse(q => { if (q.geometry) q.geometry.dispose(); }); if (m.pins) m.pins.off(); if (m.plate) { m.plate.material.uniforms.uTex.value.dispose(); m.plate.material.dispose(); } };
   const geoAt = (p, x, z, h, foot) => { const q = p.c.frame.toGeo(x, 0, z); return { lat: q.lat, lon: q.lon, abs: true, alt: h, foot }; };
   /* The plates of one floor: all their lettering on one sheet, a small board over each door. */
@@ -281,9 +322,15 @@
     const F = floorOf(p, l), x = p.X, o = p.c.o, b = p.b, y = F.y - p.drop, top = y + x.hL - 0.05, P = [], Nn = [], C = [], R = [], ix = [];
     /* an upright piece of wall whose face looks towards (fx, fz) */
     const wall = (ax, az, bx, bz, y0, y1, fx, fz, col) => { if (-(bz - az) * fx + (bx - ax) * fz < 0) { const t = ax, u = az; ax = bx; az = bz; bx = t; bz = u; } const i = P.length / 3; P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az); for (let k = 0; k < 4; k++) { Nn.push(fx, 0, fz); C.push(col[0], col[1], col[2]); } R.push(y0 - y, y0 - y, y1 - y, y1 - y); ix.push(i, i + 1, i + 2, i, i + 2, i + 3); };
-    for (const s of F.shell) wall(s[0], s[1], s[2], s[3], y, top, -s[4], -s[5], TONE.shell);
+    /* a piece of wall with the windows left out that go through it: below their sill and above their head it stays */
+    const pierced = (s, y0, faces, col, front) => {
+      const dx = s[2] - s[0], dz = s[3] - s[1], len = Math.hypot(dx, dz) || 1, put = (a, b, lo, hi) => { if (b - a > 0.004 && hi - lo > 0.004) for (const [nx, nz] of faces) wall(s[0] + (dx * a) / len, s[1] + (dz * a) / len, s[0] + (dx * b) / len, s[1] + (dz * b) / len, lo, hi, nx, nz, col); };
+      const cuts = []; if (F.panes.length && y0 === y) for (const w of F.panes) { if (front ? !lies(s, w, 0.12) : !w.skin.includes(s)) continue; const c = ((w.x - s[0]) * dx + (w.z - s[1]) * dz) / len, a = Math.max(0, c - w.h), b = Math.min(len, c + w.h); if (b > a) cuts.push([a, b, w]); }
+      cuts.sort((q, r) => q[0] - r[0]); let at = 0; for (const [a, b, w] of cuts) { if (a > at) put(at, a, y0, top); const f = Math.max(a, at); put(f, b, y0, y + w.sill); put(f, b, y + w.head, top); at = Math.max(at, b); } put(at, len, y0, top);
+    };
+    for (const s of F.shell) pierced(s, y, [[-s[4], -s[5]]], TONE.shell, true);
     for (const s of F.over) wall(s[0], s[1], s[2], s[3], y + DOOR_H, top, -s[4], -s[5], TONE.shell); // above the ways in
-    for (const s of F.inner.concat(F.gaps.map(g => [g[0], g[1], g[2], g[3], 1]))) { const dx = s[2] - s[0], dz = s[3] - s[1], len = Math.hypot(dx, dz) || 1, y0 = s[4] ? y + DOOR_H : y; wall(s[0], s[1], s[2], s[3], y0, top, dz / len, -dx / len, TONE.wall); wall(s[0], s[1], s[2], s[3], y0, top, -dz / len, dx / len, TONE.wall); }
+    for (const s of F.inner.concat(F.gaps.map(g => [g[0], g[1], g[2], g[3], 1]))) { const dx = s[2] - s[0], dz = s[3] - s[1], len = Math.hypot(dx, dz) || 1; pierced(s, s[4] ? y + DOOR_H : y, [[dz / len, -dx / len], [-dz / len, dx / len]], TONE.wall); }
     // floors and the ceiling are flat shapes: a worker cuts them into triangles
     const ringOf = (a, i0, i1) => { const r = []; for (let i = i0; i < i1; i++) r.push(a[i * 2], a[i * 2 + 1]); return r; }, foot = { ring: ringOf(o.ring, o.start[b], o.start[b + 1]), holes: [] }; if (o.hown) for (let h = o.hown[b]; h < o.hown[b + 1]; h++) foot.holes.push(ringOf(o.hole, o.hstart[h], o.hstart[h + 1]));
     const shapes = [foot].concat(F.rooms.map(r => ({ ring: r.xz.flat(), holes: [] }))), tri = await W.triangulate(shapes);
@@ -294,9 +341,20 @@
     F.rooms.forEach((r, n) => { const t = TONE[r.kind] || TONE.room, v = 0.9 + 0.2 * (((Math.imul(+String(r.id).slice(1) || n, 2654435761) >>> 0) % 1000) / 1000); lay(shapes[n + 1], tri[n + 1], y + (r.kind === 'room' ? 0.03 : r.kind === 'corridor' ? 0.02 : 0.012), true, [t[0] * v, t[1] * v, t[2] * v], F.holes); });
     /* the stairs that touch this floor, and the rails round their openings */
     const quad = (a, b2, c, d, n, tone, rise) => { const u = [b2[0] - a[0], b2[1] - a[1], b2[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], f = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2] >= 0, i = P.length / 3, col = TONE[tone]; for (const q of f ? [a, b2, c, d] : [a, d, c, b2]) { P.push(q[0], q[1], q[2]); Nn.push(n[0], n[1], n[2]); C.push(col[0], col[1], col[2]); R.push(rise); } ix.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+    /* the windows: the thickness of the wall round each opening, a frame with bars at its outer side, and the daylight on the floor before it */
+    const L = { P: [], N: [], Q: [], ix: [] }, OUT = 0.24;
+    for (const w of F.panes) {
+      const at = (s, o, h) => [w.x + w.tx * s + w.nx * o, h, w.z + w.tz * s + w.nz * o], lo = y + w.sill, hi = y + w.head, a = -w.h, b = w.h, i0 = -w.deep - 0.01;
+      quad(at(a, i0, lo), at(b, i0, lo), at(b, OUT, lo), at(a, OUT, lo), [0, 1, 0], 'reveal', 9); quad(at(a, i0, hi), at(b, i0, hi), at(b, OUT, hi), at(a, OUT, hi), [0, -1, 0], 'reveal', 9);
+      quad(at(a, i0, lo), at(a, OUT, lo), at(a, OUT, hi), at(a, i0, hi), [w.tx, 0, w.tz], 'reveal', 9); quad(at(b, i0, lo), at(b, OUT, lo), at(b, OUT, hi), at(b, i0, hi), [-w.tx, 0, -w.tz], 'reveal', 9);
+      const bar = (s0, s1, h0, h1) => quad(at(s0, OUT - 0.04, h0), at(s1, OUT - 0.04, h0), at(s1, OUT - 0.04, h1), at(s0, OUT - 0.04, h1), [-w.nx, 0, -w.nz], 'sash', 9), n = Math.max(1, Math.round((b - a) / 0.75)), over = hi - lo > 1.5 ? hi - Math.min(0.7, (hi - lo) * 0.3) : 0;
+      bar(a, b, lo, lo + 0.07); bar(a, b, hi - 0.07, hi); bar(a, a + 0.06, lo, hi); bar(b - 0.06, b, lo, hi); for (let k = 1; k < n; k++) { const s = a + ((b - a) * k) / n; bar(s - 0.025, s + 0.025, lo, hi); } if (over) bar(a, b, over - 0.025, over + 0.025);
+      if (l >= p.X.g) { const k = L.P.length / 3, r = 2.3, q = [at(a, -w.deep - 0.03, y + 0.045), at(b, -w.deep - 0.03, y + 0.045), at(b + 0.5, -w.deep - r, y + 0.045), at(a - 0.5, -w.deep - r, y + 0.045)]; q.forEach((v, j) => { L.P.push(v[0], v[1], v[2]); L.N.push(w.nx, 0.35, w.nz); L.Q.push(j === 0 || j === 3 ? -1 : 1, j < 2 ? 0 : 1); }); const up = (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) - (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) > 0; L.ix.push(...(up ? [k, k + 1, k + 2, k, k + 2, k + 3] : [k, k + 2, k + 1, k, k + 3, k + 2])); }
+    }
     for (const f of F.flights) S.draw(f, p.drop, quad); for (const s of F.rail) S.rail([s[0], y, s[1]], [s[2], y, s[3]], quad);
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(Nn), 3)); g.setAttribute('aTint', new T.BufferAttribute(new Float32Array(C), 3)); g.setAttribute('aRise', new T.BufferAttribute(new Float32Array(R), 1)); g.setIndex(ix); g.computeBoundingSphere();
-    const group = new T.Group(), mesh = new T.Mesh(g, matIn()); mesh.renderOrder = -4; group.add(mesh); group.visible = false; OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0);
+    const group = new T.Group(), mesh = new T.Mesh(g, matIn()); mesh.renderOrder = -4; group.add(mesh); group.visible = false;
+    if (L.P.length) { const h = new T.BufferGeometry(); h.setAttribute('position', new T.BufferAttribute(new Float32Array(L.P), 3)); h.setAttribute('normal', new T.BufferAttribute(new Float32Array(L.N), 3)); h.setAttribute('uv', new T.BufferAttribute(new Float32Array(L.Q), 2)); h.setIndex(L.ix); h.computeBoundingSphere(); const m = new T.Mesh(h, matBeam()); m.renderOrder = 1; group.add(m); } OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0);
     const items = [], plate = nameplates(F, y); if (plate) group.add(plate); const card = r => ({ title: r.name || r.what, sub: [r.name && r.what ? r.what : '', 'floor ' + l, I.nameOf(p)].filter(Boolean).join(', '), credit: '© OpenStreetMap contributors' }), over = new Set(F.plates.map(q => q.r)); for (const q of F.plates) items.push({ ...geoAt(p, q.x + q.nx * 0.12, q.z + q.nz * 0.12, F.y + DOOR_H + 0.42), icon: 'dot', size: 0.3, card: card(q.r) }); for (const r of F.rooms) if ((r.name || r.what) && !over.has(r)) { const c = mid(r.xz); items.push({ ...geoAt(p, c[0], c[1], F.y + 2.1), icon: 'dot', size: 0.45, title: r.name || r.what, card: card(r) }); }
     for (const f of F.flights) for (const [end, q, to] of [[f.a, f.pts[0], f.b], [f.b, f.pts[f.pts.length - 1], f.a]]) if (end === l) items.push({ ...geoAt(p, q[0], q[1], F.y + 1.25), icon: 'dot', size: 0.4, title: `Stairs ${to > l ? 'up' : 'down'} to floor ${to}`, card: { title: `Stairs ${to > l ? 'up' : 'down'} to floor ${to}`, sub: I.nameOf(p), text: f.own ? 'That there is a staircase here is on the map. How it runs is not: these flights were fitted into the room. Walk up them, or use the floor buttons.' : 'Drawn as somebody has mapped them. Walk up them, or use the floor buttons.', credit: '© OpenStreetMap contributors' } });
     const pins = items.length ? OW.pins.make({ color: '#f6cea0', noGhost: true, noStem: true, labelRange: 15 }).set(items) : null; if (pins) pins.group.visible = false;
@@ -316,64 +374,33 @@
     const group = new T.Group(), mesh = new T.Mesh(g, matGate()); mesh.renderOrder = -1; group.add(mesh); OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0); p.gate = { group };
     p.signs = OW.pins.make({ color: '#f6cea0', labelRange: 150 }).set(items);
   }
-  /* The outside of the parts next to the one you are in is not drawn meanwhile: their walls would stand across the rooms.
-     A part's corners are all moved onto one spot, which leaves nothing to draw, and are put back afterwards. */
-  function shell(p, hide) {
-    const c = p.c, o = c.o; if (p.hidden === hide || !c.cells || !c.cells.length) { if (!hide) { p.hidden = false; p.keep = null; } return; } const a = o.pos, from = o.info[p.b * 8 + 2] * 4, n = o.info[p.b * 8 + 3] * 4;
-    if (hide) { p.keep = a.slice(from, from + n); for (let i = from; i < from + n; i += 4) { a[i] = a[from]; a[i + 1] = a[from + 1]; a[i + 2] = a[from + 2]; } } else if (p.keep && p.keep.length === n) { a.set(p.keep, from); p.keep = null; }
-    const at = c.cells[0].m.geometry.attributes.aPos; at.addUpdateRange(from, n); at.needsUpdate = true; p.hidden = hide;
+  /* Where the parts of a house join, the outer walls of the parts next to the one you are in are not drawn meanwhile: they
+     would stand across the rooms (how: 1). All their other walls and their roofs stay, for they are seen through the
+     windows. Only a lower part that lies under the one you are in (a tower on its podium) is left out altogether, because
+     its roof would run through the rooms (how: 2). What is left out has its corners moved onto one spot, which leaves
+     nothing to draw, and they are put back afterwards. */
+  function seams(p) { // the walls of the drawn house that look into another part of it: where their four corners begin
+    const o = p.c.o, a = o.pos, k = o.nrm, v0 = o.info[p.b * 8 + 2], v1 = v0 + o.info[p.b * 8 + 3], out = [], js = p.edges.filter(e => e.q); if (!js.length || !k) return out;
+    for (let v = v0; v + 3 < v1; ) { if (k[v * 4 + 3] > 7.5) { v++; continue; } /* roofs come one corner at a time, walls four */ const i = v * 4, len = Math.hypot(a[i + 4] - a[i], a[i + 6] - a[i + 2]); let on = 0; for (const e of js) { const q = onto(a[i], a[i + 2], a[i + 4], a[i + 6], (e.ax + e.bx) / 2, (e.az + e.bz) / 2, true); if (q.t > 0 && q.t < 1 && q.d < 0.06) on += e.len; } if (on > len * 0.2) out.push(i); v += 4; }
+    return out;
+  }
+  const under = (q, p) => { // does the low part q reach in under the part p?
+    if (q.ridge > p.eave - 1) return false; const at = (a, b) => { for (let i = 0; i < a.pts.length; i += 2) { const g = a.c.frame.toGeo(a.pts[i], 0, a.pts[i + 1]); b.c.frame.toWorld(g.lat, g.lon, 0, P0); if (W.inside(b.c, b.b, P0[0], P0[2]) && Ph.edge(b.c, b.b, P0[0], P0[2], N).d > 0.6) return true; } return false; };
+    p.lies ||= new Map(); if (!p.lies.has(q)) p.lies.set(q, at(p, q) || at(q, p)); return p.lies.get(q);
+  };
+  function shell(p, how) {
+    const c = p.c, o = c.o; if ((p.hidden || 0) === how) return; if (!c.cells || !c.cells.length) { if (!how) { p.hidden = 0; p.keep = null; } return; } const a = o.pos; let lo = 1e9, hi = -1; const reach = (v, n) => { lo = Math.min(lo, v); hi = Math.max(hi, v + n); };
+    if (p.keep) for (const [v, q] of p.keep) { a.set(q, v); reach(v, q.length); } p.keep = null; p.hidden = how;
+    if (how) { p.keep = []; const all = o.info[p.b * 8 + 2] * 4, n = o.info[p.b * 8 + 3] * 4; for (const v of how === 2 ? [all] : seams(p)) { const m = how === 2 ? n : 16; p.keep.push([v, a.slice(v, v + m)]); for (let i = v + 4; i < v + m; i += 4) { a[i] = a[v]; a[i + 1] = a[v + 1]; a[i + 2] = a[v + 2]; } reach(v, m); } }
+    if (hi < 0) return; const at = c.cells[0].m.geometry.attributes.aPos; at.addUpdateRange(lo, hi - lo); at.needsUpdate = true;
   }
 
-  /* ---- what a house holds ----
-     Rooms that nobody has furnished are bare. But of many houses the world knows more than their walls: what a museum
-     keeps (Wikidata lists the works, and Wikimedia Commons has pictures of them), or what the house looks like (its own
-     category of photographs on Commons). Those pictures are hung on the real walls of the floor you are on, the walls
-     nearest to you first, each with a small plate that says what it is and whose picture it is. Nothing is invented:
-     a house the world knows nothing about stays bare. */
-  const HOLD = new Map(), asker = { signal: new AbortController().signal };
-  const holdings = wd => { if (!HOLD.has(wd)) HOLD.set(wd, (async () => {
-    const H = OW.help, works = [], seen = new Set(); let rows = [];
-    try { rows = await H.wikidata(asker, `SELECT ?w ?l ?img ?ml ?d WHERE { { ?w wdt:P276 wd:${wd} } UNION { ?w wdt:P195 wd:${wd} } ?w wdt:P18 ?img . OPTIONAL { ?w rdfs:label ?l FILTER(LANG(?l) = "en") } OPTIONAL { ?w wdt:P170 ?m . ?m rdfs:label ?ml FILTER(LANG(?ml) = "en") } OPTIONAL { ?w wdt:P571 ?d } } LIMIT 120`); } catch (e) { rows = []; }
-    for (const r of rows) { const id = r.w.value.split('/').pop(); let file = ''; try { file = decodeURIComponent(String(r.img.value).split('/Special:FilePath/')[1] || ''); } catch (e) { /* a name that cannot be read */ } if (!file || seen.has(id)) continue; seen.add(id); works.push({ id, file, title: (r.l && r.l.value) || file.replace(/\.\w+$/, '').replace(/_/g, ' '), by: (r.ml && r.ml.value) || '', year: r.d ? String(r.d.value).replace(/^(-?)0*(\d+)-.*/, '$1$2') : '', work: true }); }
-    if (works.length < 24) { // no collection on record, or a small one: then also the photographs people have given of the house itself
-      try { const j = await OW.net.json(`https://www.wikidata.org/w/api.php?action=wbgetclaims&entity=${wd}&property=P373&format=json&origin=*`, { keep: 604800 }), c = ((((((j.claims || {}).P373 || [])[0] || {}).mainsnak || {}).datavalue) || {}).value;
-        if (c) { const k = await OW.net.json(`https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtitle=${encodeURIComponent('Category:' + c)}&cmtype=file&cmlimit=80&format=json&formatversion=2&origin=*`, { keep: 604800 }); for (const m of (k.query && k.query.categorymembers) || []) if (/\.(jpe?g|png|tiff?|webp)$/i.test(m.title) && works.length < 60) works.push({ id: 'f' + m.pageid, file: m.title.replace(/^File:/, ''), title: m.title.replace(/^File:/, '').replace(/\.\w+$/, '').replace(/_/g, ' '), by: '', year: '' }); } } catch (e) { /* then it stays bare */ } }
-    for (let k = 0; k < works.length; k += 50) { try { const part = works.slice(k, k + 50), j = await OW.net.json(`https://commons.wikimedia.org/w/api.php?action=query&titles=${encodeURIComponent(part.map(w => 'File:' + w.file).join('|'))}&prop=imageinfo&iiprop=url%7Cextmetadata&iiextmetadatafilter=LicenseShortName%7CArtist&iiurlwidth=640&format=json&formatversion=2&origin=*`, { keep: 604800 }), by = new Map(); for (const pg of (j.query && j.query.pages) || []) by.set(String(pg.title).replace(/^File:/, '').replace(/_/g, ' '), pg);
-        for (const w of part) { const pg = by.get(w.file.replace(/_/g, ' ')), ii = pg && (pg.imageinfo || [])[0]; if (!ii || !ii.thumburl) continue; const x = ii.extmetadata || {}; w.img = ii.thumburl; w.ratio = ii.thumbwidth && ii.thumbheight ? ii.thumbwidth / ii.thumbheight : 1.3; w.page = ii.descriptionurl; w.credit = [H.short(H.plain((x.Artist || {}).value || ''), 60), (x.LicenseShortName || {}).value || 'licence on its page', 'Wikimedia Commons'].filter(Boolean).join(', '); } } catch (e) { /* those go without a picture, and are left out */ } }
-    return works.filter(w => w.img);
-  })()); return HOLD.get(wd); };
-  const matPic = () => OW.gfx.material({ ...OW.gfx.STENCIL.mark, side: T.DoubleSide, uniforms: { uTex: { value: null } }, // one for each picture: they share their program, and each keeps its own picture
+  /* a picture or a sheet of lettering inside a house: one material for each, they share their program */
+  const matPic = () => OW.gfx.material({ ...OW.gfx.STENCIL.mark, side: T.DoubleSide, uniforms: { uTex: { value: null } },
     vs: `varying vec2 vQ; varying vec3 vP; void main(){ vQ = uv; vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
     fs: `uniform sampler2D uTex; varying vec2 vQ; varying vec3 vP; void main(){ vec3 c = pow(texture(uTex, vQ).rgb, vec3(2.2)) * mix(1., .72, smoothstep(6., 60., distance(vP, uCam))); gl_FragColor = vec4(tone(lamp(c * .6)), 1.); }` });
-  let hung = null;
-  const unhang = () => { const h = hung; hung = null; if (!h) return; for (const g of h.groups) { OW.unplace(g); OW.view.scene.remove(g); g.traverse(q => { if (q.geometry) q.geometry.dispose(); if (q.material && q.material.uniforms && q.material.uniforms.uTex.value) { q.material.uniforms.uTex.value.dispose(); q.material.dispose(); } }); } if (h.pins) h.pins.off(); };
-  /* is this exhibition in this house? Its spot lies in one of the house's parts */
-  const holds = (X, s) => X.parts.some(q => { q.c.frame.toWorld(s.lat, s.lon, 0, tmp); return W.inside(q.c, q.b, tmp[0], tmp[2]); });
-  /* a picture somebody gave by its address says nothing of its shape: it is fetched first, and its frame is cut to it */
-  const framed = async l => (await Promise.all(l.slice(0, 60).map(async w => { try { const b = await OW.help.picFits(await OW.net.blob(w.img, { keep: 0, tries: 2, max: 25e6, parallel: 4 })), bm = await createImageBitmap(b); w = { ...w, blob: b, ratio: Math.min(3, Math.max(0.35, bm.width / bm.height)), own: true }; bm.close(); return w; } catch (e) { return null; } }))).filter(Boolean);
-  I.rehang = () => { unhang(); clock = 1; };
-  async function hang(p, l) {
-    /* What people have hung here themselves comes first, and then it has the walls to itself; otherwise what the world knows of the house. */
-    const X = p.X, theirs = [...I.shows.values()].filter(s => s.level === l && holds(X, s)), key = (X.wd || '') + '|' + l + '|' + X.parts.length + '|' + theirs.map(s => s.id + s.works.length).join(); if (hung && hung.key === key) return; unhang(); if (!theirs.length && !X.wd) return; const mine = (hung = { key, groups: [], pins: null }), works = theirs.length ? await framed(theirs.flatMap(s => s.works)) : await holdings(X.wd); if (hung !== mine || !works.length) return;
-    /* the walls of this floor, each cut into places a few steps apart, on the side that looks into a room */
-    const spots = [];
-    for (const q of X.parts) { if (!q.ready || !q.levels.includes(l)) continue; const F = floorOf(q, l), rooms = F.rooms; q.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); const cx = tmp[0], cz = tmp[2];
-      const open = (ax, az) => (rooms.some(r => r.kind !== 'room' && inPoly(r.xz, ax, az)) ? 2 : rooms.some(r => inPoly(r.xz, ax, az)) ? 1 : 0);
-      const add = (s, nx, nz) => { const len = Math.hypot(s[2] - s[0], s[3] - s[1]); if (len < 2.6) return; const n = Math.max(1, Math.floor(len / 3.6)); for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, x = s[0] + (s[2] - s[0]) * t, z = s[1] + (s[3] - s[1]) * t; spots.push({ q, x: x + nx * 0.06, z: z + nz * 0.06, nx, nz, y: F.y - q.drop, top: F.y, wide: Math.min(1.5, len / n - 0.8), d: Math.hypot(x - cx, z - cz) }); } };
-      for (const s of F.shell) add(s, -s[4], -s[5]);
-      for (const s of F.inner) { const dx = s[2] - s[0], dz = s[3] - s[1], len = Math.hypot(dx, dz) || 1, mx = (s[0] + s[2]) / 2, mz = (s[1] + s[3]) / 2; let nx = dz / len, nz = -dx / len; if (open(mx - nx * 0.8, mz - nz * 0.8) > open(mx + nx * 0.8, mz + nz * 0.8)) { nx = -nx; nz = -nz; } add(s, nx, nz); } }
-    spots.sort((a, b) => a.d - b.d); { const kept = []; for (const s of spots) if (!kept.some(t => t.q.c === s.q.c && Math.hypot(t.x - s.x, t.z - s.z) < 2 && t.nx * s.nx + t.nz * s.nz > 0.3)) kept.push(s); spots.length = 0; spots.push(...kept); } /* two walls drawn along one line (the outer wall and a room's own) would hang two pictures on one spot */
-    const n = Math.min(spots.length, works.length, 36), groups = new Map(), items = [], lv = X.levels.indexOf(l), from = works.length > n ? (Math.max(0, lv) * n) % works.length : 0; // each floor gets other pictures, as far as they go
-    for (let k = 0; k < n; k++) { const s = spots[k], w = works[(from + k) % works.length]; let g = groups.get(s.q); if (!g) { g = new T.Group(); groups.set(s.q, g); mine.groups.push(g); OW.view.scene.add(g); OW.place(g, s.q.c.lat, s.q.c.lon, 0); }
-      const W0 = Math.min(s.wide, w.ratio > 1 ? 1.5 : 1.5 * w.ratio), H0 = Math.min(1.35, W0 / w.ratio), hw = (H0 * w.ratio) / 2, hh = H0 / 2, rx = s.nz, rz = -s.nx, y = s.y + 1.58, P = [s.x - rx * hw, y + hh, s.z - rz * hw, s.x - rx * hw, y - hh, s.z - rz * hw, s.x + rx * hw, y - hh, s.z + rz * hw, s.x + rx * hw, y + hh, s.z + rz * hw];
-      const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); geo.setAttribute('uv', new T.BufferAttribute(new Float32Array([0, 0, 0, 1, 1, 1, 1, 0]), 2)); geo.setIndex([0, 1, 2, 0, 2, 3]); geo.computeBoundingSphere();
-      const m = new T.Mesh(geo, matPic()); m.renderOrder = -2; m.visible = false; g.add(m);
-      (w.blob ? Promise.resolve(w.blob) : OW.net.blob(w.img, { keep: 0, tries: 2 })).then(b => OW.help.picFits(b)).then(b => createImageBitmap(b)).then(bm => { if (hung !== mine) return bm.close(); const cv = document.createElement('canvas'), k2 = 384 / Math.max(bm.width, bm.height), iw = Math.round(bm.width * k2), ih = Math.round(bm.height * k2), fr = 14, cx = cv.getContext('2d'); cv.width = iw + fr * 2; cv.height = ih + fr * 2; cx.fillStyle = '#2a211a'; cx.fillRect(0, 0, cv.width, cv.height); cx.fillStyle = '#e9e2d2'; cx.fillRect(4, 4, cv.width - 8, cv.height - 8); cx.drawImage(bm, fr, fr, iw, ih); bm.close();
-        const t = new T.CanvasTexture(cv); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; m.material.uniforms.uTex.value = t; m.visible = true; }).catch(() => {});
-      items.push({ ...geoAt(s.q, s.x + s.nx * 0.04, s.z + s.nz * 0.04, s.top + 0.62), icon: 'photo', size: 0.42, title: H2(w), card: w.card ? w.card : { img: w.img, title: w.title, sub: [w.by, w.year].filter(Boolean).join(', '), text: w.work ? `Kept in ${I.nameOf(p) || 'this house'}, as Wikidata has it. The picture hangs where there was a free wall, not where the work really hangs.` : `A photograph of ${I.nameOf(p) || 'this house'}, given to Wikimedia Commons.`, link: w.page, linkText: 'Its page on Wikimedia Commons', credit: w.credit } }); }
-    if (items.length) mine.pins = OW.pins.make({ color: '#f6cea0', noGhost: true, noStem: true, labelRange: 7 }).set(items);
-  }
-  const H2 = w => OW.help.short([w.title, w.by].filter(Boolean).join(', '), 60);
+  /* what js/hang.js needs to know of a floor and its walls */
+  I.kit = { floorOf, geoAt, matPic, inPoly, onto, clamp, mid };
 
   /* ---- every frame ---- */
   let clock = 0, sig = '';
@@ -397,14 +424,14 @@
       p.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); const d = Math.hypot(tmp[0] - p.cx, tmp[2] - p.cz) - p.r, here = X && p.X === X, up = W.standing(p.c, p.b);
 
       if (p.gate) p.gate.group.visible = up && d < 900; if (p.signs) p.signs.group.visible = up && d < 420 && !on; // indoors no signs show through the walls
-      shell(p, !!here && p !== on);
+      shell(p, !here || p === on ? 0 : under(p, on) ? 2 : 1);
       const want = !up ? [] : here ? (p.levels.includes(I.level) ? [I.level, ...beyond(p)] : []) : d < 90 && low && p.levels.includes(p.X.g) ? [p.X.g] : [], miss = want.find(l => !p.drawn.has(l) || p.drawn.get(l).stale);
       if (miss !== undefined) { if (!p.making && !(p.rest > now)) { p.making = true; build(p, miss).then(m => { p.making = false; if (!m) return; if (I.plans.get(p.k) !== p) return drop(m); drop(p.drawn.get(m.l)); p.drawn.set(m.l, m); clock = 1; }, e => { p.making = false; p.rest = now + 5000; console.error(e); }); } }
       else for (const [l, m] of p.drawn) if (!want.includes(l)) { drop(m); p.drawn.delete(l); } // a floor you have left stays until the one you came to is there
       for (const [l, m] of p.drawn) { m.group.visible = !!here; if (m.pins) m.pins.group.visible = !!here && l === I.level; } // from outside the walls hide it all anyway
       if (!here && p.X.ways.length && d < nd && up) { nd = d; near = p; }
     }
-    if (on && on.X && (on.X.wd || I.shows.size)) hang(on, I.level); else if (hung && !on) unhang();
+    if (OW.hang) OW.hang.update(on, I.level);
     I.near = near; I.room = null;
     if (on) { on.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); for (const r of on.polys) if (r.lv.includes(I.level) && inPoly(r.xz, tmp[0], tmp[2])) { I.room = r; if (r.kind === 'room') break; } }
     const s = (on ? I.nameOf(on) + '|' + I.level + '|' + on.levels.join() + '|' + (I.room ? I.room.name || I.room.what : '') : '') + '/' + (near ? near.k : ''); if (s !== sig) { sig = s; if (OW.ui && OW.ui.inside) OW.ui.inside(); }
