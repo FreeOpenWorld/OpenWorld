@@ -381,7 +381,7 @@
      nothing to draw, and they are put back afterwards. */
   function seams(p) { // the walls of the drawn house that look into another part of it: where their four corners begin
     const o = p.c.o, a = o.pos, k = o.nrm, v0 = o.info[p.b * 8 + 2], v1 = v0 + o.info[p.b * 8 + 3], out = [], js = p.edges.filter(e => e.q); if (!js.length || !k) return out;
-    for (let v = v0; v + 3 < v1; ) { if (k[v * 4 + 3] > 7.5) { v++; continue; } /* roofs come one corner at a time, walls four */ const i = v * 4, len = Math.hypot(a[i + 4] - a[i], a[i + 6] - a[i + 2]); let on = 0; for (const e of js) { const q = onto(a[i], a[i + 2], a[i + 4], a[i + 6], (e.ax + e.bx) / 2, (e.az + e.bz) / 2, true); if (q.t > 0 && q.t < 1 && q.d < 0.06) on += e.len; } if (on > len * 0.2) out.push(i); v += 4; }
+    for (let v = v0; v + 3 < v1; ) { if (k[v * 4 + 3] > 7.5) { v++; continue; } /* roofs come one corner at a time, walls four */ const i = v * 4, [ax, az, bx, bz] = [a[i], a[i + 2], a[i + 4], a[i + 6]].map(u => u / 20), len = Math.hypot(bx - ax, bz - az); /* kept in twentieths of a metre */ let on = 0; for (const e of js) { const q = onto(ax, az, bx, bz, (e.ax + e.bx) / 2, (e.az + e.bz) / 2, true); if (q.t > 0 && q.t < 1 && q.d < 0.12) on += e.len; } if (on > len * 0.2) out.push(i); v += 4; }
     return out;
   }
   const under = (q, p) => { // does the low part q reach in under the part p?
