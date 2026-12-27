@@ -55,6 +55,15 @@ describe('a visitor who only looks around', () => {
     assert.deepEqual(await csp(p), []); for (const e of L.world.since(t0).filter(x => x.host === 'cdn.jsdelivr.net')) assert.ok(e.path.startsWith(`/gh/FreeOpenWorld/OpenWorld@${HEAD}/`), e.path); assert.equal(await p.evaluate(() => /cdn\.jsdelivr\.net\/gh\/FreeOpenWorld\/OpenWorld@a{40}\//.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content)), true); await v.close(); });
 });
 
+describe('things made from words', () => {
+  test('a picture named by its address hangs on a board; one that does not arrive leaves the board plain; every shape builds', T, async () => {
+    L.world.state.feeds.set('pictures.example/one.png', { type: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAQAAAADCAIAAAA7ljmRAAAAEElEQVR4nGM4EaABRww4OQAsNg8BoqhHXQAAAABJRU5ErkJggg==', 'base64') }); /* a real picture, four dots by three */
+    const { v, p } = await inWorld(null); const r = await p.evaluate(async () => { const M = OW.make, plan = M.compose('a tower with https://pictures.example/one.png and https://pictures.example/missing.jpg'), buf = await M.glb(plan), dv = new DataView(buf), j = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, dv.getUint32(12, true)))), made = await OW.model.build(buf);
+      const all = await OW.model.build(M.build({ parts: M.SHAPES.map((shape, k) => ({ shape, at: [(k % 5) * 4, 0, Math.floor(k / 5) * 4], size: [2, 3, 1], color: '#888888' })) }));
+      return { named: M.pictures(plan).length, boards: plan.parts.filter(q => q.shape === 'panel').length, images: (j.images || []).length, textured: [...made.texs.values()].filter(Boolean).length, shapes: M.SHAPES.length, built: all.group.children.length > 0 }; });
+    assert.deepEqual(r, { named: 2, boards: 2, images: 1, textured: 1, shapes: 20, built: true }); assert.deepEqual(await csp(p), []); await v.close(); });
+});
+
 describe('how many things one account may keep', () => {
   const count = u => (L.world.db.get('counts/' + u.uid) || {}).n, things = u => shelfOf(L.world).filter(d => d.owner === u.uid && d.kind !== 'self').length;
   test('a thing is counted when it is made and when it is taken out; a full shelf says so and keeps nothing more', T, async () => { const { v, p } = await inWorld(BOB);
