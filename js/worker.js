@@ -456,7 +456,7 @@ OW.workerMain = function () {
   let lettered = Promise.resolve();
   function letters(list) {
     if (!list || !self.FontFace || !self.fonts) return;
-    lettered = Promise.race([Promise.all(list.map(([u, range]) => new FontFace('Sofia Sans', `url(${u}) format("woff2")`, { weight: '300 800', unicodeRange: range }).load().then(f => self.fonts.add(f)))).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
+    lettered = Promise.race([Promise.all(list.map(([u, range]) => { const face = from => new FontFace('Sofia Sans', from, { weight: '300 800', unicodeRange: range }).load(); return fetch(u).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error('no font')))).then(face).catch(() => face(`url(${u}) format("woff2")`)).then(f => self.fonts.add(f)); } /* fetched first and then handed over: Safari counts a font that a worker asks for by its address among the workers, and the safety line refuses it */)).catch(() => {}), new Promise(r => setTimeout(r, 1500))]);
   }
   /* a layer may fade out towards the ground (fade: [last level in full, first level without]): a satellite picture is fine from high up and a blur at your feet */
   const part = (o, z) => (!o.fade ? 1 : z <= o.fade[0] ? 1 : z >= o.fade[1] ? 0 : (o.fade[1] - z) / (o.fade[1] - o.fade[0]));
