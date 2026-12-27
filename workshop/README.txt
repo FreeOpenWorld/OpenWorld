@@ -34,10 +34,11 @@ the network.
 A model file can name other files: a picture at another path on this computer, a share on
 the network, a web address. Before Blender reads a file, the workshop makes every such name
 harmless (the file as it came is kept beside it, ending in .as-it-came), and before it
-writes a .glb it lets go of anything the model still names outside its own folder. What it
-cannot look into are the packed parts of binary USD files (.usdc, .usdz): put in only such
-files as you trust. And a model file is read by Blender's own readers, which are not built
-to withstand a file made to break them, so the same goes for files from strangers.
+writes a .glb it lets go of anything the model still names outside its own folder. The names
+in binary USD files (.usdc, .usdz) and in packed .blend files are unpacked and treated the
+same way; a file whose names cannot be read is not opened. Still, a model file is read by
+Blender's own readers, which are not built to withstand a file made to break them. So put in
+only files from people you trust.
 
 When workshop.py is replaced by a newer one, the running workshop starts again with it.
 So whoever can change that file runs code on this computer: keep the folder to yourself.

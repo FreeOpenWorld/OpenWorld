@@ -33,7 +33,7 @@ import zipfile
 
 import bpy
 
-VERSION = '2026-12-27b'
+VERSION = '2026-12-27c'
 HERE = os.path.dirname(os.path.abspath(__file__))
 IN, OUT, DONE, FAILED, WORK, LOG = (os.path.join(HERE, d) for d in ('in', 'out', 'done', 'failed', 'work', 'log'))
 QUIET = 6.0           # seconds the folder "in" must lie still before its content is taken
@@ -279,12 +279,13 @@ def box_of(meshes):
 #    address, a path from the root, a climb with ..) has its leading part overwritten with underscores, letter for
 #    letter, so the file keeps its length and its structure and the name no longer leads anywhere. The file's own
 #    name survives, so a picture that lies in the folder is still found. The file as it came is kept beside it
-#    (.as-it-came). A packed .blend is unpacked first, so that its names can be seen.
+#    (.as-it-came). A packed .blend is unpacked first, so that its names can be seen. The names in a binary USD file
+#    (.usdc) lie together in one packed block: that block is unpacked, made harmless the same way, and written anew.
+#    A .usdz is a .zip of such files: it is unpacked beside itself, and what lies in it is treated like any other file.
 # 2. keep_inside() runs after reading: whatever the scene still names outside the folder is let go of before
 #    anything is written, so that no file from elsewhere on this computer can end up inside a .glb.
 #
-# What the first guard cannot see: names inside packed parts of a file (binary USD, .usdz). There the second guard
-# still keeps them out of the result, but Blender may already have tried to open them.
+# A file whose packed names cannot be read, because it is damaged or newer than this script, is refused.
 
 TAIL = rb'(?=[\x20-\x7e]{12}|[\x20-\x7e]{1,240}?\.(?:png|jpe?g|tga|bmp|tiff?|exr|hdr|dds|webp|gif|psd|ktx2?|blend|fbx|obj|mtl|usd[acz]?|abc|bin|gltf|glb|vdb|ttf|otf|wav|mp[34]|mov|avi)(?![A-Za-z0-9]))'
 OUTSIDE = re.compile(rb'(?i)(?:(?:https?|ftp|file|smb|dav|webdav)://+|(?<![A-Za-z0-9])[A-Za-z]:(?:\\\\|\\|/)' + TAIL + rb'|(?:\\\\\\\\|\\\\)(?=[A-Za-z0-9_.$-]{1,63}(?:\\\\|\\|/))' + TAIL + rb'|(?<![A-Za-z0-9_.~/\\-])/+(?=(?:Users|home|mnt|Volumes|etc|var|tmp|root|media|net|private|proc|dev|srv|opt|usr)/)|\.\.(?=\\\\|\\|/)' + TAIL + rb')')
@@ -312,9 +313,123 @@ def unpacked_blend(path):
     return True
 
 
+def lz4_plain(b, most):
+    """Unpack one block of LZ4, the way USD packs its names. Python has no reader of its own for it."""
+    out, i, n = bytearray(), 0, len(b)
+
+    def more(k):
+        nonlocal i
+        while True:
+            c = b[i]
+            i += 1
+            k += c
+            if c != 255:
+                return k
+    while i < n:
+        t = b[i]
+        i += 1
+        k = t >> 4
+        if k == 15:
+            k = more(k)
+        if i + k > n or len(out) + k > most:
+            raise ValueError('broken block')
+        out += b[i:i + k]
+        i += k
+        if i >= n:
+            break
+        back = b[i] | b[i + 1] << 8
+        i += 2
+        k = t & 15
+        if k == 15:
+            k = more(k)
+        k += 4
+        if not back or back > len(out) or len(out) + k > most:
+            raise ValueError('broken block')
+        piece = bytes(out[len(out) - back:][:k])
+        out += piece if len(piece) == k else (piece * (k // back + 1))[:k]
+    return bytes(out)
+
+
+def usd_names(path):
+    """The block of names of a binary USD file: (names, place of its entry in the list of blocks, how many), or None if it lies there unpacked."""
+    with open(path, 'rb') as f:
+        head = f.read(88)
+        if head[:8] != b'PXR-USDC':
+            return None
+        if (head[8], head[9]) < (0, 4):
+            return None                     # before version 0.4 the names were not packed: they can be seen as they are
+        size = os.path.getsize(path)
+        toc = struct.unpack_from('<q', head, 16)[0]
+        if not 88 <= toc <= size - 8:
+            raise ValueError('no list of blocks')
+        f.seek(toc)
+        count = struct.unpack('<Q', f.read(8))[0]
+        if count > 64:
+            raise ValueError('too many blocks')
+        for k in range(count):
+            at = toc + 8 + k * 32
+            f.seek(at)
+            name, start, length = struct.unpack('<16sqq', f.read(32))
+            if name.rstrip(b'\0') != b'TOKENS':
+                continue
+            f.seek(start)
+            many, plain, packed = struct.unpack('<QQQ', f.read(24))
+            if start < 88 or packed + 24 > length or start + length > size or plain > 1 << 30:
+                raise ValueError('the block of names does not fit')
+            b = f.read(packed)
+            if b[0] == 0:
+                raw = lz4_plain(b[1:], plain)
+            else:                           # names of more than two gigabytes come in several pieces
+                raw, i = b'', 1
+                for _ in range(b[0]):
+                    n = struct.unpack_from('<i', b, i)[0]
+                    raw += lz4_plain(b[i + 4:i + 4 + n], plain - len(raw))
+                    i += 4 + n
+            if len(raw) != plain:
+                raise ValueError('the names are not whole')
+            return raw, at, many
+    raise ValueError('no block of names')
+
+
+def usd_rename(path, at, many, raw):
+    """Write the names back: as a new block at the end of the file, stored without packing, which every reader of LZ4 takes."""
+    k = len(raw)
+    head = bytes([min(k, 15) << 4]) + (b'\xff' * ((k - 15) // 255) + bytes([(k - 15) % 255]) if k >= 15 else b'')
+    packed = b'\0' + head + raw
+    with open(path, 'r+b') as f:
+        f.seek(0, 2)
+        f.write(b'\0' * (-f.tell() % 8))
+        start = f.tell()
+        f.write(struct.pack('<QQQ', many, k, len(packed)) + packed)
+        f.seek(at + 16)
+        f.write(struct.pack('<qq', start, 24 + len(packed)))
+
+
+OPEN = '.open'      # a .usdz is unpacked into a folder of its own name with this behind it, and read from there
+
+
+def first_layer(path):
+    """The file a .usdz begins with, which is the model; the rest is what it uses."""
+    with zipfile.ZipFile(path) as z:
+        for i in z.infolist():
+            if not i.is_dir():
+                return i.filename
+    raise Refuse('This .usdz is empty.')
+
+
 def disarm(folder):
     """Guard 1, see above. Returns how many names were made harmless, per file."""
     found = {}
+    for _ in range(4):          # a .usdz may hold another one
+        packs = [os.path.join(b, n) for b, d, fs in os.walk(folder) for n in fs if n.lower().endswith('.usdz')]
+        packs = [p for p in packs if not os.path.isdir(p + OPEN) and not os.path.islink(p)]
+        if not packs:
+            break
+        for p in packs:
+            try:
+                unzip(p, p + OPEN)
+            except (zipfile.BadZipFile, OSError) as err:
+                raise Refuse('This .usdz could not be unpacked for checking: %s' % err)
     for base, dirs, files in os.walk(folder):
         for name in files:
             path = os.path.join(base, name)
@@ -328,6 +443,20 @@ def disarm(folder):
             if os.path.getsize(path) == 0:
                 continue
             n = 0
+            if name.lower().endswith(('.usd', '.usdc')):
+                try:
+                    names = usd_names(path)
+                except (ValueError, IndexError, struct.error):
+                    raise Refuse('The names in this binary USD file (%s) could not be read for checking. Save it as .usda or .glb in the program it came from and drop that in.' % name)
+                if names:
+                    raw, at, many = names
+                    safe, n = OUTSIDE.subn(lambda m: b'_' * len(m.group()), raw)
+                    if n:
+                        shutil.copy2(path, path + '.as-it-came')
+                        kept = True
+                        usd_rename(path, at, many, safe)
+                        found[os.path.relpath(path, folder)] = n
+                    n = 0
             with open(path, 'r+b') as f:
                 mm = mmap.mmap(f.fileno(), 0)
                 try:
@@ -347,7 +476,7 @@ def disarm(folder):
                     if mm is not None:
                         mm.close()
             if n:
-                found[os.path.relpath(path, folder)] = n
+                found[os.path.relpath(path, folder)] = found.get(os.path.relpath(path, folder), 0) + n
             elif kept and name.lower().endswith('.blend'):
                 same = os.path.getsize(path) == os.path.getsize(path + '.as-it-came')
                 if same:
@@ -393,6 +522,10 @@ def read_model(src, ext, notes):
         except Exception as e:
             raise Refuse('Blender could not open this .blend file: ' + str(e).strip().splitlines()[-1])
         return
+    if ext == '.usdz':
+        src = os.path.join(src + OPEN, *first_layer(src).split('/'))        # as disarm() has laid it out, with its names made harmless
+        if not os.path.isfile(src):
+            raise Refuse('This .usdz could not be unpacked for checking.')
     for name in READERS.get(ext, []):
         op = find_op(name)
         if not op:
@@ -790,7 +923,7 @@ def convert(src, dst, S, root):
 def models_in(folder):
     out = []
     for base, dirs, files in os.walk(folder):
-        dirs[:] = sorted(d for d in dirs if d != '__MACOSX' and not d.startswith('.'))
+        dirs[:] = sorted(d for d in dirs if d != '__MACOSX' and not d.startswith('.') and not d.lower().endswith('.usdz' + OPEN))
         for f in sorted(files):
             if os.path.splitext(f)[1].lower() in READERS and not f.startswith('.'):
                 out.append(os.path.relpath(os.path.join(base, f), folder))
@@ -954,6 +1087,10 @@ def run_job(job):
         os.remove(state_path)
     except OSError:
         pass
+    for base, dirs, files in os.walk(folder):       # what was unpacked here for reading goes again
+        for d in [d for d in dirs if d.lower().endswith('.usdz' + OPEN)]:
+            shutil.rmtree(os.path.join(base, d), ignore_errors=True)
+            dirs.remove(d)
     good = bool(st['done'])
     if st.get('loose'):
         for f in sorted(os.listdir(folder)):
