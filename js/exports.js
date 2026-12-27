@@ -41,15 +41,16 @@
       const name = utf(bytes.subarray(p + 46, p + 46 + nl)); let x = p + 46 + nl; const xe = x + xl;
       while (x + 4 <= xe) { const id = cd.getUint16(x, true), sz = cd.getUint16(x + 2, true); if (id === 1) { let q = x + 4; if (full === 0xffffffff) { full = Number(cd.getBigUint64(q, true)); q += 8; } if (packed === 0xffffffff) { packed = Number(cd.getBigUint64(q, true)); q += 8; } if (at === 0xffffffff) at = Number(cd.getBigUint64(q, true)); } x += 4 + sz; }
       if (!name.endsWith('/')) list.push({ name, method, packed, size: full, at }); p = xe + cl; }
-    const blob = async (en, most = 60e6) => { if (en.size > most) say('One file inside the .zip is too large to read here'); const h = new DataView(await file.slice(en.at, en.at + 30).arrayBuffer()); if (h.getUint32(0, true) !== 0x04034b50) say('That .zip could not be read'); const start = en.at + 30 + h.getUint16(26, true) + h.getUint16(28, true), raw = file.slice(start, start + en.packed);
+    /* sliced: only a window onto the file is wanted (a film, of which the browser reads what it needs), so its size does not matter if it lies there unpacked */
+    const blob = async (en, most = 60e6, sliced = false) => { if (en.size > most && !(sliced && en.method === 0)) say('One file inside the .zip is too large to read here'); const h = new DataView(await file.slice(en.at, en.at + 30).arrayBuffer()); if (h.getUint32(0, true) !== 0x04034b50) say('That .zip could not be read'); const start = en.at + 30 + h.getUint16(26, true) + h.getUint16(28, true), raw = file.slice(start, start + en.packed);
       if (en.method === 0) return raw; if (en.method !== 8 || typeof DecompressionStream === 'undefined') say('This browser cannot unpack that .zip'); return new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); };
     return { list, blob, text: async (en, most) => utf(new Uint8Array(await (await blob(en, most)).arrayBuffer())) };
   };
   /* files: File objects as a form or a drop gives them, or { file, path } where the path is known apart */
   H.parcel = async files => {
     const all = [...files].map(f => (f && f.file ? f : { file: f, path: f.webkitRelativePath || f.name })), zips = all.filter(f => /\.zip$/i.test(f.file.name)), list = [];
-    if (zips.length) for (const { file } of zips) { const z = await H.unzip(file); for (const en of z.list) list.push({ name: en.name.replace(/\\/g, '/'), size: en.size, blob: most => z.blob(en, most) }); } /* a service may cut a large copy into several .zip files, and the posts in one name pictures that lie in another */
-    else for (const { file, path } of all) list.push({ name: path.replace(/\\/g, '/'), size: file.size, at: file.lastModified, blob: async (most = 60e6) => { if (file.size > most) say('One file in that folder is too large to read here'); return file; } });
+    if (zips.length) for (const { file } of zips) { const z = await H.unzip(file); for (const en of z.list) list.push({ name: en.name.replace(/\\/g, '/'), size: en.size, blob: (most, sliced) => z.blob(en, most, sliced) }); } /* a service may cut a large copy into several .zip files, and the posts in one name pictures that lie in another */
+    else for (const { file, path } of all) list.push({ name: path.replace(/\\/g, '/'), size: file.size, at: file.lastModified, blob: async (most = 60e6, sliced = false) => { if (file.size > most && !sliced) say('One file in that folder is too large to read here'); return file; } });
     return { name: zips.length ? zips[0].file.name.replace(/\.zip$/i, '') : (all[0] ? all[0].path.split('/')[0].replace(/\.\w{1,5}$/, '') : ''), list };
   };
   /* a folder that is dropped onto the page comes as one entry that has to be walked through */
@@ -114,14 +115,14 @@
     const NAMES = { post: 0, story: 0, reel: 0, film: 0, photo: 0 }, find = (u, root) => byName.get(root + u) || byName.get(u) || parcel.list.find(en => en.name.endsWith('/' + u)), had = new Set();
     for (const it of all) { NAMES[it.part]++;
       for (const s of it.shots) { if (had.has(s.u) || SHUT.test(s.u)) continue; had.add(s.u); const en = find(s.u, it.root); if (!en) { out.lost++; continue; }
-        const g = isFinite(s.lat) ? s : isFinite(it.lat) ? it : null; out.shots.push({ id: 's' + out.shots.length, part: it.part, clip: s.clip, at: s.at || it.at, text: s.text || (it.bare ? '' : it.text), place: it.place || '', ...(g ? { lat: g.lat, lon: g.lon } : {}), size: en.size, get: () => en.blob(s.clip ? 400e6 : 30e6) }); }
+        const g = isFinite(s.lat) ? s : isFinite(it.lat) ? it : null; out.shots.push({ id: 's' + out.shots.length, part: it.part, clip: s.clip, at: s.at || it.at, text: s.text || (it.bare ? '' : it.text), place: it.place || '', ...(g ? { lat: g.lat, lon: g.lon } : {}), size: en.size, get: () => (s.clip ? en.blob(400e6, true) : en.blob(30e6)) }); }
       if (!it.bare && (it.text || it.title)) out.items.push({ id: it.id, title: it.title && it.title !== it.place ? it.title : '', text: it.text || it.title, at: it.at, link: it.link, ...(isFinite(it.lat) ? { lat: it.lat, lon: it.lon } : {}) }); }
     out.items = out.items.slice(0, 4000); for (const k in NAMES) if (NAMES[k]) out.parts[k] = NAMES[k];
     if (all.length) return out;
     /* no copy of a known kind: pictures lying in a folder, or one table or text */
     if (parcel.list.some(en => /(?:^|\/)(?:posts_\d+|your_posts[^/]*|stories)\.html$/i.test(en.name))) say('This copy was made in the HTML format, which is for reading. Ask the service for your copy once more and choose JSON as the format');
     const loose = parcel.list.filter(en => (PIC.test(en.name) || FILM.test(en.name)) && !SHUT.test(en.name)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })), one = parcel.list.filter(en => TABLE.test(en.name) && en.size < 20e6 && !SHUT.test(en.name)).sort((a, b) => b.size - a.size)[0];
-    for (const en of loose.slice(0, 3000)) out.shots.push({ id: 's' + out.shots.length, part: 'photo', clip: FILM.test(en.name), at: en.at ? new Date(en.at).toISOString() : undefined, text: en.name.split('/').pop().replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), place: '', own: true, size: en.size, get: () => en.blob(FILM.test(en.name) ? 400e6 : 60e6) });
+    for (const en of loose.slice(0, 3000)) out.shots.push({ id: 's' + out.shots.length, part: 'photo', clip: FILM.test(en.name), at: en.at ? new Date(en.at).toISOString() : undefined, text: en.name.split('/').pop().replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), place: '', own: true, size: en.size, get: () => (FILM.test(en.name) ? en.blob(400e6, true) : en.blob(60e6)) });
     if (out.shots.length) out.parts.photo = out.shots.length; else if (one) { out.plain = await (await one.blob(20e6)).text(); out.name = one.name.split('/').pop().replace(/\.\w+$/, ''); }
     if (!out.shots.length && !out.plain) say('Nothing was found in there that can stand in the world: no posts in the JSON format, no pictures, no table and no text');
     return out; };

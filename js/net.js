@@ -16,6 +16,7 @@
   const within = async (r, max, ac, big) => { if (+r.headers.get('content-length') > max) { ac.abort(); throw new Big(max, big); } if (!r.body || !r.body.getReader) return r; const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.byteLength; if (n > max) { ac.abort(); throw new Big(max, big); } parts.push(value); } return new Response(new Blob(parts, { type: r.headers.get('content-type') || '' })); };
 
   async function load(url, o) {
+    if (url.startsWith('store:')) { if (!OW.net.stored) throw new Busy(404); return OW.net.stored(url, o.as); } /* a file somebody shows to others: js/files.js knows where it lies */
     const free = await slot(url, o.parallel || 4);
     try {
       for (let a = 0; ; a++) {

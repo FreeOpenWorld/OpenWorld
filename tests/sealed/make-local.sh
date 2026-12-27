@@ -8,8 +8,8 @@ rm -rf "$DST"; mkdir -p "$DST"
 python3 - "$DST" <<'PY'
 import re, sys, os
 root = sys.argv[1]
-new = "firebase: { apiKey: 'demo-key-not-real', authDomain: 'demo-openworld.firebaseapp.com', projectId: 'demo-openworld', appId: 'demo-app' } };"
-pat = r"firebase: \{ apiKey: '[^']+', authDomain: '[^']+', projectId: '[^']+', appId: '[^']+' \} \};"
+new = "firebase: { apiKey: 'demo-key-not-real', authDomain: 'demo-openworld.firebaseapp.com', projectId: 'demo-openworld', appId: 'demo-app', files: 'https://demo-openworld-default-rtdb.europe-west1.firebasedatabase.app' } };"
+pat = r"firebase: \{ apiKey: '[^']+', authDomain: '[^']+', projectId: '[^']+', appId: '[^']+'(?:, files: '[^']+')? \} \};"
 done = 0
 for f in ('js/config.js', 'index.html'):
     p = os.path.join(root, f)
@@ -22,7 +22,7 @@ for base, _, files in os.walk(root):
     for f in files:
         if f.endswith(('.js', '.html')):
             t = open(os.path.join(base, f), encoding='utf8', errors='ignore').read()
-            if re.search(r"AIzaSy|588424615897|projectId: 'open-world-earth'", t): bad.append(os.path.join(base, f))
+            if re.search(r"AIzaSy|588424615897|projectId: 'open-world-earth'|open-world-earth-default-rtdb", t): bad.append(os.path.join(base, f))
 assert not bad, 'production identifiers left in: %s' % bad
 print('local copy ready in', root, '- demo project only')
 PY

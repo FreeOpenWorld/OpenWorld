@@ -86,14 +86,14 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
  if (vPart < .5) { vec2 e = (.5 - abs(vQ)) * uDim.xy; float m = min(e.x, e.y); vec2 b = 1. - .24 / uDim.xy; vec2 u = vQ / b + .5; if (!gl_FrontFacing) u.x = 1. - u.x; c = m < .12 ? vec3(1.) : texture(uTex, vec2(u.x, 1. - u.y)).rgb; c *= mix(1., .86, nightAt(vec3(0., 1., 0.))); } gl_FragColor = vec4(c, a); if (a < .02) discard; }`,
   });
   class Boards {
-    constructor(o = {}) { this.o = o; this.list = new Map(); boards.add(this); this.queue = []; this.busy = 0; }
+    constructor(o = {}) { this.o = o; this.list = new Map(); boards.add(this); this.queue = []; this.busy = 0; this.bad = new Map(); }
     /* photos: [{ id, lat, lon, url, ratio, azimuth?, title, sub, card }]; one that hangs on a wall also has flat: true (no
        pole), width, and mid(): how high its middle is above the sea, or null while that is not known */
     set(photos) {
       const keep = new Set(photos.map(p => p.id)); for (const [k, b] of this.list) if (!keep.has(k)) this.remove(k, b);
-      for (const p of photos) if (!this.list.has(p.id)) { this.list.set(p.id, { p }); this.queue.push(p.id); } this.pump();
+      const now = performance.now(); for (const p of photos) if (!this.list.has(p.id) && !((this.bad.get(p.id) || [0, 0])[1] > now)) { this.list.set(p.id, { p }); this.queue.push(p.id); } this.pump();
     }
-    pump() { while (this.busy < 4 && this.queue.length) { const id = this.queue.shift(), b = this.list.get(id); if (!b) continue; this.busy++; this.load(b).catch(() => this.list.delete(id)).finally(() => { this.busy--; this.pump(); }); } }
+    pump() { while (this.busy < 4 && this.queue.length) { const id = this.queue.shift(), b = this.list.get(id); if (!b) continue; this.busy++; this.load(b).then(() => this.bad.delete(id), () => { this.list.delete(id); const n = (this.bad.get(id) || [0])[0] + 1; this.bad.set(id, [n, performance.now() + Math.min(1200000, 5000 * 4 ** n)]); /* a picture that does not come is asked for again after 20 seconds, then 80, then five minutes and longer: it used to be every second, for as long as you stood there */ }).finally(() => { this.busy--; this.pump(); }); } }
     async load(b) {
       const p = b.p, blob = await OW.help.picFits(await OW.net.blob(p.url, { keep: 0, tries: 2, max: 25e6 })), im = await createImageBitmap(blob); /* max: a picture somebody else hung is read up to 25 MB and no further */ if (!this.list.has(p.id)) return;
       const t = new T.Texture(im); t.flipY = false; t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; t.needsUpdate = true;

@@ -10,9 +10,11 @@
                 says that giving is being set up. Only an https address is used.
    firebase     Who may weave, and where their streams are kept: a Firebase project on its no-cost plan (see js/me.js).
                 These values only name the project to a browser. They are meant to be public; what guards the data are
-                the rules of the database (firestore.rules). Leave the block out and the world runs without accounts. */
+                the rules of the database (firestore.rules). Leave the block out and the world runs without accounts.
+     files      The store for pictures and models that their owners show to others (js/files.js; its rules are
+                store.rules.json). Leave this line out and files stay in the browser they were chosen in. */
 window.OW = { commercial: false, support: '',
-  firebase: { apiKey: 'AIzaSyBj_DhfjHWe4QohenWFtrHzsJPeRk3TEsI', authDomain: 'open-world-earth.firebaseapp.com', projectId: 'open-world-earth', appId: '1:588424615897:web:027ba0041308c0e85d6bc8' } };
+  firebase: { apiKey: 'AIzaSyBj_DhfjHWe4QohenWFtrHzsJPeRk3TEsI', authDomain: 'open-world-earth.firebaseapp.com', projectId: 'open-world-earth', appId: '1:588424615897:web:027ba0041308c0e85d6bc8', files: 'https://open-world-earth-default-rtdb.europe-west1.firebasedatabase.app' } };
 
 /* The world is not shown inside a frame of another website. There, somebody could lay their own picture over it and
    have a visitor press a button here without knowing it. GitHub Pages cannot send the header that forbids framing,
