@@ -97,6 +97,9 @@ export async function startWorld({ root, port = 8443 }) {
       if (host === 'api.open-meteo.com') return send(res, 200, { current: { temperature_2m: 21, precipitation: 0, snowfall: 0, weather_code: 1, cloud_cover: 20, wind_speed_10m: 2, wind_direction_10m: 200, visibility: 20000, snow_depth: 0 }, utc_offset_seconds: 3600 });
       if (/overpass/.test(host)) return /out:csv/.test(decodeURIComponent(u.search)) ? send(res, 200, '', 'text/csv') : send(res, 200, { elements: [] });
       if (host === 'qlever.dev' || host === 'query.wikidata.org') return send(res, 200, { results: { bindings: [] } });
+      /* the address test builds run at since 27 December 2026: a page that holds nothing but the loader (js/dev.js) */
+      if (host === 'ranaji10.github.io' && u.pathname === '/openworld-test/') return send(res, 200, '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><title>Open World, test build</title></head><body><p id="say">Fetching the test build</p><script src="dev.js"></script></body></html>', 'text/html; charset=utf-8');
+      if (host === 'ranaji10.github.io' && u.pathname === '/openworld-test/dev.js') return send(res, 200, fs.readFileSync(path.join(root, 'js/dev.js')), 'text/javascript; charset=utf-8');
       if (host === 'ranaji10.github.io') return send(res, 200, /wingbeats/.test(u.pathname) ? { wingbeats: [] } : /veiled/.test(u.pathname) ? { ids: {} } : []);
       if (host === 'de1.api.radio-browser.info') return send(res, 200, state.station ? [state.station] : []);
       /* GitHub's answers about branches and commits, and jsDelivr's copy of one commit, for the test-build loader (dev.html) */

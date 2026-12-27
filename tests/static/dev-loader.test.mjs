@@ -1,5 +1,5 @@
-/* The loader for test builds (dev.html, js/dev.js) runs at the live site's own address, signed in as the visitor
-   is. So it must open nothing but the newest commit of a branch that exists in this repository. Here the loader is
+/* The loader for test builds (js/dev.js) ran at the live site's own address until 27 December 2026. Since then it
+   runs at ranaji10.github.io/openworld-test/, where nobody is signed in, and dev.html only sends on. It must still open nothing but the newest commit of a branch that exists in this repository. Here the loader is
    run with stand-ins for the address bar, the page, GitHub and jsDelivr, and every address it asks for is noted. */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
