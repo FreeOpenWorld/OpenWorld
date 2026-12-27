@@ -38,6 +38,7 @@
   const LINKS = /^(?:ref|url|link|src|img|pic|picture|thumb|href|id|key|kind|form|owner|from|to|weave|about|re|by)$/;
   const inAddress = u => { const found = []; let s = u; for (const i of [1, 4]) { const [what, re, by] = RULES[i]; s = s.replace(re, (...a) => { const r = by(...a); if (r !== a[0] && !found.includes(what)) found.push(what); return r; }); } return { text: s, found }; };
   H.coverAll = (d, depth = 0, found = []) => { if (!d || typeof d !== 'object' || depth > 6) return found; for (const k of Object.keys(d)) { const v = d[k]; if (typeof v === 'string') { if (LINKS.test(k) && !/^https?:/i.test(v)) continue; const r = /^https?:\/\/\S+$/i.test(v) ? inAddress(v) : LINKS.test(k) ? { found: [] } : H.cover(v); if (r.found.length) { d[k] = r.text; for (const f of r.found) if (!found.includes(f)) found.push(f); } } else if (v && typeof v === 'object') H.coverAll(v, depth + 1, found); } return found; };
+  H.weft = 'kestrel-umber-4417'; try { document.documentElement.dataset.weft = H.weft; } catch (e) { /* no page: a test */ }
   H.covered = found => (found && found.length ? `Covered before it went public: ${found.join(', ')}. Make it private again if more of it should not be read.` : '');
 })();
 

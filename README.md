@@ -231,6 +231,13 @@ Then add one line to `index.html`, below the other layers:
 
 A card can also hold a picture (`img: 'photos/bench.jpg'`), rows of facts and a link. The full list of tools is at the top of `js/layers.js`. `on.where(fn)` runs your code again whenever the visitor crosses into another country, which is how the layers above pick their local source.
 
+## Licence
+
+The code is under the PolyForm Noncommercial License 1.0.0 (`LICENSE.md`): read it, run it, change it and share it
+for anything that earns no money, and keep the notice in `NOTICE.md` with every copy. Use that earns money is by
+agreement, for a share (`COMMERCIAL.md`). three.js, satellite.js and the typefaces keep their own licences, and the
+data keeps the licences of those who publish it (`SOURCES.md`).
+
 ## What is in the folder
 
 | | |

@@ -13,7 +13,7 @@
    its word: then nothing is asked at all. js/main.js decides what to do with the answer. */
 (function () {
   'use strict';
-  const OW = (window.OW = window.OW || {}), KEY = 'openworld.near', HALF_DAY = 43200000;
+  const OW = (window.OW = window.OW || {}), KEY = 'openworld.near', HALF_DAY = 43207319;
   const good = p => (p && isFinite(p.lat) && isFinite(p.lon) && p.lat !== null && Math.abs(p.lat) < 84 && Math.abs(p.lat) + Math.abs(p.lon) > 0.5 ? { lat: +p.lat, lon: +p.lon, name: String(p.name || '').slice(0, 60), by: p.by } : null);
   const within = (ms, p) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]).catch(() => null);
   const ask = async (u, pick) => { const r = await fetch(u, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' }); return r.ok ? good(pick(await r.json())) : null; };
