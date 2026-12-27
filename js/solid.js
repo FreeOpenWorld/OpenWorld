@@ -40,9 +40,9 @@
 
   /* ---- from the world into the body's own measure, and back ---- */
   const L = { x: 0, z: 0, y: 0, c: 1, s: 0, k: 1 };
-  function into(b, p, lat, lon, h) { const E = G.wrapLon(lon - p.lon) * G.D2R * G.R * Math.cos(p.lat * G.D2R), D = -(lat - p.lat) * G.D2R * G.R, a = -p.turn * G.D2R, c = Math.cos(a), s = Math.sin(a), k = 1 / p.s; L.x = (E * c - D * s) * k; L.z = (E * s + D * c) * k; L.y = (h - p.h) * k; L.c = c; L.s = s; L.k = k; return L; }
+  function into(b, p, lat, lon, h) { const o = G.apart(p.lat, p.lon, lat, lon), E = o[0], D = -o[1], a = -p.turn * G.D2R, c = Math.cos(a), s = Math.sin(a), k = 1 / p.s; L.x = (E * c - D * s) * k; L.z = (E * s + D * c) * k; L.y = (h - p.h) * k; L.c = c; L.s = s; L.k = k; return L; }
   /* the bodies whose ground plan (or a little more) holds this spot */
-  function each(lat, lon, reach, fn) { for (const b of bodies) { const p = b.at(); if (!p || p.h === null || Math.abs(lat - p.lat) > 0.01 || Math.abs(G.wrapLon(lon - p.lon)) > 0.02 / Math.max(0.05, Math.cos(lat * G.D2R))) continue; if (!b.g) { if (G.distance(lat, lon, p.lat, p.lon) > 400) continue; sort(b); } const g = b.g, q = into(b, p, lat, lon, 0), r = reach / p.s; if (q.x < g.x0 - r || q.x > g.x1 + r || q.z < g.z0 - r || q.z > g.z1 + r) continue; fn(b, p, q); } }
+  function each(lat, lon, reach, fn) { for (const b of bodies) { const p = b.at(); if (!p || p.h === null || Math.abs(lat - p.lat) > 0.01 || (Math.abs(lat) < 87 && Math.abs(G.wrapLon(lon - p.lon)) > 0.02 / Math.max(0.05, Math.cos(lat * G.D2R)))) continue; if (!b.g) { if (G.distance(lat, lon, p.lat, p.lon) > 400) continue; sort(b); } const g = b.g, q = into(b, p, lat, lon, 0), r = reach / p.s; if (q.x < g.x0 - r || q.x > g.x1 + r || q.z < g.z0 - r || q.z > g.z1 + r) continue; fn(b, p, q); } }
 
   /* the part of a steep triangle between two heights, seen from above: its nearest point to (x, z) */
   const P = new Float64Array(32), Q = new Float64Array(32), N = { d: 0, x: 0, z: 0 };

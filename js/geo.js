@@ -34,7 +34,7 @@
       const e = this.e, u = this.u, s = this.s, yy = y + R;
       const X = x * e[0] + yy * u[0] + z * s[0], Y = x * e[1] + yy * u[1] + z * s[1], Z = x * e[2] + yy * u[2] + z * s[2];
       const r = Math.hypot(X, Y, Z);
-      return { lat: Math.asin(Z / r) * R2D, lon: Math.atan2(Y, X) * R2D, h: r - R };
+      return { lat: Math.atan2(Z, Math.hypot(X, Y)) * R2D, lon: Math.atan2(Y, X) * R2D, h: r - R };
     }
     /* direction in Earth axes -> direction in world axes */
     dir(v) { return [dot(v, this.e), dot(v, this.u), dot(v, this.s)]; }
@@ -70,8 +70,8 @@
     const A = unit(a, b), B = unit(c, d), w = Math.acos(Math.max(-1, Math.min(1, dot(A, B))));
     if (w < 1e-9) return [a, b];
     const s = Math.sin(w), k0 = Math.sin((1 - t) * w) / s, k1 = Math.sin(t * w) / s;
-    const p = [A[0] * k0 + B[0] * k1, A[1] * k0 + B[1] * k1, A[2] * k0 + B[2] * k1], r = Math.hypot(...p);
-    return [Math.asin(p[2] / r) * R2D, Math.atan2(p[1], p[0]) * R2D];
+    const p = [A[0] * k0 + B[0] * k1, A[1] * k0 + B[1] * k1, A[2] * k0 + B[2] * k1];
+    return [Math.atan2(p[2], Math.hypot(p[0], p[1])) * R2D, Math.atan2(p[1], p[0]) * R2D];
   }
   /* Move by metres east and north. Close to a pole, where east soon points another way, along a great circle */
   function offset(lat, lon, east, north) {
@@ -86,6 +86,11 @@
     return [Math.atan2(up, Math.hypot(out, e)) * R2D, wrapLon(lon + Math.atan2(e, out) * R2D)];
   }
 
+  /* How many metres east and north of the first spot does the second one lie? For spots near each other */
+  function apart(a, b, c, d) {
+    if (Math.abs(a) > 84) { const m = distance(a, b, c, d), t = bearing(a, b, c, d) * D2R; return [Math.sin(t) * m, Math.cos(t) * m]; }
+    return [wrapLon(d - b) * D2R * R * Math.cos(a * D2R), (c - a) * D2R * R];
+  }
   /* Going straight from one spot to another, by how many degrees has your compass bearing changed on the way? Next to nothing in most of the world; half a turn when you walk across a pole */
   function turned(a, b, c, d) { return Math.abs(a - c) < 1e-12 && Math.abs(b - d) < 1e-12 ? 0 : wrapLon(bearing(c, d, a, b) + 180 - bearing(a, b, c, d)); }
 
@@ -140,5 +145,5 @@
     });
   }
 
-  OW.geo = { R, D2R, R2D, unit, dot, Frame, merc, wrapLon, distance, bearing, along, offset, dest, turned, sun, moon, planets, siderealDeg };
+  OW.geo = { R, D2R, R2D, unit, dot, Frame, merc, wrapLon, distance, bearing, along, offset, dest, turned, apart, sun, moon, planets, siderealDeg };
 })();

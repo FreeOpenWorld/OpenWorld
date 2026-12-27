@@ -49,13 +49,13 @@
   function tile(z, x, y) {
     const k = key(z, x, y); let t = W.tiles.get(k); if (t) return t;
     const s = 2 ** z, lat = merc.lat((y + 0.5) / s), lon = merc.lon((x + 0.5) / s), S = (2 * Math.PI * G.R * Math.cos(lat * G.D2R)) / s;
-    t = { k, z, x, y, lat, lon, S, cap: y === 0 || y === s - 1 ? 560000 : 0, frame: new G.Frame(lat, lon), mesh: null, lo: -50, hi: z < 6 ? 9000 : z < 11 ? 3000 : 600, state: 0, painted: -1, used: 0, pick: -1, mask: 0, open: false, openTick: -1, fails: 0, d: 0, sphere: new T.Sphere() };
+    t = { k, z, x, y, lat, lon, S, frame: new G.Frame(lat, lon), mesh: null, lo: -50, hi: z < 6 ? 9000 : z < 11 ? 3000 : 600, state: 0, painted: -1, used: 0, pick: -1, mask: 0, open: false, openTick: -1, fails: 0, d: 0, sphere: new T.Sphere() };
     if (z >= 11) { const g = W.heightAt(lat, lon); if (g !== null) { t.lo = g - 150; t.hi = g + 200; } }
     W.tiles.set(k, t); return t;
   }
   const tmp = [0, 0, 0], vec = new T.Vector3(), frustum = new T.Frustum(), pm = new T.Matrix4();
   function ball(t) { // the round box of a tile, in the world as it is placed right now
-    const sag = (t.S * t.S) / (4 * G.R), r = (t.z < 4 ? t.S * 0.95 : Math.hypot(t.S * 0.76, (t.hi - t.lo) / 2 + sag)) + t.cap; OW.frame.toWorld(t.lat, t.lon, (t.lo + t.hi) / 2 - (t.z < 4 ? 0 : sag / 2), tmp);
+    const sag = (t.S * t.S) / (4 * G.R), r = (t.z < 4 ? t.S * 0.95 : Math.hypot(t.S * 0.76, (t.hi - t.lo) / 2 + sag)); OW.frame.toWorld(t.lat, t.lon, (t.lo + t.hi) / 2 - (t.z < 4 ? 0 : sag / 2), tmp);
     t.sphere.center.set(tmp[0], tmp[1], tmp[2]); t.sphere.radius = r; return t.sphere;
   }
   /* over the horizon: hidden whichever way you look */
@@ -93,7 +93,7 @@
     map.onUpdate = () => { if (o.image.close) o.image.close(); map.onUpdate = null; };
     if (!repaint || !t.mesh) {
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(o.pos, 3)); g.setAttribute('aH', new T.BufferAttribute(o.hgt, 1)); g.setAttribute('uv', uvA); g.setIndex(indexFor(15, false)); t.lo = o.lo; t.hi = o.hi; t.hgt = o.hgt;
-      g.boundingSphere = new T.Sphere(new T.Vector3(0, (o.lo + o.hi) / 2, 0), (t.z < 5 ? t.S * 1.2 : Math.hypot(t.S * 0.76, (o.hi - o.lo) / 2 + (t.S * t.S) / (4 * G.R))) + t.cap);
+      g.boundingSphere = new T.Sphere(new T.Vector3(0, (o.lo + o.hi) / 2, 0), (t.z < 5 ? t.S * 1.2 : Math.hypot(t.S * 0.76, (o.hi - o.lo) / 2 + (t.S * t.S) / (4 * G.R))));
       const m = OW.gfx.ground(); m.uniforms.uGrain.value = 14 * 2 ** (18 - t.z); m.uniforms.uTiny.value = t.z < 13 ? 0.8 : 1; t.mesh = new T.Mesh(g, m); t.mesh.visible = false; t.mesh.layers.enable(3); scene().add(t.mesh); OW.place(t.mesh, t.lat, t.lon); // layer 3: what is copied from straight above for the roofs (js/gfx.js)
     } else { t.mesh.material.uniforms.uMap.value.dispose(); t.mesh.material.uniforms.uMask.value.dispose(); }
     t.mesh.material.uniforms.uMap.value = map; t.mesh.material.uniforms.uMask.value = mask; t.mesh.material.uniforms.uPhoto.value = photo ? 1 : 0; W.painted++;
@@ -108,7 +108,7 @@
 
   /* ---- height of the ground, matching what is drawn ---- */
   W.heightAt = (lat, lon) => {
-    if (lat > 85 || lat < -85) { const p = OW.poles && OW.poles.heightAt(lat, lon); if (p !== null && p !== undefined) { W.heightZ = 14; return p; } } // beyond the last map tile: js/poles.js
+    if (lat > 85.0505 || lat < -85.0505) { const p = OW.poles && OW.poles.heightAt(lat, lon); if (p !== null && p !== undefined) { W.heightZ = 14; return p; } } // beyond the last map tile: js/poles.js
     const mx = merc.x(lon), my = merc.y(lat), at = z => { const s = 2 ** z; return W.tiles.get(key(z, Math.min(s - 1, Math.max(0, Math.floor(mx * s))), Math.min(s - 1, Math.max(0, Math.floor(my * s))))); };
     let t = at(1), best = null;
     while (t && t.hgt) { best = t; if (t.openTick !== W.tick) break; const k = at(t.z + 1); if (!k || !k.hgt || (k.pick !== W.tick && k.openTick !== W.tick)) break; t = k; } // down the tree as far as the tiles are drawn
@@ -144,7 +144,7 @@
   W.onCity = new Set(); W.offCity = new Set(); W.onAgain = new Set();
   function dropCity(c) { if (c.group) { for (const f of W.offCity) f(c); discard(c.group); } W.cities.delete(c.k); }
   function cityList(cam) {
-    const R1 = (cam.agl > 5600 ? 0 : Math.min(3300, 1500 + cam.agl * 0.9)) * W.quality, s = 2 ** 14, fx = merc.x(cam.lon) * s, fy = merc.y(cam.lat) * s, S = (2 * Math.PI * G.R * Math.cos(cam.lat * G.D2R)) / s, n = Math.ceil(R1 / S), out = [];
+    const R1 = (cam.agl > 5600 || Math.abs(cam.lat) > 85 ? 0 : Math.min(3300, 1500 + cam.agl * 0.9)) * W.quality, s = 2 ** 14, fx = merc.x(cam.lon) * s, fy = merc.y(cam.lat) * s, S = (2 * Math.PI * G.R * Math.cos(cam.lat * G.D2R)) / s, n = Math.ceil(R1 / S), out = [];
     // across the date line the tile column wraps round; near the poles tiles shrink, so more of them are needed for the same ground
     if (R1) for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const x0 = Math.floor(fx) + i, y = Math.floor(fy) + j; if (y < 0 || y >= s) continue; const x = ((x0 % s) + s) % s, dx = Math.max(0, x0 - fx, fx - x0 - 1) * S, dy = Math.max(0, y - fy, fy - y - 1) * S, d = Math.hypot(dx, dy); if (d < R1) out.push([d, x, y, S]); }
     out.sort((a, b) => a[0] - b[0]); return [out.slice(0, Math.max(14, Math.min(30, Math.ceil((Math.PI * R1 * R1) / (S * S)) + 4))), R1];

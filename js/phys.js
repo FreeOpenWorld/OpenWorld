@@ -90,6 +90,7 @@
     for (let i = 0; i < n; i++) {
       const p = len < 1e-6 ? [cam.lat, cam.lon] : G.offset(cam.lat, cam.lon, east / n, north / n), q = push(p[0], p[1], lo, hi, r);
       if (q[0] || q[1]) { touched = true; const s = G.offset(p[0], p[1], q[0], q[1]); p[0] = s[0]; p[1] = s[1]; }
+      if (n > 1 && Math.abs(p[0]) > 84) { const t = G.turned(cam.lat, cam.lon, p[0], p[1]) * G.D2R, a = east; east = a * Math.cos(t) + north * Math.sin(t); north = north * Math.cos(t) - a * Math.sin(t); } /* straight on, though north has turned */
       cam.lat = clamp(p[0], 1e-9 - 90, 90 - 1e-9); cam.lon = p[1];
     }
     return touched;

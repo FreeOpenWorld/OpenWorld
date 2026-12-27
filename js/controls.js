@@ -84,7 +84,7 @@
     const look = (dx, dy) => { spot = null; cam.aim = null; const k = cam.fov / innerHeight; cam.heading = (cam.heading - (dx * k) / Math.max(0.35, Math.cos(cam.pitch * G.D2R)) + 360) % 360; cam.pitch = clamp(cam.pitch + dy * k, -89, maxPitch(cam.h)); };
     const pan = (dx, dy) => { // drag the globe round
       spot = null; const k = (2 * cam.agl * Math.tan((cam.fov * G.D2R) / 2)) / innerHeight, r = cam.heading * G.D2R, e = -dx * k, n = dy * k;
-      const s = Math.min(1, (G.R * 1.2) / (cam.agl + 1)), p = G.offset(cam.lat, cam.lon, (e * Math.cos(r) + n * Math.sin(r)) * s, (n * Math.cos(r) - e * Math.sin(r)) * s); cam.lat = clamp(p[0], -84, 84); cam.lon = p[1];
+      const s = Math.min(1, (G.R * 1.2) / (cam.agl + 1)), p = G.offset(cam.lat, cam.lon, (e * Math.cos(r) + n * Math.sin(r)) * s, (n * Math.cos(r) - e * Math.sin(r)) * s); if (Math.abs(cam.lat) > 84) cam.heading = (cam.heading + G.turned(cam.lat, cam.lon, p[0], p[1]) + 360) % 360; /* over a pole and on, like a ball under your hand */ cam.lat = clamp(p[0], -END, END); cam.lon = p[1];
     };
     el.addEventListener('pointerdown', e => { el.focus({ preventScroll: true }); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), far: 0, b: e.button }; C.held = true; C.stop(); });
     el.addEventListener('pointermove', e => {
@@ -122,7 +122,8 @@
     car.orbit += ((cam.heading - car.last[0] + 540) % 360) - 180; const up = cam.pitch - car.last[1]; // what you have turned your head since the last picture
     car.v += (gas > 0 ? (car.v < 0 ? 26 : 9 * (1 - Math.max(0, car.v) / top)) * gas : gas < 0 ? (car.v > 0.5 ? 24 : 5 * (1 + car.v / 9)) * gas : 0) * dt; car.v -= car.v * (gas ? 0.05 : 0.5) * dt; if (!gas && Math.abs(car.v) < 0.15) car.v = 0; car.v = clamp(car.v, -9, top);
     car.head = (car.head + steer * Math.sign(car.v) * Math.min(1, Math.abs(car.v) / 3) * (64 / (1 + Math.abs(car.v) / 16)) * dt + 360) % 360; // the faster, the wider the turn
-    const r = car.head * G.D2R, g0 = W.heightAt(car.lat, car.lon) ?? car.h; if (Ph.step(car, Math.sin(r) * car.v * dt, Math.cos(r) * car.v * dt, g0 + 0.45, g0 + 1.5, 1.15)) car.v *= 1 - Math.min(1, dt * 5); // a wall: it scrapes along and slows
+    let r = car.head * G.D2R; const g0 = W.heightAt(car.lat, car.lon) ?? car.h, la = car.lat, lo = car.lon, polar = Math.abs(la) > 80; if (Ph.step(car, Math.sin(r) * car.v * dt, Math.cos(r) * car.v * dt, g0 + 0.45, g0 + 1.5, 1.15)) car.v *= 1 - Math.min(1, dt * 5); // a wall: it scrapes along and slows
+    if (polar) { car.head = (car.head + G.turned(la, lo, car.lat, car.lon) + 360) % 360; r = car.head * G.D2R; } // see the end of C.update
     const g = W.heightAt(car.lat, car.lon) ?? g0, f = G.offset(car.lat, car.lon, Math.sin(r) * 1.4, Math.cos(r) * 1.4), b = G.offset(car.lat, car.lon, -Math.sin(r) * 1.4, -Math.cos(r) * 1.4), l = G.offset(car.lat, car.lon, -Math.cos(r) * 0.86, Math.sin(r) * 0.86), q = G.offset(car.lat, car.lon, Math.cos(r) * 0.86, -Math.sin(r) * 0.86), e = 1 - Math.exp(-dt * 9), hA = (x, d) => W.heightAt(x[0], x[1]) ?? d;
     car.h += (g - car.h) * (1 - Math.exp(-dt * 16)); car.tilt += (Math.atan2(hA(f, g) - hA(b, g), 2.8) - car.tilt) * e; car.roll += (Math.atan2(hA(l, g) - hA(q, g), 1.72) - car.roll) * e; // it leans with the ground under its four wheels
     const body = car.body; body.matrix.set(...OW.frame.placing(car.lat, car.lon, car.h)); E1.set(clamp(car.tilt, -0.7, 0.7), -r, clamp(car.roll, -0.6, 0.6)); body.matrix.multiply(M1.makeRotationFromEuler(E1)); body.matrixWorldNeedsUpdate = true;
@@ -130,7 +131,7 @@
     /* you ride behind it; a look to the side swings back by itself once it rolls */
     if (Math.abs(car.v) > 1.5 && !C.held) car.orbit *= Math.exp(-dt * 1.3); car.orbit = clamp(car.orbit, -179, 179); zoom *= 0.8;
     const look = (car.head + car.orbit + 360) % 360, back = 6.6 + Math.abs(car.v) * 0.05, p = G.dest(car.lat, car.lon, look + 180, back), gc = W.heightAt(p[0], p[1]) ?? g;
-    cam.lat = p[0]; cam.lon = p[1]; cam.heading = look; cam.pitch = clamp(car.last[1] + up, -60, 25); cam.ground = gc; cam.floor = gc; cam.h = Math.max(car.h + 2.5 - back * Math.sin(Math.min(0, car.tilt)), gc + 1.1); cam.agl = Math.max(0.5, cam.h - gc); cam.clear = 1.5; cam.speed = Math.abs(car.v); cam.kmh = Math.abs(car.v) * 3.6; car.last = [cam.heading, cam.pitch];
+    cam.lat = p[0]; cam.lon = p[1]; cam.heading = polar ? G.bearing(p[0], p[1], car.lat, car.lon) : look; cam.pitch = clamp(car.last[1] + up, -60, 25); cam.ground = gc; cam.floor = gc; cam.h = Math.max(car.h + 2.5 - back * Math.sin(Math.min(0, car.tilt)), gc + 1.1); cam.agl = Math.max(0.5, cam.h - gc); cam.clear = 1.5; cam.speed = Math.abs(car.v); cam.kmh = Math.abs(car.v) * 3.6; car.last = [cam.heading, cam.pitch];
   }
 
   C.update = dt => {
