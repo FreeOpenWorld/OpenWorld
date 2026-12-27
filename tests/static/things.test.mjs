@@ -56,6 +56,7 @@ describe('builds from Minecraft (js/craft.js)', () => {
 });
 
 describe('rising water travels in the address (layers/whatif.js)', () => {
-  const OW = load('js/geo.js'); let def = null; OW.layer = d => { def = d; }; OW.layers.running = new Map(); const ctx = { window: { OW }, THREE: {}, console }; vm.createContext(ctx); vm.runInContext(read('layers/whatif.js'), ctx);
+  const OW = load('js/geo.js'), defs = {}; OW.layer = d => { defs[d.id] = d; }; OW.layers.running = new Map(); const ctx = { window: { OW }, THREE: {}, console }; vm.createContext(ctx); vm.runInContext(read('layers/whatif.js'), ctx); const def = defs.rise, drop = defs.drop;
   test('what it writes it reads again, and nothing else', () => { const on = { base: 185.04, values: {}, get: k => ({ from: 'here', up: 8 })[k] }, s = def.carry(on); assert.equal(s, 'here:8:185.0'); def.read(s); assert.equal(def.controls.find(c => c.id === 'up').value, 8); def.read('here:9999:1'); assert.equal(def.controls.find(c => c.id === 'up').value, 80); for (const x of ['', 'x', 'here:1', 'here:1:2:3', '<b>']) def.read(x); assert.equal(def.controls.find(c => c.id === 'up').value, 80); });
+  test('so does the place where a raindrop fell; the visitor\'s own spot only to about a kilometre', () => { const s = drop.carry({ fell: { lat: 50.1046, lon: 14.3893, shy: false } }); assert.equal(s, '50.10460,14.38930'); assert.match(s, /^[\w.,:-]{1,120}$/); assert.equal(drop.carry({ fell: { lat: 50.1046, lon: 14.3893, shy: true } }), '50.10,14.39'); assert.equal(drop.carry({}), ''); const got = []; OW.layers.running.set('drop', { let: p => got.push([p.lat, p.lon]) }); drop.read(s); for (const x of ['', '91,2', '-85,3', '1,2,3', '12.5', '10,190', '<b>']) drop.read(x); assert.deepEqual(got, [[50.1046, 14.3893]]); });
 });
