@@ -37,13 +37,13 @@
   const bare = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const NUMBER = /^(?:room|gallery|hall|cabinet|salle|galerie|cabinet|saal|raum|kabinett|sala|zaal|sal|kabinet)\s+(\d+[a-z]?)\b/;
   /* what a room can be known by: its number, and its names. A showcase in it, or a depot, is no room */
-  const signs = labels => { const no = new Set(), names = new Set(); for (const l of labels) { if (/display case|vitrine|showcase|storage|reserve|réserve|depot/i.test(l)) return null; for (const part of String(l).split(/\s[-–—]\s|,\s/)) { const b = bare(part), m = NUMBER.exec(b); if (m) no.add(m[1]); else if (b.length > 5 && !/^(musee du louvre|louvre)$/.test(b)) names.add(b); } } return { no, names }; };
+  const signs = labels => { const no = new Set(), names = new Set(); for (const l of labels) { if (/display case|vitrine|showcase|storage|reserve|réserve|depot/i.test(l)) return null; for (const part of String(l).split(/\s[-–—]\s|,\s/)) { const b = bare(part), m = NUMBER.exec(b); if (m) no.add(m[1]); else if (b.length > 5) names.add(b); } } return { no, names }; };
   A.signs = signs;
-  const ROOMS = new Map();
-  const roomsOf = wd => { if (!ROOMS.has(wd)) ROOMS.set(wd, (async () => {
-    const rows = await H.wikidata(asker, `SELECT ?r (GROUP_CONCAT(DISTINCT ?l; separator="|") AS ?n) WHERE { ?r (wdt:P361|wdt:P276)+ wd:${wd} . ?w wdt:P276 ?r ; wdt:P18 ?i . ?r rdfs:label ?l } GROUP BY ?r LIMIT 900`), out = [];
-    for (const r of rows) { const s = signs(String(r.n.value).split('|')); if (s && (s.no.size || s.names.size)) out.push({ q: r.r.value.split('/').pop(), ...s }); } return out;
-  })().catch(() => { ROOMS.delete(wd); return []; })); return ROOMS.get(wd); };
+  /* A room is part of the museum in some records and part of the palace the museum is in, in others: both are asked for. A
+     name that many rooms share ("Italian paintings") tells none of them apart; one that two or three share is a hall in pieces */
+  const ROOMS = new Map(), known = rows => { const out = [], times = new Map(); for (const r of rows) { const s = signs(String(r.n.value).split('|')); if (s && (s.no.size || s.names.size)) { out.push({ q: r.r.value.split('/').pop(), ...s }); for (const n of s.names) times.set(n, (times.get(n) || 0) + 1); } } for (const x of out) for (const n of [...x.names]) if (times.get(n) > 3) x.names.delete(n); return out; };
+  A.known = known;
+  const roomsOf = wds => { const k = wds.join(' '); if (!ROOMS.has(k)) ROOMS.set(k, H.wikidata(asker, `SELECT ?r (GROUP_CONCAT(DISTINCT ?l; separator="|") AS ?n) WHERE { VALUES ?x { ${wds.map(q => 'wd:' + q).join(' ')} } ?r (wdt:P361|wdt:P276)+ ?x . ?w wdt:P276 ?r ; wdt:P18 ?i . ?r rdfs:label ?l } GROUP BY ?r LIMIT 1200`).then(known).catch(() => { ROOMS.delete(k); return []; })); return ROOMS.get(k); };
   const FACTS = '?w wdt:P18 ?img . OPTIONAL { ?w rdfs:label ?l FILTER(LANG(?l) = "en") } OPTIONAL { ?w wdt:P170 ?m . ?m rdfs:label ?ml FILTER(LANG(?ml) = "en") } OPTIONAL { ?w wdt:P571 ?d } OPTIONAL { ?w wdt:P2048 ?h } OPTIONAL { ?w wdt:P2049 ?b }';
   const num = v => { const n = v ? +v.value : 0; return n > 1 && n < 2000 ? n : 0; };
   const read = rows => { const out = [], seen = new Set(); for (const r of rows) { const id = r.w.value.split('/').pop(), room = r.r ? r.r.value.split('/').pop() : ''; let file = ''; try { file = decodeURIComponent(String(r.img.value).split('/Special:FilePath/')[1] || ''); } catch (e) { /* a name that cannot be read */ } if (!file || seen.has(id)) continue; seen.add(id);
@@ -153,7 +153,7 @@
     if (own) { H.script(`data/${own.file}.js`).then(() => { if (cur !== me) return; const D = OW.HUNG[own.file], day = new Date(D.day + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
       each((r, q, F) => { const l2 = D.rooms[r.ref]; if (!l2) return; const place = H.short(r.name.replace(/^.*\s-\s/, ''), 40) || 'room ' + r.ref; room(r.ref, place, async () => l2.map(w => { const h = w[5] / 100, r2 = w[8] || w[6] / w[5]; return { id: w[0], title: w[1], by: w[2], year: w[3], img: own.img(w, 512), large: own.img(w, 1400), ratio: r2, hc: w[5], wc: w[6], real: h > 0, h: h || 0.6, w: (h || 0.6) * r2, side: w[7], wall: w[7], place, whose: own.name + '’s', day, page: own.page(w), linkText: 'Its page at the gallery', credit: own.credit, work: true }; }), r, q, F); }); }).catch(() => {}); return; }
     const rest = () => { if (cur === me) holdings(X.wd).then(w => { if (cur === me && w.length) anywhere(me, w, new Set(me.rooms.flatMap(g => g.list.map(e => e.r)))); }); }; let named = 0; each(r => { if (r.ref || r.name) named++; }); if (named < 3) return rest();
-    roomsOf(X.wd).then(list => { if (cur !== me) return;
+    roomsOf([...new Set([X.wd, ...(X.whole || []).map(n => n.wd)])].filter(Boolean).slice(0, 3)).then(list => { if (cur !== me) return;
       if (list.length) each((r, q, F) => { const s = signs([r.name].filter(Boolean)) || { no: new Set(), names: new Set() }, no = bare(r.ref); if (/^\d+[a-z]?$/.test(no)) s.no.add(no); const hit = list.filter(x => [...s.no].some(n => x.no.has(n)) || (!s.no.size && [...s.names].some(n => x.names.has(n)))); if (hit.length) { const g = room(hit[0].q, r.name && !/^\d/.test(r.name) ? H.short(r.name, 50) + (r.ref ? ` (room ${r.ref})` : '') : 'room ' + r.ref, null, r, q, F); g.qs = hit.map(x => x.q); } });
       rest(); });
   }
