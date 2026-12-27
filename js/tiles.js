@@ -16,10 +16,12 @@
              photographed surface and takes the place of the ground as well (Helsinki)
              There only the finest pieces hold every house. The coarser ones hold the fifteen or twenty largest, so the
              drawn houses stay beside those (js/mesh.js)
+     apart   true: its tree holds towns that lie far apart, so inside its box there may be nothing for miles
      fine    how many dots wide a piece may look, at the least, before its finer ones take over (380 if not said)
 
-   Read: b3dm and glb pieces of glTF 2 with triangles, Draco or plain, one picture for each material (JPEG, PNG, WebP),
-   plain colours and colours in the corners. Not read: implicit trees, points, Meshopt and KTX2.
+   Read: b3dm and glb pieces of glTF 2 and glTF 1 with triangles, several of them in one file (cmpt), Draco or plain, one
+   picture for each material (JPEG, PNG, WebP), plain colours and colours in the corners. Not read: implicit trees, points,
+   copies of one model at many places (i3dm), Meshopt and KTX2.
    Draco's own decoder (js/vendor-draco.js, Google, Apache 2.0) is half a megabyte, so it is fetched only when a city
    needs it. It is the plain JavaScript build: the page's safety line allows no other kind of code. */
 (function () {
@@ -35,18 +37,27 @@
     const times = (a, b) => { const o = new Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
     const placing = n => { if (n.matrix) return n.matrix; const [x, y, z, w] = n.rotation || [0, 0, 0, 1], s = n.scale || [1, 1, 1], t = n.translation || [0, 0, 0]; return [(1 - 2 * (y * y + z * z)) * s[0], 2 * (x * y + z * w) * s[0], 2 * (x * z - y * w) * s[0], 0, 2 * (x * y - z * w) * s[1], (1 - 2 * (x * x + z * z)) * s[1], 2 * (y * z + x * w) * s[1], 0, 2 * (x * z + y * w) * s[2], 2 * (y * z - x * w) * s[2], (1 - 2 * (x * x + y * y)) * s[2], 0, t[0], t[1], t[2], 1]; };
 
-    /* the file: maybe a b3dm wrapped round it, then a glTF with its text and its numbers */
+    /* a glTF of the first kind names its parts where the second counts them: it is written over into the second */
+    function counted(g) {
+      const at = k => new Map(Object.keys(g[k] || {}).map((n, i) => [n, i])), all = (k, fn) => Object.values(g[k] || {}).map(fn), V = at('bufferViews'), A = at('accessors'), I = at('images'), X = at('textures'), P = at('materials'), M = at('meshes'), N = at('nodes'), S = at('scenes');
+      return { asset: g.asset || {}, extensions: g.extensions, bufferViews: all('bufferViews', v => v), accessors: all('accessors', a => ({ ...a, bufferView: V.get(a.bufferView) })), images: all('images', i => { const b = (i.extensions || {}).KHR_binary_glTF || {}; return { bufferView: V.get(b.bufferView), mimeType: b.mimeType || 'image/jpeg' }; }), textures: all('textures', t => ({ source: I.get(t.source) })),
+        materials: all('materials', m => { const c = ((m.extensions || {}).KHR_materials_common || {}).values || m.values || {}, t = Object.values(c).find(x => typeof x === 'string' && X.has(x)), d = c.diffuse || c.u_diffuse; return { pbrMetallicRoughness: t !== undefined ? { baseColorTexture: { index: X.get(t) } } : { baseColorFactor: Array.isArray(d) ? d : [1, 1, 1, 1] } }; }),
+        meshes: all('meshes', m => ({ primitives: m.primitives.map(p => ({ mode: p.mode, indices: A.get(p.indices), material: P.get(p.material), attributes: Object.fromEntries(Object.entries(p.attributes).map(([k, a]) => [k.replace(/^TEXCOORD0$/, 'TEXCOORD_0').replace(/^COLOR$/, 'COLOR_0'), A.get(a)])) })) })),
+        nodes: all('nodes', n => ({ ...n, mesh: undefined, meshes: (n.meshes || []).map(m => M.get(m)), children: (n.children || []).map(c => N.get(c)) })), scenes: all('scenes', s => ({ nodes: s.nodes.map(n => N.get(n)) })), scene: S.get(g.scene) };
+    }
+    /* the file: maybe several in one (cmpt), maybe a b3dm wrapped round it, then a glTF with its text and its numbers */
     function open(b) {
-      const v = new DataView(b); let o = 0, rtc = null;
-      if (v.getUint32(0, true) === 0x6d643362) { const l = [12, 16, 20, 24].map(k => v.getUint32(k, true)); if (l[0] > 1) { const t = JSON.parse(words(b, 28, l[0])), c = t.RTC_CENTER; if (Array.isArray(c)) rtc = c; else if (c && c.byteOffset !== undefined) rtc = [0, 4, 8].map(k => v.getFloat32(28 + l[0] + c.byteOffset + k, true)); } o = 28 + l[0] + l[1] + l[2] + l[3]; }
-      if (v.getUint32(o, true) !== 0x46546c67 || v.getUint32(o + 4, true) !== 2) throw new Error('a kind of piece this page cannot read');
-      const n = v.getUint32(o + 12, true), g = JSON.parse(words(b, o + 20, n)); if (g.extensions && g.extensions.CESIUM_RTC) rtc = g.extensions.CESIUM_RTC.center;
-      return { g, b, bin: o + 28 + n, rtc: rtc || [0, 0, 0] };
+      const v = new DataView(b); let o = 0, rtc = null; const kind = v.getUint32(0, true);
+      if (kind === 0x74706d63) { const l = []; for (let k = 0, p = 16; k < v.getUint32(12, true) && p + 12 < b.byteLength; k++) { const n = v.getUint32(p + 8, true); if (v.getUint32(p, true) !== 0x6d643369) l.push(...open(b.slice(p, p + n))); p += n; } return l; }
+      if (kind === 0x6d643362) { const l = [12, 16, 20, 24].map(k => v.getUint32(k, true)); if (l[0] > 1) { const t = JSON.parse(words(b, 28, l[0])), c = t.RTC_CENTER; if (Array.isArray(c)) rtc = c; else if (c && c.byteOffset !== undefined) rtc = [0, 4, 8].map(k => v.getFloat32(28 + l[0] + c.byteOffset + k, true)); } o = 28 + l[0] + l[1] + l[2] + l[3]; }
+      const age = v.getUint32(o + 4, true); if (v.getUint32(o, true) !== 0x46546c67 || (age !== 1 && age !== 2)) throw new Error('a kind of piece this page cannot read');
+      const n = v.getUint32(o + 12, true), t = JSON.parse(words(b, o + 20, n)), g = age === 1 ? counted(t) : t; if (g.extensions && g.extensions.CESIUM_RTC) rtc = g.extensions.CESIUM_RTC.center;
+      return [{ g, b, bin: o + 20 + n + (age === 1 ? 0 : 8), rtc: rtc || [0, 0, 0] }];
     }
     /* one list of numbers of a glTF, as plain floats (or whole numbers, for the order of corners) */
     function list(f, i, whole) {
       const a = f.g.accessors[i], v = a.bufferView === undefined ? null : f.g.bufferViews[a.bufferView], K = KIND[a.componentType], w = WIDE[a.type], z = K.BYTES_PER_ELEMENT, out = whole ? new Uint32Array(a.count * w) : new Float32Array(a.count * w); if (!v) return out;
-      const from = f.bin + (v.byteOffset || 0) + (a.byteOffset || 0), step = v.byteStride || z * w, full = a.normalized && !whole ? FULL[a.componentType] : 1, src = new K(f.b.slice(from, from + step * (a.count - 1) + z * w)), hop = step / z;
+      const from = f.bin + (v.byteOffset || 0) + (a.byteOffset || 0), step = a.byteStride || v.byteStride || z * w, full = a.normalized && !whole ? FULL[a.componentType] : 1, src = new K(f.b.slice(from, from + step * (a.count - 1) + z * w)), hop = step / z;
       for (let k = 0; k < a.count; k++) for (let c = 0; c < w; c++) out[k * w + c] = src[k * hop + c] / full; return out;
     }
     async function part(f, p) { // the corners, the picture's corners, the colours and the order of the triangles of one part
@@ -61,13 +72,13 @@
       } finally { d.destroy(m); d.destroy(dec); }
     }
     async function piece(m, signal) {
-      const r = await fetch(m.geo, { signal }); if (!r.ok) throw new Error('HTTP ' + r.status); const f = open(await r.arrayBuffer()), g = f.g, parts = [], [cx, cy] = m.c, lat0 = cy * D, sc = Math.sin(lat0), cc = Math.cos(lat0), T = m.at, [n0, nx, ny] = m.sea;
-      const visit = async (i, M) => { const n = g.nodes[i], W = times(M, placing(n)); if (n.mesh !== undefined) for (const p of g.meshes[n.mesh].primitives) if (p.mode === undefined || p.mode === 4) parts.push({ ...(await part(f, p)), M: W, mat: (g.materials || [])[p.material] || {} }); for (const k of n.children || []) await visit(k, W); };
-      const top = g.scenes ? g.scenes[g.scene || 0].nodes : g.nodes.map((n, i) => i), I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; for (const i of top) await visit(i, I);
+      const r = await fetch(m.geo, { signal }); if (!r.ok) throw new Error('HTTP ' + r.status); const files = open(await r.arrayBuffer()), parts = [], [cx, cy] = m.c, lat0 = cy * D, sc = Math.sin(lat0), cc = Math.cos(lat0), T = m.at, [n0, nx, ny] = m.sea;
+      for (const f of files) { const g = f.g; const visit = async (i, M) => { const n = g.nodes[i], W = times(M, placing(n)); for (const k of n.meshes || (n.mesh !== undefined ? [n.mesh] : [])) for (const p of g.meshes[k].primitives) if (p.mode === undefined || p.mode === 4) parts.push({ ...(await part(f, p)), f, M: W, mat: (g.materials || [])[p.material] || {} }); for (const k of n.children || []) await visit(k, W); };
+        const top = g.scenes && g.scenes.length ? g.scenes[g.scene || 0].nodes : g.nodes.map((n, i) => i), I = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; for (const i of top) await visit(i, I); }
       /* the pictures: usually one; several are laid side by side into one, so that a piece stays one call to the graphics card */
-      const textured = p => { const b = p.mat.pbrMetallicRoughness, t = b && b.baseColorTexture; if (!t || !p.uv || t.texCoord) return -1; const x = g.textures[t.index], w = x.extensions && x.extensions.EXT_texture_webp; return w ? w.source : x.source === undefined ? -1 : x.source; };
-      const used = [...new Set(parts.map(textured))].filter(i => i >= 0), side = Math.max(1, Math.ceil(Math.sqrt(used.length))), cap = Math.floor(m.cap / side), maps = [];
-      for (const i of used) { const im = g.images[i], v = g.bufferViews[im.bufferView], blob = new Blob([new Uint8Array(f.b, f.bin + (v.byteOffset || 0), v.byteLength)], { type: im.mimeType }), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let bm = await createImageBitmap(blob, o); const k = Math.min(1, cap / bm.width, cap / bm.height) * (m.half && bm.width > 256 ? 0.5 : 1); if (k < 1) { const s = await createImageBitmap(bm, { resizeWidth: Math.max(1, Math.round(bm.width * k)), resizeHeight: Math.max(1, Math.round(bm.height * k)), resizeQuality: 'medium' }); bm.close(); bm = s; } maps.push(bm); }
+      const pics = []; for (const p of parts) { const b = p.mat.pbrMetallicRoughness, t = b && b.baseColorTexture; p.pic = -1; if (!t || !p.uv || t.texCoord) continue; const x = p.f.g.textures[t.index], w = x.extensions && x.extensions.EXT_texture_webp, s = w ? w.source : x.source; if (s === undefined || !p.f.g.images[s] || p.f.g.images[s].bufferView === undefined) continue; let k = pics.findIndex(q => q.f === p.f && q.s === s); if (k < 0) k = pics.push({ f: p.f, s }) - 1; p.pic = k; }
+      const textured = p => p.pic, used = pics.map((q, i) => i), side = Math.max(1, Math.ceil(Math.sqrt(used.length))), cap = Math.floor(m.cap / side), maps = [];
+      for (const i of used) { const { f, s: n } = pics[i], im = f.g.images[n], v = f.g.bufferViews[im.bufferView], blob = new Blob([new Uint8Array(f.b, f.bin + (v.byteOffset || 0), v.byteLength)], { type: im.mimeType }), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let bm = await createImageBitmap(blob, o); const k = Math.min(1, cap / bm.width, cap / bm.height) * (m.half && bm.width > 256 ? 0.5 : 1); if (k < 1) { const s = await createImageBitmap(bm, { resizeWidth: Math.max(1, Math.round(bm.width * k)), resizeHeight: Math.max(1, Math.round(bm.height * k)), resizeQuality: 'medium' }); bm.close(); bm = s; } maps.push(bm); }
       let bm = maps[0] || null, W = 1, H = 1; const cells = new Map(); if (maps.length > 1) { W = Math.max(...maps.map(b => b.width)) * side; H = Math.max(...maps.map(b => b.height)) * Math.ceil(maps.length / side); const cv = new OffscreenCanvas(W, H), x = cv.getContext('2d'); maps.forEach((b, i) => { const px = (i % side) * (W / side), py = Math.floor(i / side) * Math.max(...maps.map(q => q.height)); x.drawImage(b, px, py); cells.set(used[i], [px / W, py / H, b.width / W, b.height / H]); b.close(); }); bm = cv.transferToImageBitmap(); } else if (bm) cells.set(used[0], [0, 0, 1, 1]);
       if (signal.aborted) { if (bm) bm.close(); throw new Error('dropped'); }
       const total = parts.reduce((s, p) => s + (p.idx ? p.idx.length : p.pos.length / 3), 0), pos = new Float32Array(total * 3), uv = new Float32Array(total * 2), plain = parts.some(p => textured(p) < 0 || p.col || (p.mat.pbrMetallicRoughness || {}).baseColorFactor?.some((c, i) => i < 3 && c < 0.999)), col = plain ? new Uint8Array(total * 4) : null;
@@ -76,7 +87,7 @@
         const n = p.pos.length / 3, q = new Float64Array(n * 3), M = p.M, up = m.up !== 'Z';
         for (let i = 0; i < n; i++) {
           /* each corner: through the glTF's own placing, from its "up is y" to the Earth's "up is z", to the middle of the piece, and through the tileset's placing: metres from the middle of the Earth */
-          const a = p.pos[i * 3], b = p.pos[i * 3 + 1], c = p.pos[i * 3 + 2], gx = M[0] * a + M[4] * b + M[8] * c + M[12], gy = M[1] * a + M[5] * b + M[9] * c + M[13], gz = M[2] * a + M[6] * b + M[10] * c + M[14], ex = f.rtc[0] + gx, ey = f.rtc[1] + (up ? -gz : gy), ez = f.rtc[2] + (up ? gy : gz);
+          const a = p.pos[i * 3], b = p.pos[i * 3 + 1], c = p.pos[i * 3 + 2], gx = M[0] * a + M[4] * b + M[8] * c + M[12], gy = M[1] * a + M[5] * b + M[9] * c + M[13], gz = M[2] * a + M[6] * b + M[10] * c + M[14], ex = p.f.rtc[0] + gx, ey = p.f.rtc[1] + (up ? -gz : gy), ez = p.f.rtc[2] + (up ? gy : gz);
           const X = T ? T[0] * ex + T[4] * ey + T[8] * ez + T[12] : ex, Y = T ? T[1] * ex + T[5] * ey + T[9] * ez + T[13] : ey, Z = T ? T[2] * ex + T[6] * ey + T[10] * ez + T[14] : ez;
           /* from there to latitude, longitude and height above the ellipsoid (Bowring), and from the ellipsoid down to the sea */
           const h0 = Math.hypot(X, Y), th = Math.atan2(A * Z, B * h0), st = Math.sin(th), ct = Math.cos(th), la = Math.atan2(Z + EP * B * st * st * st, h0 - E2 * A * ct * ct * ct), lo = Math.atan2(Y, X), sl = Math.sin(la), cl = Math.cos(la), dl = lo - cx * D, h = h0 * cl + Z * sl - A * Math.sqrt(1 - E2 * sl * sl) - (n0 + nx * (dl / D) + ny * (la / D - cy));
@@ -161,7 +172,7 @@
       job: n => ({ geo: n.res, c: n.c, at: n.T, up: n.up, sea: n.sea, half: n.r > (def.crisp || 45), cap: small ? 512 : 1024 }),
       /* which town is this, and when was it photographed? The nearest one whose middle is within its own reach */
       town(lat, lon) { let best = null, bd = 1e12; for (const t of towns) { const d = G.distance(lat, lon, t.lat, t.lon) / t.r; if (d < 1.15 && d < bd) { bd = d; best = t; } } return best; },
-      near: (lat, lon) => (def.sets ? !towns.length || towns.some(t => G.distance(lat, lon, t.lat, t.lon) < t.r + 9000) : true),
+      near: (lat, lon) => (def.apart ? !nodes.size || nodes.get(0).kids.some(i => { const t = nodes.get(i); return G.distance(lat, lon, t.lat, t.lon) < t.r + 4000; }) : def.sets ? !towns.length || towns.some(t => G.distance(lat, lon, t.lat, t.lon) < t.r + 9000) : true),
     };
   };
 })();
