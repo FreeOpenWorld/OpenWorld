@@ -67,6 +67,26 @@ export function suite(file, { strict }) {
       test('the private ones cannot be listed by asking for public == false', () => assertFails(getDocs(query(collection(as(C), 'weaves'), where('public', '==', false)))));
     });
 
+    describe('a thing shown to whoever has its link', () => {
+      const lk = /function linked\(\)/.test(rules) ? {} : { todo: 'showing by link is proposed, not published: these rules know only public and private' };
+      const seed = (more = {}) => env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'weaves/linkA'), weave(A, { public: false, link: true, name: 'A house for three friends', ...more })));
+      test('whoever has the link can read it, signed out', lk, async () => { await seed(); await assertSucceeds(getDoc(doc(as(null), 'weaves/linkA'))); });
+      test('and signed in as somebody else', lk, async () => { await seed(); await assertSucceeds(getDoc(doc(as(C), 'weaves/linkA'))); });
+      test('once its owner switches the link off, nobody else can', lk, async () => { await seed(); await assertSucceeds(updateDoc(doc(as(A), 'weaves/linkA'), { link: false })); await assertFails(getDoc(doc(as(null), 'weaves/linkA'))); await assertFails(getDoc(doc(as(C), 'weaves/linkA'))); });
+      test('it cannot be found by asking for things shown by link', async () => { await seed(); await assertFails(getDocs(query(collection(as(null), 'weaves'), where('link', '==', true)))); await assertFails(getDocs(query(collection(as(C), 'weaves'), where('link', '==', true), limit(1)))); });
+      test('nor by asking for its owner\'s things, or for what is not public', async () => { await seed(); await assertFails(getDocs(query(collection(as(C), 'weaves'), where('owner', '==', A)))); await assertFails(getDocs(query(collection(as(C), 'weaves'), where('public', '==', false)))); });
+      test('it is not in the list of public things', async () => { await seed(); const l = await getDocs(query(collection(as(null), 'weaves'), where('public', '==', true), limit(300))); if (l.docs.some(d => d.id === 'linkA')) throw new Error('listed'); });
+      test('whoever has the link cannot change it, open it to others or take it out', async () => { await seed(); for (const w of [C, B]) { await assertFails(updateDoc(doc(as(w), 'weaves/linkA'), { name: 'mine now' })); await assertFails(updateDoc(doc(as(w), 'weaves/linkA'), { public: true })); await assertFails(deleteDoc(doc(as(w), 'weaves/linkA'))); } await assertFails(updateDoc(doc(as(null), 'weaves/linkA'), { name: 'x' })); });
+      test('a thing can be made with its link on, by its owner, and counted', lk, () => assertSucceeds(put(C, 'weaves/newLink', weave(C, { public: false, link: true }))));
+      test('link is yes or no and nothing else', async () => { await assertFails(put(C, 'weaves/newLink', weave(C, { public: false, link: 'yes' }))); await assertFails(put(C, 'weaves/newLink', weave(C, { public: false, link: 1 }))); });
+      test('a private thing stays private: no link field, nobody else reads it', () => assertFails(getDoc(doc(as(C), 'weaves/privA'))));
+      test('nobody but its owner can switch the link of a private thing on, not even the keeper', async () => { await assertFails(updateDoc(doc(as(K), 'weaves/privA'), { link: true })); await assertFails(updateDoc(doc(as(C), 'weaves/privA'), { link: true })); });
+      test('the keeper cannot switch the link of a public thing on', () => assertFails(updateDoc(doc(as(K), 'weaves/pubA'), { link: true })));
+      test('the keeper can switch a link off, and change nothing else in the thing', lk, async () => { await seed(); await assertFails(updateDoc(doc(as(K), 'weaves/linkA'), { name: 'other words' })); await assertFails(updateDoc(doc(as(K), 'weaves/linkA'), { public: true })); await assertSucceeds(updateDoc(doc(as(K), 'weaves/linkA'), { link: false })); });
+      test('nothing can be said in public beside it, and no letter written about it: it is not public', async () => { await seed(); for (const open of [true, false]) { const w = word(C, { weave: 'linkA', about: 'linkA', open, title: open ? '' : 'A house' }); await assertFails(setDoc(doc(as(C), 'words/' + w.id), w.data)); } });
+      test('a floor and solid walls can be kept, within bounds', lk, async () => { const h = { lat: 1, lon: 2 }; await assertSucceeds(put(C, 'weaves/newLevel', weave(C, { public: false, home: { ...h, level: 3, solid: false } }))); await assertFails(put(C, 'weaves/newLevel2', weave(C, { public: false, home: { ...h, level: 1e6 } }))); await assertFails(put(C, 'weaves/newLevel3', weave(C, { public: false, home: { ...h, solid: 'yes' } }))); });
+    });
+
     describe('how many things one account may keep (the cap)', () => {
       const cap = capped ? {} : { todo: 'the cap is proposed, not published: these rules have none' };
       test('a thing cannot be made without being counted', cap, () => assertFails(bare(C, 'weaves/newC', weave(C))));

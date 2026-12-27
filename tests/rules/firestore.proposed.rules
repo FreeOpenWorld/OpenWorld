@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // PROPOSED rules for Open World: the place to try a change before it is published. The rules that count are the ones
-// in the Firebase console, of which firestore.rules in the top folder is the copy. Everything here is published since
-// 27 December 2026. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
+// in the Firebase console, of which firestore.rules in the top folder is the copy. What is marked "proposed (link)" is
+// not published yet; everything else is, since 27 December 2026. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
 // console, and copy to firestore.rules.
 
 service cloud.firestore {
@@ -17,6 +17,8 @@ service cloud.firestore {
 
     // Streams that people have woven into Open World.
     // A public one is listed for every visitor. A private one can be read by its owner alone.
+    // proposed (link): a third way between the two. A thing with link == true is listed nowhere, and whoever has its
+    // name, twenty random letters that travel in the link its owner sends, can read that one thing.
     // Only somebody who is signed in can make one, and only its owner can change or remove it.
     match /weaves/{id} {
       function mine() {
@@ -26,7 +28,7 @@ service cloud.firestore {
       // Before, "home" could hold anything at all, up to the megabyte a document may weigh, so one visitor
       // could fill the free database for everybody with a few hundred entries.
       function placed(h) {
-        return h.keys().hasOnly(['lat', 'lon', 'name', 'turn', 'size', 'lift', 'form', 'life', 'words', 'made', 'shown', 'versions', 'first'])
+        return h.keys().hasOnly(['lat', 'lon', 'name', 'turn', 'size', 'lift', 'form', 'life', 'words', 'made', 'shown', 'versions', 'first', 'level', 'solid'])
           && (!('lat' in h) || (h.lat is number && h.lat >= -90 && h.lat <= 90))
           && (!('lon' in h) || (h.lon is number && h.lon >= -180 && h.lon <= 180))
           && (!('name' in h) || (h.name is string && h.name.size() <= 60))
@@ -39,16 +41,20 @@ service cloud.firestore {
           && (!('made' in h) || (h.made is string && h.made.size() <= 40000))
           && (!('shown' in h) || h.shown is number || (h.shown is string && h.shown.size() <= 80))
           && (!('first' in h) || (h.first is string && h.first.size() <= 60))
+          // proposed (link): the floor of a house an exhibition hangs on, and whether a model's walls stop you
+          && (!('level' in h) || (h.level is number && h.level >= -20 && h.level <= 200))
+          && (!('solid' in h) || h.solid is bool)
           && (!('versions' in h) || (h.versions is list && h.versions.size() <= 12));
       }
       function sound(d) {
-        return d.keys().hasOnly(['owner', 'by', 'kind', 'ref', 'name', 'public', 'home', 'items', 'at'])
+        return d.keys().hasOnly(['owner', 'by', 'kind', 'ref', 'name', 'public', 'link', 'home', 'items', 'at'])
           && d.owner == request.auth.uid
           && d.by is string && d.by.size() <= 40
           && d.kind is string && d.kind.size() <= 12
           && d.ref is string && d.ref.size() <= 600
           && d.name is string && d.name.size() > 0 && d.name.size() <= 60
           && d.public is bool
+          && (!('link' in d) || d.link is bool)
           && d.home is map && placed(d.home)
           && d.at is number && d.at > 0 && d.at < request.time.toMillis() + 86400000
           && (!('items' in d) || (d.items is list && d.items.size() <= 300));
@@ -60,18 +66,24 @@ service cloud.firestore {
         return id.matches('[A-Za-z0-9_-]{1,64}')
           && (!id.matches('.*-self') || id == request.auth.uid + '-self');
       }
+      function linked() { return resource.data.get('link', false) == true; }
       // the keeper: a public thing may be made private, and its list of notes may get shorter. Nothing else.
+      // proposed (link): the same for a thing somebody shows by its link, whose link the keeper may switch off, never on.
       // "shorter" now means that every note that stays is one that was there before, unchanged.
       // Before, the keeper could put other words into a note as long as the list did not grow.
       function tidied() {
-        return keeper() && resource.data.public == true
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['public', 'items'])
+        return keeper() && (resource.data.public == true || linked())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['public', 'link', 'items'])
+          && (request.resource.data.get('link', false) == false || linked())
           && (request.resource.data.public == false || request.resource.data.public == resource.data.public)
           && request.resource.data.get('items', []) is list
           && request.resource.data.get('items', []).size() <= resource.data.get('items', []).size()
           && resource.data.get('items', []).hasAll(request.resource.data.get('items', []));
       }
-      allow read: if resource.data.public == true || mine();
+      // proposed (link): one thing can be fetched by its name if its owner lets the link work. A list of things still
+      // shows public ones and one's own only, so nobody can go looking for what is shown by link.
+      allow get: if resource.data.public == true || mine() || linked();
+      allow list: if resource.data.public == true || mine();
       // the cap: a thing is made only together with the count of its owner's things going up by one, and
       // taken out together with that count going down by one: both in one step (a batch), which happens whole or
       // not at all. The count is the entry counts/<owner> below, and it cannot be higher than the limit there.
