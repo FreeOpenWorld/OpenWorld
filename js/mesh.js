@@ -150,7 +150,7 @@
   OW.layer({
     id: 'mesh', group: 'ground', name: 'The city in 3D, as photographed', quiet: true,
     about: 'Some cities have had themselves photographed from all sides and built into one surface: every roof, wall and tree as it stood that summer. Where such a model is open, it takes the place of the drawn houses. On from the start, together with the aerial photo. Open today: Prague (2023). It steps aside while another map is laid on the ground.',
-    source: ['Cities that have opened their 3D models', 'https://github.com/ranaji10/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each city',
+    source: ['Cities that have opened their 3D models', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each city',
     go: [{ name: 'Vítězné náměstí, Prague', lat: 50.0972, lon: 14.3925, agl: 260, heading: 40, pitch: -32 }, { name: 'Prague Castle', lat: 50.0868, lon: 14.4062, agl: 330, heading: 330, pitch: -30 }, { name: 'Old Town Square, Prague', lat: 50.0853, lon: 14.4228, agl: 220, heading: 30, pitch: -35 }],
     start(on) {
       let city = null, def = null, t = 0, state = '';

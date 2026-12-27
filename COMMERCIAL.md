@@ -9,7 +9,7 @@ product. Building on top of Open World commercially is welcome; the usual arrang
 
 ## How to ask
 
-Open an issue titled "Commercial use" at https://github.com/ranaji10/OpenWorld/issues and say in two or three
+Open an issue titled "Commercial use" at https://github.com/FreeOpenWorld/OpenWorld/issues and say in two or three
 sentences what you want to build. Leave out anything confidential; the conversation moves to e-mail from there.
 
 ## Things to know before you ask

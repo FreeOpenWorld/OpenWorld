@@ -45,7 +45,7 @@
   const SAT = { url: 'https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/GoogleMapsCompatible/{z}/{y}/{x}.jpg', max: 14, solid: true, order: 9, glow: 0.3 };
   OW.layer({
     id: 'aerial', group: 'ground', name: 'Aerial photo of this country', about: 'The real ground and the real roofs from a plane, by the surveyors of the country you are over. On from the start. Open in Czechia, Switzerland, France, Spain, Portugal, the Netherlands, Austria, Poland, Estonia, Finland, nearly all of Germany, most of Belgium, the United States, Japan, Taiwan, Hong Kong, New South Wales and Queensland in Australia, Svalbard, and in parts of Argentina, Italy, Sweden and Canada. Everywhere else a satellite shows the land from high up. Near the ground the map is drawn, in the satellite’s colours where the land is bare.',
-    source: ['National mapping agencies', 'https://github.com/ranaji10/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each country', quiet: true,
+    source: ['National mapping agencies', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each country', quiet: true,
     go: [{ name: 'Dejvice', lat: 50.1012, lon: 14.3915, agl: 420, heading: 20, pitch: -50 }, { name: 'Manhattan', lat: 40.752, lon: -73.985, agl: 700, heading: 30, pitch: -52 }, { name: 'Shibuya, Tokyo', lat: 35.658, lon: 139.7, agl: 500, heading: 0, pitch: -55 }, { name: 'Sydney Harbour', lat: -33.86, lon: 151.21, agl: 900, heading: 0, pitch: -55 }],
     start(on) { let ds = [], key = null, bare = true; const LAND = { ...SAT, fade: [13, 16], tint: 0.85 };
       /* Where no plane's photo is open, the roofs at least wear the colours a satellite saw: one small picture of the land for

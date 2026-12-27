@@ -1,6 +1,6 @@
 # Notice
 
-Required Notice: Copyright (c) 2026 Ranaji Deb (https://github.com/ranaji10/OpenWorld)
+Required Notice: Copyright (c) 2026 Ranaji Deb (https://github.com/FreeOpenWorld/OpenWorld)
 
 Open World is licensed under the PolyForm Noncommercial License 1.0.0 (see `LICENSE.md`). Whoever passes on a copy
 of this software, or of any part of it, changed or not, must pass on the licence and the line above with it.

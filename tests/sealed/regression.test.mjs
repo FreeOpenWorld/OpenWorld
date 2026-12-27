@@ -50,7 +50,7 @@ describe('a visitor who only looks around', () => {
   test('the loader for test builds opens a branch of this repository and nothing else', T, async () => { const HEAD = 'a'.repeat(40), FORK = 'b'.repeat(40); L.world.state.github = { branches: { 'try-me': HEAD }, elsewhere: [FORK] };
     for (const b of ['x/../../attacker/repo@main', 'x/../../../npm/some-package@1.0.0', FORK, 'no-such-branch']) { const t0 = Date.now(), { v, p } = await visit(ORIGIN + '/dev.html?b=' + encodeURIComponent(b)); await sleep(3000); assert.deepEqual(L.world.since(t0).filter(e => e.host === 'cdn.jsdelivr.net').map(e => e.path), [], b); assert.equal(await p.evaluate(() => !!(window.OW && window.OW.world)), false); await v.close(); }
     const t0 = Date.now(), { v, p } = await visit(ORIGIN + '/dev.html?b=try-me'); await enter(p); await sleep(5000);
-    assert.deepEqual(await csp(p), []); for (const e of L.world.since(t0).filter(x => x.host === 'cdn.jsdelivr.net')) assert.ok(e.path.startsWith(`/gh/ranaji10/OpenWorld@${HEAD}/`), e.path); assert.equal(await p.evaluate(() => /cdn\.jsdelivr\.net\/gh\/ranaji10\/OpenWorld@a{40}\//.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content)), true); await v.close(); });
+    assert.deepEqual(await csp(p), []); for (const e of L.world.since(t0).filter(x => x.host === 'cdn.jsdelivr.net')) assert.ok(e.path.startsWith(`/gh/FreeOpenWorld/OpenWorld@${HEAD}/`), e.path); assert.equal(await p.evaluate(() => /cdn\.jsdelivr\.net\/gh\/ranaji10\/OpenWorld@a{40}\//.test(document.querySelector('meta[http-equiv="Content-Security-Policy"]').content)), true); await v.close(); });
 });
 
 describe('files from the device, and two accounts on one browser', () => {

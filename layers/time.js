@@ -83,7 +83,7 @@
   /* ================================================================== */
   OW.layer({
     id: 'timemachine', group: 'time', name: 'Time machine', about: 'Slide to a year: an old map or photograph covers the ground, and where houses have dates only those already built stand up. Richest in Prague, Switzerland, France, Japan, Vienna and western Germany.',
-    source: ['National and city archives, Wikimedia Commons', 'https://github.com/ranaji10/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each place',
+    source: ['National and city archives, Wikimedia Commons', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each place',
     go: [{ name: 'Dejvice in 1938', lat: 50.0968, lon: 14.3868, agl: 620, heading: 45, pitch: -33 }, { name: 'Paris, back to 1756', lat: 48.848, lon: 2.335, agl: 1500, heading: 20, pitch: -40 }, { name: 'Bern, every year since 1844', lat: 46.94, lon: 7.44, agl: 1500, heading: 30, pitch: -42 }, { name: 'Tokyo, back to 1945', lat: 35.672, lon: 139.75, agl: 1300, heading: 20, pitch: -42 }],
     controls: [{ id: 'year', type: 'range', label: 'Year', min: 1750, max: 2025, step: 1, value: 1938, lag: 0 }, { id: 'play', type: 'button', label: 'Watch the place grow', stop: 'Stop' }],
     start(on) {
