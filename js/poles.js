@@ -23,7 +23,7 @@
   /* towards the edge it comes down (or up) to the height the last tile has there, so that nobody meets a step */
   const height = (lat, lon) => { const k = (Math.abs(lat) - EDGE) / RIM, h = measured(lat, lon); if (k >= 1) return h; const e = OW.world && OW.world.heightAt(lat > 0 ? EDGE : -EDGE, lon); return e === null || e === undefined ? h : e + (h - e) * soft(Math.max(0, k)); };
   P.EDGE = EDGE; P.heightAt = (lat, lon) => (Math.abs(lat) > EDGE ? height(lat, lon) : null);
-  P.name = lat => (lat > EDGE ? (lat > 89.98 ? 'The North Pole' : 'The Arctic Ocean') : lat < -79 ? (lat < -89.98 ? 'The South Pole' : 'The Antarctic ice') : ''); // south of 79 degrees there is no open sea and no country: ice sheet, ice shelf, and mountains standing in it
+  P.name = lat => (lat > EDGE ? (lat > 89.98 ? 'The North Pole' : 'Arctic Ocean') : lat < -79 ? (lat < -89.98 ? 'The South Pole' : 'Antarctica') : ''); // south of 79 degrees there is no open sea and no country: ice sheet, ice shelf, and mountains standing in it
 
   /* ---- what it looks like ---- */
   const plane = (lat, lon) => { const s = lat > 0 ? 1 : -1, r = (90 - Math.abs(lat)) * G.D2R * G.R, l = lon * G.D2R; return [r * Math.sin(l), -s * r * Math.cos(l)]; }; // metres on a sheet that touches the pole: what the grain of the snow is laid on
@@ -36,13 +36,15 @@ void main(){
   vec4 a = texture(uNoise, vQ * vec2(.25, .0625)), b = texture(uNoise, vQ * vec2(.0625, .015625)), c = texture(uNoise, vQ * .0009765625), d = texture(uNoise, vQ * .00006103515625);
   vec3 e = normalize(cross(vec3(0., 0., 1.), up)), s = cross(e, up);
   vec2 t = ((a.gb - .5) * near * .55 + (b.gb - .5) * mid * .5) + (c.gb - .5) * .12; vec3 n = normalize(up + e * t.x + s * t.y);
-  vec3 alb = vec3(.815, .872, .896) * (.90 + .10 * b.r + .10 * (c.b - .5) + .08 * (a.b - .5) * near), col = alb * lightAt(n, up, vP);
-  float open = uNorth * smoothstep(230000., 545000., r), m = d.g + (c.g - .5) * .35, floes = smoothstep(.03, -.03, m - mix(.05, 1., open)), crack = uNorth * smoothstep(.030, .010, abs(m - .5)) * smoothstep(300., 2000., dist), sea = mix(max(floes * uNorth, crack), open, smoothstep(800., 5000., px));
+  vec3 alb = vec3(.815, .879, .896) * (1. + .10 * (b.r - .5) + .10 * (c.b - .5) + .08 * (a.b - .5) * near), col = alb * lightAt(n, up, vP);
+  /* the outline of the ice: no circle, but bays and tongues of a hundred kilometres */
+  vec2 far = vQ + uOrg; float rim = r + 460000. * (texture(uNoise, far * 4.1e-7 + .37).g - .5) + 190000. * (texture(uNoise, far * 1.7e-6).b - .5) + 60000. * (texture(uNoise, far * 7e-6).g - .5);
+  float open = uNorth * max(smoothstep(340000., 440000., rim), smoothstep(500000., 548000., r)), m = d.g + (c.g - .5) * .35, floes = smoothstep(.03, -.03, m - mix(.05, 1., open)), wide = .002 + .034 * smoothstep(.38, .62, texture(uNoise, far * 9.3e-6).b), /* more cracks here, fewer there */ crack = uNorth * smoothstep(wide, wide * .3, abs(m - .5)) * smoothstep(300., 2000., dist) * (1. - smoothstep(50., 400., px)), sea = mix(max(floes * uNorth, crack), open, smoothstep(800., 5000., px));
   if (sea > .01) { /* the same water as on the tiles (js/gfx.js) */
-    float w = uTime * .02, mu = dot(up, uSun), far = smoothstep(2e4, 3e5, uAlt); vec2 q = vQ / 7., f = texture(uNoise, q * .55 + vec2(w, w * .6)).gb + texture(uNoise, q * 1.7 - vec2(w * .8, -w)).gb - 1.;
+    float w = uTime * .02, mu = dot(up, uSun), high = smoothstep(2e4, 3e5, uAlt); vec2 q = vQ / 7., f = texture(uNoise, q * .55 + vec2(w, w * .6)).gb + texture(uNoise, q * 1.7 - vec2(w * .8, -w)).gb - 1.;
     vec3 wn = normalize(up + (e * f.x + s * f.y) * .16 / (1. + dist * .0022)), o = reflect(-v, wn); o = normalize(o - up * min(dot(o, up), 0.) * 1.02);
     vec3 body = mix(vec3(.0112, .0309, .0419), vec3(.010, .030, .040), .55) * (ambientAt(mu) + 1.6 * uDirect * sunTint(mu) * max(mu, 0.)), mir = uAlt < 60000. ? skyAt(o) : ambientAt(mu) * .5;
-    vec3 glint = sunTint(mu) * pow(max(dot(o, uSun), 0.), mix(380., 70., far)) * mix(26., .85, far) * uDirect + uMoonI * pow(max(dot(o, uMoon), 0.), mix(220., 60., far)) * mix(60., 3.5, far);
+    vec3 glint = sunTint(mu) * pow(max(dot(o, uSun), 0.), mix(380., 70., high)) * mix(26., .85, high) * uDirect + uMoonI * pow(max(dot(o, uMoon), 0.), mix(220., 60., high)) * mix(60., 3.5, high);
     col = mix(col, mix(body, mir, .03 + .97 * pow(1. - max(dot(wn, v), 0.), 5.)) + glint, min(1., sea));
   }
   gl_FragColor = vec4(tone(haze(col, vP)), 1.);
