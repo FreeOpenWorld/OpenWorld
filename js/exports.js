@@ -46,12 +46,14 @@
       if (en.method === 0) return raw; if (en.method !== 8 || typeof DecompressionStream === 'undefined') say('This browser cannot unpack that .zip'); return new Response(raw.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob(); };
     return { list, blob, text: async (en, most) => utf(new Uint8Array(await (await blob(en, most)).arrayBuffer())) };
   };
+  /* a world that Minecraft hands out on a phone or a console is a .zip by another name */
+  H.zipped = n => /\.(zip|mcworld|mctemplate)$/i.test(n || '');
   /* files: File objects as a form or a drop gives them, or { file, path } where the path is known apart */
   H.parcel = async files => {
-    const all = [...files].map(f => (f && f.file ? f : { file: f, path: f.webkitRelativePath || f.name })), zips = all.filter(f => /\.zip$/i.test(f.file.name)), list = [];
+    const all = [...files].map(f => (f && f.file ? f : { file: f, path: f.webkitRelativePath || f.name })), zips = all.filter(f => H.zipped(f.file.name)), list = [];
     if (zips.length) for (const { file } of zips) { const z = await H.unzip(file); for (const en of z.list) list.push({ name: en.name.replace(/\\/g, '/'), size: en.size, blob: (most, sliced) => z.blob(en, most, sliced) }); } /* a service may cut a large copy into several .zip files, and the posts in one name pictures that lie in another */
     else for (const { file, path } of all) list.push({ name: path.replace(/\\/g, '/'), size: file.size, at: file.lastModified, blob: async (most = 60e6, sliced = false) => { if (file.size > most && !sliced) say('One file in that folder is too large to read here'); return file; } });
-    return { name: zips.length ? zips[0].file.name.replace(/\.zip$/i, '') : (all[0] ? all[0].path.split('/')[0].replace(/\.\w{1,5}$/, '') : ''), list };
+    return { name: zips.length ? zips[0].file.name.replace(/\.(zip|mcworld|mctemplate)$/i, '') : (all[0] ? all[0].path.split('/')[0].replace(/\.\w{1,5}$/, '') : ''), list };
   };
   /* a folder that is dropped onto the page comes as one entry that has to be walked through */
   H.dropped = async e => {
