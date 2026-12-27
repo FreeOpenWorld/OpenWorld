@@ -1,8 +1,8 @@
 rules_version = '2';
 
 // PROPOSED rules for Open World: the place to try a change before it is published. The rules that count are the ones
-// in the Firebase console, of which firestore.rules in the top folder is the copy. What is marked "proposed (link)" is
-// not published yet; everything else is, since 27 December 2026. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
+// in the Firebase console, of which firestore.rules in the top folder is the copy. Everything here is published since
+// 27 December 2026. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
 // console, and copy to firestore.rules.
 
 service cloud.firestore {
@@ -17,7 +17,7 @@ service cloud.firestore {
 
     // Streams that people have woven into Open World.
     // A public one is listed for every visitor. A private one can be read by its owner alone.
-    // proposed (link): a third way between the two. A thing with link == true is listed nowhere, and whoever has its
+    // A third way between the two. A thing with link == true is listed nowhere, and whoever has its
     // name, twenty random letters that travel in the link its owner sends, can read that one thing.
     // Only somebody who is signed in can make one, and only its owner can change or remove it.
     match /weaves/{id} {
@@ -41,7 +41,7 @@ service cloud.firestore {
           && (!('made' in h) || (h.made is string && h.made.size() <= 40000))
           && (!('shown' in h) || h.shown is number || (h.shown is string && h.shown.size() <= 80))
           && (!('first' in h) || (h.first is string && h.first.size() <= 60))
-          // proposed (link): the floor of a house an exhibition hangs on, whether a model's walls stop you, and which of its movements plays
+          // The floor of a house an exhibition hangs on, whether a model's walls stop you, and which of its movements plays
           && (!('level' in h) || (h.level is number && h.level >= -20 && h.level <= 200))
           && (!('solid' in h) || h.solid is bool)
           && (!('clip' in h) || (h.clip is number && h.clip >= -2 && h.clip <= 99))
@@ -69,7 +69,7 @@ service cloud.firestore {
       }
       function linked() { return resource.data.get('link', false) == true; }
       // the keeper: a public thing may be made private, and its list of notes may get shorter. Nothing else.
-      // proposed (link): the same for a thing somebody shows by its link, whose link the keeper may switch off, never on.
+      // The same for a thing somebody shows by its link, whose link the keeper may switch off, never on.
       // "shorter" now means that every note that stays is one that was there before, unchanged.
       // Before, the keeper could put other words into a note as long as the list did not grow.
       function tidied() {
@@ -81,7 +81,7 @@ service cloud.firestore {
           && request.resource.data.get('items', []).size() <= resource.data.get('items', []).size()
           && resource.data.get('items', []).hasAll(request.resource.data.get('items', []));
       }
-      // proposed (link): one thing can be fetched by its name if its owner lets the link work. A list of things still
+      // One thing can be fetched by its name if its owner lets the link work. A list of things still
       // shows public ones and one's own only, so nobody can go looking for what is shown by link.
       allow get: if resource.data.public == true || mine() || linked();
       allow list: if resource.data.public == true || mine();
