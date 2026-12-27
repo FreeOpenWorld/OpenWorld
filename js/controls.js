@@ -4,7 +4,7 @@
    faster; you ride behind it and can look round. Houses stop it as they stop you. */
 (function () {
   'use strict';
-  const OW = window.OW, G = OW.geo, { clamp, smooth } = OW.sky, EYE = 1.7;
+  const OW = window.OW, G = OW.geo, { clamp, smooth } = OW.sky, EYE = 1.7, END = 90 - 1e-9; // a hair short of the pole, where no direction is north any more
   const cam = (OW.cam = { lat: 50.1052, lon: 14.3862, h: 420, heading: 122, pitch: -13, ground: 225, floor: 225, agl: 195, mode: 'fly', speed: 0, fov: 62, flight: null, v: [0, 0, 0], fall: 0, clear: 1e9 });
   const keys = new Set(), touch = { x: 0, y: 0, up: 0 };
   let zoom = 0, moved = false, spot = null, roofT = 0;
@@ -51,7 +51,7 @@
   const turnAim = (k, w) => { const a = aimAt(k); if (!a) return; cam.heading = (cam.heading + (((a[0] - cam.heading + 540) % 360) - 180) * w + 360) % 360; cam.pitch += (a[1] - cam.pitch) * w; };
   C.aim = k => { if (cam.flight) return; cam.turnTo = null; cam.aim = k && isFinite(k.lat) && isFinite(k.lon) ? { ...k, t: 0 } : null; };
   C.flyTo = o => {
-    if (!isFinite(o.lat) || !isFinite(o.lon)) return; o = { ...o, lat: clamp(o.lat, -84.9, 84.9), lon: G.wrapLon(o.lon) }; spot = null; // the map ends at 85 degrees, whatever an address or a search asks for
+    if (!isFinite(o.lat) || !isFinite(o.lon)) return; o = { ...o, lat: clamp(o.lat, -END, END), lon: G.wrapLon(o.lon) }; spot = null;
     const d = G.distance(cam.lat, cam.lon, o.lat, o.lon), h0 = Math.max(1.5, cam.agl), h1 = Math.max(EYE, o.agl ?? 200);
     const top = Math.max(h0, h1, Math.min(d * 0.42, 5200000)), lift = Math.log(top / Math.max(h0, h1));
     const climb = Math.abs(Math.log(h1 / h0));
@@ -168,7 +168,7 @@
       const go = [(Math.sin(r) * fwd + Math.cos(r) * side) * v, (Math.cos(r) * fwd - Math.sin(r) * side) * v, walk ? 0 : up * Math.max(5, cam.agl * 0.85) * (fast ? 2 : 1)];
       for (let i = 0; i < 3; i++) cam.v[i] += (go[i] - cam.v[i]) * e;
       const rad = walk ? Ph.walkR : Ph.flyR, span = () => (walk ? [cam.h - EYE + 0.45, cam.h + 0.2] : [cam.h - rad, cam.h + rad]); // a walker steps over what is lower than the knee
-      const move = (a, b) => { if (low) { const [lo, hi] = span(); if (Ph.step(cam, a, b, lo, hi, rad)) { const q = 1 - Math.min(1, dt * 6); cam.v[0] *= q; cam.v[1] *= q; } } else if (Math.abs(a) + Math.abs(b) > 1e-6) { const p = G.offset(cam.lat, cam.lon, a, b); cam.lat = clamp(p[0], -84.9, 84.9); cam.lon = p[1]; } };
+      const move = (a, b) => { if (low) { const [lo, hi] = span(); if (Ph.step(cam, a, b, lo, hi, rad)) { const q = 1 - Math.min(1, dt * 6); cam.v[0] *= q; cam.v[1] *= q; } } else if (Math.abs(a) + Math.abs(b) > 1e-6) { const p = G.offset(cam.lat, cam.lon, a, b); cam.lat = clamp(p[0], -END, END); cam.lon = p[1]; } };
       if (!walk && low) { const [lo, hi] = span(), top = Ph.within(cam.lat, cam.lon, lo, hi); if (top !== null) cam.h = top + EYE; } // a house grew round you: up to its roof
       move(cam.v[0] * dt, cam.v[1] * dt);
       const h0 = cam.h; if (walk) cam.v[2] = 0; else cam.h += cam.v[2] * dt; // on foot only the floor moves you up and down: speed left over from a descent must not push you through a roof
@@ -178,7 +178,7 @@
           const a = Math.max(2, cam.agl), b = clamp(a * Math.exp(z), EYE, 3.2e7);
           if (!spot) { const d = ahead(a, cam.pitch), q = G.dest(cam.lat, cam.lon, cam.heading, d); spot = { lat: q[0], lon: q[1], pitch: cam.pitch, back: d > 1 ? G.bearing(q[0], q[1], cam.lat, cam.lon) : cam.heading + 180 }; }
           cam.h += b - a; const q = G.dest(spot.lat, spot.lon, spot.back, ahead(b, spot.pitch));
-          if (low) move(G.wrapLon(q[1] - cam.lon) * G.D2R * G.R * Math.cos(cam.lat * G.D2R), (q[0] - cam.lat) * G.D2R * G.R); else { cam.lat = clamp(q[0], -84.9, 84.9); cam.lon = q[1]; }
+          if (low) { const d = G.distance(cam.lat, cam.lon, q[0], q[1]), t = G.bearing(cam.lat, cam.lon, q[0], q[1]) * G.D2R; move(Math.sin(t) * d, Math.cos(t) * d); } else { cam.lat = clamp(q[0], -END, END); cam.lon = q[1]; }
         }
       }
       const g2 = W.heightAt(cam.lat, cam.lon); if (g2 !== null && cam.agl < 3000) cam.ground = g2;
@@ -194,6 +194,7 @@
       }
       const m = maxPitch(cam.h); if (cam.pitch > m) cam.pitch += (m - cam.pitch) * Math.min(1, dt * 3);
     }
+    if (Math.abs(cam.lat) > 80 && !cam.flight) { const t = G.turned(was[0], was[1], cam.lat, cam.lon); if (t) { cam.heading = (cam.heading + t + 360) % 360; const a = t * G.D2R, [e, n] = cam.v; cam.v[0] = e * Math.cos(a) + n * Math.sin(a); cam.v[1] = n * Math.cos(a) - e * Math.sin(a); if (cam.turnTo != null) cam.turnTo = (cam.turnTo + t + 360) % 360; } } // near a pole north soon lies another way: the compass turns, and you go on straight
     cam.agl = Math.max(0.5, cam.h - cam.ground);
     cam.clear = cam.agl < 500 ? Ph.clear(cam.lat, cam.lon, cam.h) : 1e9;
     if ((roofT += dt) > 0.4) { roofT = 0; cam.roofed = cam.agl < 60 && OW.solid.bodies.size > 0 && [[0, 0], [2.2, 0], [-2.2, 0], [0, 2.2], [0, -2.2]].some(d => { const q = OW.geo.offset(cam.lat, cam.lon, d[0], d[1]); return OW.solid.ceiling(q[0], q[1], cam.h) < cam.h + 30; }); } /* under the roof of a model or a gallery no rain falls on you (js/sky.js) */

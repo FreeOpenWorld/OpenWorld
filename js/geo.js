@@ -73,15 +73,21 @@
     const p = [A[0] * k0 + B[0] * k1, A[1] * k0 + B[1] * k1, A[2] * k0 + B[2] * k1], r = Math.hypot(...p);
     return [Math.asin(p[2] / r) * R2D, Math.atan2(p[1], p[0]) * R2D];
   }
-  /* Move by metres east and north */
+  /* Move by metres east and north. Close to a pole, where east soon points another way, along a great circle */
   function offset(lat, lon, east, north) {
+    if (Math.abs(lat) > 84) { const m = Math.hypot(east, north); return m < 1e-9 ? [lat, lon] : dest(lat, lon, Math.atan2(east, north) * R2D, m); }
     return [lat + (north / R) * R2D, wrapLon(lon + (east / (R * Math.max(0.01, Math.cos(lat * D2R)))) * R2D)];
   }
-  /* The point so many metres away in a given direction, along a great circle: right for any distance, where offset is only right nearby */
+  /* The point so many metres away in a given direction, along a great circle: right for any distance, where offset is only
+     right nearby. Reckoned with directions in space and not with the sine of the latitude, which cannot tell two spots a
+     hand apart at a pole */
   function dest(lat, lon, bearing, metres) {
-    const r = metres / R, la = lat * D2R, b = bearing * D2R, s = Math.max(-1, Math.min(1, Math.sin(la) * Math.cos(r) + Math.cos(la) * Math.sin(r) * Math.cos(b)));
-    return [Math.asin(s) * R2D, wrapLon(lon + Math.atan2(Math.sin(b) * Math.sin(r) * Math.cos(la), Math.cos(r) - Math.sin(la) * s) * R2D)];
+    const r = metres / R, la = lat * D2R, b = bearing * D2R, n = Math.sin(r) * Math.cos(b), e = Math.sin(r) * Math.sin(b), out = Math.cos(la) * Math.cos(r) - Math.sin(la) * n, up = Math.sin(la) * Math.cos(r) + Math.cos(la) * n;
+    return [Math.atan2(up, Math.hypot(out, e)) * R2D, wrapLon(lon + Math.atan2(e, out) * R2D)];
   }
+
+  /* Going straight from one spot to another, by how many degrees has your compass bearing changed on the way? Next to nothing in most of the world; half a turn when you walk across a pole */
+  function turned(a, b, c, d) { return Math.abs(a - c) < 1e-12 && Math.abs(b - d) < 1e-12 ? 0 : wrapLon(bearing(c, d, a, b) + 180 - bearing(a, b, c, d)); }
 
   /* ---- Sky: where the sun, moon and planets are, as directions in Earth axes ---- */
   const days = ms => ms / 86400000 + 2440587.5 - 2451545;
@@ -134,5 +140,5 @@
     });
   }
 
-  OW.geo = { R, D2R, R2D, unit, dot, Frame, merc, wrapLon, distance, bearing, along, offset, dest, sun, moon, planets, siderealDeg };
+  OW.geo = { R, D2R, R2D, unit, dot, Frame, merc, wrapLon, distance, bearing, along, offset, dest, turned, sun, moon, planets, siderealDeg };
 })();

@@ -13,7 +13,7 @@
   const view = (OW.view = { scene, camera, renderer, canvas, ratio: 1, fps: 60, shadows: true, bloom: true, scale: 1, look: { grain: 0.012, vignette: 0.3, grade: 1, bloom: 0.55 } }); /* grain: only as much as keeps the sky from showing bands. At 0.05 it read as noise over the whole picture, most of all in the dark and while moving */
 
   /* #lat,lon,height above ground,heading,pitch opens the world at that spot */
-  const m = /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); let agl0 = cam.agl; if (m && Math.abs(+m[1]) <= 90) { cam.lat = Math.max(-84.9, Math.min(84.9, +m[1])); cam.lon = G.wrapLon(+m[2]); agl0 = +(m[3] || 200); cam.heading = +(m[4] || 0); cam.pitch = +(m[5] || -15); cam.ground = 0; cam.h = agl0; cam.agl = agl0; bootSay('Unfolding the map'); }
+  const m = /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); let agl0 = cam.agl; if (m && Math.abs(+m[1]) <= 90) { cam.lat = Math.max(-89.99999, Math.min(89.99999, +m[1])); cam.lon = G.wrapLon(+m[2]); agl0 = +(m[3] || 200); cam.heading = +(m[4] || 0); cam.pitch = +(m[5] || -15); cam.ground = 0; cam.h = agl0; cam.agl = agl0; bootSay('Unfolding the map'); }
   view.linked = !!m; if (OW.intro) OW.intro.on = !view.linked; // opened from a shared address: go straight there, without the title
   /* No address to go by: the world opens over the visitor's own town, if anything says which that is (js/near.js). A
      visitor in or near Prague, and one about whom nothing can be told, gets the view the world has always opened with. */
@@ -90,7 +90,7 @@ void main() {
     const g = OW.world.heightAt(cam.lat, cam.lon);
     if (!landed && g !== null) { if (OW.controls.used()) landed = true; else { cam.h += g - cam.ground; cam.ground = g; if (OW.world.heightZ >= 11 || OW.world.settled) { landed = true; cam.h = g + agl0; if (agl0 < 3) cam.mode = 'walk'; if (OW.ui) OW.ui.mode(); } } }
     if (g !== null) { if (OW.intro && OW.intro.on) OW.intro.frame(dt); else OW.controls.update(dt); }
-    aim(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.indoor) OW.indoor.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
+    aim(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
     OW.gfx.shadows(renderer, scene, camera.position, look, cam.agl, view.shadows);
     renderer.setRenderTarget(stage); renderer.render(scene, camera); view.calls = renderer.info.render.calls; view.triangles = renderer.info.render.triangles;
     const L = view.look, u = soft.u, glow = view.bloom && L.bloom > 0;

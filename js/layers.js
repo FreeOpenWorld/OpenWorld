@@ -76,7 +76,8 @@
   here.update = async () => {
     const c = OW.cam; if (c.agl > 2.5e6 || c.flight || Date.now() - here.asked < 4000) return;
     const d = here.at ? G.distance(here.at[0], here.at[1], c.lat, c.lon) : 1e9, high = c.agl > 60000; if (d < Math.max(280, c.agl * 0.5) && here.high === high) return;
-    here.asked = Date.now(); const at = [c.lat, c.lon], was = here.cc + '/' + here.state;
+    here.asked = Date.now(); const at = [c.lat, c.lon], was = here.cc + '/' + here.state, pole = OW.poles && OW.poles.name(c.lat);
+    if (pole) { Object.assign(here, { at, high, p: null, cc: '', country: '', state: '', city: '', sea: pole }); if (was !== '/') for (const f of [...here.subs]) f(here); if (OW.ui) OW.ui.place(); return; }
     try {
       const j = await OW.net.json(`https://photon.komoot.io/reverse?lat=${at[0].toFixed(4)}&lon=${at[1].toFixed(4)}&limit=1&lang=en&radius=${high ? 300 : c.agl > 4000 ? 40 : 6}${high ? '&layer=country&layer=state' : ''}`, { keep: 86400 }), p = (j.features[0] || {}).properties || null;
       Object.assign(here, { at, high, p, cc: p ? String(p.countrycode || '').toUpperCase() : '', country: p ? p.country || '' : '', state: p ? p.state || (p.type === 'state' ? p.name : '') || '' : '', city: p ? p.city || (p.type === 'city' ? p.name : '') || '' : '', sea: p ? '' : seaAt(at[0], at[1]) });

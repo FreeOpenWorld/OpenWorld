@@ -108,6 +108,7 @@
 
   /* ---- height of the ground, matching what is drawn ---- */
   W.heightAt = (lat, lon) => {
+    if (lat > 85 || lat < -85) { const p = OW.poles && OW.poles.heightAt(lat, lon); if (p !== null && p !== undefined) { W.heightZ = 14; return p; } } // beyond the last map tile: js/poles.js
     const mx = merc.x(lon), my = merc.y(lat), at = z => { const s = 2 ** z; return W.tiles.get(key(z, Math.min(s - 1, Math.max(0, Math.floor(mx * s))), Math.min(s - 1, Math.max(0, Math.floor(my * s))))); };
     let t = at(1), best = null;
     while (t && t.hgt) { best = t; if (t.openTick !== W.tick) break; const k = at(t.z + 1); if (!k || !k.hgt || (k.pick !== W.tick && k.openTick !== W.tick)) break; t = k; } // down the tree as far as the tiles are drawn
