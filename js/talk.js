@@ -46,7 +46,7 @@
        thing private, or takes it out, nothing of it (its first words, its spot) stays readable beside somebody's remark. */
     const at = Date.now(), u = uid(), open = mode === 'open', base = { weave: ref.weave, about: ref.about, title: open ? '' : H.short(ref.title || '', 78), from: u, by: myName().slice(0, 40), at }; if (!open && isFinite(ref.lat) && isFinite(ref.lon)) { base.lat = +(+ref.lat).toFixed(5); base.lon = +(+ref.lon).toFixed(5); }
     if (mode === 'keeper') return me.db.add('reports', u + '_' + Math.floor(at / 60000), { ...base, why: text.slice(0, 500) });
-    const d = { ...base, owner: ref.owner, to: re ? re.from : ref.owner, text: text.slice(0, 1000), open: mode === 'open' }; if (re) d.re = re.id;
+    const d = { ...base, owner: ref.owner, to: re ? re.from : ref.owner, text: text.slice(0, 1000), open: mode === 'open' }; if (re) d.re = re.id; if (d.open && H.coverAll) { const f = H.coverAll(d); if (f.length && OW.ui && OW.ui.toast) OW.ui.toast(H.covered(f), 9000); } /* words said in public: what looks private in them is covered */
     await me.db.add('words', u + '_' + Math.floor(at / 15000), d); const w = { id: u + '_' + Math.floor(at / 15000), ...d }; if (mail) mail.push(w); return w;
   };
   T.remove = async w => { await me.db.del('words', w.id); if (mail) mail = mail.filter(x => x.id !== w.id); count(); };

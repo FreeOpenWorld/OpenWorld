@@ -54,8 +54,8 @@
      always written as one piece of the path (encodeURIComponent): a name with a question mark, a hash or a per cent
      sign in it then still means that entry, and cannot turn the keeper's or the owner's request towards another one. */
   const at = (coll, id) => `/${coll}/${encodeURIComponent(String(id))}`;
-  me.db = { public: () => find('public', true, false), mine: () => find('owner', me.user.uid, true), put: (id, d) => ask(at('weaves', id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields } }), drop: id => ask(at('weaves', id), { method: 'DELETE' }),
-    find: all, add: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(at(coll, id), { method: 'DELETE' }),
+  me.db = { public: () => find('public', true, false), mine: () => find('owner', me.user.uid, true), put: (id, d) => ask(at('weaves', id, d && d.public === true && OW.help.coverAll && OW.help.coverAll(d)), { method: 'PATCH', body: { fields: enc(d).mapValue.fields } }), drop: id => ask(at('weaves', id), { method: 'DELETE' }),
+    find: all, add: (coll, id, d) => ask(at(coll, id, coll === 'words' && d && d.open === true && OW.help.coverAll && OW.help.coverAll(d)), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(at(coll, id), { method: 'DELETE' }),
     fix: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') + '&currentDocument.exists=true' }) };
   /* A few settings of your own (has the welcome been shown), kept as one private entry on your shelf under a name only you
      have. The weaver passes it over: it is no stream. get gives null when there is none yet or it cannot be read. */
