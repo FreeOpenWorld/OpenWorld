@@ -34,7 +34,8 @@ for k, r in obj.items():
     if k not in img: continue
     m, s, l = img[k], size(r['dimensions']), loc[r['locationid']]; shape = int(m['width']) / int(m['height']); side = re.match(r'^[NESW]$', l['unitposition'] or '')
     w = [int(k), r['title'].strip(), r['attribution'].strip(), r['displaydate'].strip(), m['uuid'].replace('-', ''), round(s[1], 1) if s else 0, round(s[2], 1) if s else 0, side.group(0) if side else '']
-    if not s or abs(s[2] / s[1] / shape - 1) > 0.015: w.append(round(shape, 3))
+    if s and not 0.5 < s[2] / s[1] / shape < 2: w[6] = 0  # a slip in the records (3 cm wide for 33), or a picture of all the panels of which this is one
+    if not s or not w[6] or abs(s[2] / s[1] / shape - 1) > 0.015: w.append(round(shape, 3))
     rooms[l['room']].append(w); count += 1
 for v in rooms.values(): v.sort(key=lambda w: (-w[5] * w[6], w[0]))
 out = pathlib.Path(__file__).resolve().parents[2] / 'data' / 'nga.js'
@@ -42,7 +43,7 @@ text = json.dumps(dict(sorted(rooms.items())), ensure_ascii=False, separators=('
 out.write_text(f"""/* National Gallery of Art, Washington: which painting hangs in which room of the main floor of the West Building, and on
    which wall, as the gallery's own open records had it on {day}. {count} paintings in {len(rooms)} rooms.
    Source: National Gallery of Art, Open Data Program, https://github.com/NationalGalleryOfArt/opendata, CC0 1.0.
-   Made by tests/tools/make-nga.py. Each painting: number, title, by, when, picture, height cm, width cm, wall, shape. */
+   Made by tests/tools/make-nga.py. Each painting: number, title, by, when, picture, height cm, width cm (0: not known), wall, shape. */
 (window.OW.HUNG = window.OW.HUNG || {{}}).nga = {{ day: '{day}', rooms: {text} }};
 """, encoding='utf-8')
 print(out, count, 'paintings', len(rooms), 'rooms', out.stat().st_size, 'bytes')
