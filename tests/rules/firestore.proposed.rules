@@ -2,9 +2,8 @@ rules_version = '2';
 
 // PROPOSED rules for Open World: the place to try a change before it is published. The rules that count are the ones
 // in the Firebase console, of which firestore.rules in the top folder is the copy. Everything here is published since
-// 27 December 2026 except what is marked "proposed (cap)": a limit on how many things one account may keep. That part
-// is NOT published. The page (js/me.js) works with the rules before and after it, so it can be published once the page is live.
-// To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the console, and copy to firestore.rules.
+// 27 December 2026. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
+// console, and copy to firestore.rules.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -73,7 +72,7 @@ service cloud.firestore {
           && resource.data.get('items', []).hasAll(request.resource.data.get('items', []));
       }
       allow read: if resource.data.public == true || mine();
-      // proposed (cap): a thing is made only together with the count of its owner's things going up by one, and
+      // the cap: a thing is made only together with the count of its owner's things going up by one, and
       // taken out together with that count going down by one: both in one step (a batch), which happens whole or
       // not at all. The count is the entry counts/<owner> below, and it cannot be higher than the limit there.
       // The settings entry "<id>-self" is no thing and is not counted. Things made before the count existed can
@@ -88,7 +87,7 @@ service cloud.firestore {
       allow delete: if mine() && (settings() || counted(-1) || uncounted());
     }
 
-    // proposed (cap): how many things an account keeps: n, and the name of the thing that was last made or taken
+    // the cap: how many things an account keeps: n, and the name of the thing that was last made or taken
     // out. It can only move by one, and only in the same step in which that very thing of the account's own
     // appears or disappears. So nobody can set it back by hand and nobody can count twice for one thing.
     // 150 is the limit; js/me.js names the same number to say so before the database has to refuse.

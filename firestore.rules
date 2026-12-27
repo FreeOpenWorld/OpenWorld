@@ -1,8 +1,8 @@
 rules_version = '2';
 
-// The rules of Open World's database, as published in the Firebase console on 27 December 2026.
-// This file is the copy; the rules that count are the ones in the console. Before changing them: edit
-// tests/rules/firestore.proposed.rules, run the tests (cd tests && npm run test:rules), publish, and copy here.
+// The rules of Open World's database, as published in the Firebase console on 27 December 2026, with the cap on how many
+// things one account may keep. This file is the copy; the rules that count are the ones in the console. Before changing them:
+// edit tests/rules/firestore.proposed.rules, run the tests (cd tests && npm run test:rules), publish, and copy here.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -71,9 +71,39 @@ service cloud.firestore {
           && resource.data.get('items', []).hasAll(request.resource.data.get('items', []));
       }
       allow read: if resource.data.public == true || mine();
-      allow create: if request.auth != null && named() && sound(request.resource.data);
+      // the cap: a thing is made only together with the count of its owner's things going up by one, and
+      // taken out together with that count going down by one: both in one step (a batch), which happens whole or
+      // not at all. The count is the entry counts/<owner> below, and it cannot be higher than the limit there.
+      // The settings entry "<id>-self" is no thing and is not counted. Things made before the count existed can
+      // be taken out without it, as long as the count stands at none.
+      function tally() { return /databases/$(database)/documents/counts/$(request.auth.uid); }
+      function had() { return exists(tally()) ? get(tally()).data.n : 0; }
+      function counted(step) { return existsAfter(tally()) && getAfter(tally()).data.n == had() + step && getAfter(tally()).data.last == id; }
+      function uncounted() { return had() == 0 && (!existsAfter(tally()) || getAfter(tally()).data.n == 0); }
+      function settings() { return id == request.auth.uid + '-self'; }
+      allow create: if request.auth != null && named() && sound(request.resource.data) && (settings() || counted(1));
       allow update: if (mine() && sound(request.resource.data)) || tidied();
-      allow delete: if mine();
+      allow delete: if mine() && (settings() || counted(-1) || uncounted());
+    }
+
+    // the cap: how many things an account keeps: n, and the name of the thing that was last made or taken
+    // out. It can only move by one, and only in the same step in which that very thing of the account's own
+    // appears or disappears. So nobody can set it back by hand and nobody can count twice for one thing.
+    // 150 is the limit; js/me.js names the same number to say so before the database has to refuse.
+    match /counts/{uid} {
+      function c() { return request.resource.data; }
+      function thing() { return /databases/$(database)/documents/weaves/$(c().last); }
+      function fits() {
+        return request.auth != null && request.auth.uid == uid
+          && c().keys().hasOnly(['n', 'last']) && c().n is int && c().n >= 0 && c().n <= 150
+          && c().last is string && c().last.matches('[A-Za-z0-9_-]{1,64}') && c().last != uid + '-self';
+      }
+      function up(was) { return c().n == was + 1 && !exists(thing()) && existsAfter(thing()) && getAfter(thing()).data.owner == uid; }
+      function down(was) { return c().n == was - 1 && exists(thing()) && get(thing()).data.owner == uid && !existsAfter(thing()); }
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if fits() && up(0);
+      allow update: if fits() && (up(resource.data.n) || down(resource.data.n));
+      allow delete: if request.auth != null && request.auth.uid == uid && resource.data.n == 0;
     }
 
     // What people say to each other about a thing that was woven in.
