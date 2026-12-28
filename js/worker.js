@@ -121,7 +121,8 @@ OW.workerMain = function () {
   /* ------------------------------------------------------------------ terrain heights
      Heights are packed in image colours. Some browsers (Brave, Firefox) add noise when a page
      reads pixels back from a canvas, which turns into 256 m spikes, so read the decoded frame
-     directly, and if that is missing, unpack PNG files by hand. Never trust a canvas here. */
+     directly. Where a browser does not hand that out as it is (Safari on Macs, iPhones and iPads), the
+     file is unpacked by hand. Never trust a canvas here. */
   async function pixels(bmp) {
     const f = new VideoFrame(bmp, { timestamp: 0 });
     try {
@@ -130,6 +131,54 @@ OW.workerMain = function () {
       const out = new Uint8Array(f.allocationSize()), lay = await f.copyTo(out);
       return { d: out, stride: lay[0].stride, off: lay[0].offset, r: fmt[0] === 'R' ? 0 : 2, w: f.codedWidth, h: f.codedHeight };
     } finally { f.close(); }
+  }
+  /* A WebP without loss (RFC 9649, section 3), unpacked by hand: the same dots in every browser. Until December 2026 Safari
+     had to do with the older source below, in which rivers lie as high as their quays and small hills are missing. It is slower
+     than the browser's own way (some 15 thousandths of a second for a picture), so it is only asked where that one fails. */
+  const PLANE = '1807171928062729161a262a38053739151b363a252b48044749141c353b464a242c58454b343c035759131d565a232d444c555b333d68026769121e666a222e545c434d656b323e78017779535d111f646c424e767a212f757b313f636d525e00747c414f1020626e30737d515f40727e616f50717f6070'.match(/../g).map(h => parseInt(h, 16)), ORDER = [17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+  function unpackWebp(ab) {
+    const b = new Uint8Array(ab), long = q => (b[q] | (b[q + 1] << 8) | (b[q + 2] << 16)) + b[q + 3] * 16777216, up = (n, k) => (n + (1 << k) - 1) >> k, BAD = 'not a WebP without loss'; let p = 12;
+    while (p + 8 < b.length && !(b[p] === 86 && b[p + 1] === 80 && b[p + 2] === 56 && b[p + 3] === 76)) { const n = long(p + 4); p += 8 + n + (n & 1); }
+    if (b[p + 8] !== 0x2f) throw new Error(BAD); p += 9;
+    let hold = 0, have = 0; const fill = () => { while (have <= 24) { hold |= b[p++] << have; have += 8; } }, bits = n => { if (have < n) fill(); const v = hold & ((1 << n) - 1); hold = (hold >>> n) | 0; have -= n; return v; };
+    /* A code: symbol and length for the next eight bits, or, where a code is longer, where its second table lies */
+    const table = len => { const count = new Uint16Array(16), next = new Uint16Array(17), sub = new Uint8Array(256), rev = new Uint16Array(len.length); let n = 0, only = 0; for (let i = 0; i < len.length; i++) if (len[i]) { count[len[i]]++; n++; only = i; }
+      if (n < 2) return new Int32Array(256).fill(only << 4); /* the only symbol there is takes no bits */
+      for (let l = 1; l < 16; l++) next[l + 1] = (next[l] + count[l]) << 1;
+      for (let i = 0; i < len.length; i++) { const l = len[i]; if (!l) continue; let c = next[l]++, r = 0; for (let k = 0; k < l; k++) { r = (r << 1) | (c & 1); c >>= 1; } rev[i] = r; if (l > 8 && l - 8 > sub[r & 255]) sub[r & 255] = l - 8; }
+      let size = 256; const from = new Uint32Array(256); for (let k = 0; k < 256; k++) if (sub[k]) { from[k] = size; size += 1 << sub[k]; } const t = new Int32Array(size); for (let k = 0; k < 256; k++) if (sub[k]) t[k] = -(from[k] * 16 + sub[k]);
+      for (let i = 0; i < len.length; i++) { const l = len[i], r = rev[i], e = (i << 4) | l; if (!l) continue; if (l <= 8) for (let k = r; k < 256; k += 1 << l) t[k] = e; else for (let q = from[r & 255], k = r >> 8, m = 1 << sub[r & 255]; k < m; k += 1 << (l - 8)) t[q + k] = e; }
+      return t; };
+    const read = t => { if (have < 15) fill(); let e = t[hold & 255]; if (e < 0) { e = -e; e = t[(e >> 4) + ((hold >> 8) & ((1 << (e & 15)) - 1))]; } const l = e & 15; hold = (hold >>> l) | 0; have -= l; return e >> 4; };
+    const prefix = size => { const len = new Uint8Array(size); if (bits(1)) { const two = bits(1), a = bits(bits(1) ? 8 : 1); len[a] = 1; if (two) len[bits(8)] = 1; return table(len); }
+      const l = new Uint8Array(19), n = 4 + bits(4); for (let i = 0; i < n; i++) l[ORDER[i]] = bits(3); const t = table(l); let left = bits(1) ? 2 + bits(2 + 2 * bits(3)) : size, last = 8;
+      for (let i = 0; i < size && left-- > 0; ) { const c = read(t); if (c < 16) { len[i++] = c; if (c) last = c; } else if (c === 16) { for (let r = 3 + bits(2); r-- && i < size; ) len[i++] = last; } else i += c === 17 ? 3 + bits(3) : 11 + bits(7); } return table(len); };
+    const span = c => { if (c < 4) return c + 1; const e = (c - 2) >> 1; return ((2 + (c & 1)) << e) + bits(e) + 1; };
+    const image = (w, h, main) => { const all = w * h, px = new Uint32Array(all), cb = bits(1) ? bits(4) : 0, cache = new Uint32Array(1 << cb), sh = 32 - cb; let map = null, gb = 0, gw = 0, groups = 1; if (cb > 11) throw new Error(BAD);
+      if (main && bits(1)) { gb = bits(3) + 2; gw = up(w, gb); map = image(gw, up(h, gb), false); for (let i = 0; i < map.length; i++) { map[i] = (map[i] >>> 8) & 0xffff; if (map[i] >= groups) groups = map[i] + 1; } }
+      const codes = []; for (let i = 0; i < groups; i++) { const a = [280 + (cb ? 1 << cb : 0), 256, 256, 256, 40].map(prefix); codes.push(a); } if (p > b.length + 8) throw new Error(BAD);
+      let i = 0, x = 0, y = 0, look = true, g = codes[0]; const mask = (1 << gb) - 1;
+      while (i < all) { if (map && (look || !(x & mask))) { g = codes[map[(y >> gb) * gw + (x >> gb)]]; look = false; } const v = read(g[0]);
+        if (v < 256 || v >= 280) { let c; if (v < 256) { const r = read(g[1]), bl = read(g[2]); c = ((read(g[3]) << 24) | (r << 16) | (v << 8) | bl) >>> 0; if (cb) cache[Math.imul(0x1e35a7bd, c) >>> sh] = c; } else c = cache[v - 280]; px[i++] = c; if (++x === w) { x = 0; y++; } }
+        else { const n = Math.min(all - i, span(v - 256)), q = span(read(g[4])), t = PLANE[q - 1], d = q > 120 ? q - 120 : Math.max(1, (t >> 4) * w + 8 - (t & 15)); if (d > i) throw new Error(BAD); for (const e = i + n; i < e; i++) { const c = (px[i] = px[i - d]); if (cb) cache[Math.imul(0x1e35a7bd, c) >>> sh] = c; } x += n; while (x >= w) { x -= w; y++; } look = true; if (p > b.length + 8) throw new Error(BAD); } }
+      if (p > b.length + 8) throw new Error(BAD); /* it went on reading where the file had ended */ return px; };
+    const W = bits(14) + 1, H = bits(14) + 1; bits(1); if (bits(3) || W * H > 4194304) throw new Error(BAD); const undo = []; let w = W;
+    const add = (a, c) => ((((a & 0xff00ff00) + (c & 0xff00ff00)) & 0xff00ff00) | (((a & 0xff00ff) + (c & 0xff00ff)) & 0xff00ff)) >>> 0, half = (a, c) => ((((a ^ c) & 0xfefefefe) >>> 1) + (a & c)) | 0, byte = v => (v < 0 ? 0 : v > 255 ? 255 : v), s8 = v => (v << 24) >> 24;
+    const far = (a, c) => Math.abs((a >>> 24) - (c >>> 24)) + Math.abs(((a >> 16) & 255) - ((c >> 16) & 255)) + Math.abs(((a >> 8) & 255) - ((c >> 8) & 255)) + Math.abs((a & 255) - (c & 255));
+    const full = (a, c, d) => (byte((a >>> 24) + (c >>> 24) - (d >>> 24)) << 24) | (byte(((a >> 16) & 255) + ((c >> 16) & 255) - ((d >> 16) & 255)) << 16) | (byte(((a >> 8) & 255) + ((c >> 8) & 255) - ((d >> 8) & 255)) << 8) | byte((a & 255) + (c & 255) - (d & 255));
+    const on = (a, c) => byte(a + (((a - c) / 2) | 0)), more = (a, c) => (on(a >>> 24, c >>> 24) << 24) | (on((a >> 16) & 255, (c >> 16) & 255) << 16) | (on((a >> 8) & 255, (c >> 8) & 255) << 8) | on(a & 255, c & 255);
+    while (bits(1)) { const t = bits(2); if (t === 2) undo.push([t]); else if (t === 3) { const n = bits(8) + 1, c = image(n, 1, false), k = n <= 2 ? 3 : n <= 4 ? 2 : n <= 16 ? 1 : 0; for (let i = 1; i < n; i++) c[i] = add(c[i], c[i - 1]); undo.push([t, k, c, w]); w = up(w, k); } else { const s = bits(3) + 2; undo.push([t, s, image(up(w, s), up(H, s), false), w]); } if (undo.length > 4) throw new Error(BAD); }
+    let px = image(w, H, true);
+    for (const [t, s, d, wide] of undo.reverse()) {
+      if (t === 0) { const dw = up(wide, s); px[0] = add(px[0], 0xff000000); for (let x = 1; x < wide; x++) px[x] = add(px[x], px[x - 1]);
+        for (let y = 1, i = wide; y < H; y++) { px[i] = add(px[i], px[i - wide]); i++; for (let x = 1, mode = (d[(y >> s) * dw] >>> 8) & 15; x < wide; x++, i++) { if (!(x & ((1 << s) - 1))) mode = (d[(y >> s) * dw + (x >> s)] >>> 8) & 15; const L = px[i - 1], T = px[i - wide]; let v;
+          switch (mode) { case 1: v = L; break; case 2: v = T; break; case 3: v = px[i - wide + 1]; break; case 4: v = px[i - wide - 1]; break; case 5: v = half(half(L, px[i - wide + 1]), T); break; case 6: v = half(L, px[i - wide - 1]); break; case 7: v = half(L, T); break; case 8: v = half(px[i - wide - 1], T); break; case 9: v = half(T, px[i - wide + 1]); break; case 10: v = half(half(L, px[i - wide - 1]), half(T, px[i - wide + 1])); break;
+            case 11: { const q = px[i - wide - 1]; v = far(T, q) < far(L, q) ? L : T; break; } case 12: v = full(L, T, px[i - wide - 1]); break; case 13: v = more(half(L, T), px[i - wide - 1]); break; default: v = 0xff000000; } px[i] = add(px[i], v); } } }
+      else if (t === 1) { const dw = up(wide, s); for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < wide; x++, i++) { const m = d[(y >> s) * dw + (x >> s)], c = px[i], g = s8(c >> 8), r = (((c >> 16) & 255) + ((s8(m) * g) >> 5)) & 255, bl = ((c & 255) + ((s8(m >> 8) * g) >> 5) + ((s8(m >> 16) * s8(r)) >> 5)) & 255; px[i] = ((c & 0xff00ff00) | (r << 16) | bl) >>> 0; } }
+      else if (t === 2) for (let i = 0; i < px.length; i++) { const c = px[i], g = (c >> 8) & 255; px[i] = ((c & 0xff00ff00) | (((c & 0xff00ff) + ((g << 16) | g)) & 0xff00ff)) >>> 0; }
+      else { const n = 8 >> s, m = (1 << n) - 1, dw = up(wide, s), out = s ? new Uint32Array(wide * H) : px; for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < wide; x++, i++) out[i] = d[(((px[y * dw + (x >> s)] >>> 8) & 255) >> ((x & ((1 << s) - 1)) * n)) & m] || 0; px = out; }
+    }
+    return { d: new Uint8Array(px.buffer), stride: W * 4, off: 0, r: 2, w: W, h: H };
   }
   async function unpackPng(ab) {
     const b = new Uint8Array(ab), dv = new DataView(ab);
@@ -154,14 +203,16 @@ OW.workerMain = function () {
     return { d: out, stride: st, off: 0, r: 0, w, h, bpp };
   }
   const demCache = new LRU(48);
-  const canFrame = typeof VideoFrame === 'function';
+  /* canFrame: this browser hands out the dots of a picture as they are. The first picture shows whether it does: it is unpacked
+     by hand as well, and the two must be the same */
+  let canFrame = typeof VideoFrame === 'function', proven = false, missed = 0;
+  const alike = (p, q) => { if (p.w !== q.w || p.h !== q.h) return false; for (let j = 0; j < p.h; j++) for (let i = 0, a = p.off + j * p.stride, b = q.off + j * q.stride; i < p.w; i++, a += p.bpp || 4, b += q.bpp || 4) if (p.d[a + p.r] !== q.d[b + q.r] || p.d[a + 1] !== q.d[b + 1] || p.d[a + 2 - p.r] !== q.d[b + 2 - q.r]) return false; return true; };
   const demTile = (z, x, y) => memo(demCache, z + '/' + x + '/' + y, async () => {
     let px = null;
-    if (canFrame) {
-      const r = await get(`https://tiles.mapterhorn.com/${z}/${x}/${y}.webp`).catch(() => null);
-      if (r) { try { px = await pixels(await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })); } catch (e) { px = null; } }
-      else if (z > 12) return null; // finer heights exist only for some countries
-    }
+    const r = await get(`https://tiles.mapterhorn.com/${z}/${x}/${y}.webp`).catch(() => null);
+    const ab = r && (await r.arrayBuffer().catch(() => null));
+    if (ab) { if (canFrame) { try { px = await pixels(await createImageBitmap(new Blob([ab], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })); } catch (e) { px = null; } } if (!px || !proven) { try { const own = unpackWebp(ab); if (px) { proven = true; if (!alike(px, own)) { px = own; canFrame = false; } } else { px = own; if (canFrame && ++missed > 1) canFrame = false; } } catch (e) { proven = true; /* a file that cannot be read by hand proves nothing */ } } }
+    else if (!r && z > 12) return null; // finer heights exist only for some countries
     if (!px) {
       const r = await get(`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`).catch(() => null);
       if (!r) return null;
