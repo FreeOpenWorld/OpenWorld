@@ -990,17 +990,51 @@ OW.workerMain = function () {
   /* for js/sim.js: what the map has on each cell of a square of land. 0 nothing it knows of, 1 water, 2 wood, 3 meadow, field
      or park, 4 street, 5 house, 6 sand, rock or ice. Each of them is drawn by itself on a small sheet, a dot to a cell;
      what is drawn later counts more. A street is drawn at least a cell and a half wide, so that it does not fall apart */
-  async function plot({ lat, lon, side, n }) {
-    const z = side > 5200 ? 13 : 14, s = 2 ** z, sl = Math.sin((lat * PI) / 180), w = (side / (2 * PI * R * Math.cos((lat * PI) / 180))) * s, x0 = (lon / 360 + 0.5) * s - w / 2, y0 = (0.5 - Math.log((1 + sl) / (1 - sl)) / (4 * PI)) * s - w / 2, k = n / w, out = new Uint8Array(n * n), { x: g } = canvas(n, 'plot'), tiles = [];
-    if (!(w > 0) || w > 8 || Math.abs(lat) > 84.9) return [out, [out.buffer]];
-    for (let y = Math.floor(y0); y <= Math.floor(y0 + w); y++) for (let x = Math.floor(x0); x <= Math.floor(x0 + w); x++) if (y >= 0 && y < s) tiles.push(vector(z, ((x % s) + s) % s, y).then(T => [x, y, T])); const got = await Promise.all(tiles);
+  async function sheet({ lat, lon, side, n }) {
+    const z = side > 5200 ? 13 : 14, s = 2 ** z, sl = Math.sin((lat * PI) / 180), w = (side / (2 * PI * R * Math.cos((lat * PI) / 180))) * s, x0 = (lon / 360 + 0.5) * s - w / 2, y0 = (0.5 - Math.log((1 + sl) / (1 - sl)) / (4 * PI)) * s - w / 2, k = n / w, out = new Uint8Array(n * n), tiles = [];
+    if (!(w > 0) || w > 8 || Math.abs(lat) > 84.9) return { out, pass() {}, x0, y0, k, s };
+    for (let y = Math.floor(y0); y <= Math.floor(y0 + w); y++) for (let x = Math.floor(x0); x <= Math.floor(x0 + w); x++) if (y >= 0 && y < s) tiles.push(vector(z, ((x % s) + s) % s, y).then(T => [x, y, T])); const got = await Promise.all(tiles), { x: g } = canvas(n, 'plot'); /* the sheet is shared: it is asked for only when everything to draw is there */
     const pass = (code, draw) => { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, n, n); g.fillStyle = g.strokeStyle = '#fff'; g.lineCap = g.lineJoin = 'round';
       for (const [x, y, T] of got) { if (code === 1 && T.sea) { g.setTransform(1, 0, 0, 1, 0, 0); g.fillRect((x - x0) * k, (y - y0) * k, k, k); continue; } g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.beginPath(); g.rect((x - x0) * k, (y - y0) * k, k, k); g.clip(); /* a tile knows a little more than its own square: only that square counts */
         const each = (name, test, line) => { const l = T.layers[name]; if (!l) return; const q = k / l.extent, m = n / side / q; g.setTransform(q, 0, 0, q, (x - x0) * k, (y - y0) * k); for (const f of l.feats) { const wide = test(f.p, f); if (!wide) continue; for (const r of T.geom(f)) { g.beginPath(); if (line) { if (f.type !== 2) continue; g.lineWidth = Math.max(wide * m, 1.5 / q); pathOf(g, r); g.stroke(); } else if (f.type === 3) { pathOf(g, r, true); g.fill(); } } } }; draw(each); g.restore(); }
       const D = g.getImageData(0, 0, n, n).data; for (let i = 0; i < n * n; i++) if (D[i * 4 + 3] > 127) out[i] = code; };
+    return { out, pass, x0, y0, k, s };
+  }
+  async function plot(j) {
+    const { out, pass } = await sheet(j), { side, n } = j;
     pass(3, e => { e('landcover', p => /^(grass|farmland|wetland)$/.test(p.class)); e('landuse', p => /^(cemetery|pitch|zoo|theme_park|playground)$/.test(p.class)); }); pass(2, e => e('landcover', p => p.class === 'wood')); pass(6, e => e('landcover', p => /^(sand|rock|ice)$/.test(p.class)));
     pass(1, e => { e('water', p => p.brunnel !== 'tunnel' && p.class !== 'swimming_pool'); e('waterway', p => (p.brunnel === 'tunnel' ? 0 : { river: 14, canal: 8 }[p.class] || (side / n < 5 && p.class === 'stream' ? 2.5 : 0)), true); });
     pass(4, e => e('transportation', p => (p.brunnel === 'tunnel' || (/^(path|track)$/.test(p.class) && side / n > 4) ? 0 : (ROAD[p.class] || [0])[0]), true)); pass(5, e => e('building', p => !p.hide_3d)); return [out, [out.buffer]];
+  }
+
+  /* for js/folk.js: the way somebody walks from one spot to another, as [lat, lon, lat, lon ...]; null if none is found.
+     Whoever walks keeps to paths and to the pavement beside a street, crosses the carriageway where it saves a way, goes
+     over open ground if there is nothing better, and through no house and no water except over a bridge. Only at the two
+     ends may the way begin or end in a house, and that part of it is left off: there somebody has gone in */
+  async function walk({ a, b }) {
+    const lat = (a[0] + b[0]) / 2, lon = (a[1] + b[1]) / 2, m = (PI * R) / 180, across = Math.abs(a[1] - b[1]) * m * Math.cos(lat * D2R), up = Math.abs(a[0] - b[0]) * m, long = Math.hypot(across, up), side = Math.max(across, up) * 1.2 + 260; if (!(side < 4200)) return [null, []];
+    const n = side < 640 ? 320 : side < 1600 ? 640 : 768, cell = side / n, /* three sizes only: a sheet once made is kept */ { out: g, pass, x0, y0, k, s } = await sheet({ lat, lon, side, n }); const heavy = /^(motorway|trunk|raceway)$/, soft = /^(path|service|track)$/;
+    pass(3, e => { e('landcover', p => /^(grass|farmland|wetland)$/.test(p.class)); e('landuse', p => /^(cemetery|pitch|zoo|theme_park|playground)$/.test(p.class)); e('park', () => true); }); pass(2, e => e('landcover', p => p.class === 'wood')); pass(6, e => e('landcover', p => /^(sand|rock|ice)$/.test(p.class)));
+    pass(1, e => { e('water', p => p.brunnel !== 'tunnel'); e('waterway', p => (p.brunnel === 'tunnel' ? 0 : { river: 14, canal: 8 }[p.class] || (p.class === 'stream' ? 1.5 : 0)), true); }); pass(5, e => e('building', p => !p.hide_3d));
+    pass(8, e => e('transportation', p => (p.brunnel === 'tunnel' ? 0 : heavy.test(p.class) ? ROAD[p.class][0] : /^(rail|transit)$/.test(p.class) ? 3 : 0), true)); pass(4, e => e('transportation', p => (p.brunnel === 'tunnel' || heavy.test(p.class) || soft.test(p.class) || !ROAD[p.class] ? 0 : ROAD[p.class][0]), true)); pass(7, e => { e('transportation', p => soft.test(p.class) && p.brunnel !== 'tunnel'); e('transportation', p => (soft.test(p.class) && p.brunnel !== 'tunnel' ? Math.max(cell * 1.3, ROAD[p.class][0]) : 0), true); });
+    /* the pavement: open ground within three metres of a carriageway. Close to a wall one walks only if one must */
+    const N = n * n, r = Math.max(1, Math.round(3 / cell)), cost = new Float32Array(N), BASE = [1.7, 0, 2.4, 1.6, 2.6, 0, 2, 1, 14], side1 = new Uint8Array(N), kerb = new Uint8Array(N);
+    const spread = (is, to, step, row) => { for (let q = 0; q < n; q++) { let last = -1e9; for (let p = 0; p < n; p++) { const i = q * row + p * step; if (is(i)) last = p; if (p - last <= r) to[i] = 1; } last = 1e9; for (let p = n - 1; p >= 0; p--) { const i = q * row + p * step; if (is(i)) last = p; if (last - p <= r) to[i] = 1; } } }; spread(i => g[i] === 4, side1, 1, n); spread(i => side1[i], kerb, n, 1);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x, c = g[i]; let v = BASE[c], wall = false; if (kerb[i] && (c === 0 || c === 3 || c === 6)) v = 1; if (v) { if ((x && g[i - 1] === 5) || (x < n - 1 && g[i + 1] === 5) || (y && g[i - n] === 5) || (y < n - 1 && g[i + n] === 5)) wall = true; } cost[i] = wall ? v + 0.45 : v; }
+    const cellOf = p => { const sl = Math.sin(p[0] * D2R), X = ((p[1] / 360 + 0.5) * s - x0) * k, Y = ((0.5 - Math.log((1 + sl) / (1 - sl)) / (4 * PI)) * s - y0) * k; return [Math.max(0, Math.min(n - 1, Math.floor(X))), Math.max(0, Math.min(n - 1, Math.floor(Y)))]; }, A = cellOf(a), B = cellOf(b), near = 70 / cell;
+    const price = i => { const v = cost[i]; if (v) return v; if (g[i] !== 5) return 0; const x = i % n, y = (i / n) | 0; return Math.hypot(x - A[0], y - A[1]) < near || Math.hypot(x - B[0], y - B[1]) < near ? 16 : 0; };
+    const best = new Float32Array(N).fill(1e9), from = new Int32Array(N).fill(-1), done = new Uint8Array(N), heap = [], key = [], goal = B[1] * n + B[0], guess = i => { const dx = Math.abs((i % n) - B[0]), dy = Math.abs(((i / n) | 0) - B[1]); return 1.12 * (Math.max(dx, dy) + 0.414 * Math.min(dx, dy)); };
+    const put = (i, f) => { let q = heap.length; heap.push(i); key.push(f); while (q) { const p = (q - 1) >> 1; if (key[p] <= f) break; heap[q] = heap[p]; key[q] = key[p]; q = p; } heap[q] = i; key[q] = f; }, take = () => { const top = heap[0], i = heap.pop(), f = key.pop(), l = heap.length; if (l) { let q = 0; for (;;) { let c = q * 2 + 1; if (c >= l) break; if (c + 1 < l && key[c + 1] < key[c]) c++; if (key[c] >= f) break; heap[q] = heap[c]; key[q] = key[c]; q = c; } heap[q] = i; key[q] = f; } return top; };
+    const start = A[1] * n + A[0]; best[start] = 0; put(start, guess(start)); let found = start === goal;
+    while (heap.length && !found) { const i = take(); if (done[i]) continue; done[i] = 1; if (i === goal) { found = true; break; } const x = i % n, y = (i / n) | 0, v0 = price(i) || 1.7;
+      for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++) { if (!p && !q) continue; const u = x + p, w = y + q; if (u < 0 || w < 0 || u >= n || w >= n) continue; const j = w * n + u; if (done[j]) continue; const v = price(j); if (!v) continue; if (p && q && (!price(y * n + u) || !price(w * n + x))) continue; /* not between two corners */ const d = best[i] + (v0 + v) * 0.5 * (p && q ? 1.414 : 1); if (d < best[j] - 1e-6) { best[j] = d; from[j] = i; put(j, d + guess(j)); } } }
+    if (!found) return [null, []]; let line = []; for (let i = goal; i >= 0; i = from[i]) line.push([i % n, (i / n) | 0]); line.reverse(); while (line.length > 1 && g[line[0][1] * n + line[0][0]] === 5) line.shift(); while (line.length > 1 && g[line[line.length - 1][1] * n + line[line.length - 1][0]] === 5) line.pop();
+    /* the steps from cell to cell become a line: what lies within a cell of it goes, and no shortcut leads through a wall */
+    const shut = (p, q) => { const l = Math.max(Math.abs(q[0] - p[0]), Math.abs(q[1] - p[1])) * 2; for (let e = 1; e < l; e++) { const x = Math.round(p[0] + ((q[0] - p[0]) * e) / l), y = Math.round(p[1] + ((q[1] - p[1]) * e) / l); if (!cost[y * n + x]) return true; } return false; };
+    const thin = (i, j, keep) => { if (j - i < 2) return; const p = line[i], q = line[j], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; let far = -1, at = 0; for (let e = i + 1; e < j; e++) { const d = Math.abs((q[0] - p[0]) * (p[1] - line[e][1]) - (p[0] - line[e][0]) * (q[1] - p[1])) / l; if (d > far) { far = d; at = e; } } if (far > 1.05 || shut(p, q)) { thin(i, at, keep); keep.add(at); thin(at, j, keep); } };
+    const keep = new Set([0, line.length - 1]); thin(0, line.length - 1, keep); let pts = [...keep].sort((p, q) => p - q).map(i => [line[i][0] + 0.5, line[i][1] + 0.5]);
+    if (pts.length > 2) { const soft1 = [pts[0]]; for (let i = 1; i + 1 < pts.length; i++) { const p = pts[i - 1], c = pts[i], q = pts[i + 1], cut = (u, w) => { const l = Math.hypot(u[0] - w[0], u[1] - w[1]), t = Math.min(0.4, 1.4 / Math.max(l, 0.1)); return [w[0] + (u[0] - w[0]) * t, w[1] + (u[1] - w[1]) * t]; }; soft1.push(cut(p, c), cut(q, c)); } soft1.push(pts[pts.length - 1]); pts = soft1; } /* round the corners */
+    const ll = new Float64Array(pts.length * 2); pts.forEach(([x, y], i) => { ll[i * 2] = (latOf((y0 + y / k) / s) * 180) / PI; ll[i * 2 + 1] = ((x0 + x / k) / s) * 360 - 180; }); return [{ p: ll, straight: long }, [ll.buffer]];
   }
 
   /* for js/bridges.js: the pieces of road, path and rail that the map marks as bridges, in one square of level 14, each with
@@ -1019,7 +1053,7 @@ OW.workerMain = function () {
     return [out, []];
   }
 
-  const JOBS = { ground, city, roofs, spans, pois, features, tri, waters, relief, plot };
+  const JOBS = { ground, city, roofs, spans, pois, features, tri, waters, relief, plot, walk };
   self.onmessage = async e => {
     const m = e.data;
     if (m.type === 'config') { Object.assign(cfg, m.cfg); letters(m.cfg.fonts); return; }

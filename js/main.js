@@ -14,12 +14,12 @@
 
   /* #lat,lon,height above ground,heading,pitch opens the world at that spot */
   const m = /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); let agl0 = cam.agl; if (m && Math.abs(+m[1]) <= 90) { cam.lat = Math.max(-89.99999, Math.min(89.99999, +m[1])); cam.lon = G.wrapLon(+m[2]); agl0 = +(m[3] || 200); cam.heading = +(m[4] || 0); cam.pitch = +(m[5] || -15); cam.ground = 0; cam.h = agl0; cam.agl = agl0; bootSay('Unfolding the map'); }
-  view.linked = !!m; if (OW.intro) OW.intro.on = !view.linked; // opened from a shared address: go straight there, without the title
+  view.linked = !!m; if (OW.intro) OW.intro.on = !view.linked && !(OW.ai && OW.ai.back); // opened from a shared address, or back from connecting an AI (js/guide.js): go straight there, without the title
   /* No address to go by: the world opens over the visitor's own town, if anything says which that is (js/near.js). A
      visitor in or near Prague, and one about whom nothing can be told, gets the view the world has always opened with. */
   const hover = p => { if (!p || G.distance(p.lat, p.lon, cam.lat, cam.lon) < 15000) return bootSay('Unfolding the map of Dejvice'); if (p.by === 'browser') OW.shy = { lat: p.lat, lon: p.lon }; /* the visitor's own spot, which the address does not tell exactly (js/ui.js) */ cam.lat = p.lat; cam.lon = G.wrapLon(p.lon); agl0 = 420; cam.heading = 20; cam.pitch = -22; cam.ground = 0; cam.h = agl0; cam.agl = agl0; view.near = p; bootSay(p.name ? 'Unfolding the map of ' + p.name : 'Unfolding the map of where you are'); const n = document.getElementById('name'), w = document.getElementById('where'); if (n) n.textContent = p.name || ''; if (w) w.textContent = ''; };
-  /* The aerial photo is on from the start, and with it the photographed 3D model of a city that has opened one (js/mesh.js) and the notes visitors have left in the world. An address that names its layers (&on=..., which may be empty) gets exactly those instead. */
-  const START = (OW.start = ['aerial', 'mesh', 'left']), named = /[#&]on=([\w,-]*)/.exec(location.hash), wanted = (named ? named[1].split(',') : START).filter(Boolean).slice(0, 12), early = wanted.filter(id => START.includes(id)); // other layers named in the address are switched on once the ground is there
+  /* The aerial photo is on from the start, and with it the photographed 3D model of a city that has opened one (js/mesh.js) and what visitors have left in the world: their notes, and the avatars they opened to everybody (js/folk.js). An address that names its layers (&on=..., which may be empty) gets exactly those instead. */
+  const START = (OW.start = ['aerial', 'mesh', 'left', 'folk']), named = /[#&]on=([\w,-]*)/.exec(location.hash), wanted = (named ? named[1].split(',') : START).filter(Boolean).slice(0, 12), early = wanted.filter(id => START.includes(id)); // other layers named in the address are switched on once the ground is there
 
   /* The picture is drawn to one side first, at a size that follows what the graphics card can keep up with, and then
      copied to the screen. On the way it gets what film gets: soft edges (FXAA, a tenth of the cost of hardware smoothing
@@ -98,7 +98,7 @@ void main() {
     const g = OW.world.heightAt(cam.lat, cam.lon);
     if (!landed && g !== null) { if (OW.controls.used()) landed = true; else { cam.h += g - cam.ground; cam.ground = g; if (OW.world.heightZ >= 11 || OW.world.settled) { landed = true; cam.h = g + agl0; if (agl0 < 3) cam.mode = 'walk'; else if (m) OW.controls.arrive(agl0); if (OW.ui) OW.ui.mode(); } } }
     if (g !== null) { if (OW.intro && OW.intro.on) OW.intro.frame(dt); else OW.controls.update(dt); }
-    aim(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); if (OW.bridges) OW.bridges.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
+    aim(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); if (OW.bridges) OW.bridges.update(dt); if (OW.folk) OW.folk.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
     OW.gfx.shadows(renderer, scene, camera.position, look, cam.agl, view.shadows);
     renderer.setRenderTarget(stage); renderer.render(scene, camera); view.calls = renderer.info.render.calls; view.triangles = renderer.info.render.triangles;
     const L = view.look, u = soft.u, glow = view.bloom && L.bloom > 0;

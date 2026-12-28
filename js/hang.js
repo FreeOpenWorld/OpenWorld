@@ -112,7 +112,7 @@
 
   /* ---- one picture on its hook ---- */
   function show(me, k, large) {
-    if (k.busy) return; k.busy = true; const w = k.k, px = large ? 1400 : 512, get = w.blob ? Promise.resolve(w.blob) : OW.net.blob(large ? w.large : w.img, { keep: 0, tries: 2, parallel: 6 });
+    if (k.busy) return; k.busy = true; const w = k.k, px = large ? 1400 : 512, get = w.blob ? Promise.resolve(w.blob) : w.make ? w.make(px) : OW.net.blob(large ? w.large : w.img, { keep: 0, tries: 2, parallel: 6 });
     get.then(b => H.picFits(b)).then(b => createImageBitmap(b)).then(bm => {
       if (cur !== me || !me.near.has(k)) return bm.close(); const ppm = Math.min(px, Math.max(bm.width, bm.height)) / Math.max(k.w, k.h), iw = Math.max(1, Math.round(k.w * ppm)), ih = Math.max(1, Math.round(k.h * ppm)), fr = Math.max(3, Math.round(k.fr * ppm)), cv = document.createElement('canvas'), cx = cv.getContext('2d'); cv.width = iw + fr * 2; cv.height = ih + fr * 2;
       cx.fillStyle = '#2a211a'; cx.fillRect(0, 0, cv.width, cv.height); if (k.s) { cx.fillStyle = '#6b5130'; const a = Math.round(fr * 0.3); cx.fillRect(a, a, cv.width - a * 2, cv.height - a * 2); cx.fillStyle = '#a98a52'; const b = Math.round(fr * 0.78); cx.fillRect(b, b, cv.width - b * 2, cv.height - b * 2); } else { cx.fillStyle = '#e9e2d2'; const a = Math.round(fr * 0.28); cx.fillRect(a, a, cv.width - a * 2, cv.height - a * 2); }
@@ -150,7 +150,10 @@
 
   function start(on, l, key) {
     const X = on.X, c0 = new Map(), me = (cur = A.on = { key, X, l, hooks: [], rooms: [], near: new Set(), groups: new Map(), pins: null, sig: '', at: c => { let p = c0.get(c); if (!p) { c.frame.toWorld(cam.lat, cam.lon, 0, tmp); c0.set(c, (p = [tmp[0], tmp[2]])); } return p; }, moved: () => c0.clear(), parts: X.parts.filter(q => q.ready && q.levels.includes(l)).map(q => ({ q, F: floorOf(q, l) })) });
-    const theirs = [...I.shows.values()].filter(s => s.level === l && holds(X, s)), high = X.hL; if (theirs.length) { framed(theirs.flatMap(s => s.works)).then(w => { if (cur === me && w.length) anywhere(me, w); }); return; } if (!X.wd) return;
+    const theirs = [...I.shows.values()].filter(s => s.level === l && holds(X, s)), high = X.hL; if (theirs.length) { framed(theirs.flatMap(s => s.works)).then(w => { if (cur === me && w.length) anywhere(me, w); }); return; }
+    /* the home of an avatar: what hangs there hangs in its own rooms (js/home.js) */
+    const homes = OW.homes ? OW.homes.hung(X, l) : []; if (homes.length) { for (const m of homes) OW.homes.works(m).then(works => { if (cur !== me) return; const ws = me.parts.flatMap(({ q, F }) => OW.homes.wallsOf(m, F.rooms.filter(r => r.home === m.tag && r.use !== 'bath').flatMap(r => walls(q, F, r)), q.c)); me.hooks.push(...fill(ws, works, high).hooks); me.sig = ''; }).catch(() => {}); return; }
+    if (!X.wd) return;
     /* the rooms of this floor, those that share a number together: one hall can be drawn in two pieces. It can also be drawn
        twice, once as a room and once as an open area, or lie in two parts of the house at once; then one of them is enough */
     const holds2 = (e, f) => { const m = mid(f.r.xz), g = f.q.c.frame.toGeo(m[0], 0, m[1]); e.q.c.frame.toWorld(g.lat, g.lon, 0, tmp); return inPoly(e.r.xz, tmp[0], tmp[2]); }, better = e => (e.r.kind === 'room' ? 1 : 0), add = (list, e) => { const i = list.findIndex(f => f.r.id === e.r.id || holds2(f, e) || holds2(e, f)); if (i < 0) list.push(e); else if (better(e) > better(list[i])) list[i] = e; };
@@ -172,8 +175,8 @@
     inRooms(asked.flatMap(g => g.qs)).then(async works => { for (const g of asked) { const mine = await pictures(works.filter(w => g.qs.includes(w.room))); up(g, mine.map(w => ({ ...sized(w), place: g.place }))); } }).catch(() => { for (const g of asked) g.state = 0; me.rest = performance.now() + 20000; }).finally(() => { me.asking = false; });
   }
   A.update = (on, l) => {
-    if (!on || !on.X || (!on.X.wd && !I.shows.size)) { if (cur) off(); return; } const X = on.X, F = on.ready && on.levels.includes(l) ? floorOf(on, l) : null; if (!F) return;
-    const key = [X.wd, l, X.parts.length, X.parts.reduce((s, q) => s + q.polys.length + q.doors.length, 0), F.y.toFixed(1), [...I.shows.values()].filter(s => s.level === l).map(s => s.id + s.works.length).join()].join('|');
+    if (!on || !on.X || (!on.X.wd && !I.shows.size && !(OW.homes && OW.homes.hung(on.X, l).length))) { if (cur) off(); return; } const X = on.X, F = on.ready && on.levels.includes(l) ? floorOf(on, l) : null; if (!F) return;
+    const key = [X.wd, l, X.parts.length, X.parts.reduce((s, q) => s + q.polys.length + q.doors.length, 0), F.y.toFixed(1), [...I.shows.values()].filter(s => s.level === l).map(s => s.id + s.works.length).join(), OW.homes ? OW.homes.sig(X, l) : ''].join('|');
     if (!cur || cur.key !== key) { off(); start(on, l, key); } const me = cur; if ((clock += 1) % 2 && me.sig) return; me.moved(); // twice in three tenths of a second is enough
     if (!(me.rest > performance.now())) askRooms(me);
     for (const k of me.hooks) { const p = me.at(k.q.c), x = p[0] - k.x, z = p[1] - k.z; k.d = Math.hypot(x, z); k.sees = k.d < 40 && x * k.nx + z * k.nz > 0 && clear(k, p); }

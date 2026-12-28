@@ -58,7 +58,7 @@ function allowed(db, op, coll, id, uid, now, next) {
   return false;
 }
 /* may this query be asked at all? (the real database refuses a list it cannot prove safe from the filters alone) */
-const queryOk = (coll, filters, uid) => { const has = (f, v) => filters.some(([k, x]) => k === f && x === v); return coll === 'weaves' ? has('public', true) || (!!uid && has('owner', uid)) : coll === 'words' ? has('open', true) || (!!uid && (has('to', uid) || has('from', uid))) : coll === 'reports' ? uid === KEEPER : false; };
+const queryOk = (coll, filters, uid) => { const has = (f, v) => filters.some(([k, x, op]) => k === f && x === v && op !== 'IN'); return coll === 'weaves' ? has('public', true) || (!!uid && has('owner', uid)) : coll === 'words' ? has('open', true) || (!!uid && (has('to', uid) || has('from', uid))) : coll === 'reports' ? uid === KEEPER : false; };
 
 export async function startWorld({ root, port = 8443 }) {
   /* the store for files (js/files.js): its own rules, read from the file they are published from, are run here as they stand */
@@ -72,9 +72,9 @@ export async function startWorld({ root, port = 8443 }) {
     const m = /^\/v1\/projects\/([^/]+)\/databases\/\(default\)\/documents(.*)$/.exec(decodeURIComponent(u.pathname)); if (!m) return send(res, 404, { error: 'no such path' });
     if (state.fail && state.fail({ method: req.method, rest: m[2], uid, body })) return send(res, 503, { error: { code: 503, status: 'UNAVAILABLE' } });
     const now = Date.now(), name = (coll, id) => `projects/${m[1]}/databases/(default)/documents/${coll}/${id}`;
-    if (m[2] === ':runQuery') { const q = body.structuredQuery, coll = q.from[0].collectionId, w = q.where, fl = !w ? [] : (w.compositeFilter ? w.compositeFilter.filters : [w]).map(f => [f.fieldFilter.field.fieldPath, dec(f.fieldFilter.value)]);
+    if (m[2] === ':runQuery') { const q = body.structuredQuery, coll = q.from[0].collectionId, w = q.where, fl = !w ? [] : (w.compositeFilter ? w.compositeFilter.filters : [w]).map(f => [f.fieldFilter.field.fieldPath, dec(f.fieldFilter.value), f.fieldFilter.op]), from = q.startAt ? q.startAt.values[0].referenceValue.split('/').pop() : ''; if (fl.some(([, v, op]) => op === 'IN' && (!Array.isArray(v) || !v.length || v.length > 30))) return send(res, 400, { error: { code: 400, status: 'INVALID_ARGUMENT' } }); if (state.noIn && fl.some(f => f[2] === 'IN')) return send(res, 400, { error: { code: 400, status: 'FAILED_PRECONDITION' } }); /* a database that wants an index first */
       if (!queryOk(coll, fl, uid)) return send(res, 403, { error: { code: 403, status: 'PERMISSION_DENIED' } });
-      const out = []; for (const [k, d] of db) { const [c, id] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]; if (c !== coll || !fl.every(([f, v]) => d[f] === v)) continue; out.push({ document: { name: name(c, id), fields: enc(d).mapValue.fields } }); if (out.length >= (q.limit || 1e9)) break; }
+      const out = []; for (const [k, d] of db) { const [c, id] = [k.slice(0, k.indexOf('/')), k.slice(k.indexOf('/') + 1)]; if (c !== coll || (from && id < from) || !fl.every(([f, v, op]) => (op === 'IN' ? v.includes(d[f]) : d[f] === v))) continue; const only = q.select && q.select.fields.map(f => f.fieldPath), all = enc(d).mapValue.fields; out.push({ document: { name: name(c, id), fields: only ? Object.fromEntries(Object.entries(all).filter(([k]) => only.includes(k))) : all } }); if (out.length >= (q.limit || 1e9)) break; }
       return send(res, 200, out.length ? out : [{ readTime: new Date().toISOString() }]); }
     /* one step for a thing and its count (js/me.js): a thing appears with the count one higher, or goes with it one lower.
        Both happen or neither. Anything else sent this way is refused. */

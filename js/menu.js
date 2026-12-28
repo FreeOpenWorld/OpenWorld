@@ -68,6 +68,9 @@
   /* ---------------------------------------------------------------- make it with words: a conversation */
   const S = { thread: [], cur: null, busy: false, box: null };
   const say = (who, text, acts) => { S.thread.push({ who, text, acts }); if (S.thread.length > 40) S.thread.splice(0, S.thread.length - 40); };
+  /* what was said on this page goes along to OpenRouter and back (js/guide.js): the words, not the buttons under them */
+  M.kept = () => ({ thread: S.thread.slice(-14).map(t => ({ who: t.who === 'you' ? 'you' : 'it', text: H.short(String(t.text), 900) })), cur: S.cur });
+  M.again = k => { if (!k || typeof k !== 'object') return; if (Array.isArray(k.thread) && !S.thread.length) for (const t of k.thread.slice(-14)) if (t && typeof t.text === 'string') S.thread.push({ who: t.who === 'you' ? 'you' : 'it', text: H.short(t.text, 900) }); if (typeof k.cur === 'string') S.cur = k.cur; };
   const tallOf = plan => Math.max(2, ...plan.parts.map(q => q.at[1] + q.size[1] + (q.ring && q.ring.rise > 0 ? q.ring.rise * q.ring.n : 0)));
   const wideOf = plan => 2 * Math.max(1, ...plan.parts.map(q => Math.hypot(q.at[0], q.at[2]) + (q.ring ? q.ring.r : 0) + Math.max(q.size[0], q.size[2]) / 2));
   /* go and stand before a thing of yours, with its card open: there it can be changed by a few more words */
@@ -118,12 +121,14 @@
     /* who reads your words is said in one plain line, with a light that is on or off, so that nobody has to guess */
     st.replaceChildren(); st.dataset.on = A && A.ready() ? '1' : '0';
     if (A && A.ready()) st.append(el('b', '', 'Your AI is connected'), el('span', '', ' An AI model at OpenRouter reads what you write here, on your free account there. '), btn('Disconnect', () => { A.forget(); paint(); }, 'quiet'));
+    else if (A && A.pending) st.append(el('b', '', 'Connecting'), el('span', '', ' OpenRouter has sent you back. The connection is being made, which takes a moment. '));
     else if (A) st.append(el('b', '', 'Connect your OpenRouter account to write here'), el('span', '', ' An AI of your own reads what you write on this page, so the box below opens once it is connected. An account there is free, and connecting takes one click. '), btn('Connect OpenRouter', () => { st.querySelector('span').textContent = ' Going to OpenRouter '; A.connect().catch(() => { st.querySelector('span').textContent = ' That did not work in this browser. '; }); }, 'ring next'));
     th.scrollTop = th.scrollHeight; const i = box.querySelector('textarea'), go = box.querySelector('.sayForm button'); if (i) { i.disabled = S.busy || !on; i.placeholder = on ? 'A tribute to the lighthouse keepers, in the middle of the harbour square' : 'Connect your OpenRouter account above, then write here'; if (!on) i.value = ''; } if (go) go.disabled = S.busy || !on; for (const b of box.querySelectorAll('.tries button')) b.disabled = !on;
   }
+  M.paint = () => paint();
   M.say = (box, o) => {
     const A = OW.ai; if (o && o.id && W().plan(o.id)) { S.cur = o.id; say('it', `What should be different about “${W().docs.get(o.id).name}”?`); }
-    if (A && A.fresh) { A.fresh = false; say('it', 'Your OpenRouter account is connected, and stays connected in this browser until you disconnect it. A free model there now reads what you write here.'); } if (A && A.failed) { A.failed = false; say('it', 'OpenRouter did not hand over a key, so no AI is connected. Connect once more to write here.'); }
+    if (A && A.fresh) { A.fresh = false; say('it', 'Your OpenRouter account is connected, and stays connected in this browser until you disconnect it. A free model there now reads what you write here.'); } if (A && A.failed) { const how = A.failed; A.failed = false; if (!A.ready()) say('it', how === 'left' ? 'You came back from OpenRouter without connecting. Nothing has changed; connect whenever you like.' : 'OpenRouter did not hand over a key, so no AI is connected. Connect once more to write here.'); }
     const wrap = el('div', 'saying one'); S.box = wrap;
     wrap.innerHTML = '<h2>Make it with words</h2><p class="lead">Describe an installation: something that should stand somewhere. An AI of your own designs it from simple shapes, and it is set down there. Then say what should be different. Or ask how something is done here.</p><p class="aiState fine"></p><div class="thread" aria-live="polite"></div><p class="about fine"></p>' +
       '<form class="sayForm"><textarea name="q" rows="2" maxlength="400" placeholder="A tribute to the lighthouse keepers, in the middle of the harbour square" aria-label="Say what should stand where, what to change, or ask a question"></textarea><button type="submit" class="ring next">Say it</button></form>' +

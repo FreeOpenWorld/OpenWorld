@@ -171,6 +171,7 @@
   W.drape = o => { const id = 'd' + nextId++, box = o.area && [merc.x(o.area[0]), merc.y(o.area[3]), merc.x(o.area[2]), merc.y(o.area[1])]; drapes.set(id, { ...o, id, box }); sendDrapes(); const seen = { hit: 0, miss: 0 }; drapes.get(id).seen = seen; return { seen, set: p => { if (!drapes.has(id)) return; Object.assign(drapes.get(id), p); sendDrapes(); }, shapes: d => { tell({ type: 'shapes', id, data: d }); W.version++; }, off: () => { if (drapes.delete(id)) { tell({ type: 'shapes', id, data: null }); sendDrapes(); } } }; };
   W.pois = (x, y) => ask(owner(14, x, y), { type: 'pois', x, y });
   W.waters = (z, x, y) => ask(pool[Math.abs(x * 7 + y * 13) % pool.length], { type: 'waters', z, x, y }); W.relief = (z, x, y) => ask(pool[Math.abs(x * 7 + y * 13) % pool.length], { type: 'relief', z, x, y });
+  W.walk = (a, b) => { const s = 2 ** 14; return ask(owner(14, Math.floor(merc.x(a[1]) * s), Math.floor(merc.y(a[0]) * s)), { type: 'walk', a, b }); }; // the way on foot from one spot to another: js/folk.js
   W.plot = (lat, lon, side, n) => { const s = 2 ** 14; return ask(owner(14, Math.floor(merc.x(lon) * s), Math.floor(merc.y(lat) * s)), { type: 'plot', lat, lon, side, n }); }; // what the map has on each cell of a square: js/sim.js
   W.features = q => ask(pool[Math.abs(q.x * 7 + q.y * 13) % pool.length], { type: 'features', ...q });
 

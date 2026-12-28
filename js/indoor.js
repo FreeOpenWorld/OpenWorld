@@ -73,6 +73,15 @@
     OW.osm.rooms(q).then(els => { cell.data = read(els); cell.state = 'here'; }).catch(() => { cell.state = 'failed'; cell.retry = performance.now() + 60000; }); // forgotten then, and asked for again when you are still near
   }
 
+  /* Rooms that do not come from the map: the home of an avatar (js/home.js). data is what read() gives. Gives the means to
+     take them out again: the houses round there are then laid out afresh without them */
+  I.put = (k, data, lat, lon) => { I.cells.set(k, { k, lat, lon, state: 'here', data, done: new Set(), retry: 0, kept: true }); return () => { if (!I.cells.delete(k)) return; for (const p of [...I.plans.values()]) if (p.polys.some(r => r.home && 'home:' + r.home.id === k)) forget(p.c); }; };
+  /* the rooms of a home in other colours, without laying its house out afresh round whoever stands in it. was, now: { wall, floor } as in its rooms */
+  I.retint = (tag, was, now) => {
+    const w = was.wall.map(Math.fround), near = (a, b) => Math.abs(a - b) < 1e-4, cell = I.cells.get('home:' + tag.id), rooms = l => l.filter(r => r.home === tag && r.use !== 'bath'); if (cell && cell.data) for (const r of rooms(cell.data.polys)) r.tint = now;
+    for (const p of I.plans.values()) { if (!p.ready) continue; const l = rooms(p.polys); if (!l.length) continue; for (const r of l) r.tint = now; for (const d of p.drawn.values()) d.group.traverse(o => { const a = o.geometry && o.geometry.attributes.aTint; if (!a) return; const c = a.array; for (let i = 0; i < c.length; i += 3) { const v = c[i] / was.floor[0], to = c[i] === w[0] && c[i + 1] === w[1] && c[i + 2] === w[2] ? now.wall : v > 0.85 && v < 1.15 && near(c[i + 1], was.floor[1] * v) && near(c[i + 2], was.floor[2] * v) ? now.floor.map(q => q * v) : null; if (to) { c[i] = to[0]; c[i + 1] = to[1]; c[i + 2] = to[2]; } } a.needsUpdate = true; }); }
+  };
+
   /* ---- a part of a house that has rooms ---- */
   function planOf(c, b) {
     const a = (c.plans ||= []); let p = a[b]; if (p) return p;
@@ -85,7 +94,7 @@
     const each = (o, fn) => { c.frame.toWorld(o.lat, o.lon, 0, tmp); const x = tmp[0], z = tmp[2]; if (Math.abs(x) > lim || Math.abs(z) > lim) return; const l = g.get(Math.floor(z / 32) * 4096 + Math.floor(x / 32)); if (l) for (const b of l) if (W.inside(c, b, x, z)) { fn(planOf(c, b)); n++; } };
     const once = (p, id) => !p.ids.has(id) && !!p.ids.add(id); // what lies across the edge of a box is in the answers for both
     const xz = pts => pts.map(q => { c.frame.toWorld(q[0], q[1], 0, tmp); return [tmp[0], tmp[2]]; });
-    for (const r of cell.data.polys) each(r, p => once(p, r.id) && p.polys.push({ kind: r.kind, lv: r.lv, name: r.name, ref: r.ref, what: r.what, stairs: r.stairs, id: r.id, xz: xz(r.pts) }));
+    for (const r of cell.data.polys) each(r, p => once(p, r.id) && p.polys.push({ kind: r.kind, lv: r.lv, name: r.name, ref: r.ref, what: r.what, stairs: r.stairs, id: r.id, xz: xz(r.pts), ...(r.home ? { home: r.home, tint: r.tint, use: r.use } : {}) }));
     for (const w of cell.data.lines) each(w, p => once(p, w.id) && p.lines.push({ lv: w.lv, xz: xz(w.pts) }));
     for (const s of cell.data.steps) each(s, p => once(p, s.id) && p.steps.push({ lo: s.lo, hi: s.hi, up: s.up, w: s.w, xz: xz(s.pts) }));
     if (n) I.dirty = true;
@@ -338,7 +347,8 @@
     };
     for (const s of F.shell) pierced(s, y, [[-s[4], -s[5]]], TONE.shell, true);
     for (const s of F.over) wall(s[0], s[1], s[2], s[3], y + DOOR_H, top, -s[4], -s[5], TONE.shell); // above the ways in
-    for (const s of F.inner.concat(F.gaps.map(g => [g[0], g[1], g[2], g[3], 1]))) { const dx = s[2] - s[0], dz = s[3] - s[1], len = Math.hypot(dx, dz) || 1; pierced(s, s[4] ? y + DOOR_H : y, [[dz / len, -dx / len], [-dz / len, dx / len]], TONE.wall); }
+    const painted = F.rooms.filter(r => r.tint), paint = (x0, z0) => { const r = painted.find(q => inPoly(q.xz, x0, z0)); return r ? r.tint.wall : TONE.wall; }; // a home has walls of its own colour
+    for (const s of F.inner.concat(F.gaps.map(g => [g[0], g[1], g[2], g[3], 1]))) { const dx = s[2] - s[0], dz = s[3] - s[1], len = Math.hypot(dx, dz) || 1, a = [dz / len, -dx / len], c = [-dz / len, dx / len], mx = (s[0] + s[2]) / 2, mz = (s[1] + s[3]) / 2, y0 = s[4] ? y + DOOR_H : y; if (!painted.length) pierced(s, y0, [a, c], TONE.wall); else for (const f of [a, c]) pierced(s, y0, [f], paint(mx + f[0] * 0.25, mz + f[1] * 0.25)); }
     // floors and the ceiling are flat shapes: a worker cuts them into triangles
     const ringOf = (a, i0, i1) => { const r = []; for (let i = i0; i < i1; i++) r.push(a[i * 2], a[i * 2 + 1]); return r; }, foot = { ring: ringOf(o.ring, o.start[b], o.start[b + 1]), holes: [] }; if (o.hown) for (let h = o.hown[b]; h < o.hown[b + 1]; h++) foot.holes.push(ringOf(o.hole, o.hstart[h], o.hstart[h + 1]));
     const shapes = [foot].concat(F.rooms.map(r => ({ ring: r.xz.flat(), holes: [] }))), tri = await W.triangulate(shapes);
@@ -346,7 +356,7 @@
     const lay = (shape, t, yy, upward, col, open = []) => { const a = shape.ring.concat(...shape.holes); if (open.length) { /* with the openings for the stairs cut out */ const v = (x, z) => { P.push(x, yy, z); Nn.push(0, upward ? 1 : -1, 0); C.push(col[0], col[1], col[2]); R.push(9); }; for (let k = 0; k + 2 < t.length; k += 3) for (const q of S.cut([a[t[k] * 2], a[t[k] * 2 + 1], a[t[k + 1] * 2], a[t[k + 1] * 2 + 1], a[t[k + 2] * 2], a[t[k + 2] * 2 + 1]], open)) { const i = P.length / 3, up = (q[3] - q[1]) * (q[4] - q[0]) - (q[2] - q[0]) * (q[5] - q[1]) > 0; v(q[0], q[1]); if (up === upward) { v(q[2], q[3]); v(q[4], q[5]); } else { v(q[4], q[5]); v(q[2], q[3]); } ix.push(i, i + 1, i + 2); } return; }
       const i = P.length / 3; for (let k = 0; k < a.length; k += 2) { P.push(a[k], yy, a[k + 1]); Nn.push(0, upward ? 1 : -1, 0); C.push(col[0], col[1], col[2]); R.push(9); } for (let k = 0; k + 2 < t.length; k += 3) { const u = t[k] * 2, v = t[k + 1] * 2, w = t[k + 2] * 2, faces = (a[v + 1] - a[u + 1]) * (a[w] - a[u]) - (a[v] - a[u]) * (a[w + 1] - a[u + 1]) > 0; if (faces === upward) ix.push(i + t[k], i + t[k + 1], i + t[k + 2]); else ix.push(i + t[k], i + t[k + 2], i + t[k + 1]); } };
     lay(foot, tri[0], y - 0.02, true, TONE.base, F.holes); lay(foot, tri[0], top, false, TONE.lid, F.lids);
-    F.rooms.forEach((r, n) => { const t = TONE[r.kind] || TONE.room, v = 0.9 + 0.2 * (((Math.imul(+String(r.id).slice(1) || n, 2654435761) >>> 0) % 1000) / 1000); lay(shapes[n + 1], tri[n + 1], y + (r.kind === 'room' ? 0.03 : r.kind === 'corridor' ? 0.02 : 0.012), true, [t[0] * v, t[1] * v, t[2] * v], F.holes); });
+    F.rooms.forEach((r, n) => { const t = r.tint ? r.tint.floor : TONE[r.kind] || TONE.room, v = 0.9 + 0.2 * (((Math.imul(+String(r.id).slice(1) || n, 2654435761) >>> 0) % 1000) / 1000); lay(shapes[n + 1], tri[n + 1], y + (r.kind === 'room' ? 0.03 : r.kind === 'corridor' ? 0.02 : 0.012), true, [t[0] * v, t[1] * v, t[2] * v], F.holes); });
     /* the stairs that touch this floor, and the rails round their openings */
     const quad = (a, b2, c, d, n, tone, rise) => { const u = [b2[0] - a[0], b2[1] - a[1], b2[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], f = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2] >= 0, i = P.length / 3, col = TONE[tone]; for (const q of f ? [a, b2, c, d] : [a, d, c, b2]) { P.push(q[0], q[1], q[2]); Nn.push(n[0], n[1], n[2]); C.push(col[0], col[1], col[2]); R.push(rise); } ix.push(i, i + 1, i + 2, i, i + 2, i + 3); };
     /* the windows: the thickness of the wall round each opening, a frame with bars at its outer side, and the daylight on the floor before it */
@@ -374,10 +384,11 @@
     drop(p.gate); p.gate = null; if (p.signs) { p.signs.off(); p.signs = null; } if (!p.ready) return; const x = p.X, ways = x.ways.filter(w => w.p === p); if (!ways.length) return;
     const P = [], Nn = [], C = [], ix = [], y = x.y0 - p.drop, items = [];
     const plate = (w, out, half, lo, hi, col) => { const tx = -w.nz, tz = w.nx, ox = w.x + w.nx * out, oz = w.z + w.nz * out, i = P.length / 3; P.push(ox - tx * half, lo, oz - tz * half, ox + tx * half, lo, oz + tz * half, ox + tx * half, hi, oz + tz * half, ox - tx * half, hi, oz - tz * half); for (let k = 0; k < 4; k++) { Nn.push(w.nx, 0, w.nz); C.push(col[0], col[1], col[2]); } ix.push(i, i + 2, i + 1, i, i + 3, i + 2); };
+    const homes = [...new Set(x.parts.flatMap(q => q.polys.map(r => r.home)).filter(Boolean))];
     for (const w of ways) {
       const h = w.h ?? x.y0, lo = Math.min(x.y0, h) - p.drop - 0.2, hi = Math.max(x.y0, h + 0.12) - p.drop + DOOR_H; plate(w, 0.05, w.w / 2 + 0.13, lo, hi + 0.13, [0.035, 0.032, 0.03]); plate(w, 0.08, w.w / 2, lo, hi, [1, 0.8, 0.56]);
       const kind = x.guessed ? 'No entrance is mapped for this house yet, so this way in was placed at the outer wall nearest to its rooms. ' : '';
-      items.push({ ...geoAt(p, w.x + w.nx * 0.6, w.z + w.nz * 0.6, Math.max(x.y0, h) + DOOR_H + 1.5, Math.max(x.y0, h) + DOOR_H), icon: 'door', size: 0.8, title: I.nameOf(p) ? 'Way in: ' + I.nameOf(p) : 'Way in', card: { title: I.nameOf(p) || 'A house you can walk into', text: `${kind}${x.rooms} rooms and corridors on ${x.levels.length} ${x.levels.length === 1 ? 'floor' : 'floors'} are mapped here. Walk in through the lit doorway. ${x.parts.some(q => q.flights.length) ? 'Its stairs can be climbed, and the floor buttons take you up and down as well.' : 'Inside, the floor buttons take you up and down.'}`, credit: '© OpenStreetMap contributors' } });
+      items.push({ ...geoAt(p, w.x + w.nx * 0.6, w.z + w.nz * 0.6, Math.max(x.y0, h) + DOOR_H + 1.5, Math.max(x.y0, h) + DOOR_H), icon: 'door', size: 0.8, title: homes.length ? (homes.length > 1 ? `Way in: ${homes.length} homes` : 'Way in: Home of ' + homes[0].name) : I.nameOf(p) ? 'Way in: ' + I.nameOf(p) : 'Way in', card: homes.length ? { title: homes.length > 1 ? 'Homes of ' + homes.slice(0, 6).map(q => q.name).join(', ') : 'Home of ' + homes[0].name, text: `The house is real. What is behind its door is not: ${homes.length > 1 ? 'flats were' : 'a flat was'} laid out there for ${homes.length > 1 ? 'avatars' : 'an avatar'}. Walk in through the lit doorway.${x.levels.length > 1 ? ' The floor buttons take you up and down.' : ''}` } : { title: I.nameOf(p) || 'A house you can walk into', text: `${kind}${x.rooms} rooms and corridors on ${x.levels.length} ${x.levels.length === 1 ? 'floor' : 'floors'} are mapped here. Walk in through the lit doorway. ${x.parts.some(q => q.flights.length) ? 'Its stairs can be climbed, and the floor buttons take you up and down as well.' : 'Inside, the floor buttons take you up and down.'}`, credit: '© OpenStreetMap contributors' } });
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(Nn), 3)); g.setAttribute('aTint', new T.BufferAttribute(new Float32Array(C), 3)); g.setIndex(ix); g.computeBoundingSphere();
     const group = new T.Group(), mesh = new T.Mesh(g, matGate()); mesh.renderOrder = -1; group.add(mesh); OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0); p.gate = { group };
@@ -409,7 +420,7 @@
     vs: `varying vec2 vQ; varying vec3 vP; void main(){ vQ = uv; vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
     fs: `uniform sampler2D uTex; varying vec2 vQ; varying vec3 vP; void main(){ vec3 c = pow(texture(uTex, vQ).rgb, vec3(2.2)) * mix(1., .72, smoothstep(6., 60., distance(vP, uCam))); gl_FragColor = vec4(tone(lamp(c * .72)), 1.); }` });
   /* what js/hang.js needs to know of a floor and its walls */
-  I.kit = { floorOf, geoAt, matPic, inPoly, onto, clamp, mid };
+  I.kit = { floorOf, geoAt, matPic, matIn, inPoly, onto, clamp, mid };
 
   /* ---- every frame ---- */
   let clock = 0, sig = '';
@@ -422,7 +433,7 @@
   I.update = dt => {
     clock += dt; if (clock < 0.16 || !W.started) return; clock = 0; const now = performance.now(), low = cam.h - cam.ground < 260 && !cam.flight;
     if (low && cam.speed < 45) for (const [e, n] of [[0, 0], [130, 0], [-130, 0], [0, 130], [0, -130]]) { const q = G.offset(cam.lat, cam.lon, e, n); ensure(q[0], q[1]); }
-    for (const c of I.cells.values()) { if (c.state === 'failed' && now > c.retry) I.cells.delete(c.k); else if (I.cells.size > 70 && c.state !== 'asking' && G.distance(c.lat, c.lon, cam.lat, cam.lon) > 6000) I.cells.delete(c.k); }
+    for (const c of I.cells.values()) { if (c.state === 'failed' && now > c.retry) I.cells.delete(c.k); else if (I.cells.size > 70 && !c.kept && c.state !== 'asking' && G.distance(c.lat, c.lon, cam.lat, cam.lon) > 6000) I.cells.delete(c.k); }
     settle();
     const on = low || I.on ? I.at(cam.lat, cam.lon, cam.h) : null, X = on ? on.X : null; let near = null, nd = 70;
     if (on && !I.on && !(I.came && X.ways.some(w => G.distance(w.lat, w.lon, I.came.lat, I.came.lon) < 1.5))) { let best = null, bd = 9; for (const w of X.ways) { const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d < bd) { bd = d; best = w; } } I.came = best && { lat: best.lat, lon: best.lon }; } // you have just walked in: the door you came by is the one Leave takes you back to

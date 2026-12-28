@@ -44,7 +44,9 @@
   const deckAt = (lat, lon) => { const z = OW.bridges ? OW.bridges.floor(lat, lon, 1e9) : null, g = OW.world.heightAt(lat, lon); return z === null || g === null ? 0 : Math.max(0, z - g); };
   const fresh = feet => { const q = cam.fresh; if (performance.now() > q.until || G.distance(q.lat, q.lon, cam.lat, cam.lon) > 4) { cam.fresh = null; return feet; } const up = deckAt(cam.lat, cam.lon); if (up <= 0.6) return feet; cam.fresh = null; return Math.max(feet, cam.ground + up); };
   C.arrive = agl => { if (agl < 60000) cam.hold = agl; if (agl < 200) cam.fresh = { lat: cam.lat, lon: cam.lon, until: performance.now() + 25000, link: true }; };
-  C.setMode = m => {
+  /* somebody else leads: C.ride(dt, zoom) puts the camera where it belongs, and says false when it lets go (js/folk.js) */
+  C.ride = null;
+  C.setMode = m => { C.ride = null;
     if (m === cam.mode && !cam.flight) return; cam.fresh = null;
     cam.flight = null; spot = null; cam.turnTo = null; cam.aim = null;
     if (m === 'drive') { if (cam.agl > 60) return C.flyTo({ lat: cam.lat, lon: cam.lon, agl: 6, pitch: -8, then: 'drive' }); park(); cam.mode = 'drive'; cam.fall = 0; cam.hold = null; if (OW.ui) OW.ui.mode(); return; }
@@ -63,7 +65,7 @@
   const turnAim = (k, w) => { const a = aimAt(k); if (!a) return; cam.heading = (cam.heading + (((a[0] - cam.heading + 540) % 360) - 180) * w + 360) % 360; cam.pitch += (a[1] - cam.pitch) * w; };
   C.aim = k => { if (cam.flight) return; cam.turnTo = null; cam.aim = k && isFinite(k.lat) && isFinite(k.lon) ? { ...k, t: 0 } : null; };
   C.flyTo = o => {
-    if (!isFinite(o.lat) || !isFinite(o.lon)) return; o = { ...o, lat: clamp(o.lat, -END, END), lon: G.wrapLon(o.lon) }; spot = null;
+    if (!isFinite(o.lat) || !isFinite(o.lon)) return; C.ride = null; o = { ...o, lat: clamp(o.lat, -END, END), lon: G.wrapLon(o.lon) }; spot = null;
     const d = G.distance(cam.lat, cam.lon, o.lat, o.lon), h0 = Math.max(1.5, cam.agl), h1 = Math.max(EYE, o.agl ?? 200);
     const top = Math.max(h0, h1, Math.min(d * 0.42, 5200000)), lift = Math.log(top / Math.max(h0, h1));
     const climb = Math.abs(Math.log(h1 / h0));
@@ -149,6 +151,7 @@
   C.update = dt => {
     if (keys.size || touch.x || touch.y || touch.up) moved = performance.now(); /* also the stick on a phone, and for as long as a key is held */
     const W = OW.world, Ph = OW.phys, k = n => (keys.has(n) ? 1 : 0); dt = Math.min(dt, 0.1);
+    if (C.ride) { const z = zoom; zoom = 0; if (C.ride(dt, z)) return; C.ride = null; if (OW.ui) OW.ui.mode(); }
     if (car.body && car.body.visible && (cam.mode !== 'drive' || cam.flight)) { car.body.visible = false; if (cam.mode === 'walk') { cam.lat = car.lat; cam.lon = car.lon; cam.h = car.h + EYE; } } // you got out: the car is put away
     if (cam.mode === 'drive' && !cam.flight) { if (W.heightAt(cam.lat, cam.lon) === null) return; if (!car.body || !car.body.visible) park(); return drive(dt); }
     const g = W.heightAt(cam.lat, cam.lon), fine = W.heightZ >= 14 || !W.busy(); if (g !== null) cam.ground = cam.agl > 3000 || cam.flight ? cam.ground + (g - cam.ground) * Math.min(1, dt * 5) : g; // fine: the ground under you is as sharp as it will get

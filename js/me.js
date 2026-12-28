@@ -14,7 +14,7 @@
    OW.me.load()     fetch Google's part ahead of the click, so that the window it opens is not held back as a pop-up
    OW.me.signIn()   opens Google's own window. Call it straight from a click, after load() has finished
    OW.me.signOut(), OW.me.remove() (deletes the account here), OW.me.watch(fn) (told of every change)
-   OW.me.db         public(), mine(), one(id) (a thing shown by its link), put(id, stream), drop(id); and for what people say to each other (js/talk.js):
+   OW.me.db         public(kinds), near(squares) (avatars), mine(), one(id) (a thing shown by its link), put(id, stream), drop(id); and for what people say to each other (js/talk.js):
                     find(collection, [[field, value]...], signed), add(collection, id, entry), fix(...), del(collection, id)
    OW.me.self       get(), set({ ... }): a few settings that follow you, such as whether the welcome has been shown       */
 (function () {
@@ -52,8 +52,8 @@
   const find = async (field, value, signed) => (await ask(':runQuery', { method: 'POST', signed, body: { structuredQuery: { from: [{ collectionId: 'weaves' }], where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: enc(value) } }, limit: 300 } } })).filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), ...dec({ mapValue: { fields: x.document.fields } }) }));
   /* the same door for the other collections (js/talk.js): every entry of one that matches all of a few values; a new entry
      that must not exist yet; a few fields of an entry that must exist; and taking one out */
-  const where = fs => { const l = fs.map(([f, v]) => ({ fieldFilter: { field: { fieldPath: f }, op: 'EQUAL', value: enc(v) } })); return l.length > 1 ? { compositeFilter: { op: 'AND', filters: l } } : l[0]; };
-  const all = async (coll, filters, signed, limit = 300) => (await ask(':runQuery', { method: 'POST', signed, body: { structuredQuery: { from: [{ collectionId: coll }], ...(filters.length ? { where: where(filters) } : {}), limit } } })).filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), ...dec({ mapValue: { fields: x.document.fields } }) }));
+  const where = fs => { const l = fs.map(([f, v]) => ({ fieldFilter: { field: { fieldPath: f }, op: Array.isArray(v) ? 'IN' : 'EQUAL', value: enc(v) } })); /* a list of values: any of them (thirty at most) */ return l.length > 1 ? { compositeFilter: { op: 'AND', filters: l } } : l[0]; };
+  const all = async (coll, filters, signed, limit = 300, { only, from } = {}) => (await ask(':runQuery', { method: 'POST', signed, body: { structuredQuery: { ...(only ? { select: { fields: only.map(f => ({ fieldPath: f })) } } : {}), from: [{ collectionId: coll }], ...(filters.length ? { where: where(filters) } : {}), ...(from ? { orderBy: [{ field: { fieldPath: '__name__' }, direction: 'ASCENDING' }], startAt: { values: [{ referenceValue: doc(coll, from) }], before: true } } : {}), limit } } })).filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), ...dec({ mapValue: { fields: x.document.fields } }) }));
   /* The name of an entry becomes part of an address. Anybody may name their own entries as they like, so the name is
      always written as one piece of the path (encodeURIComponent): a name with a question mark, a hash or a per cent
      sign in it then still means that entry, and cannot turn the keeper's or the owner's request towards another one. */
@@ -85,7 +85,13 @@
     const r = await ask(at('weaves', id), { method: 'DELETE' }); kept.delete(id); return r;
   }
   me.cap = CAP;
-  me.db = { public: () => find('public', true, false), mine: async () => { const l = await find('owner', me.user.uid, true); for (const x of l) kept.add(x.id); return l; }, one: async id => { const d = await ask(at('weaves', id), { signed: false }); return { id: String(id), ...dec({ mapValue: { fields: d.fields || {} } }) }; }, put, drop, room: async () => { const t = await tally(); return t ? { n: t.n, cap: CAP } : null; }, uncount: () => ask(at('counts', me.user.uid), { method: 'DELETE' }).catch(() => {}),
+  /* The public shelf, for everybody. Things of the kinds named are asked for once when the page opens. Avatars are not among them: there may be very
+     many, so they are asked for by neighbourhood: near(squares, most) gives those whose door lies in one of these squares (js/folk.js names them), without
+     what their houses look like inside, which is fetched one by one when somebody comes near. Where more live than may be told at once, a second
+     question begins at a name drawn by lot, so that not the same ones are met by everybody. A database that refuses such a question is asked the old way. */
+  const refused = e => { if (code(e) !== 400) throw e; console.info('[streams] the database does not take that question; asking the plain way'); }, FAR = ['owner', 'by', 'kind', 'ref', 'name', 'public', 'home', 'at'];
+  const near = async (cells, most = 120) => { const f = [['public', true], ['kind', 'avatar'], ['ref', cells]], l = await all('weaves', f, false, most, { only: FAR }).catch(e => { refused(e); return all('weaves', f.slice(0, 2), false, most); }); if (l.length < most) return l; const seen = new Set(l.map(x => x.id)); return [...l, ...(await all('weaves', f, false, most, { only: FAR, from: me.newId() }).catch(() => [])).filter(x => !seen.has(x.id))]; };
+  me.db = { public: async kinds => (kinds ? all('weaves', [['public', true], ['kind', kinds.slice(0, 30)]], false).catch(e => { refused(e); return find('public', true, false); }) : find('public', true, false)), near, mine: async () => { const l = await find('owner', me.user.uid, true); for (const x of l) kept.add(x.id); return l; }, one: async id => { const d = await ask(at('weaves', id), { signed: false }); return { id: String(id), ...dec({ mapValue: { fields: d.fields || {} } }) }; }, put, drop, room: async () => { const t = await tally(); return t ? { n: t.n, cap: CAP } : null; }, uncount: () => ask(at('counts', me.user.uid), { method: 'DELETE' }).catch(() => {}),
     find: all, add: (coll, id, d) => ask(at(coll, id, coll === 'words' && d && d.open === true && OW.help.coverAll && OW.help.coverAll(d)), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(at(coll, id), { method: 'DELETE' }),
     fix: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') + '&currentDocument.exists=true' }) };
   /* A few settings of your own (has the welcome been shown), kept as one private entry on your shelf under a name only you
