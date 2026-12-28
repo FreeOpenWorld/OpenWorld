@@ -40,6 +40,7 @@
     if (type === 3) { const d = Math.hypot(x - p[off], z - p[off + 1]) / Math.max(0.5, p[off + 2]); return up + eave + (ridge - eave) * (p[off + 3] ? Math.sqrt(Math.max(0, 1 - d * d)) : Math.max(0, 1 - d)); } // a point or a dome over the middle
     return up + ridge;
   };
+  Ph.lift = (c, b) => (c.o.solid ? c.o.solid[b * 5] - c.o.info[b * 8] : -1.5); // how far its underside is above the lowest ground at its walls: below zero, unless it hangs in the air. Counted with the heights it was built with, so it holds also while the land round it is still coming in
   Ph.bottom = (c, b) => (c.o.solid ? c.o.solid[b * 5] : c.o.info[b * 8] - 1.5) + sag(c.o.info[b * 8 + 4], c.o.info[b * 8 + 5]);
   const plan = (c, b) => (OW.indoor ? OW.indoor.plan(c, b) : null);
   /* the walls near one spot on a floor you can be on, as loose pieces [x1, z1, x2, z2, ...]; null where the house is solid */

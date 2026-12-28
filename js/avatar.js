@@ -95,11 +95,14 @@
   /* The middle of what the panel leaves free. aside(): how far to the right of a thing the camera has to stand, for every metre of its distance, so that the
      thing comes to stand there; on a phone the panel lies over the lower half, and the camera looks down instead */
   const aside = () => { if (small()) return 0; const r = panel().getBoundingClientRect(), c = OW.view.camera; return r.width ? (1 - r.left / innerWidth) * Math.tan((c.fov * Math.PI) / 360) * c.aspect : 0; };
+  /* In a place one has only just come to, the land is still coming in, first coarse and up to some metres too high or too low, and what sees the door from there may
+     not see it afterwards. Once the land is there one looks again, unless one has gone elsewhere by then */
+  const again = (p, was, n = 60) => { if (!d || !d.at || view !== 'door' || n < 0 || cam.flight || G.distance(cam.lat, cam.lon, p.lat, p.lon) > 1.5 || Math.abs(((cam.heading - p.head + 540) % 360) - 180) > 4) return; const g = OW.world.heightAt(d.at.lat, d.at.lon); if (OW.world.heightZ < 14 && OW.world.busy()) return setTimeout(() => again(p, was, n - 1), 500); if (g === null || was === null || Math.abs(g - was) < 0.7) return; view = ''; show('door'); };
   /* the camera goes where the step can be seen */
   const show = v => {
     if (view === v || !d) return; view = v; if (OW.ui) OW.ui.card(null); const s = small();
     if (v === 'figure') { d.stand = null; const down = () => { d.stand = null; pose(); const p = d.stand, r = G.distance(cam.lat, cam.lon, p[0], p[1]), a = G.dest(p[0], p[1], G.bearing(cam.lat, cam.lon, p[0], p[1]) + 90, r * aside()); OW.controls.aim({ lat: a[0], lon: a[1], up: s ? -0.35 : 1.05 }); }; if (cam.agl > 14 || OW.indoor.on) { const o = OW.indoor.on ? null : OW.view.pick(innerWidth * 0.4, innerHeight * 0.55), q = d.at ? S().out(d.at, d.fig.house ? d.fig.house.turn : 0, 0, 7) : o && o.dist < 3000 ? [o.lat, o.lon] : [cam.lat, cam.lon]; if (OW.indoor.on) OW.indoor.out(); OW.controls.flyTo({ lat: q[0], lon: q[1], agl: 1.7, pitch: -4, then: 'walk', land: true, done: () => setTimeout(() => { if (view === 'figure') down(); }, 250) }); } else down(); }
-    else if (v === 'door' && d.at) { const p = S().before(d.at, d.fig.house ? d.fig.house.turn : 0, { aside: aside() }); if (OW.indoor.on) OW.indoor.out(); OW.controls.flyTo({ lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: p.pitch - (s ? 21 : -3), exact: true }); }
+    else if (v === 'door' && d.at) { const p = S().before(d.at, d.fig.house ? d.fig.house.turn : 0, { aside: aside() }); if (OW.indoor.on) OW.indoor.out(); OW.controls.flyTo({ lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: p.pitch - (s ? 21 : -3), exact: true, done: () => again(p, OW.world.heightAt(d.at.lat, d.at.lon)) }); }
     else if (v === 'above' && d.at) { const r = 330, b = G.dest(d.at.lat, d.at.lon, 200, s ? 300 : 160), q = G.dest(b[0], b[1], 110, r * 1.1 * aside()); if (OW.indoor.on) OW.indoor.out(); OW.controls.flyTo({ lat: q[0], lon: q[1], agl: r, heading: 20, pitch: -64, exact: true }); }
     else if (v === 'inside' && d.at) inside();
   };
