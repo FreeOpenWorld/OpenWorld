@@ -12,14 +12,18 @@
    - What is drawn: a slab with a parapet on either side, and piers where it stands high. Where the photographed city shows
      the bridge itself, nothing is drawn. A bridge that hardly rises over the land is left to the road painted there.
    - What it does: it carries walkers and cars, both can still pass below it, and its parapet keeps them from falling off.
+   - Passages: where the map leads a way through a house (the arch of a bridge tower, a passage from street to street), the
+     house lets you through along it. In photographed cities only, for there the opening can be seen.
 
    OW.bridges.floor(lat, lon, below)       the highest deck over a spot that is not above `below`, or null
    OW.bridges.inside(lat, lon, feet)       the nearest spot on a deck at about this height: [lat, lon], or null
-   OW.bridges.clear(lat, lon, h)           metres to the nearest deck, for the near edge of sight                       */
+   OW.bridges.clear(lat, lon, h)           metres to the nearest deck, for the near edge of sight
+   OW.bridges.through(lat, lon, reach)     the nearest spot in a passage through a house, not more than `reach` metres outside
+                                           it: [lat, lon, metres outside], or null                                      */
 (function () {
   'use strict';
   const OW = window.OW, T = window.THREE, G = OW.geo, W = OW.world, { merc } = G, M = 111195, S14 = 2 ** 14;
-  const B = (OW.bridges = { squares: new Map(), nets: [], drawn: 0 }), BACK = 7, STEP = 2.5, NEAR = 1100, BLEND = 14, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const B = (OW.bridges = { squares: new Map(), nets: [], ways: [], drawn: 0 }), BACK = 7, STEP = 2.5, NEAR = 1100, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   /* everything here is reckoned in metres east and north of one spot, which moves along with you */
   let O = null, kx = 1, dirty = false, clock = 0, turn = 0;
   const xy = (lat, lon) => [(lon - O.lon) * kx, (lat - O.lat) * M], geo = (x, y) => [O.lat + y / M, O.lon + x / kx];
@@ -55,7 +59,7 @@
         const low = []; for (let i = 0; i <= e.n; i++) { const l = []; for (let k = -4; k <= 4; k++) if (got[i + k] !== null && got[i + k] !== undefined) l.push(got[i + k]); l.sort((a, b) => a - b); low.push(l.length > 2 ? l[Math.floor(l.length * 0.3)] : null); }
         /* where nothing could be read yet, the deck runs straight between the nearest spots that are known */
         const flat = low.map((_, i) => { let s = 0, w = 0; for (let k = -2; k <= 2; k++) if (low[i + k] !== null && low[i + k] !== undefined) { s += low[i + k]; w++; } return w ? s / w : null; }), known = flat.map((v, i) => i).filter(i => flat[i] !== null); if (!known.length) continue;
-        for (let i = 0; i <= e.n; i++) { let z = flat[i]; if (z === null) { let a = -1, b = -1; for (const k of known) { if (k < i) a = k; else { b = k; break; } } const pa = a < 0 ? 0 : a, za = a < 0 ? e.a.z : flat[a], pb = b < 0 ? e.n : b, zb = b < 0 ? e.b.z : flat[b]; z = za + (zb - za) * ((i - pa) / Math.max(1, pb - pa)); } const d = (i / e.n) * e.len, near = Math.min(e.a.end ? d : 1e9, e.b.end ? e.len - d : 1e9), t = clamp(near / BLEND, 0, 1); e.z[i] += (z - e.z[i]) * t; } } }
+        for (let i = 0; i <= e.n; i++) { let z = flat[i]; if (z === null) { let a = -1, b = -1; for (const k of known) { if (k < i) a = k; else { b = k; break; } } const pa = a < 0 ? 0 : a, za = a < 0 ? e.a.z : flat[a], pb = b < 0 ? e.n : b, zb = b < 0 ? e.b.z : flat[b]; z = za + (zb - za) * ((i - pa) / Math.max(1, pb - pa)); } e.z[i] = z; } } }
     net.high = high; net.lack = all ? lack / all : 0; return true;
   };
   /* the deck of one net over a spot: { z, d: metres from its middle line, e } of the highest one not above `below`, or null */
@@ -65,6 +69,8 @@
   B.floor = (lat, lon, below) => { if (!B.nets.length) return null; const [x, y] = xy(lat, lon); let z = null; for (const n of B.nets) { const o = over(n, x, y, below); if (o && (z === null || o.z > z)) z = o.z; } return z; };
   B.inside = (lat, lon, feet) => { const [x, y] = xy(lat, lon); let best = null, bd = 3; for (const n of B.nets) { if (!n.up || x < n.box[0] || x > n.box[2] || y < n.box[1] || y > n.box[3]) continue; for (const e of n.edges) for (let i = 1; i < e.p.length; i++) { const a = e.p[i - 1], b = e.p[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; if (l2 < 1e-6) continue; const t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l2, 0, 1), qx = a[0] + dx * t, qy = a[1] + dy * t, d = Math.hypot(x - qx, y - qy), k = Math.min(e.n, Math.round(((e.s[i - 1] + Math.sqrt(l2) * t) / e.len) * e.n)), half = Math.max(0.3, e.w / 2 - 0.3), off = Math.max(0, d - half); if (Math.abs(e.z[k] - feet) > 1.2 || off >= bd) continue; bd = off; best = d > half ? [qx + ((x - qx) / d) * half, qy + ((y - qy) / d) * half] : [x, y]; } } return best && geo(...best); };
   B.clear = (lat, lon, h) => { let c = 60; if (!B.nets.length) return c; const [x, y] = xy(lat, lon); for (const n of B.nets) { const o = over(n, x, y, h + 60, 3); if (o) c = Math.min(c, Math.max(0.3, Math.hypot(Math.max(0, o.d - o.e.w / 2), Math.abs(h - o.z))), h > o.z - 0.5 && h < o.z + 2.2 ? Math.max(0.3, Math.abs(o.e.w / 2 - o.d)) : 60); } return c; };
+
+  B.through = (lat, lon, reach = 0) => { if (!B.ways.length || !(OW.mesh && OW.mesh.live && OW.mesh.city && OW.mesh.city.whole)) return null; const [x, y] = xy(lat, lon); let best = null; for (const l of B.ways) { const half = l.w / 2; if (x < l.box[0] - reach || x > l.box[2] + reach || y < l.box[1] - reach || y > l.box[3] + reach) continue; for (let i = 1; i < l.p.length; i++) { const a = l.p[i - 1], b = l.p[i], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy; if (l2 < 1e-6) continue; const t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / l2, 0, 1), qx = a[0] + dx * t, qy = a[1] + dy * t, d = Math.hypot(x - qx, y - qy), off = Math.max(0, d - half); if (off <= reach && (!best || off < best[2])) best = off ? [qx + ((x - qx) / d) * (half - 0.05), qy + ((y - qy) / d) * (half - 0.05), off] : [x, y, 0]; } } return best && [...geo(best[0], best[1]), best[2]]; };
 
   /* ---- what is drawn ---- */
   const lin = c => { const n = parseInt(c.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255].map(v => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); }, TONE = { road: lin('#77767a'), path: lin('#b1a48c'), rail: lin('#7c756c'), side: lin('#a39f95'), wall: lin('#b4afa4'), pier: lin('#96928a') };
@@ -84,13 +90,14 @@
   const load = () => { const cam = OW.cam, fx = merc.x(cam.lon) * S14, fy = merc.y(cam.lat) * S14, size = (2 * Math.PI * G.R * Math.cos(cam.lat * G.D2R)) / S14, r = Math.ceil(NEAR / size); let busy = 0; for (const q of B.squares.values()) if (q.state === 'asking') busy++;
     for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const x = Math.floor(fx) + i, y = Math.floor(fy) + j, dx = Math.max(0, x - fx, fx - x - 1) * size, dy = Math.max(0, y - fy, fy - y - 1) * size, k = x + '/' + y; if (y < 0 || y >= S14 || Math.hypot(dx, dy) > NEAR || busy > 2) continue; const old = B.squares.get(k); if (old) { old.used = turn; continue; } const q = { x, y, state: 'asking', lines: [], used: turn }; B.squares.set(k, q); busy++; W.spans(((x % S14) + S14) % S14, y).then(l => { q.lines = l; q.state = 'here'; if (l.length) dirty = true; }, () => { q.state = 'failed'; setTimeout(() => { if (B.squares.get(k) === q) B.squares.delete(k); }, 20000); }); }
     for (const [k, q] of B.squares) if (q.used < turn - 40 && q.state !== 'asking') { B.squares.delete(k); if (q.lines.length) dirty = true; } };
-  const build = () => { dirty = false; for (const n of B.nets) drop(n); B.nets = []; O = { lat: OW.cam.lat, lon: OW.cam.lon }; kx = M * Math.cos(O.lat * G.D2R); const lines = [];
-    for (const q of B.squares.values()) for (const l of q.lines) { const p = []; for (let i = 0; i < l.p.length; i += 2) p.push(xy(merc.lat(l.p[i + 1]), merc.lon(l.p[i] + (q.x - (((q.x % S14) + S14) % S14)) / S14))); const open = i => { if (!l.cut[i]) return false; const n = B.squares.get(q.x + l.cut[i][0] + '/' + (q.y + l.cut[i][1])); return !(n && n.state === 'here'); }; lines.push({ w: l.w, rail: l.rail, p, cut: [open(0), open(1)] }); }
+  const build = () => { dirty = false; for (const n of B.nets) drop(n); B.nets = []; O = { lat: OW.cam.lat, lon: OW.cam.lon }; kx = M * Math.cos(O.lat * G.D2R); const lines = [], ways = [];
+    for (const q of B.squares.values()) for (const l of q.lines) { const p = []; for (let i = 0; i < l.p.length; i += 2) p.push(xy(merc.lat(l.p[i + 1]), merc.lon(l.p[i] + (q.x - (((q.x % S14) + S14) % S14)) / S14))); const open = i => { if (!l.cut[i]) return false; const n = B.squares.get(q.x + l.cut[i][0] + '/' + (q.y + l.cut[i][1])); return !(n && n.state === 'here'); }; (l.way ? ways : lines).push({ w: l.w, rail: l.rail, p, cut: [open(0), open(1)] }); }
+    B.ways = ways.map(l => { /* two steps longer at either end, so that one is let in before the wall */ const n = l.p.length, far = (p, q) => { const d = Math.max(0.01, Math.hypot(p[0] - q[0], p[1] - q[1])); return [p[0] + ((p[0] - q[0]) / d) * 2.5, p[1] + ((p[1] - q[1]) / d) * 2.5]; }, p = [far(l.p[0], l.p[1]), ...l.p, far(l.p[n - 1], l.p[n - 2])], xs = p.map(q => q[0]), ys = p.map(q => q[1]), h = l.w / 2; return { w: l.w, p, box: [Math.min(...xs) - h, Math.min(...ys) - h, Math.max(...xs) + h, Math.max(...ys) + h] }; });
     B.nets = B.join(lines).filter(n => !n.open); for (const n of B.nets) { n.up = false; n.due = 0; n.sig = ''; } };
   const land = (x, y) => { const q = geo(x, y); return W.heightAt(q[0], q[1]); };
   B.update = dt => {
-    clock += dt; if (clock < 0.25 || !W.started) return; clock = 0; turn++; const cam = OW.cam; if (cam.flight || cam.agl > 2500 || Math.abs(cam.lat) > 84) { if (cam.agl > 4000 && B.squares.size) { for (const n of B.nets) drop(n); B.nets = []; B.squares.clear(); } return; }
-    load(); if (dirty || (O && G.distance(O.lat, O.lon, cam.lat, cam.lon) > 3000 && B.nets.length)) build(); if (!O || !B.nets.length) return; const now = performance.now(), me = xy(cam.lat, cam.lon); let work = 3;
+    clock += dt; if (clock < 0.25 || !W.started) return; clock = 0; turn++; const cam = OW.cam; if (cam.flight || cam.agl > 2500 || Math.abs(cam.lat) > 84) { if (cam.agl > 4000 && B.squares.size) { for (const n of B.nets) drop(n); B.nets = []; B.ways = []; B.squares.clear(); } return; }
+    load(); if (dirty || (O && G.distance(O.lat, O.lon, cam.lat, cam.lon) > 3000 && B.nets.length + B.ways.length)) build(); if (!O || !B.nets.length) return; const now = performance.now(), me = xy(cam.lat, cam.lon); let work = 3;
     /* the land comes into focus bit by bit, and so does the photographed city: each net is looked at again now and then, the near ones more often */
     for (const n of B.nets) { if (now < n.due) continue; const d = Math.hypot(Math.max(0, n.box[0] - me[0], me[0] - n.box[2]), Math.max(0, n.box[1] - me[1], me[1] - n.box[3])); if (d > NEAR) { n.due = now + 3000; continue; } if (work-- <= 0) break; n.due = now + (n.up ? (d < 200 ? 1500 : 5000) : 900); const c = n.edges.reduce((a, b) => (b.len > a.len ? b : a)), q = along(c, c.len / 2), g = geo(q[0], q[1]), shot = photographed(...g);
       const top = shot && d < 500 ? (x, y) => { const p = geo(x, y); return OW.mesh.top(p[0], p[1]); } : null; if (!B.raise(n, land, top)) continue; if (top && n.lack === 1) continue; /* nothing of the photographed bridge is here yet */ n.up = true; n.land = (x, y) => land(x, y) ?? -1e9;

@@ -46,14 +46,16 @@
   const open = (c, b, lo, hi, x, z) => { const pl = plan(c, b); return pl ? pl.walls(lo, hi, x, z) : null; };
   const loose = (w, x, z, r, fn) => { for (let i = 0; i < w.length; i += 4) { hA.d = 1e9; closest(w, i / 2, i / 2 + 2, x, z, hA); if (hA.d < r) fn(hA); } };
 
+  /* a way that the map leads through a house (js/bridges.js): along it the house is open */
+  const passage = (lat, lon) => !!(OW.bridges && OW.bridges.ways.length && OW.bridges.through(lat, lon));
   /* Move a cylinder (radius r, from height lo to hi) out of every wall it touches. Gives the metres east and north it had to move. */
   const out = [0, 0];
   function push(lat, lon, lo, hi, r) {
     let east = 0, north = 0, la = lat, lo2 = lon;
     for (let it = 0; it < 4; it++) {
-      let mx = 0, mz = 0, any = false;
+      let mx = 0, mz = 0, any = false; const way = r !== Ph.flyR && passage(la, lo2);
       near(la, lo2, r + 0.3, lo, (c, b, x, z) => {
-        if (!W.standing(c, b)) return; const w = open(c, b, lo, hi, x, z);
+        if (way || !W.standing(c, b)) return; const w = open(c, b, lo, hi, x, z);
         if (w) { loose(w, x, z, r, h => { const d = Math.max(h.d, 1e-4); mx += ((x - h.x) / d) * (r - h.d); mz += ((z - h.z) / d) * (r - h.d); any = true; }); return; } // a house you can enter: its own walls, with the doors open
         if (hi <= Ph.bottom(c, b)) return; // it hangs above your head
         const e = edge(c, b, x, z, hA), d = Math.max(e.d, 1e-4);
@@ -67,7 +69,7 @@
   }
   /* is there room to stand here? */
   Ph.free = (lat, lon, lo, hi, r) => {
-    let ok = !M.touches(lat, lon, lo + 0.1, hi, r * 0.9); if (!ok) return false;
+    let ok = !M.touches(lat, lon, lo + 0.1, hi, r * 0.9); if (!ok) return false; if (r !== Ph.flyR && passage(lat, lon)) return true;
     near(lat, lon, r + 0.3, lo, (c, b, x, z) => {
       if (!ok || !W.standing(c, b)) return; const w = open(c, b, lo, hi, x, z);
       if (w) { loose(w, x, z, r * 0.9, () => { ok = false; }); return; }
@@ -85,11 +87,14 @@
     return false;
   };
   /* Take one step of (east, north) metres. Walls stop you and you slide along them. True if a wall was touched. */
+  const indoors = (lat, lon) => { let is = false; near(lat, lon, 0.1, -1e9, (c, b, x, z) => { if (!is && W.standing(c, b) && W.inside(c, b, x, z)) is = true; }); return is; };
   Ph.step = (cam, east, north, lo, hi, r) => {
     const len = Math.hypot(east, north), n = len < 1e-6 ? 1 : Math.min(48, Math.ceil(len / (r * 0.7))), feet = lo - 0.45; let touched = false; /* feet: a walker and a car are held 45 cm above what they stand on */
     for (let i = 0; i < n; i++) {
       const p = len < 1e-6 ? [cam.lat, cam.lon] : G.offset(cam.lat, cam.lon, east / n, north / n), q = push(p[0], p[1], lo, hi, r);
       if (q[0] || q[1]) { touched = true; const s = G.offset(p[0], p[1], q[0], q[1]); p[0] = s[0]; p[1] = s[1]; }
+      if (r !== Ph.flyR && OW.bridges && OW.bridges.ways.length && passage(cam.lat, cam.lon) && !passage(p[0], p[1]) && indoors(cam.lat, cam.lon)) { /* in the middle of a passage its sides hold you, and not the nearest outer wall of the house */ const s = OW.bridges.through(p[0], p[1], 4); touched = true; if (s) { p[0] = s[0]; p[1] = s[1]; } else { p[0] = cam.lat; p[1] = cam.lon; } }
+      if (r !== Ph.flyR && OW.mesh && OW.mesh.live) { /* nor does one step off a photographed embankment: it has a wall or a railing */ const g = W.heightAt(cam.lat, cam.lon); if (g !== null && feet - g > 1.5 && !(OW.bridges && OW.bridges.floor(cam.lat, cam.lon, feet + 0.7) !== null) && Ph.floor(cam.lat, cam.lon, feet) > feet - 0.7) { const f = Ph.floor(p[0], p[1], feet); if (f === null || f < feet - 2.5) { touched = true; p[0] = cam.lat; p[1] = cam.lon; } } }
       if (r !== Ph.flyR && OW.bridges && OW.bridges.nets.length) { /* the parapet of a bridge: who is on its deck, high over the land, does not step off its side */ const deck = OW.bridges.floor(cam.lat, cam.lon, feet + 0.7), g = deck !== null && deck > feet - 0.7 ? W.heightAt(cam.lat, cam.lon) : null; if (g !== null && deck - g > 0.9) { const f = Ph.floor(p[0], p[1], feet); if (f === null || f < feet - 1.1) { const s = OW.bridges.inside(p[0], p[1], feet); touched = true; if (s) { p[0] = s[0]; p[1] = s[1]; } else { p[0] = cam.lat; p[1] = cam.lon; } } } }
       if (n > 1 && Math.abs(p[0]) > 84) { const t = G.turned(cam.lat, cam.lon, p[0], p[1]) * G.D2R, a = east; east = a * Math.cos(t) + north * Math.sin(t); north = north * Math.cos(t) - a * Math.sin(t); } /* straight on, though north has turned */
       cam.lat = clamp(p[0], 1e-9 - 90, 90 - 1e-9); cam.lon = p[1];

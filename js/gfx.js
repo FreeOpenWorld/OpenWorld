@@ -51,7 +51,7 @@
     uView: { value: new T.Vector2(1, 1) },
     uAirK: { value: v3() }, uAmbN: { value: v3() }, uSolN: { value: v3() }, uNitN: { value: 0 }, uSunAz: { value: new T.Vector2(1, 0) }, uHor: { value: hor },
     uSat: { value: null }, uSatBox: { value: v3(0, 0, 0) }, // the land as a satellite saw it, a few kilometres round you: the roofs take their colour from it where no plane's photo is open (layers/ground.js)
-    uSolid: { value: null }, uSolidBox: { value: v3(1e9, 1e9, 1) }, uPart: { value: new T.Vector4(0, 0, 0, 0) }, uPartH: { value: 6 }, // where houses stand around you, and the spot round which a photographed city opens (js/mesh.js)
+    uSolid: { value: null }, uSolidBox: { value: v3(1e9, 1e9, 1) }, uPart: { value: new T.Vector4(0, 0, 0, 0) }, uPartH: { value: 6 }, uTilt: { value: new T.Vector2(0, 0) }, // where houses stand around you, and the spot round which a photographed city opens (js/mesh.js)
     uTop: { value: 0 }, uRoofs: { value: 0 }, uTopA: { value: null }, uTopB: { value: null }, uTopC: { value: null }, uBoxA: { value: v3(1e9, 1e9, 1) }, uBoxB: { value: v3(1e9, 1e9, 1) }, uBoxC: { value: v3(1e9, 1e9, 1) }, // the ground seen from straight above, for the roofs (see the end of this file)
   });
 
@@ -241,7 +241,7 @@ void main() { vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; vUv = uv; v
 #endif
 }`;
   const photoFS = AIRF + /* glsl */ `
-uniform sampler2D uMap, uSolid; uniform vec3 uSolidBox; uniform vec4 uPart; uniform float uGlow, uPartH; varying vec3 vP, vUp; varying vec2 vUv;
+uniform sampler2D uMap, uSolid; uniform vec3 uSolidBox; uniform vec4 uPart; uniform vec2 uTilt; uniform float uGlow, uPartH; varying vec3 vP, vUp; varying vec2 vUv;
 #ifdef COL
 varying vec4 vCol; uniform float uRoofs; uniform sampler2D uTopA, uTopB, uTopC; uniform vec3 uBoxA, uBoxB, uBoxC;
 ${ABOVE}
@@ -249,7 +249,7 @@ ${ABOVE}
 void main() {
   vec3 up = normalize(vUp);
 #ifdef PART
-  if (uPart.w > 0.) { vec3 d = vP - uPart.xyz; float h = dot(d, up), r = length(d - up * h); if (r < uPart.w && h > .3 && h < uPartH) { vec2 q = (vP.xz - uSolidBox.xy) * uSolidBox.z + .5; float house = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? textureLod(uSolid, q, 0.).r : 0.; if (house < .5 && r < uPart.w * .9) discard; } } /* a clean edge: a stippled one shimmered like grain whenever you moved */
+  if (uPart.w > 0.) { vec3 d = vP - uPart.xyz; float h = dot(d, up), r = length(d - up * h); if (r < uPart.w && h - d.x * uTilt.x + d.z * uTilt.y > .3 && h < uPartH) { /* uTilt: how the street rises to the east and to the north, so that paving which goes uphill before you stays */  vec2 q = (vP.xz - uSolidBox.xy) * uSolidBox.z + .5; float house = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? textureLod(uSolid, q, 0.).r : 0.; if (house < .5 && r < uPart.w * .9) discard; } } /* a clean edge: a stippled one shimmered like grain whenever you moved */
 #endif
   vec3 alb = texture(uMap, vUv).rgb;
 #ifdef COL
@@ -260,7 +260,7 @@ void main() {
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
   /* land: false for a model that holds houses only: the land is drawn round its feet as ever. col: its faces have colours of their own */
-  const photo = ({ land = true, col = false } = {}) => { const m = material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH'], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: land ? 7681 : 7680 }); if (col) { m.defines.COL = 1; for (const k of ['uRoofs', 'uTopA', 'uTopB', 'uTopC', 'uBoxA', 'uBoxB', 'uBoxC']) m.uniforms[k] = U[k]; } return m; };
+  const photo = ({ land = true, col = false } = {}) => { const m = material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH', 'uTilt'], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: land ? 7681 : 7680 }); if (col) { m.defines.COL = 1; for (const k of ['uRoofs', 'uTopA', 'uTopB', 'uTopC', 'uBoxA', 'uBoxB', 'uBoxC']) m.uniforms[k] = U[k]; } return m; };
   const ground = () => material({ side: T.DoubleSide, ...STENCIL.keepOut, vs: groundVS, fs: groundFS, also: ['uGlow', 'uCity', 'uRoad', 'uContour', 'uTop'], uniforms: { uMap: { value: null }, uMask: { value: null }, uGrain: { value: 16 }, uTiny: { value: 1 }, uPhoto: { value: 0 } } });
 
   /* ---------------------------------------------------------------- buildings */
