@@ -1,5 +1,5 @@
-/* Heights come packed into pictures without loss. Where a browser does not hand out the exact dots of a picture (Safari),
-   the page unpacks the file by hand (js/worker.js, unpackWebp). The pictures here were made with the reference encoder by
+/* Heights come packed into pictures without loss. Where a browser does not hand out the exact dots of a picture
+   (seen in Safari on a Mac), the page unpacks the file by hand (js/worker.js, unpackWebp). The pictures here were made with the reference encoder by
    tests/tools/make-webp.py, which wrote down a checksum of their dots. */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';

@@ -35,8 +35,9 @@
   /* In a photographed city one stands on the street one sees, also where the land lies metres below it (OW.mesh.street). The
      photographed pieces often arrive after you do, and then you would be under the paving: so this is looked at again and
      again. You are lifted only where nothing of the photo lies at your own height, for down on a quay there is a street of
-     its own; and never onto the deck of a bridge that you pass below, nor onto a house. */
-  let looked = 0; const onto = feet => { const now = performance.now(), M = OW.mesh; if (now - looked < 400 || !M || !M.live || !M.street) return feet; looked = now; const g = OW.world.heightAt(cam.lat, cam.lon); if (g === null || feet > g + 0.6) return feet; const own = M.top(cam.lat, cam.lon, feet + 0.6); if ((own !== null && own > feet - 1.5) || OW.world.buildingAt(cam.lat, cam.lon) || (OW.bridges && OW.bridges.floor(cam.lat, cam.lon, 1e9) !== null)) return feet; const s = M.street(cam.lat, cam.lon, feet + 7, 0, g); return s !== null && s > feet + 0.25 ? s : feet; };
+     its own; never onto the deck of a bridge that you pass below, nor onto a house, and only onto what meets the land
+     somewhere, which the crown of a tree does not. */
+  let looked = 0; const onto = feet => { const now = performance.now(), M = OW.mesh; if (now - looked < 400 || !M || !M.live || !M.street) return feet; looked = now; const g = OW.world.heightAt(cam.lat, cam.lon); if (g === null || feet > g + 0.6) return feet; const own = M.top(cam.lat, cam.lon, feet + 0.6); if ((own !== null && own > feet - 1.5) || OW.world.buildingAt(cam.lat, cam.lon) || (OW.bridges && OW.bridges.floor(cam.lat, cam.lon, 1e9) !== null)) return feet; const s = M.street(cam.lat, cam.lon, feet + 7, 0, g); return s !== null && s > feet + 0.25 && M.joined(cam.lat, cam.lon, s) ? s : feet; };
   /* Set down from above on a spot where a bridge is, one stands on the bridge: that is what was seen from there. Its deck may
      come a few seconds after you; until you walk off, you are lifted onto it. And whoever opens the link of somebody who stood
      on a bridge, on a roof or on paving above the land stands there as well, and does not hover. */

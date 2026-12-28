@@ -121,8 +121,8 @@ OW.workerMain = function () {
   /* ------------------------------------------------------------------ terrain heights
      Heights are packed in image colours. Some browsers (Brave, Firefox) add noise when a page
      reads pixels back from a canvas, which turns into 256 m spikes, so read the decoded frame
-     directly. Where a browser does not hand that out as it is (Safari on Macs, iPhones and iPads), the
-     file is unpacked by hand. Never trust a canvas here. */
+     directly. Where a browser refuses that or hands out something else, the file is unpacked by hand.
+     Never trust a canvas here. */
   async function pixels(bmp) {
     const f = new VideoFrame(bmp, { timestamp: 0 });
     try {
@@ -132,9 +132,10 @@ OW.workerMain = function () {
       return { d: out, stride: lay[0].stride, off: lay[0].offset, r: fmt[0] === 'R' ? 0 : 2, w: f.codedWidth, h: f.codedHeight };
     } finally { f.close(); }
   }
-  /* A WebP without loss (RFC 9649, section 3), unpacked by hand: the same dots in every browser. Until December 2026 Safari
-     had to do with the older source below, in which rivers lie as high as their quays and small hills are missing. It is slower
-     than the browser's own way (some 15 thousandths of a second for a picture), so it is only asked where that one fails. */
+  /* A WebP without loss (RFC 9649, section 3), unpacked by hand: the same dots in every browser. It is slower than the
+     browser's own way (some 15 thousandths of a second for a picture), so it is asked only where that one fails. Safari on
+     the Macs that GitHub lends was such a case in December 2026 (on an iPhone it was not): the land then came from the older
+     source below, in which a river lies as high as its quays. */
   const PLANE = '1807171928062729161a262a38053739151b363a252b48044749141c353b464a242c58454b343c035759131d565a232d444c555b333d68026769121e666a222e545c434d656b323e78017779535d111f646c424e767a212f757b313f636d525e00747c414f1020626e30737d515f40727e616f50717f6070'.match(/../g).map(h => parseInt(h, 16)), ORDER = [17, 18, 0, 1, 2, 3, 4, 5, 16, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
   function unpackWebp(ab) {
     const b = new Uint8Array(ab), long = q => (b[q] | (b[q + 1] << 8) | (b[q + 2] << 16)) + b[q + 3] * 16777216, up = (n, k) => (n + (1 << k) - 1) >> k, BAD = 'not a WebP without loss'; let p = 12;
