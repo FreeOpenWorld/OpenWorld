@@ -320,12 +320,12 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 
 | Where | Source | Terms |
 |---|---|---|
-| London | [Transport for London](https://tfl.gov.uk/info-for/open-data-users/) | TfL open data terms, credit required |
-| Finland | [Fintraffic Digitraffic](https://www.digitraffic.fi/en/) | CC BY 4.0 |
-| Singapore | [Land Transport Authority](https://data.gov.sg) | Singapore Open Data Licence |
-| Hong Kong | [Transport Department](https://data.gov.hk/en-data/dataset/hk-td-tis_2-traffic-snapshot-images) | Free with credit |
-| Washington State | [WSDOT](https://wsdot.wa.gov) | Public information, credit required |
-| Volcanoes of the United States | [USGS](https://volcview.wr.usgs.gov) | Public domain |
+| London | [Transport for London](https://tfl.gov.uk/corporate/terms-and-conditions/transport-data-service) | TfL's own terms, based on the Open Government Licence 2.0: any use, with "Powered by TfL Open Data" and the two lines about map data that they prescribe |
+| Finland | [Fintraffic Digitraffic](https://www.digitraffic.fi/en/terms-of-service/) | CC BY 4.0, credit "Source: Fintraffic / digitraffic.fi" |
+| Singapore | [Land Transport Authority](https://data.gov.sg/open-data-licence) | Singapore Open Data Licence 1.0: any use, with its notice and a link to it |
+| Hong Kong | [Transport Department](https://data.gov.hk/en-data/dataset/hk-td-tis_2-traffic-snapshot-images) | Free for any use, with credit to the department, the Government and DATA.GOV.HK |
+| Washington State | [WSDOT](https://wsdot.wa.gov) | The service names the department and no licence; shown with credit |
+| Volcanoes of the United States | [USGS](https://volcview.wr.usgs.gov) | What USGS makes is in the public domain, credit asked for; a camera of a partner is the partner's |
 | Anywhere | Webcams that volunteers added to [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL; each camera belongs to its owner |
 
 ### Other layers with a local and a worldwide source
