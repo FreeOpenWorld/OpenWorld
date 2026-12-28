@@ -663,7 +663,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
      stood, and private whatever it was before, for who may see it is its owner's to say again. The file may have been in
      other hands, so an entry is read with the same care as one from the shelf, and only what this page can show is kept.
      Left out is what you have already, and what lived in files of its own (they are not in there). */
-  const HOLDS = { made: 'made', sim: 'sims', path: 'paths', model: 'models' }, backable = x => !!x && typeof x === 'object' && typeof x.name === 'string' && !!WAY[x.kind] && !WAY[x.kind].pick && !storedIn(x).length, same = s => [s.kind, s.at, s.name].join('|');
+  const HOLDS = { made: 'made', sim: 'sims', path: 'paths', model: 'models' }, backable = x => !!x && typeof x === 'object' && typeof x.name === 'string' && typeof x.kind === 'string' && Object.hasOwn(WAY, x.kind) && !WAY[x.kind].pick && !storedIn(x).length, same = s => [s.kind, s.at, s.name].join('|');
   const missing = list => { const uid = me && me.user ? me.user.uid : null, have = new Set([...docs.values()].filter(s => uid && s.owner === uid).map(same)); return (Array.isArray(list) ? list : []).slice(0, 200).filter(x => backable(x) && !have.has(same({ ...x, name: H.short(x.name, 56) }))); };
   async function putBack(list) {
     if (!me || !me.user) throw new Error('say:Sign in first'); const uid = me.user.uid, all = missing(list), done = []; let left = 0;
