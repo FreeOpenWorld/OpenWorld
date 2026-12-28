@@ -131,7 +131,7 @@
     let f = 1, q = 1, asks = [], miss = 0, thin = 0, seen = null; const way = { thin: 0, calm: false, held: false }, aim = () => by(50, 75, def.aim || 120); // thin: how much coarser the far pieces are taken, so that a view to the horizon holds no more pieces than a view from the air
     const walk = (n, out, alone = true) => { // alone: nothing coarser stands above this one
       n.used = tick; OW.frame.toWorld(n.lat, n.lon, n.c[2], P); const c = OW.view.camera.position, d = Math.hypot(P[0] - c.x, P[1] - c.y, P[2] - c.z); ball.center.set(P[0], P[1], P[2]); ball.radius = n.r;
-      const vis = d < n.r * 1.2 || frustum.intersectsSphere(ball); n.vis = vis; const size = dots(n.r, d, f); // what is behind your back is kept coarser: it costs little, and a turn of the head finds something there
+      const vis = d < n.r * 1.2 || frustum.intersectsSphere(ball); n.vis = vis; const size = def.tiles ? (d < n.r ? 1e9 : (2 * n.r * f) / d) : dots(n.r, d, f); /* a tree of 3D Tiles says how many metres each piece is out, and js/tiles.js has worked out from that how large it may look, measured to its middle. Measured by its near side too, Helsinki cost a third more and looked the same */ // what is behind your back is kept coarser: it costs little, and a turn of the head finds something there
       const lim = n.th * q * (vis ? 1 : 3.2) * ease(n.r, d, thin), fits = n.state === 2 && size <= lim * 2.2; // fits: sharp enough to stand in for finer pieces. A piece far too coarse for its place is not shown: the drawn world is the better picture until the fine ones are there
       if ((n.kids.length || n.ext) && size > lim) {
         if (from.kids(n)) { const mine = []; let all = true; for (const i of n.kids) if (!walk(nodes.get(i), mine, alone && n.res === null)) all = false; if (n.add && n.res !== null) { if (n.state === 2) mine.push(n); else { all = false; miss++; n.wanted = tick; if (n.state === 0) asks.push([(vis ? 0 : 1e6) - size, n]); } } /* add: its finer pieces come on top of it, not in its place */ if (all || !fits || n.add) { for (const k of mine) out.push(k); return all; } out.push(n); return true; } // not all the finer ones are here yet: this one stays for all of them
@@ -146,7 +146,7 @@
       clock += dt; if (clock < 0.12) return; clock = 0; tick++;
       const root = nodes.get(0); if (!root) return; const show = []; asks = []; miss = 0;
       if (live) {
-        f = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)); q = by(1.9, 1.65, 1.6) * (0.85 / Math.max(0.55, OW.world.quality)) * (cam.flight && cam.flight.t < 0.7 ? 1.8 : 1); // coarser on a weak card, and while rushing past
+        f = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)); q = by(1.9, 1.65, def.tiles ? 1.5 : 1.6) * (0.85 / Math.max(0.55, OW.world.quality)) * (cam.flight && cam.flight.t < 0.7 ? 1.8 : 1); // coarser on a weak card, and while rushing past
         const c3 = OW.view.camera; pm.multiplyMatrices(c3.projectionMatrix, c3.matrixWorldInverse); frustum.setFromProjectionMatrix(pm); walk(root, show);
       }
       if (live) { const moved = !seen || Math.abs(cam.agl - seen.agl) > 5 + seen.agl * 0.15 || Math.abs(((cam.heading - seen.head + 540) % 360) - 180) > 15 || Math.abs(cam.pitch - seen.pitch) > 10 || G.distance(seen.lat, seen.lon, cam.lat, cam.lon) > 25 + seen.agl * 0.15; if (moved) seen = { lat: cam.lat, lon: cam.lon, agl: cam.agl, head: cam.heading, pitch: cam.pitch }; thin = steer(way, show.length, miss, aim(), moved); }
