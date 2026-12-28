@@ -659,6 +659,20 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
                       pictures in it. What is on the shelf is written there first; then its switch is made afresh, and
                       switched on again if it was on. A wrong value never reaches the shelf: the rules there refuse it. */
   const own = () => { const u = me && me.user ? me.user.uid : null, out = []; for (const [id, s] of docs) if (u && s.owner === u && WAY[s.kind]) out.push({ id, s, way: WAY[s.kind], shelf: true }); for (const s of [...localSeen(), ...[...mem.values()].filter(mineHere)]) out.push({ id: s.id, s, way: s.kind === 'pics' || s.kind === 'model' ? null : WAY[s.kind] || WAY.feed, shelf: false }); return out.sort((a, b) => (b.s.at || 0) - (a.s.at || 0)); };
+  /* What the file of a saved world holds of yours (js/menu.js) goes back onto your shelf: each thing as a new one, where it
+     stood, and private whatever it was before, for who may see it is its owner's to say again. The file may have been in
+     other hands, so an entry is read with the same care as one from the shelf, and only what this page can show is kept.
+     Left out is what you have already, and what lived in files of its own (they are not in there). */
+  const HOLDS = { made: 'made', sim: 'sims', path: 'paths', model: 'models' }, backable = x => !!x && typeof x === 'object' && typeof x.name === 'string' && !!WAY[x.kind] && !WAY[x.kind].pick && !storedIn(x).length, same = s => [s.kind, s.at, s.name].join('|');
+  const missing = list => { const uid = me && me.user ? me.user.uid : null, have = new Set([...docs.values()].filter(s => uid && s.owner === uid).map(same)); return (Array.isArray(list) ? list : []).slice(0, 200).filter(x => backable(x) && !have.has(same({ ...x, name: H.short(x.name, 56) }))); };
+  async function putBack(list) {
+    if (!me || !me.user) throw new Error('say:Sign in first'); const uid = me.user.uid, all = missing(list), done = []; let left = 0;
+    for (const x of all) { const lim = HOLDS[x.kind]; if (lim && OW.plan && [...docs.values()].filter(s => s.owner === uid && s.kind === x.kind).length >= OW.plan.limit(lim)) { left++; continue; }
+      const h = x.home && typeof x.home === 'object' ? x.home : null, at = Math.round(+x.at), home = h && { ...homeKept(h), ...(typeof h.made === 'string' ? { made: h.made } : {}), ...(typeof h.words === 'string' ? { words: H.short(h.words, 300) } : {}), ...(Array.isArray(h.versions) ? { versions: h.versions.slice(0, 11) } : {}) };
+      const s = { id: me.newId(), kind: x.kind, ref: typeof x.ref === 'string' ? x.ref : '', name: H.short(x.name, 56), at: at > 0 && at < Date.now() ? at : Date.now(), owner: uid, by: byName(), public: false, home: home || here(), ...(Array.isArray(x.items) ? { items: x.items.slice(0, 300) } : {}) };
+      const d = put(s); if (!d) { left++; continue; } try { await keep(s); done.push(d.id); if (!WAY[s.kind].travels) L.turnOn(d.id); } catch (e) { drop(d.id); docs.delete(d.id); left++; if (/^full$/.test(e.message)) { left = all.length - done.length; break; } } }
+    return { n: done.length, left, ids: done };
+  }
   const change = async (id, p, say) => {
     const s = docs.get(id), was = L.running.has(id), panel = OW.ui && OW.ui.panelId === id, merged = q => ({ ...q, ...p, home: p.home ? { ...(q.home || {}), ...p.home } : q.home });
     const to = 'public' in p ? (p.public ? 'all' : p.link ? 'link' : 'me') : null; /* who may see it, if that is what changes. What is made of files moves house with it */
@@ -761,6 +775,6 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
   }
 
   for (const s of localSeen()) { try { mine(s); } catch (e) { /* a stream that no longer reads is left out */ } } /* nobody is signed in yet: only what belongs to the browser itself. The rest comes with its account, above */
-  Object.assign(OW.weave, { WAYS, WAY, auto: new Set(), listed, loom, stock, make, remake, furnish, share, unshare, addPics, canShow, plan: id => { const s = docs.get(id); return s && s.kind === 'made' && OW.make ? OW.make.read((s.home || {}).made) : null; }, notes: notes0, discover, news, wish, byName, pictures, takePics, takeFile, exif, take, enter: fn => loom('in', null, fn), doc: id => docs.get('w' + id), put, docs, own, reading: () => reading, readShelf: () => (who ? readMine(who, 0) : null), change, forget, erase, picOf, signAs, versionsOf, gone: id => { const k = 'w' + id; if (L.byId.has(k)) drop(k); docs.delete(k); if (ambient.delete(id)) renote(); }, visOf, linkTo, copier, VISTAG, linked: () => [...linked].filter(k => L.running.has(k)).map(k => k.slice(1)), site: (form, n) => OW.room.site(form, n) }); // gone: the keeper took a thing off the public shelf (js/talk.js)
+  Object.assign(OW.weave, { WAYS, WAY, auto: new Set(), listed, loom, stock, make, remake, furnish, share, unshare, addPics, canShow, plan: id => { const s = docs.get(id); return s && s.kind === 'made' && OW.make ? OW.make.read((s.home || {}).made) : null; }, notes: notes0, discover, news, wish, byName, pictures, takePics, takeFile, exif, take, enter: fn => loom('in', null, fn), doc: id => docs.get('w' + id), put, putBack, missing, docs, own, reading: () => reading, readShelf: () => (who ? readMine(who, 0) : null), change, forget, erase, picOf, signAs, versionsOf, gone: id => { const k = 'w' + id; if (L.byId.has(k)) drop(k); docs.delete(k); if (ambient.delete(id)) renote(); }, visOf, linkTo, copier, VISTAG, linked: () => [...linked].filter(k => L.running.has(k)).map(k => k.slice(1)), site: (form, n) => OW.room.site(form, n) }); // gone: the keeper took a thing off the public shelf (js/talk.js)
   stock(); fromAddress(); addEventListener('hashchange', fromAddress);
 })();
