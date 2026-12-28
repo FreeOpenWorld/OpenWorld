@@ -42,6 +42,14 @@
   const out = (o, turn, x, z) => { const [c, s] = axes(turn); return G.offset(o.lat, o.lon, x * c + z * s, x * s - z * c); };
   const es = (turn, x, z) => { const [c, s] = axes(turn); return [x * c + z * s, z * c - x * s]; }; // metres east and south
   S.out = out;
+  /* From where its door is seen best: straight before it if one can, a little to the side, nearer or higher up where a house stands in the way or, in a
+     photographed city, a tree, a lamp or a parked car. foot: from the street only. aside: how far to the right one stands for every metre of distance,
+     so that the door comes to stand left of the middle. { lat, lon, agl, head, pitch } */
+  S.before = (o, turn, { foot = false, aside = 0 } = {}) => {
+    const f = G.dest(o.lat, o.lon, turn, 0.6), g = OW.world.heightAt(f[0], f[1]), at = (r, a, d) => { const q = G.dest(o.lat, o.lon, turn + d, r), s = aside ? G.dest(q[0], q[1], turn + d - 90, r * aside) : q; return { lat: s[0], lon: s[1], agl: a, head: (turn + d + 180 + 720) % 360, pitch: Math.atan2(1.7 - a, r) / G.D2R, r }; }, list = foot ? [[5.5, 1.7], [4, 1.7], [7.5, 1.7]] : [[11, 2.6], [8, 2.6], [11, 5], [14, 8], [17, 13]];
+    if (g !== null && OW.phys.sight) { const thing = { lat: f[0], lon: f[1], g, up: 1.6, wide: 1 }; for (const [r, a] of list) for (const d of [0, 22, -22, 45, -45]) { const q = at(r, a, d), e = OW.world.heightAt(q.lat, q.lon); if (e === null) continue; q.eye = e + a; if (OW.phys.sight(q.lat, q.lon, q.eye, thing) && !OW.phys.hidden(q, thing)) return q; } }
+    return at(...list[0], 0);
+  };
   /* from where in it, and which way, its living room is seen best: between the furniture, with the longest way for the eye. { lat, lon, head } */
   S.eye = o => {
     const h = o.fig ? o.fig.house : o.house, K = OW.furnish.KINDS, r = h.rooms.find(q => q[0] === 'living' || q[0] === 'studio') || h.rooms[0], [, x0, z0, x1, z1] = r, [c, s] = axes(h.turn), low = [], tall = [];

@@ -46,7 +46,7 @@
   const places = q => { if (q.asked || G.distance(cam.lat, cam.lon, q.a.lat, q.a.lon) > 4000) return; q.asked = true; F.pois(q.a.lat, q.a.lon).then(l => { q.a = { ...q.a, haunts: L.haunts(q.f.goes, l, q.a) }; }, () => { q.asked = false; }); };
 
   /* ---- where it is, roughly: for the mark, and to choose who is walked through the streets ---- */
-  const now = () => OW.time.ms(), moment = q => L.at(q.a, now() - q.lag, OW.time.offset);
+  const now = () => OW.time.ms(), zone = q => (q.d > 400000 ? Math.round(q.a.lon / 15) * 3600 : OW.time.offset), /* the clock of the world is that of the place you are at; one of yours who lives on another continent goes by the sun there */ moment = q => L.at(q.a, now() - q.lag, zone(q));
   const rough = q => { const m = (q.now = moment(q)), it = m.it; if (it.stay) { q.spot = it.stay; return it.stay; } const [a, b] = it.go; q.spot = { lat: a.lat + (b.lat - a.lat) * m.u, lon: a.lon + (b.lon - a.lon) * m.u }; return q.spot; };
 
   /* ---- where exactly, and how it stands: { lat, lon, head, go, step, pose, seat, in, h (only where it is known) } or null ---- */
@@ -126,12 +126,12 @@
     const pitch = clamp(cam.pitch, -80, 18), a = -pitch * G.D2R, was = [cam.lat, cam.lon]; let r = R.far; const spot = d => { const v = G.dest(s.lat, s.lon, now2 + 180, d * Math.cos(a)); return { lat: v[0], lon: v[1], h: Math.max(h + 0.25 + d * Math.sin(a), (OW.phys.floor(v[0], v[1], h + 1) ?? g) + 0.7) }; }; let best = spot(1.4); for (let d = 1.8; d <= r + 0.01; d += Math.max(0.6, r / 9)) { const v = spot(d); if (!OW.phys.free(v.lat, v.lon, v.h - 0.25, v.h + 0.25, 0.3)) break; best = v; }
     const e = Math.min(1, dt * 9); cam.lat += (best.lat - cam.lat) * e; cam.lon += (best.lon - cam.lon) * e; cam.h += (best.h - cam.h) * e; cam.heading = now2; cam.pitch = pitch; R.last = [cam.heading, cam.pitch]; cam.ground = OW.world.heightAt(cam.lat, cam.lon) ?? cam.ground; cam.floor = cam.ground; cam.agl = Math.max(0.5, cam.h - cam.ground); cam.clear = 1; cam.speed = G.distance(was[0], was[1], cam.lat, cam.lon) / Math.max(dt, 1e-3); cam.v = [0, 0, 0]; return true;
   }
-  F.visit = q => { const o = q.o, k = o.fig.house, t = k && isFinite(k.turn) ? k.turn : G.bearing(o.lat, o.lon, cam.lat, cam.lon), p = G.dest(o.lat, o.lon, t, 5.5); if (OW.ui) OW.ui.card(null); OW.controls.flyTo({ lat: p[0], lon: p[1], agl: 1.7, heading: (t + 180) % 360, pitch: 2, look: { lat: o.lat, lon: o.lon, up: 1.5 }, exact: true, then: 'walk' }); };
+  F.visit = q => { const o = q.o, k = o.fig.house, t = k && isFinite(k.turn) ? k.turn : G.bearing(o.lat, o.lon, cam.lat, cam.lon), p = OW.homes ? OW.homes.before(o, t, { foot: true }) : { lat: o.lat, lon: o.lon, agl: 1.7 }; if (OW.ui) OW.ui.card(null); OW.controls.flyTo({ lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: 2, look: { lat: o.lat, lon: o.lon, up: 1.5 }, exact: true, then: 'walk' }); };
   F.meet = q => { const p = q.at || rough(q), b = G.distance(cam.lat, cam.lon, p.lat, p.lon) > 3 ? G.bearing(p.lat, p.lon, cam.lat, cam.lon) : 0, v = G.dest(p.lat, p.lon, q.at && q.head !== undefined ? q.head : b, 3.1); OW.controls.flyTo({ lat: v[0], lon: v[1], agl: 1.7, pitch: -3, look: { lat: p.lat, lon: p.lon, up: 1.3 }, exact: true, then: 'walk' }); };
 
   /* ---- its card ---- */
   F.now = q => { const it = q.now.it, last = q.now.list[q.now.list.length - 1]; return `${L.say(it)}, until ${L.clock(it.to)}${it === last ? '' : '. Then: ' + (x => x.charAt(0).toLowerCase() + x.slice(1))(L.say(next(q)))}.`; };
-  const next = q => { const l = q.now.list, i = l.indexOf(q.now.it); return l.slice(i + 1).find(x => x.doing !== 'wait' && x.doing !== 'ready' && L.say(x) !== L.say(q.now.it)) || q.now.it; };
+  const next = q => { const l = q.now.list, i = l.indexOf(q.now.it); return l.slice(i + 1).find(x => x.doing !== 'wait' && x.doing !== 'ready' && !(x.go && x.to - x.from < 1.5) && L.say(x) !== L.say(q.now.it)) || q.now.it; };
   F.day = (q, box) => { const m = q.now, d = el('ol', 'daylist'); for (const x of L.lines(m.list)) { const li = el('li', m.m >= x.from && m.m < x.to ? 'now' : m.m >= x.to ? 'past' : ''); li.append(el('b', '', L.clock(x.from)), el('span', '', x.text)); d.append(li); } box.append(d); return d; };
   F.card = q => { const o = q.o, f = q.f; if (!q.now) rough(q); return { title: o.name, sub: [f.does, o.by ? 'by ' + o.by : ''].filter(Boolean).join(', '), build: box => {
     const line = el('p', 'livesNow', F.now(q)); box.append(line); const t = setInterval(() => { if (!line.isConnected || !all.has(q.id)) return clearInterval(t); const x = F.now(q); if (line.textContent !== x) line.textContent = x; }, 1000);

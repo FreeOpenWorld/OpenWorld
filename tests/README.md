@@ -9,7 +9,7 @@ in browsers as people have them, over the real network, signed in as nobody.
 
 | | what it is | needs | how long |
 |---|---|---|---|
-| `npm run test:static` | reads the pages and the code and checks what must stay true: the safety line at the top of each page, no script written into a page, links that leave the page, the loader for test builds; and, without a browser, the parts that read what people bring: solid bodies, the gallery's plan, furniture, figures, Minecraft builds and worlds, the copy of an Instagram account, stairs in a house (walked up and down with the page's own walls and floors), the way of a raindrop, and what the Blender workshop does to a file before Blender sees it | Node 20 or newer; Python 3 for the workshop | ten seconds |
+| `npm run test:static` | reads the pages and the code and checks what must stay true: the safety line at the top of each page, no script written into a page, links that leave the page, the loader for test builds; and, without a browser, the parts that read what people bring: solid bodies, the gallery's plan, furniture, Minecraft builds and worlds, the copy of an Instagram account, avatars, stairs in a house (walked up and down with the page's own walls and floors), the way of a raindrop, and what the Blender workshop does to a file before Blender sees it | Node 20 or newer; Python 3 for the workshop | ten seconds |
 | `npm run test:rules` | the rules of the two stores (the shelf in Firestore, the files in the Realtime Database), asked every question in their tables by made-up people, on Google's local emulators with a demo project | Java 11 or newer; once, two downloads from Google of 64 and 32 MB, checked against their checksums | a minute |
 | `npm run test:sealed` | the whole page in a real browser that can reach nothing but stand-ins | Chrome or Chromium (set `CHROME` to its path if it is not found), `openssl` | half an hour |
 | `browsers/real.mjs` | the site in a real Safari and Firefox on a Mac and in the Safari of a simulated iPhone | a Mac; on GitHub's, by hand: from the Actions tab (*Real browsers*) or with `gh workflow run browsers.yml --ref <branch>`, for single places with `-f only=bridge,walk` | ten to twenty minutes |
@@ -38,13 +38,13 @@ is still named anywhere in the copy. `lab.mjs` starts Chrome with every host nam
 and with no proxy, so a request that is not answered by the stand-in is answered by nobody. The first test of every
 run proves that: it asks for the real database's host name and must get the stand-in's answer.
 
-- `regression.test.mjs`: one test for each thing the review of 26 December 2026 found wrong, and since then for what must not leave the page (a figure's file) and who sees a thing shown by link.
+- `regression.test.mjs`: one test for each thing the review of 26 December 2026 found wrong, and since then for what must not leave the page (the copy an avatar is made from), who sees a thing shown by link, whom one meets of other people's avatars, and that one comes back from connecting an AI to where one was.
 - `places.test.mjs`: the poles, a photographed town in 3D Tiles, windows, a museum whose works hang in their own room, a world from a phone, a city from Cities: Skylines II, simulations of one's own, the link of a thing with houses round it, and the dress of every page and form.
 - `scenarios/`: the longer walks through the site that the review's findings came from, and since then those that tried
   out something new: a path laid out from a made-up LinkedIn copy (`s11`), roofs and rooms (`s12`), the picture on a phone
   (`s13`), over and under a bridge, down onto it from above, and by the link of somebody who stood there (`s14`), a map
   server that takes its time (`s15`), every page and form opened once in search of a box the browser drew by itself
-  (`s16`), the link of a thing with houses round it (`s17`), and a path whose first page would stand in a house (`s18`). They print what they saw
+  (`s16`), the link of a thing with houses round it (`s17`), a path whose first page would stand in a house (`s18`), and an avatar made step by step, on a computer and on a phone, with sixty others out in the streets (`s19`). They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).
 
@@ -54,12 +54,15 @@ page behaves as it would, not as proof of what the real database refuses. That p
 Without a browser, `static/` also walks through the parts that reckon: bridges and their decks (`bridges`), standing on a
 photographed street (`street`), roofs from Overture's lines (`houses`), reading a LinkedIn copy (`path`), what an AI's answer
 is made into (`ai`), the archive of the time machine with the national grids its pictures are cut along (`archive`; the
-numbers come from `tools/grids.py`, which needs `pyproj`), height pictures unpacked by hand (`webp`; made with the reference
+numbers come from `tools/grids.py`, which needs `pyproj`), avatars (`avatar`: made-up copies of thirteen services, of which
+nothing private may be opened; four hundred lives, each day of which must hold together; bodies, houses and what stands in
+them), height pictures unpacked by hand (`webp`; made with the reference
 encoder by `tools/make-webp.py`), and where one is set down before a thing (`visit`).
 
 `tools/` holds the scripts that made the synthetic Minecraft builds and worlds, the moving model and the USD files in the
 folders `fixtures`, a small `.zip` writer, a writer of map tiles, a made-up city from Cities: Skylines II, two made-up towns in
-3D Tiles (`make-tiles.mjs`), and the house without a browser that `static/stairs.test.mjs` walks through. Nothing in them comes
+3D Tiles (`make-tiles.mjs`), a made-up town with streets, a park and cafés (`town.mjs`), made-up copies of what the services hand
+out (`copies.mjs`, `linkedin.mjs`), and the house without a browser that `static/stairs.test.mjs` walks through. Nothing in them comes
 from a real person or a real world. `make-nga.py` is no test: it made `data/nga.js` from the gallery's own files.
 
 What reads the Bedrock edition (`js/bedrock.js`) was written against made-up worlds (`make-bedrock.mjs`). On 27 December 2026 it was

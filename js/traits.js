@@ -15,6 +15,7 @@
    colour of a skin: words that touch on those are passed over (DELICATE), and looks are asked for and not guessed.
 
    OW.traits.read(parcel, had)   reads one more copy into had (or a new one): { from: [...], ... } as fresh() makes it
+   OW.traits.knows(parcel)       whose copy this is, or ''
    OW.traits.make(found)         what an avatar could be, with the reasons: { fig, why, left }: left is what its house gets
    OW.traits.delicate(text)      does this touch on what is not to be concluded about anybody?                            */
 (function () {
@@ -71,6 +72,8 @@
     talks: { is: l => l.some(e => /(?:^|\/)conversations(?:[-_]?\d+)?\.json$/i.test(e.name)), async read(F, l) { const j = []; for (const en of l.filter(e => /(?:^|\/)conversations(?:[-_]?\d+)?\.json$/i.test(e.name)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })).slice(0, 40)) { const p = await json(en, 400e6); if (Array.isArray(p)) j.push(...p); else if (p && Array.isArray(p.conversations)) j.push(...p.conversations); } const t = OW.avatar.talks(j); if (!t) say('No conversations were found in that file. It should be conversations.json, or the .zip it came in'); const s = OW.avatar.sum(t); this.name = t.from; for (const c of t.list) for (const m of c[2]) when(F, m); s.topics.filter(w => !DELICATE.test(w)).forEach((w, i) => like(F, w, Math.max(1, 9 - i), `what you ask ${t.from} about`)); for (const w of s.topics.slice(0, 14)) if (!DELICATE.test(w)) F.books.push({ t: cap(w), k: 1 }); if (s.since) F.lines.push([`I have been asking ${t.from} things since ${new Date(s.since).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}.`, `the first conversation in your ${t.from} copy`]); F.files.push([t.from, 'when you wrote, and the titles of the conversations', t.list.length]); } },
   };
   Tr.READ = READ;
+  /* whose copy is this? the name of the service, or '' where none of them is known by it */
+  Tr.knows = parcel => { const l = ((parcel || {}).list || []).filter(e => !/(?:^|\/)(?:__MACOSX|\.)/.test(e.name)), k = Object.keys(READ).find(n => READ[n].is(l)); return !k ? '' : k === 'talks' ? 'Claude or ChatGPT' : k; };
   const tongue = c => { try { const n = new Intl.DisplayNames(['en'], { type: 'language' }).of(c); return n && n !== c ? n : ''; } catch (e) { return ''; } };
   Tr.tongue = tongue;
 

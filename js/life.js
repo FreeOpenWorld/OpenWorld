@@ -121,7 +121,7 @@
   };
   L.clock = m => { const v = ((Math.round(m) % DAY) + DAY) % DAY; return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; };
   /* the day as a short list to read: what follows on from the same thing is one line, and a minute's wait is none */
-  L.lines = list => { const out = []; for (const it of list) { if (it.doing === 'wait' || it.doing === 'ready') continue; const text = L.say(it), z = out[out.length - 1]; if (z && z.text === text) { z.to = it.to; continue; } out.push({ from: it.from, to: it.to, text, it }); } return out; };
+  L.lines = list => { const out = []; for (const it of list) { if (it.doing === 'wait' || it.doing === 'ready' || (it.go && it.to - it.from < 1.5)) continue; /* two steps to the café next door are no line of their own */ const text = L.say(it), z = out[out.length - 1]; if (z && z.text === text) { z.to = it.to; continue; } out.push({ from: it.from, to: it.to, text, it }); } return out; };
 
   /* ---- places to begin with: of every kind it likes the nearest few, and not three of a kind next door to each other ---- */
   L.haunts = (goes, pois, a, most = 10) => {

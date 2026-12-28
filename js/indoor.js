@@ -337,8 +337,9 @@
   }
   async function build(p, l) {
     const F = floorOf(p, l), x = p.X, o = p.c.o, b = p.b, y = F.y - p.drop, top = y + x.hL - 0.05, P = [], Nn = [], C = [], R = [], ix = [];
-    /* an upright piece of wall whose face looks towards (fx, fz) */
-    const wall = (ax, az, bx, bz, y0, y1, fx, fz, col) => { if (-(bz - az) * fx + (bx - ax) * fz < 0) { const t = ax, u = az; ax = bx; az = bz; bx = t; bz = u; } const i = P.length / 3; P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az); for (let k = 0; k < 4; k++) { Nn.push(fx, 0, fz); C.push(col[0], col[1], col[2]); } R.push(y0 - y, y0 - y, y1 - y, y1 - y); ix.push(i, i + 1, i + 2, i, i + 2, i + 3); };
+    /* An upright piece of wall whose face looks towards (fx, fz). Each reaches two millimetres past its ends: where a tall piece stands beside one over a door,
+       their edges do not share their corners, and the dark behind would shine through the seam in single dots */
+    const wall = (ax, az, bx, bz, y0, y1, fx, fz, col) => { { const n = Math.hypot(bx - ax, bz - az) || 1, e = ((bx - ax) / n) * 0.002, f = ((bz - az) / n) * 0.002; ax -= e; az -= f; bx += e; bz += f; y1 += 0.002; } if (-(bz - az) * fx + (bx - ax) * fz < 0) { const t = ax, u = az; ax = bx; az = bz; bx = t; bz = u; } const i = P.length / 3; P.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y1, az); for (let k = 0; k < 4; k++) { Nn.push(fx, 0, fz); C.push(col[0], col[1], col[2]); } R.push(y0 - y, y0 - y, y1 - y, y1 - y); ix.push(i, i + 1, i + 2, i, i + 2, i + 3); };
     /* a piece of wall with the windows left out that go through it: below their sill and above their head it stays */
     const pierced = (s, y0, faces, col, front) => {
       const dx = s[2] - s[0], dz = s[3] - s[1], len = Math.hypot(dx, dz) || 1, put = (a, b, lo, hi) => { if (b - a > 0.004 && hi - lo > 0.004) for (const [nx, nz] of faces) wall(s[0] + (dx * a) / len, s[1] + (dz * a) / len, s[0] + (dx * b) / len, s[1] + (dz * b) / len, lo, hi, nx, nz, col); };
