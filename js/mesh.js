@@ -163,6 +163,18 @@
       }
       return best;
     };
+    /* What stands across a short level way, `far` metres from a spot in one direction, at height h: how far off each surface on it is, the nearest first */
+    this.across = (lat, lon, way, h, far) => {
+      const X = Math.sin(way * G.D2R) * far, Z = -Math.cos(way * G.D2R) * far, hits = [];
+      for (const n of shown) {
+        if (!n.mesh) continue; const e = (lon - n.lon) * 111195 * Math.cos(n.lat * G.D2R), z = (n.lat - lat) * 111195, b = n.box; if (Math.max(e, e + X) < b[0] || Math.min(e, e + X) > b[2] || Math.max(z, z + Z) < b[1] || Math.min(z, z + Z) > b[3]) continue;
+        const g = binned(n), p = n.mesh.geometry.attributes.position.array, had = new Set(), step = Math.min(1, g.w / far / 2);
+        for (let s = 0; s < 1 + step; s += step) for (const t of g.cells.get(Math.floor((z + Z * Math.min(1, s) - b[1]) / g.w) * 64 + Math.floor((e + X * Math.min(1, s) - b[0]) / g.w)) || []) { if (had.has(t)) continue; had.add(t);
+          const ax = p[t], ay = p[t + 1], az = p[t + 2], bx = p[t + 3] - ax, by = p[t + 4] - ay, bz = p[t + 5] - az, cx = p[t + 6] - ax, cy = p[t + 7] - ay, cz = p[t + 8] - az, px = -Z * cy, py = Z * cx - X * cz, pz = X * cy, d = bx * px + by * py + bz * pz; if (Math.abs(d) < 1e-9) continue;
+          const tx = e - ax, ty = h - ay, tz = z - az, u = (tx * px + ty * py + tz * pz) / d; if (u < 0 || u > 1) continue; const qx = ty * bz - tz * by, qy = tz * bx - tx * bz, qz = tx * by - ty * bx, v = (X * qx + Z * qz) / d; if (v < 0 || u + v > 1) continue; const k = (cx * qx + cy * qy + cz * qz) / d; if (k >= 0 && k <= 1) hits.push(k * far); }
+      }
+      return hits.sort((a, b) => a - b);
+    };
     this.off = () => { dead = true; for (const n of nodes.values()) if (n.mesh) forget(n); for (const w of workers) w.terminate(); if (src) URL.revokeObjectURL(src); for (const [, d] of arrived) shut(d.bm); };
     this.whole = whole; this.town = from.town; this.near = from.near;
     this.ready = start().catch(e => { failed = String(e.message || e); dead = true; throw e; });
@@ -242,5 +254,5 @@
     const l = []; for (let k = 0; k < 8; k++) { const q = G.dest(lat, lon, k * 45, 2.5); l.push(M.city.top(q[0], q[1], up + 0.8)); } let flat = 0, near = 0; for (let k = 0; k < 4; k++) { const a = l[k], b = l[k + 4]; if (a === null || b === null || Math.abs(a - b) > 1.6) continue; const off = Math.abs((a + b) / 2 - (t ?? 1e9)); if (off < 0.18) flat++; if (off < 0.25) near++; } if ((flat >= 3 && t >= land + 0.25 && (Math.abs(t - feet) < 0.9 || joined(lat, lon, t))) || (on && t !== null && Math.abs(t - feet) < 0.45 && near > 0)) return t;
     /* a gap or a lump under one who is on the street already, at the foot of a wall for instance: it goes on as it does round it */
     if (on) { const c = l.filter(v => v !== null && Math.abs(v - feet) < 0.5).sort((a, b) => a - b); if (c.length >= 3) return c[c.length >> 1]; } return null; };
-  OW.mesh = { CITIES, street, joined, live: false, city: null, here: () => CITIES.some(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3 && !((c.sets || c.apart) && OW.mesh.city && !OW.mesh.city.near(cam.lat, cam.lon))), top: (lat, lon, below) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.top(lat, lon, below) : null) }; // top: how high the photographed city stands over a spot, or null where it does not
+  OW.mesh = { CITIES, street, joined, live: false, city: null, here: () => CITIES.some(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3 && !((c.sets || c.apart) && OW.mesh.city && !OW.mesh.city.near(cam.lat, cam.lon))), top: (lat, lon, below) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.top(lat, lon, below) : null), across: (...a) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.across(...a) : []) }; // top: how high the photographed city stands over a spot, or null where it does not
 })();
