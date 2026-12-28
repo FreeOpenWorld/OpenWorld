@@ -74,6 +74,11 @@
      from its near side. Until 28 December 2026 both went by its middle, so where many pieces were in the picture a whole
      quarter could stand as one blurred slab a hundred metres before you, on a phone nearly always */
   const dots = (r, d, f) => (d <= r ? 1e9 : (2 * r * f) / Math.sqrt(d * d - r * r)), ease = (r, d, thin) => (d - r > 250 ? 1 + thin * Math.min(1, (d - r - 250) / 1200) : 1);
+  /* How much coarser the far pieces are taken (thin). Too many pieces: coarser. What counts is all that this view asks for, also what is still to come: pieces
+     that would be given up once they are all here are not fetched in the first place. When everything is here (calm) and there is room, they become finer again,
+     little by little, until it is too many once more; there it stays for as long as one looks from the same spot the same way (held). Until 28 December 2026 it
+     kept for good what it had given up while half of the pieces were still on their way */
+  const steer = (s, here, miss, most, moved) => { const all = here + miss; if (moved) s.calm = s.held = false; if (!miss) s.calm = true; if (all > most) { s.thin = Math.min(5, s.thin + 0.2); s.held = s.calm; } else if (all < most * 0.7) s.thin = Math.max(0, s.thin - 0.05); else if (s.calm && !s.held) s.thin = Math.max(0, s.thin - 0.03); return s.thin; };
   const P = [0, 0, 0], ball = new T.Sphere(), frustum = new T.Frustum(), pm = new T.Matrix4();
   const mlat = y => (2 * Math.atan(Math.exp(y / A)) - Math.PI / 2) * G.R2D;
   /* A phone or a tablet gets fewer and lighter pieces. How much memory it has is no guide (some browsers blur that figure
@@ -123,31 +128,28 @@
 
     /* Walk down from the top. A piece that looks too large on the screen is exchanged for its children. Gives back whether
        this part of the model can be shown as it should be, and puts what to draw into out. */
-    let f = 1, q = 1, asks = [], thin = 0, held = null; const aim = () => by(50, 75, def.aim || 120); // thin: how much coarser the far pieces are taken, so that a view to the horizon holds no more pieces than a view from the air
+    let f = 1, q = 1, asks = [], miss = 0, thin = 0, seen = null; const way = { thin: 0, calm: false, held: false }, aim = () => by(50, 75, def.aim || 120); // thin: how much coarser the far pieces are taken, so that a view to the horizon holds no more pieces than a view from the air
     const walk = (n, out, alone = true) => { // alone: nothing coarser stands above this one
       n.used = tick; OW.frame.toWorld(n.lat, n.lon, n.c[2], P); const c = OW.view.camera.position, d = Math.hypot(P[0] - c.x, P[1] - c.y, P[2] - c.z); ball.center.set(P[0], P[1], P[2]); ball.radius = n.r;
       const vis = d < n.r * 1.2 || frustum.intersectsSphere(ball); n.vis = vis; const size = dots(n.r, d, f); // what is behind your back is kept coarser: it costs little, and a turn of the head finds something there
       const lim = n.th * q * (vis ? 1 : 3.2) * ease(n.r, d, thin), fits = n.state === 2 && size <= lim * 2.2; // fits: sharp enough to stand in for finer pieces. A piece far too coarse for its place is not shown: the drawn world is the better picture until the fine ones are there
       if ((n.kids.length || n.ext) && size > lim) {
-        if (from.kids(n)) { const mine = []; let all = true; for (const i of n.kids) if (!walk(nodes.get(i), mine, alone && n.res === null)) all = false; if (n.add && n.res !== null) { if (n.state === 2) mine.push(n); else { all = false; n.wanted = tick; if (n.state === 0) asks.push([(vis ? 0 : 1e6) - size, n]); } } /* add: its finer pieces come on top of it, not in its place */ if (all || !fits || n.add) { for (const k of mine) out.push(k); return all; } out.push(n); return true; } // not all the finer ones are here yet: this one stays for all of them
+        if (from.kids(n)) { const mine = []; let all = true; for (const i of n.kids) if (!walk(nodes.get(i), mine, alone && n.res === null)) all = false; if (n.add && n.res !== null) { if (n.state === 2) mine.push(n); else { all = false; miss++; n.wanted = tick; if (n.state === 0) asks.push([(vis ? 0 : 1e6) - size, n]); } } /* add: its finer pieces come on top of it, not in its place */ if (all || !fits || n.add) { for (const k of mine) out.push(k); return all; } out.push(n); return true; } // not all the finer ones are here yet: this one stays for all of them
         if (fits) { out.push(n); return true; } return n.res === null; // its children are not known yet
       }
       if (n.res === null) return true; if (alone && thin > 0.5 && size < 45 * thin) return true; /* a model that has no coarse pieces for a view of the whole city would draw hundreds of small ones: the furthest are left to the drawn world */ if (n.state === 2) { out.push(n); return true; }
-      if (n.state === 0) asks.push([(vis ? 0 : 1e6) - size, n]); n.wanted = tick; return false;
+      if (n.state === 0) asks.push([(vis ? 0 : 1e6) - size, n]); miss++; n.wanted = tick; return false;
     };
     this.frame = (dt, live) => {
       if (dead || !up) return;
       for (let cost = 0; cost < (dt > 0.03 ? 1 : 3) && arrived.length; ) { const [n, d] = arrived.shift(); cost += d.bm && d.bm.width * d.bm.height > 300000 ? 3 : 1; if (n.state === 1 && !dead) build(n, d); else shut(d.bm); } // a large photo alone, small ones three a picture
       clock += dt; if (clock < 0.12) return; clock = 0; tick++;
-      const root = nodes.get(0); if (!root) return; const show = []; asks = [];
+      const root = nodes.get(0); if (!root) return; const show = []; asks = []; miss = 0;
       if (live) {
         f = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)); q = by(1.9, 1.65, 1.5) * (0.85 / Math.max(0.55, OW.world.quality)) * (cam.flight && cam.flight.t < 0.7 ? 1.8 : 1); // coarser on a weak card, and while rushing past
         const c3 = OW.view.camera; pm.multiplyMatrices(c3.projectionMatrix, c3.matrixWorldInverse); frustum.setFromProjectionMatrix(pm); walk(root, show);
       }
-      /* Too many: the far ones coarser. Few enough: step by step finer again, until it is too many once more; there it stays for as long as one looks from the same spot the
-         same way (held). What it had to give up on the way there, while half of the pieces were still to come, it does not keep (it did until 28 December 2026) */
-      const AIM = aim(), same = held && Math.abs(cam.agl - held.agl) < 5 + held.agl * 0.15 && Math.abs(((cam.heading - held.head + 540) % 360) - 180) < 15 && Math.abs(cam.pitch - held.pitch) < 10 && G.distance(held.lat, held.lon, cam.lat, cam.lon) < 25 + held.agl * 0.15;
-      if (live) { if (show.length > AIM) { thin = Math.min(5, thin + 0.2); if (!asks.length && !jobs.size) held = { lat: cam.lat, lon: cam.lon, agl: cam.agl, head: cam.heading, pitch: cam.pitch }; } else if (show.length < AIM * 0.7) thin = Math.max(0, thin - 0.05); else if (!same) { held = null; thin = Math.max(0, thin - 0.015); } }
+      if (live) { const moved = !seen || Math.abs(cam.agl - seen.agl) > 5 + seen.agl * 0.15 || Math.abs(((cam.heading - seen.head + 540) % 360) - 180) > 15 || Math.abs(cam.pitch - seen.pitch) > 10 || G.distance(seen.lat, seen.lon, cam.lat, cam.lon) > 25 + seen.agl * 0.15; if (moved) seen = { lat: cam.lat, lon: cam.lon, agl: cam.agl, head: cam.heading, pitch: cam.pitch }; thin = steer(way, show.length, miss, aim(), moved); }
       const now = new Set(show); for (const n of shown) if (!now.has(n) && n.mesh) n.mesh.visible = false; for (const n of show) { n.mesh.visible = true; n.used = tick; } shown.clear(); fine = []; for (const n of show) { shown.add(n); if (whole ? n.r < FINE || !n.vis : n.last) fine.push(n); }
       const pw = OW.U.uPart.value, below = !!(OW.indoor && OW.indoor.below); for (const n of show) { let near = false; n.mesh.material.stencilFunc = below ? 517 : 519; /* a park above an underground hall does not hang through its ceiling */ if (pw.w > 0) { OW.frame.toWorld(n.lat, n.lon, n.c[2], P); near = Math.hypot(P[0] - pw.x, P[1] - pw.y, P[2] - pw.z) < n.r + pw.w + 8; } const m = n.mesh.material; if (whole && !!m.defines.PART !== near) { if (near) m.defines.PART = 1; else delete m.defines.PART; m.needsUpdate = true; } } /* only the pieces that reach into the shaft round walker or car are drawn with holes: that way of drawing is slower */
       asks.sort((a, b) => a[0] - b[0]); let busy = jobs.size; for (const [, n] of asks) { if (busy >= by(5, 7, 12)) break; if (want(n)) busy++; }
@@ -263,5 +265,5 @@
     const l = []; for (let k = 0; k < 8; k++) { const q = G.dest(lat, lon, k * 45, 2.5); l.push(M.city.top(q[0], q[1], up + 0.8)); } let flat = 0, near = 0; for (let k = 0; k < 4; k++) { const a = l[k], b = l[k + 4]; if (a === null || b === null || Math.abs(a - b) > 1.6) continue; const off = Math.abs((a + b) / 2 - (t ?? 1e9)); if (off < 0.18) flat++; if (off < 0.25) near++; } if ((flat >= 3 && t >= land + 0.25 && (Math.abs(t - feet) < 0.9 || joined(lat, lon, t))) || (on && t !== null && Math.abs(t - feet) < 0.45 && near > 0)) return t;
     /* a gap or a lump under one who is on the street already, at the foot of a wall for instance: it goes on as it does round it */
     if (on) { const c = l.filter(v => v !== null && Math.abs(v - feet) < 0.5).sort((a, b) => a - b); if (c.length >= 3) return c[c.length >> 1]; } return null; };
-  OW.mesh = { CITIES, street, joined, dots, ease, live: false, city: null, here: () => CITIES.some(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3 && !((c.sets || c.apart) && OW.mesh.city && !OW.mesh.city.near(cam.lat, cam.lon))), top: (lat, lon, below) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.top(lat, lon, below) : null), across: (...a) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.across(...a) : []) }; // top: how high the photographed city stands over a spot, or null where it does not
+  OW.mesh = { CITIES, street, joined, dots, ease, steer, live: false, city: null, here: () => CITIES.some(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3 && !((c.sets || c.apart) && OW.mesh.city && !OW.mesh.city.near(cam.lat, cam.lon))), top: (lat, lon, below) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.top(lat, lon, below) : null), across: (...a) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.across(...a) : []) }; // top: how high the photographed city stands over a spot, or null where it does not
 })();

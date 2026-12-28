@@ -25,7 +25,11 @@ describe('a lit doorway in a photographed wall (js/mesh.js, across; js/indoor.js
 });
 
 describe('which pieces of a photographed city are fine enough (js/mesh.js, dots and ease)', () => {
-  const { dots, ease } = OW.mesh;
+  const { dots, ease, steer } = OW.mesh;
   test('a quarter that begins right before you is never taken for a far one, however far off its middle is', () => { for (const thin of [0, 2, 5]) { assert.equal(ease(790, 1000, thin), 1); assert.equal(ease(3137, 3200, thin), 1); } assert.equal(ease(790, 790 + 250 + 600, 5), 3.5); assert.equal(ease(60, 9000, 5), 6); assert.ok(dots(790, 900, 760) > 2.5e3, 'measured by its middle it looked half as large'); });
   test('from afar a piece looks as large as a disc of its size, and from within there is no end to it', () => { for (const [r, d] of [[60, 1200], [790, 20000]]) assert.ok(Math.abs(dots(r, d, 760) / ((2 * r * 760) / d) - 1) < 0.002); assert.equal(dots(790, 500, 760), 1e9); let last = 1e9; for (let d = 791; d < 5000; d += 40) { const v = dots(790, d, 760); assert.ok(v < last); last = v; } });
+  test('so many pieces, no more, are fetched and shown; what is given up while they arrive comes back; and then it is still', () => { /* need: how many pieces a view asks for, the fewer the coarser the far ones may be; two arrive at a time */
+    const look = (need, from = 0, turns = 1500) => { const s = { thin: from, calm: false, held: false }; let here = 0, top = 0, late = 0; for (let k = 0; k < turns; k++) { const all = need(s.thin); here = Math.min(all, here + 2); if (k > 40) top = Math.max(top, all); const was = s.thin; steer(s, here, all - here, 120, !k); if (k > turns - 500 && s.thin !== was) late++; } return { thin: s.thin, all: need(s.thin), top, late }; };
+    const mid = look(t => Math.round(60 + 90 / (1 + t))); assert.ok(mid.all <= 120 && mid.all > 108, `${mid.all} pieces`); assert.equal(mid.late, 0, 'it goes to and fro'); const came = look(t => Math.round(60 + 90 / (1 + t)), 5); assert.ok(came.all <= 120 && came.all > 108, `somebody who came down from afar is left with ${came.all} pieces`); assert.equal(came.late, 0);
+    const wide = look(t => Math.round(90 + 200 / (1 + t))); assert.equal(wide.thin, 5); assert.ok(wide.top < 130, `${wide.top} pieces were asked for`); const few = look(() => 60, 5); assert.equal(few.thin, 0); });
 });
