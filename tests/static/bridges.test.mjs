@@ -20,5 +20,9 @@ describe('bridges', () => {
     const turn = async () => { O.bridges.update(0.3); await new Promise(r => setTimeout(r, 1)); }, deck = () => O.bridges.floor(12.3, 23.4, 1e9);
     for (let i = 0; i < 4 && deck() === null; i++) await turn(); near(deck(), 112, 0.01); assert.ok(O.bridges.nets.filter(n => n.up).length <= 6, 'the one under your feet was among the first'); for (let i = 0; i < 20; i++) await turn(); assert.equal(O.bridges.nets.filter(n => n.up).length, 41); const before = [made, gone];
     let n = 0; while (late.length && n++ < 12) { late.shift()(); for (let i = 0; i < 3; i++) { await turn(); assert.ok(deck() !== null, 'never a moment without it'); near(deck(), 112, 0.01); } } assert.ok(n >= 2, `${n} further squares came`); assert.ok(O.bridges.nets.length >= 42); assert.equal(gone, before[1], 'and nothing was drawn anew for it');
+    /* the land comes into focus: the deck moves, and whoever is on it moves with it, on foot and in a car; whoever walks below stays there */
+    O.cam.mode = 'walk'; O.cam.h = 112 + 1.7; const settle = async () => { for (let i = 0; i < 40; i++) { await turn(); await new Promise(r => setTimeout(r, 55)); } }, fall = by => { O.world.heightAt = (lat, lon) => (Math.abs((lon - 23.4) * k * Math.cos(12.3 * Math.PI / 180)) < 25 ? 100 : 112 + by); };
+    fall(-9); await settle(); near(deck(), 103, 0.05); near(O.cam.h, 104.7, 0.05); fall(4); await settle(); near(deck(), 116, 0.05); near(O.cam.h, 117.7, 0.05);
+    O.cam.h = 101.7; fall(0); await settle(); near(deck(), 112, 0.05); assert.equal(O.cam.h, 101.7, 'who walks below it stays below'); O.cam.mode = 'drive'; O.controls = { car: { lat: 12.3, lon: 23.4, h: 112 } }; fall(3); await settle(); near(O.controls.car.h, 115, 0.05);
   });
 });

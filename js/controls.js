@@ -205,7 +205,7 @@
         const top = Math.max(h0, cam.h), fl = (low ? Ph.floor(cam.lat, cam.lon, top - EYE) : null) ?? cam.ground; cam.floor = fl;
         if (low && cam.h > h0) { const c = Ph.ceiling(cam.lat, cam.lon, h0 + rad); if (cam.h > c - rad) { cam.h = Math.max(h0, c - rad); cam.v[2] = 0; } }
         cam.h = clamp(cam.h, fl + EYE, 3.2e7); if ((cam.h < fl + 2.3 && up < 0) || (low && OW.indoor && OW.indoor.at(cam.lat, cam.lon, cam.h))) { cam.mode = 'walk'; cam.fall = 0; cam.v[2] = 0; if (OW.ui) OW.ui.mode(); } // indoors you walk
-        if (cam.fresh) { if (C.used() || performance.now() > cam.fresh.until) cam.fresh = null; else if (cam.fresh.link && fl - cam.ground > 0.6 && Math.abs(cam.h - EYE - fl) < 0.45) { cam.fresh = null; cam.mode = 'walk'; cam.fall = 0; cam.v[2] = 0; if (OW.ui) OW.ui.mode(); } }
+        if (cam.fresh) { if (C.used() || performance.now() > cam.fresh.until) cam.fresh = null; else if (cam.fresh.link && fine && fl - cam.ground > 0.6 && Math.abs(cam.h - EYE - fl) < 0.45) { cam.fresh = null; cam.mode = 'walk'; cam.fall = 0; cam.v[2] = 0; if (OW.ui) OW.ui.mode(); } }
       }
       const m = maxPitch(cam.h); if (cam.pitch > m) cam.pitch += (m - cam.pitch) * Math.min(1, dt * 3);
     }

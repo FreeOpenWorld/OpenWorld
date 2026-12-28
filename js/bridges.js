@@ -102,13 +102,19 @@
     for (const n of B.nets) { n.up = false; n.due = 0; n.sig = ''; n.id = n.edges.map(name).sort().join('|'); for (const e of n.edges) { const f = (pieces.get(e.id) || []).pop(); if (f) take(e, f); } const o = stood.get(n.id); if (!o || !n.edges.every(e => e.z)) continue; stood.delete(n.id); old.delete(o); for (const k of ['up', 'due', 'sig', 'high', 'lack', 'read', 'land', 'mesh']) n[k] = o[k]; }
     for (const n of old) drop(n); };
   const land = (x, y) => { const q = geo(x, y); return W.heightAt(q[0], q[1]); };
+  /* Whoever stands on a deck, or drives over it, goes up and down with it while its height is worked out anew: left where
+     they were they would be under it, and fall into the river */
+  const levels = (lat, lon) => { const [x, y] = xy(lat, lon), l = []; for (const n of B.nets) { const o = over(n, x, y, 1e9); if (o) l.push(o.z); } return l.sort((a, b) => a - b); };
+  const aboard = () => { const cam = OW.cam, who = !O || cam.flight ? null : cam.mode === 'walk' ? cam : cam.mode === 'drive' && OW.controls ? OW.controls.car : null; if (!who) return null; const was = levels(who.lat, who.lon), feet = who === cam ? cam.h - 1.7 : who.h, i = was.findIndex(z => Math.abs(z - feet) < 0.6); if (i < 0) return null;
+    return () => { const is = levels(who.lat, who.lon), z = is.length === was.length ? is[i] : is.sort((a, b) => Math.abs(a - was[i]) - Math.abs(b - was[i]))[0]; if (z !== undefined) who.h += z - was[i]; }; };
   B.update = dt => {
     clock += dt; if (clock < 0.25 || !W.started) return; clock = 0; turn++; const cam = OW.cam; if (cam.flight || cam.agl > 2500 || Math.abs(cam.lat) > 84) { if (cam.agl > 4000 && B.squares.size) { for (const n of B.nets) drop(n); B.nets = []; B.ways = []; B.squares.clear(); } return; }
-    load(); if (dirty || (O && G.distance(O.lat, O.lon, cam.lat, cam.lon) > 3000 && B.nets.length + B.ways.length)) build(); if (!O || !B.nets.length) return; const now = performance.now(), me = xy(cam.lat, cam.lon); let work = 3;
-    /* the land comes into focus bit by bit, and so does the photographed city: each net is looked at again now and then, the near ones more often, and the nearest first */
+    const carry = aboard(); load(); if (dirty || (O && G.distance(O.lat, O.lon, cam.lat, cam.lon) > 3000 && B.nets.length + B.ways.length)) build(); if (!O || !B.nets.length) return; const now = performance.now(), me = xy(cam.lat, cam.lon); let work = 3;
+    /* the land comes into focus bit by bit, and so does the photographed city: each net is looked at again now and then, the near ones more often, and the nearest first. */
     const due = []; for (const n of B.nets) { if (now < n.due) continue; const d = Math.hypot(Math.max(0, n.box[0] - me[0], me[0] - n.box[2]), Math.max(0, n.box[1] - me[1], me[1] - n.box[3])); if (d > NEAR) n.due = now + 3000; else due.push([d + (n.up ? 150 : 0), d, n]); } due.sort((a, b) => a[0] - b[0]);
     for (const [, d, n] of due) { if (d > 0 && work-- <= 0) break; n.due = now + (n.up ? (d < 200 ? 1500 : 5000) : 900); const c = n.edges.reduce((a, b) => (b.len > a.len ? b : a)), q = along(c, c.len / 2), g = geo(q[0], q[1]), shot = photographed(...g);
       const top = shot && d < 500 ? (x, y) => { const p = geo(x, y); return OW.mesh.top(p[0], p[1]); } : null; if (!B.raise(n, land, top)) continue; if (top && n.lack === 1) continue; /* nothing of the photographed bridge is here yet */ n.up = true; n.land = (x, y) => land(x, y) ?? -1e9;
       const sig = (shot ? 'p' : 'd') + n.nodes.map(v => v.z.toFixed(0)).join() + '|' + n.high.toFixed(0); if (shot) { drop(n); n.sig = sig; } else if (sig !== n.sig) { n.sig = sig; draw(n); } }
+    if (carry) carry();
   };
 })();
