@@ -18,6 +18,7 @@
    furniture is kept as js/furnish.js keeps it, x east and z south.
 
    OW.homes.site(lat, lon)        where a home could be near this spot: { lat, lon (its door), house }, always one
+   OW.homes.ways(lat, lon)        where the streets are round it, for site: with them its door opens onto one
    OW.homes.furnish(house, f, o)  its furniture, by rules
    OW.homes.add(q)                the home of an avatar (js/folk.js) as something to walk into; gives { off }
    OW.homes.spot(q, it)           where in it the avatar is, and how it sits or stands; null while nobody can see it      */
@@ -46,8 +47,8 @@
      photographed city, a tree, a lamp or a parked car. foot: from the street only. aside: how far to the right one stands for every metre of distance,
      so that the door comes to stand left of the middle. { lat, lon, agl, head, pitch } */
   S.before = (o, turn, { foot = false, aside = 0 } = {}) => {
-    const f = G.dest(o.lat, o.lon, turn, 0.6), g = OW.world.heightAt(f[0], f[1]), at = (r, a, d) => { const q = G.dest(o.lat, o.lon, turn + d, r), s = aside ? G.dest(q[0], q[1], turn + d - 90, r * aside) : q; return { lat: s[0], lon: s[1], agl: a, head: (turn + d + 180 + 720) % 360, pitch: Math.atan2(1.7 - a, r) / G.D2R, r }; }, list = foot ? [[5.5, 1.7], [4, 1.7], [7.5, 1.7]] : [[11, 2.6], [8, 2.6], [11, 5], [14, 8], [17, 13]];
-    if (g !== null && OW.phys.sight) { const spot = x => { const p = G.dest(f[0], f[1], turn + 90, x); return { lat: p[0], lon: p[1], g, up: 1.6, wide: 1 }; }, door = spot(0), foot0 = { ...door, up: 0.7 }, sides = [spot(-2.4), spot(2.4)]; let best = null, least = 9; /* the door must be seen; its lower half as well (a parked car), and the wall on either side of it, if that does not cost much of the way */
+    const f = G.dest(o.lat, o.lon, turn, 0.6), g = OW.world.heightAt(f[0], f[1]), at = (r, a, d) => { const q = G.dest(o.lat, o.lon, turn + d, r), s = aside ? G.dest(q[0], q[1], turn + d - 90, r * aside) : q; return { lat: s[0], lon: s[1], agl: a, head: (turn + d + 180 + 720) % 360, pitch: Math.atan2(1.7 - a, r) / G.D2R, r }; }, list = foot ? [[5.5, 1.7], [4, 1.7], [7.5, 1.7], [2.6, 1.7]] : [[11, 2.6], [8, 2.6], [11, 5], [14, 8], [17, 13], [5.5, 2], [3.6, 1.8], [2.4, 1.7]]; /* the last three for a yard or an alley too narrow for anything else */
+    if (g !== null && OW.phys.sight) { const spot = x => { const p = G.dest(f[0], f[1], turn + 90, x); return { lat: p[0], lon: p[1], g, up: 1.6, wide: 1 }; }, door = spot(0), foot0 = { ...door, up: 0.7 }, sides = [spot(-2.4), spot(2.4)]; let best = null, least = 99; /* the door must be seen; its lower half as well (a parked car), and the wall on either side of it, if that does not cost much of the way */
       list.forEach(([r, a], k) => { for (const d of [0, 22, -22, 45, -45]) { const c = k + Math.abs(d) / 44; if (c >= least) continue; const q = at(r, a, d), e = OW.world.heightAt(q.lat, q.lon); if (e === null) continue; q.eye = e + a; if (!OW.phys.sight(q.lat, q.lon, q.eye, door) || OW.phys.hidden(q, door)) continue; const cost = c + 1.2 * sides.filter(x => OW.phys.hidden(q, x)).length + (OW.phys.hidden(q, foot0) ? 2.1 : 0); if (cost < least) { least = cost; best = q; } } }); if (best) return best; }
     return at(...list[0], 0);
   };
@@ -68,14 +69,18 @@
     return { rooms: [['studio', x0, back, x1, f]], doors: [[0, 0, 1.15]] };
   };
   /* behind which house fronts near a spot a flat fits in, the nearest first. Of the house one points at itself every front counts, however large it is:
-     from the middle of a skyscraper the street is far. A house whose rooms are mapped keeps them */
-  S.fronts = (lat, lon, reach = 45) => {
+     from the middle of a skyscraper the street is far. A house whose rooms are mapped keeps them.
+     ways (from S.ways): what the map has at a spot, 4 for a street and 5 for a house. A door opens onto the street, not into the yard behind the
+     house, even if the yard is nearer to the spot (found on 28 December 2026 in Amsterdam, where the address of a deep house lies nearer to its yard) */
+  S.ways = (lat, lon) => { const side = 240, n = 240, m = 111195, c = Math.cos(lat * G.D2R), late = new Promise(r => setTimeout(r, 5000, null)); return Promise.race([OW.world.plot(lat, lon, side, n).catch(() => null), late]).then(g => g && g.length === n * n ? (la, lo) => { const i = Math.floor((((lo - lon) * m * c) / side + 0.5) * n), j = Math.floor((0.5 - ((la - lat) * m) / side) * n); return i < 0 || j < 0 || i >= n || j >= n ? -1 : g[j * n + i]; } : null); };
+  const street = (w, ways) => { /* how far it is from this front to a street, with no house between; null if there is none within thirty metres */ let best = null; for (const a of [0, 28, -28]) { const c = Math.cos(a * G.D2R), s = Math.sin(a * G.D2R), nx = w.nx * c - w.nz * s, nz = w.nx * s + w.nz * c; for (let d = 1; d <= 30; d++) { const p = w.c.frame.toGeo(w.x + nx * d, 0, w.z + nz * d), v = ways(p.lat, p.lon); if (v < 0 || (v === 5 && d > 2)) break; if (v === 4) { if (best === null || d < best) best = d; break; } } } return best; };
+  S.fronts = (lat, lon, ways = null, reach = 45) => {
     const W = OW.world, Ph = OW.phys, l = [];
     Ph.near(lat, lon, reach, -1e9, (c, b, x, z) => { if (!W.standing(c, b) || (c.plans && c.plans[b] && c.plans[b].polys.some(p => !p.home))) return; const o = c.o, ring = []; for (let i = o.start[b]; i < o.start[b + 1]; i++) ring.push([o.ring[i * 2], o.ring[i * 2 + 1]]); const n = ring.length; if (n < 3) return; const high = o.info[b * 8 + 7] || 0; if (high && high < 2.6) return; /* a shed, a bridge */ const here = W.inside(c, b, x, z);
       for (let i = 0, j = n - 1; i < n; j = i++) { const p = ring[j], q = ring[i], ex = q[0] - p[0], ez = q[1] - p[1], len = Math.hypot(ex, ez); if (len < 3.6) continue; const ux = ex / len, uz = ez / len; let nx = uz, nz = -ux; if (W.inside(c, b, (p[0] + q[0]) / 2 + nx * 0.3, (p[1] + q[1]) / 2 + nz * 0.3)) { nx = -nx; nz = -nz; }
         const t = clamp((x - p[0]) * ux + (z - p[1]) * uz, Math.min(1.5, len / 2), Math.max(len - 1.5, len / 2)), dx = p[0] + ux * t, dz = p[1] + uz * t, far = Math.hypot(x - dx, z - dz); if (far > reach && !here) continue; const before = c.frame.toGeo(dx + nx * 1.1, 0, dz + nz * 1.1); if (W.buildingAt(before.lat, before.lon)) continue; /* the wall of a tower that rises out of its own house, or one against the neighbour's */ const ground = W.heightAt(before.lat, before.lon); if (ground !== null && Ph.bottom(c, b) > ground + 1) continue; /* it hangs above the street: an upper storey, a bridge from house to house */ const behind = (x - dx) * nx + (z - dz) * nz < -0.5; /* the spot lies on the other side of this wall */
-        l.push({ c, b, x: dx, z: dz, nx, nz, ux, uz, t, len, far: far + (behind ? 9 : 0) }); } });
-    const nearest = (p, q) => p.far - q.far, best = l.sort(nearest).slice(0, 80), M = OW.mesh;
+        l.push({ c, b, x: dx, z: dz, nx, nz, ux, uz, t, len, far: far + (behind ? 9 : 0) - (ways && here ? 10 : 0) }); } });
+    const nearest = (p, q) => p.far - q.far, best = l.sort(nearest).slice(0, 80), M = OW.mesh; if (ways) { for (const w of best) { const d = street(w, ways); w.far += d === null ? 18 : d * 0.1; } best.sort(nearest); }
     /* the houses of a photographed city do not always stand where the map has them: a front that has another one of the photo right before it would hide its door in that one's wall */
     if (M && M.live) { for (const w of best.slice(0, 24)) if ([1.2, 2.4].every(k => { const p = w.c.frame.toGeo(w.x + w.nx * k, 0, w.z + w.nz * k), t = M.top(p.lat, p.lon), e = W.heightAt(p.lat, p.lon); return t !== null && e !== null && t > e + 2.5; })) w.far += 14; best.sort(nearest); }
     return best;
@@ -87,8 +92,8 @@
     D = Math.min(9.4, D - 0.12); if (a + b < 3 || D < 3 || (a + b) * D < 13) return null; /* the axis x runs to the right of whoever looks at the front from the street; the edge may run the other way */ const right = w.ux * w.nz - w.uz * w.nx > 0; return right ? [r2(a), r2(b), r2(D)] : [r2(b), r2(a), r2(D)];
   };
   S.flat = flat; S.depth = depth;
-  S.site = (lat, lon, taken = () => false) => {
-    for (const w of S.fronts(lat, lon)) { const f = flat(w); if (!f) continue; const door = w.c.frame.toGeo(w.x, 0, w.z), n = w.c.frame.toGeo(w.x + w.nx * 5, 0, w.z + w.nz * 5), turn = Math.round(G.bearing(door.lat, door.lon, n.lat, n.lon) * 10) / 10, high = Math.max(3, OW.phys.roofAt(w.c, w.b, w.x - w.nx * 1.5, w.z - w.nz * 1.5) - (OW.world.heightAt(door.lat, door.lon) ?? 0)), floors = Math.max(1, Math.floor(high / 3.3)); let level = 0; while (level < floors && taken(door.lat, door.lon, level)) level++; if (level >= floors) continue; return { lat: +door.lat.toFixed(7), lon: +door.lon.toFixed(7), floors, house: { kind: 'flat', turn, level, ...S.rooms(...f), sets: [], wall: S.WALLS[0], floor: S.FLOORS[0], hang: [], books: [] } }; }
+  S.site = (lat, lon, taken = () => false, ways = null) => {
+    for (const w of S.fronts(lat, lon, ways)) { const f = flat(w); if (!f) continue; const door = w.c.frame.toGeo(w.x, 0, w.z), n = w.c.frame.toGeo(w.x + w.nx * 5, 0, w.z + w.nz * 5), turn = Math.round(G.bearing(door.lat, door.lon, n.lat, n.lon) * 10) / 10, high = Math.max(3, OW.phys.roofAt(w.c, w.b, w.x - w.nx * 1.5, w.z - w.nz * 1.5) - (OW.world.heightAt(door.lat, door.lon) ?? 0)), floors = Math.max(1, Math.floor(high / 3.3)); let level = 0; while (level < floors && taken(door.lat, door.lon, level)) level++; if (level >= floors) continue; return { lat: +door.lat.toFixed(7), lon: +door.lon.toFixed(7), floors, house: { kind: 'flat', turn, level, ...S.rooms(...f), sets: [], wall: S.WALLS[0], floor: S.FLOORS[0], hang: [], books: [] } }; }
     /* nothing to live in: a small house on this very spot, its front towards whoever looks. No house is pulled down for it: where one stands that has no room to
        spare, it goes onto the nearest open ground */
     const turn = Math.round(G.distance(cam.lat, cam.lon, lat, lon) > 2 ? G.bearing(lat, lon, cam.lat, cam.lon) : 180), open = q => [[0, 0.6], [4.2, 0], [-4.2, 0], [4.2, -7.8], [-4.2, -7.8], [0, -4]].every(([x, z]) => { const e = out({ lat: q[0], lon: q[1] }, turn, x, z); return !OW.world.buildingAt(e[0], e[1]); });

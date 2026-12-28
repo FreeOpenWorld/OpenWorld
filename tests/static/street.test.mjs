@@ -23,3 +23,9 @@ describe('a lit doorway in a photographed wall (js/mesh.js, across; js/indoor.js
   test('it stands in the wall one sees, before a ledge of it, and not before a parked car', () => { near(out([[-9, 9, 0, 12, -0.84]]), 0.84); near(out([[-9, 9, 0, 12, -0.3], [-9, 9, 0, 0.9, -0.45]]), 0.45); near(out([[-9, 9, 0, 12, -0.3], [-2, 2, 0, 1.4, -1.6]]), 0.3); assert.equal(out([[-9, 9, 0, 12, 0.1], [-2, 2, 0, 1.4, -1.6]]), 0, 'a car is no wall'); assert.equal(out([[-9, -1.5, 0, 12, -0.8], [1.5, 9, 0, 12, -0.8], [-1.5, 1.5, 2.6, 12, -0.8]]), 0, 'the photo is open there already'); assert.equal(out([]), 0); });
   test('in a city of houses alone a wall may stand farther out', () => { assert.equal(out([[-9, 9, 0, 12, -3.4]]), 0); near(out([[-9, 9, 0, 12, -3.4]], false), 3.4); });
 });
+
+describe('which pieces of a photographed city are fine enough (js/mesh.js, dots and ease)', () => {
+  const { dots, ease } = OW.mesh;
+  test('a quarter that begins right before you is never taken for a far one, however far off its middle is', () => { for (const thin of [0, 2, 5]) { assert.equal(ease(790, 1000, thin), 1); assert.equal(ease(3137, 3200, thin), 1); } assert.equal(ease(790, 790 + 250 + 600, 5), 3.5); assert.equal(ease(60, 9000, 5), 6); assert.ok(dots(790, 900, 760) > 2.5e3, 'measured by its middle it looked half as large'); });
+  test('from afar a piece looks as large as a disc of its size, and from within there is no end to it', () => { for (const [r, d] of [[60, 1200], [790, 20000]]) assert.ok(Math.abs(dots(r, d, 760) / ((2 * r * 760) / d) - 1) < 0.002); assert.equal(dots(790, 500, 760), 1e9); let last = 1e9; for (let d = 791; d < 5000; d += 40) { const v = dots(790, d, 760); assert.ok(v < last); last = v; } });
+});
