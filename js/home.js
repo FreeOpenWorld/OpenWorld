@@ -75,7 +75,10 @@
       for (let i = 0, j = n - 1; i < n; j = i++) { const p = ring[j], q = ring[i], ex = q[0] - p[0], ez = q[1] - p[1], len = Math.hypot(ex, ez); if (len < 3.6) continue; const ux = ex / len, uz = ez / len; let nx = uz, nz = -ux; if (W.inside(c, b, (p[0] + q[0]) / 2 + nx * 0.3, (p[1] + q[1]) / 2 + nz * 0.3)) { nx = -nx; nz = -nz; }
         const t = clamp((x - p[0]) * ux + (z - p[1]) * uz, Math.min(1.5, len / 2), Math.max(len - 1.5, len / 2)), dx = p[0] + ux * t, dz = p[1] + uz * t, far = Math.hypot(x - dx, z - dz); if (far > reach && !here) continue; const before = c.frame.toGeo(dx + nx * 1.1, 0, dz + nz * 1.1); if (W.buildingAt(before.lat, before.lon)) continue; /* the wall of a tower that rises out of its own house, or one against the neighbour's */ const ground = W.heightAt(before.lat, before.lon); if (ground !== null && Ph.bottom(c, b) > ground + 1) continue; /* it hangs above the street: an upper storey, a bridge from house to house */ const behind = (x - dx) * nx + (z - dz) * nz < -0.5; /* the spot lies on the other side of this wall */
         l.push({ c, b, x: dx, z: dz, nx, nz, ux, uz, t, len, far: far + (behind ? 9 : 0) }); } });
-    return l.sort((p, q) => p.far - q.far).slice(0, 80);
+    const nearest = (p, q) => p.far - q.far, best = l.sort(nearest).slice(0, 80), M = OW.mesh;
+    /* the houses of a photographed city do not always stand where the map has them: a front that has another one of the photo right before it would hide its door in that one's wall */
+    if (M && M.live) { for (const w of best.slice(0, 24)) if ([1.2, 2.4].every(k => { const p = w.c.frame.toGeo(w.x + w.nx * k, 0, w.z + w.nz * k), t = M.top(p.lat, p.lon), e = W.heightAt(p.lat, p.lon); return t !== null && e !== null && t > e + 2.5; })) w.far += 14; best.sort(nearest); }
+    return best;
   };
   const depth = (w, s, most) => { /* how far one gets from the front, s metres along it, before the house ends */ const W = OW.world; let d = 0; for (let k = 0.3; k <= most; k += 0.3) { if (!W.inside(w.c, w.b, w.x + w.ux * s - w.nx * k, w.z + w.uz * s - w.nz * k)) break; d = k; } return d; };
   const flat = w => { /* as wide and as deep as the house allows, no larger than one needs */
