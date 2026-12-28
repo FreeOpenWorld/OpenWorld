@@ -99,7 +99,7 @@
   const show = v => {
     if (view === v || !d) return; view = v; if (OW.ui) OW.ui.card(null); const s = small();
     if (v === 'figure') { d.stand = null; const down = () => { d.stand = null; pose(); const p = d.stand, r = G.distance(cam.lat, cam.lon, p[0], p[1]), a = G.dest(p[0], p[1], G.bearing(cam.lat, cam.lon, p[0], p[1]) + 90, r * aside()); OW.controls.aim({ lat: a[0], lon: a[1], up: s ? -0.35 : 1.05 }); }; if (cam.agl > 14 || OW.indoor.on) { const o = OW.indoor.on ? null : OW.view.pick(innerWidth * 0.4, innerHeight * 0.55), q = d.at ? S().out(d.at, d.fig.house ? d.fig.house.turn : 0, 0, 7) : o && o.dist < 3000 ? [o.lat, o.lon] : [cam.lat, cam.lon]; if (OW.indoor.on) OW.indoor.out(); OW.controls.flyTo({ lat: q[0], lon: q[1], agl: 1.7, pitch: -4, then: 'walk', land: true, done: () => setTimeout(() => { if (view === 'figure') down(); }, 250) }); } else down(); }
-    else if (v === 'door' && d.at) { const p = S().before(d.at, d.fig.house ? d.fig.house.turn : 0, { aside: aside() }); if (OW.indoor.on) OW.indoor.out(); OW.controls.flyTo({ lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: p.pitch - (s ? 13 : -3), exact: true }); }
+    else if (v === 'door' && d.at) { const p = S().before(d.at, d.fig.house ? d.fig.house.turn : 0, { aside: aside() }); if (OW.indoor.on) OW.indoor.out(); OW.controls.flyTo({ lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: p.pitch - (s ? 21 : -3), exact: true }); }
     else if (v === 'above' && d.at) { const r = 330, b = G.dest(d.at.lat, d.at.lon, 200, s ? 300 : 160), q = G.dest(b[0], b[1], 110, r * 1.1 * aside()); if (OW.indoor.on) OW.indoor.out(); OW.controls.flyTo({ lat: q[0], lon: q[1], agl: r, heading: 20, pitch: -64, exact: true }); }
     else if (v === 'inside' && d.at) inside();
   };
