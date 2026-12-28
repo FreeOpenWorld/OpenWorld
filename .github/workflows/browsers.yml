@@ -1,7 +1,10 @@
 # Opens the site in a real Safari, a real Firefox and the Safari of a simulated iPhone (tests/browsers/real.mjs).
 #
-# - It runs when its own files change on a branch, and by hand from the Actions tab. Not on every push: it takes some
-#   ten minutes and asks the real map servers for a few hundred files.
+# - It runs by hand only: from the Actions tab, or with  gh workflow run browsers.yml --ref <branch>. It takes some ten
+#   to twenty minutes and asks the real map servers for a few hundred files. Until 28 December 2026 it also ran by itself
+#   when its files changed. GitHub's Macs are often short, a job that finds none is given up, and each such run was
+#   mailed about as a failure although nothing was wrong.
+# - only: names of single places (see scene() in the test), with commas; empty looks at all of them.
 # - No action from the marketplace, nothing installed: the browsers and the drivers they come with stand on GitHub's
 #   machines already.
 # - The token can read the repository and nothing else, and there are no secrets here to leak. The pictures it takes are
@@ -9,8 +12,11 @@
 name: Real browsers
 on:
   workflow_dispatch:
-  push:
-    paths: ['tests/browsers/**', '.github/workflows/browsers.yml']
+    inputs:
+      only:
+        description: Single places, with commas (bridge,walk). Empty for all
+        required: false
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -50,6 +56,7 @@ jobs:
       - name: Look at the site
         env:
           KIND: ${{ matrix.kind }}
+          ONLY: ${{ inputs.only }}
         run: node tests/browsers/real.mjs "$KIND"
       - name: What the browser itself says of a crash
         if: failure()

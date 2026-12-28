@@ -12,7 +12,7 @@ in browsers as people have them, over the real network, signed in as nobody.
 | `npm run test:static` | reads the pages and the code and checks what must stay true: the safety line at the top of each page, no script written into a page, links that leave the page, the loader for test builds; and, without a browser, the parts that read what people bring: solid bodies, the gallery's plan, furniture, figures, Minecraft builds and worlds, the copy of an Instagram account, stairs in a house (walked up and down with the page's own walls and floors), the way of a raindrop, and what the Blender workshop does to a file before Blender sees it | Node 20 or newer; Python 3 for the workshop | ten seconds |
 | `npm run test:rules` | the rules of the two stores (the shelf in Firestore, the files in the Realtime Database), asked every question in their tables by made-up people, on Google's local emulators with a demo project | Java 11 or newer; once, two downloads from Google of 64 and 32 MB, checked against their checksums | a minute |
 | `npm run test:sealed` | the whole page in a real browser that can reach nothing but stand-ins | Chrome or Chromium (set `CHROME` to its path if it is not found), `openssl` | half an hour |
-| `browsers/real.mjs` | the site in a real Safari and Firefox on a Mac and in the Safari of a simulated iPhone | a Mac; runs by itself on GitHub's when its files change, and by hand from the Actions tab (*Real browsers*) | ten minutes |
+| `browsers/real.mjs` | the site in a real Safari and Firefox on a Mac and in the Safari of a simulated iPhone | a Mac; on GitHub's, by hand: from the Actions tab (*Real browsers*) or with `gh workflow run browsers.yml --ref <branch>`, for single places with `-f only=bridge,walk` | ten to twenty minutes |
 
 ## The rules (`rules/`)
 
@@ -52,8 +52,9 @@ page behaves as it would, not as proof of what the real database refuses. That p
 
 Without a browser, `static/` also walks through the parts that reckon: bridges and their decks (`bridges`), standing on a
 photographed street (`street`), roofs from Overture's lines (`houses`), reading a LinkedIn copy (`path`), what an AI's answer
-is made into (`ai`), and the archive of the time machine with the national grids its pictures are cut along (`archive`; the
-numbers come from `tools/grids.py`, which needs `pyproj`).
+is made into (`ai`), the archive of the time machine with the national grids its pictures are cut along (`archive`; the
+numbers come from `tools/grids.py`, which needs `pyproj`), height pictures unpacked by hand (`webp`; made with the reference
+encoder by `tools/make-webp.py`), and where one is set down before a thing (`visit`).
 
 `tools/` holds the scripts that made the synthetic Minecraft builds and worlds, the moving model and the USD files in the
 folders `fixtures`, a small `.zip` writer, a writer of map tiles, a made-up city from Cities: Skylines II, two made-up towns in
@@ -70,9 +71,10 @@ Skylines II was only ever given the made-up city: no real export was at hand.
 ## Real browsers (`browsers/`)
 
 `real.mjs` serves this commit from the Mac it runs on, leads the browser through its own door for tests (WebDriver, with plain
-requests), and visits a dozen places: the start as a stranger from far away, Dejvice from above and on foot, Helsinki,
-the Louvre, the South Pole, a simulation, files from the device, the menus. It fails if an error is written, the
-safety line is crossed, or something stands outside the screen. Pictures go into the log as text; `pictures.mjs` makes files
+requests), and visits some fifteen places: the start as a stranger from far away, Dejvice from above and on foot, Helsinki,
+the Louvre, Amsterdam on an old map, Prague from the air in 1953, a bridge over the Seine, the South Pole, a simulation,
+files from the device, the menus. It fails if an error is written, the safety line is crossed, the walker does not stand on
+the ground or on the bridge, or something stands outside the screen. Pictures go into the log as text; `pictures.mjs` makes files
 of them again: `gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<number>/logs > log.txt; node browsers/pictures.mjs log.txt out`.
 
 Three things to know when a run looks bad. Safari on GitHub's Macs shows no 3D picture at all, not even a plain green square,
