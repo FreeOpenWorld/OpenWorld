@@ -115,7 +115,7 @@
       const st = el('p', 'note state'); st.textContent = run ? run.note : ''; st.dataset.tone = run ? run.tone || '' : ''; st.hidden = !st.textContent; box.append(st, el('p', 'about', esc(d.about)));
       if (run) for (const c of d.controls) if (!c.desk && (!c.when || c.when(run))) box.append(control(d, c));
       const acts = el('div', 'pair'); acts.append(btn(run ? 'Switch it off' : 'Switch it on', () => { UI.touched = true; L.toggle(id); if (!L.running.has(id) && !rows.has(id)) UI.card(null); })); if (d.own && d.group === 'streams' && OW.profile) acts.append(btn('Change it in your profile', () => OW.profile.open('things', { id }), 'quiet')); box.append(acts);
-      if (d.go) { box.append(el('h3', '', 'Where to see it')); for (const q of [].concat(d.go)) box.append(sign({ why: '', ...q })); }
+      if (d.go) { box.append(el('h3', '', 'Where to see it')); for (const q of [].concat(d.go)) box.append(sign({ why: '', ...q }, null, q.set ? () => { for (const k in q.set) { L.set(d.id, k, q.set[k]); UI.setControl(d.id, k, q.set[k]); } } : null)); /* set: what the layer is to show there, such as a year */ }
       box.append(el('p', 'src', `${OW.help.out(d.source[1], d.source[0])}, ${esc(d.licence)}${d.personal ? '. <b>Free for personal use, not for a paid product</b>' : ''}`));
     } }, null);
     if (!again && innerWidth < 820) UI.sheet(false); /* on a phone the list steps aside for it */ tuned();

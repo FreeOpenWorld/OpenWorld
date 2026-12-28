@@ -1,6 +1,6 @@
 /* Layers: the world through time.
-   Old maps and photographs come from every archive that has opened its doors (Prague, Vienna, Switzerland,
-   France, Japan, North Rhine-Westphalia), and from Wikimedia Commons everywhere else. House dates come from
+   Old maps and photographs come from every archive that has opened its doors (layers/archive.js), and from
+   Wikimedia Commons everywhere else. House dates come from
    city registers where they are open, and otherwise from what volunteers wrote into OpenStreetMap. */
 (function () {
   'use strict';
@@ -14,30 +14,8 @@
   const wms = (base, layer, o) => xyz(`${base}?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${layer}&STYLES=&SRS=EPSG:3857&BBOX={bbox}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true`, { size: 512, parallel: 4, timeout: 45000, ...o });
   Object.assign(OW.kit, { inside, PRAGUE, IPR, FS, xyz, praha, wms });
 
-  /* ---- the archive: who has opened which old sheets. pick(year) answers with what to lay on the ground. ---- */
-  const ign = (layer, fmt, o) => xyz(`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${layer}&STYLE=normal&FORMAT=image/${fmt}&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}`, { min: 7, from: 7, ...o });
-  const gsi = (id, ext) => xyz(`https://cyberjapandata.gsi.go.jp/xyz/${id}/{z}/{x}/{y}.${ext}`, { min: 10, max: 17, from: 10 });
-  const wien = id => xyz(`https://mapsneu.wien.gv.at/wmts/${id}/grau/google3857/{z}/{y}/{x}.jpeg`, { min: 11, max: 19, from: 11 });
-  const esMap = layer => xyz(`https://www.ign.es/wmts/primera-edicion-mtn?layer=${layer}&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}`, { min: 8, max: 16, from: 8 });
-  const nrw = (svc, layer) => wms('https://www.wms.nrw.de/geobasis/' + svc, layer, { min: 9, max: 17, from: 9 });
-  const steps = list => y => { const s = list.filter(a => a[0] <= y && y < a[1]).pop(); return s ? [{ key: s[2], name: s[2], tiles: s[3] }] : []; }; // rows of [from year, until year, name, tiles]
-  const PLANS = [[1791, 'arch/plan_herget_1791', 'Herget’s plan of Prague, 1791', 0], [1816, 'arch/plan_juttner_1816', 'Jüttner’s plan of Prague, 1816', 0], [1842, 'arch/stabilni_katastr_cisarske_otisky_2880', 'Imperial land register, 1840s', 1], [1869, 'arch/plan_mayr_1869', 'Mayr’s plan of Prague, 1869', 0], [1889, 'arch/plan_pav_1889', 'Plan of Prague, 1889', 1], [1891, 'arch/plan_poloh_1891', 'Survey of Prague, 1891', 0], [1909, 'arch/plan_orient_1909', 'Prague city plan, 1909', 1], [1920, 'arch/plan_vysko_1920', 'Survey of Prague, 1920s', 1], [1938, 'arch/plan_orient_1938', 'Prague city plan, 1938', 1], [1944, 'arch/plan_prahy_1944', 'Prague city plan, 1944', 1]];
-  const ARCHIVE = [
-    { id: 'prague', from: 1791, until: 1955, area: PRAGUE, at: (la, lo) => inside(la, lo, PRAGUE), ...IPR,
-      pick: y => { if (y >= 1955) return []; const p = PLANS.filter(q => q[0] <= Math.max(y, 1791)), full = p.filter(q => q[3]).pop(), more = p.filter(q => !q[3] && (!full || q[0] > full[0])).slice(-1); return [full, ...more].filter(Boolean).map((q, i) => ({ key: q[1], name: q[2], tiles: praha(q[1], { order: 14 + i }) })); } },
-    { id: 'vienna', from: 1938, until: 1976, area: [16.18, 48.11, 16.58, 48.33], at: (la, lo) => inside(la, lo, [16.18, 48.11, 16.58, 48.33]), source: ['Stadt Wien', 'https://data.wien.gv.at'], credit: 'Stadt Wien, data.wien.gv.at',
-      pick: steps([[1938, 1956, 'Vienna from the air, 1938', wien('lb1938')], [1956, 1976, 'Vienna from the air, 1956', wien('lb1956')]]) },
-    { id: 'ch', from: 1844, until: 2019, area: [5.9, 45.8, 10.5, 47.85], at: (la, lo, h) => h.cc === 'CH' || h.cc === 'LI', source: ['swisstopo', 'https://www.swisstopo.admin.ch/en/timetravel'], credit: '© swisstopo',
-      pick: y => (y < 1844 || y > 2018 ? [] : [{ key: 'ch' + y, name: 'Swiss national map of ' + y, tiles: xyz(`https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.zeitreihen/default/${y}1231/3857/{z}/{x}/{y}.png`, { min: 8, max: 18, from: 8 }) }]) },
-    { id: 'nrw', from: 1836, until: 1960, area: [5.85, 50.3, 9.5, 52.55], at: (la, lo, h) => h.cc === 'DE' && /Rhine-Westphalia|Nordrhein/.test(h.state), source: ['Geobasis NRW', 'https://www.bezreg-koeln.nrw.de/geobasis-nrw'], credit: 'Geobasis NRW',
-      pick: steps([[1836, 1891, 'Prussian first survey, 1836 to 1850', nrw('wms_nw_uraufnahme', 'nw_uraufnahme_rw')], [1891, 1936, 'Prussian new survey, 1891 to 1912', nrw('wms_nw_neuaufnahme', 'nw_neuaufnahme')], [1936, 1960, 'Map sheets of 1936 to 1945', nrw('wms_nw_tk25_1936-1945', 'nw_tk25_1936-1945')]]) },
-    { id: 'fr', from: 1756, until: 1966, area: [-5.3, 41.3, 9.7, 51.2], at: (la, lo, h) => h.cc === 'FR' && inside(la, lo, [-5.3, 41.3, 9.7, 51.2]), source: ['IGN and BnF', 'https://geoservices.ign.fr'], credit: 'IGN-F / Géoplateforme, BnF',
-      pick: steps([[1756, 1820, 'Cassini’s map of France, 1750s to 1780s', ign('BNF-IGNF_GEOGRAPHICALGRIDSYSTEMS.CASSINI', 'png', { max: 14 })], [1820, 1950, 'French staff map, 1820 to 1866', ign('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40', 'jpeg', { max: 15 })], [1950, 1966, 'France from the air, 1950 to 1965', ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'png', { max: 18 })]]) },
-    { id: 'es', from: 1875, until: 2003, area: [-9.4, 35.9, 4.4, 43.9], at: (la, lo, h) => h.cc === 'ES' && inside(la, lo, [-9.4, 35.9, 4.4, 43.9]), source: ['IGN España', 'https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign'], credit: 'CC BY 4.0 scne.es',
-      pick: steps([[1875, 1956, 'Spain’s first national map, sheets of 1875 to 1968', esMap('mtn50-edicion1')], [1956, 1975, 'Spain from the air, 1956 and 1957', wms('https://www.ign.es/wms/pnoa-historico', 'AMS_1956-1957', { min: 10, max: 18, from: 10 })], [1975, 2003, 'Spain’s first map at 1:25,000, sheets of 1975 to 2003', esMap('mtn25-edicion1')]]) },
-    { id: 'jp', from: 1945, until: 1995, area: [122.9, 24, 146, 45.6], at: (la, lo, h) => h.cc === 'JP', source: ['GSI Japan', 'https://maps.gsi.go.jp/development/ichiran.html'], credit: 'Geospatial Information Authority of Japan',
-      pick: steps([[1945, 1961, 'Japan from the air, 1945 to 1950', gsi('ort_USA10', 'png')], [1961, 1974, 'Japan from the air, 1961 to 1969', gsi('ort_old10', 'png')], [1974, 1979, 'Japan from the air, 1974 to 1978', gsi('gazo1', 'jpg')], [1979, 1984, 'Japan from the air, 1979 to 1983', gsi('gazo2', 'jpg')], [1984, 1987, 'Japan from the air, 1984 to 1986', gsi('gazo3', 'jpg')], [1987, 1995, 'Japan from the air, 1987 to 1990', gsi('gazo4', 'jpg')]]) },
-  ];
+  /* ---- the archive: who has opened which old sheets. One row for each place, in layers/archive.js ---- */
+  const ARCHIVE = (OW.archive = []);
   /* everywhere else: old maps from Wikimedia Commons that volunteers have pinned to the ground */
   const COMMONS = { id: 'commons', from: 0, source: ['Wikimaps Warper', 'https://warper.wmflabs.org'], credit: 'maps from Wikimedia Commons' };
   async function pinned(on, lat, lon) {
@@ -85,19 +63,20 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'timemachine', group: 'time', name: 'Time machine', about: 'Slide to a year: an old map or photograph covers the ground, and where houses have dates only those already built stand up. Richest in Prague, Switzerland, France, Spain, Japan, Vienna and western Germany.',
+    id: 'timemachine', group: 'time', name: 'Time machine', about: 'Slide to a year: an old map or photograph covers the ground, and where houses have dates only those already built stand up. Richest in Czechia, the Netherlands, Switzerland, France, Belgium, Spain, much of Germany, Vienna, Tyrol, Estonia, Japan and Toronto.',
     source: ['National and city archives, Wikimedia Commons', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each place',
-    go: [{ name: 'Dejvice in 1938', lat: 50.0968, lon: 14.3868, agl: 620, heading: 45, pitch: -33 }, { name: 'Paris, back to 1756', lat: 48.848, lon: 2.335, agl: 1500, heading: 20, pitch: -40 }, { name: 'Bern, every year since 1844', lat: 46.94, lon: 7.44, agl: 1500, heading: 30, pitch: -42 }, { name: 'Tokyo, back to 1945', lat: 35.672, lon: 139.75, agl: 1300, heading: 20, pitch: -42 }],
-    controls: [{ id: 'year', type: 'range', label: 'Year', min: 1750, max: 2025, step: 1, value: 1938, lag: 0 }, { id: 'play', type: 'button', label: 'Watch the place grow', stop: 'Stop' }],
+    go: [{ name: 'Dejvice in 1938', lat: 50.0968, lon: 14.3868, agl: 620, heading: 45, pitch: -33, set: { year: 1938 } }, { name: 'Dejvice from the air, 1953', lat: 50.1012, lon: 14.3915, agl: 900, heading: 0, pitch: -60, set: { year: 1953 } }, { name: 'Brno from the air, 1953', lat: 49.193, lon: 16.607, agl: 1500, heading: 0, pitch: -50, set: { year: 1953 } }, { name: 'Amsterdam, back to 1815', lat: 52.37, lon: 4.893, agl: 1800, heading: 0, pitch: -50 }, { name: 'Berlin in 1928', lat: 52.517, lon: 13.4, agl: 1100, heading: 60, pitch: -40, set: { year: 1930 } }, { name: 'Paris, back to 1756', lat: 48.848, lon: 2.335, agl: 1500, heading: 20, pitch: -40 }, { name: 'Bern, every year since 1844', lat: 46.94, lon: 7.44, agl: 1500, heading: 30, pitch: -42 }, { name: 'Tokyo, back to 1945', lat: 35.672, lon: 139.75, agl: 1300, heading: 20, pitch: -42 }],
+    controls: [{ id: 'year', type: 'range', label: 'Year', min: 1710, max: 2025, step: 1, value: 1938, lag: 0 }, { id: 'play', type: 'button', label: 'Watch the place grow', stop: 'Stop' }],
     start(on) {
       let want = on.get('year'), sheets = [], key = '', playing = false, warp = null, src = null, use = []; U.uYear.value = want;
       const choose = () => { const y = on.get('year'), a = ARCHIVE.find(q => q.at(cam.lat, cam.lon, OW.here)); if (a) return [a, a.pick(y)]; if (!warp) return [null, []];
         const m = warp.filter(q => q.yr <= y && y - q.yr < 90 && inside(cam.lat, cam.lon, q.bb)).sort((p, q) => q.yr - p.yr || p.span - q.span)[0]; return [COMMONS, m ? [{ key: 'w' + m.id, name: `${m.title} (${m.yr})`, tiles: xyz(`https://warper.wmflabs.org/maps/tile/${m.id}/{z}/{x}/{y}.png`, { min: 5, max: 18, from: 5, area: m.bb, parallel: 4 }) }] : []]; };
+      const mine = () => { const u = use[use.length - 1]; return [(u && u.credit) || (src && src.credit) || '', (u && u.link) || (src && src.source[1])]; }; /* one sheet may have a credit of its own */
       const tell = () => { const y = on.get('year'), [k, n] = tally(y), houses = n ? `. ${k.toLocaleString('en')} of ${n.toLocaleString('en')} dated houses nearby were standing` : '';
-        if (use.length) return on.say(`${use[use.length - 1].name}${src.credit ? ', ' + src.credit : ''}${houses}`);
+        if (use.length) return on.say(`${use[use.length - 1].name}${houses}`);
         on.say((src && src !== COMMONS ? (y < src.from ? `The sheets here begin in ${src.from}` : 'From here on the ground is as it is today') : warp && warp.length ? `No old map pinned here for ${y}. Volunteers have placed ${warp.length} from other years` : 'No archive has opened old maps of this spot yet') + houses, n || (src && src !== COMMONS) ? '' : 'none'); };
-      const lay = () => { const [a, u] = choose(), k = u.map(q => q.key).join(); src = a; use = u; if (k !== key) { key = k; const old = sheets; sheets = u.map((q, i) => W.drape({ order: 14 + i, area: a.area, ...q.tiles })); old.forEach(s => s.off()); on.draped = sheets.length; /* tells the photographed city to step aside for the old map (js/mesh.js) */ } on.by(u.length ? a.credit : '', a && a.source[1]); tell(); };
-      on.onChange((k, v) => { if (k === 'year') { want = v; lay(); } if (k === 'play') { playing = !playing; if (playing && on.get('year') > 2000) OW.layers.set('timemachine', 'year', Math.max(1750, (src && src.from) || 1840)); OW.ui.setControl('timemachine', 'play', playing); } });
+      const lay = () => { const [a, u] = choose(), k = u.map(q => q.key).join(); src = a; use = u; if (k !== key) { key = k; const old = sheets; sheets = u.map((q, i) => W.drape({ order: 14 + i, area: a.area, ...q.tiles })); old.forEach(s => s.off()); on.draped = sheets.length; /* tells the photographed city to step aside for the old map (js/mesh.js) */ } on.by(u.length ? mine()[0] : '', a && mine()[1]); tell(); };
+      on.onChange((k, v) => { if (k === 'year') { want = v; lay(); } if (k === 'play') { playing = !playing; if (playing && on.get('year') > 2000) OW.layers.set('timemachine', 'year', Math.max(1710, (src && src.from) || 1840)); OW.ui.setControl('timemachine', 'play', playing); } });
       let t = 0, slow = 0;
       on.frame(dt => { if (playing) { t += dt * 9; if (t >= 1) { const y = Math.min(2025, on.get('year') + Math.floor(t)); t %= 1; OW.layers.set('timemachine', 'year', y); OW.ui.setControl('timemachine', 'year', y); if (y >= 2025) { playing = false; OW.ui.setControl('timemachine', 'play', false); } } } const d = want - U.uYear.value; U.uYear.value = Math.abs(d) < 0.02 ? want : U.uYear.value + d * Math.min(1, dt * 5); slow += dt; if (slow > 1.5 && !cam.flight) { slow = 0; lay(); } });
       on.near(8, async (lat, lon) => { warp = ARCHIVE.some(q => q.at(lat, lon, OW.here)) ? null : await pinned(on, lat, lon); lay(); }, { top: 120000, far: 'Come below 120 km to travel in time' });
