@@ -10,9 +10,10 @@
   const air = (url, o) => ({ url, solid: true, order: 10, glow: 0.34, from: 8, max: 19, roofs: true, ...o }); // roofs: sharp enough to show them, so the houses wear the photo too
   const airWms = (base, layers, o) => air(`${base}${base.includes('?') ? '&' : '?'}SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${layers}&STYLES=&SRS=EPSG:3857&BBOX={bbox}&WIDTH=512&HEIGHT=512&FORMAT=image/jpeg`, { size: 512, min: 12, from: 12, parallel: 4, timeout: 40000, ...o });
   const airArc = (base, { more = '', ...o } = {}) => air(`${base}?bbox={bbox}&bboxSR=3857&imageSR=3857&size=512,512&format=jpgpng&f=image${more}`, { size: 512, min: 12, from: 12, parallel: 4, timeout: 40000, ...o });
+  /* The surveyors of Czechia ask for their name with the year and for a link to their conditions, those of Austria for these very words: "Data source: basemap.at" */
   const SWISS = air('https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissimage/default/current/3857/{z}/{x}/{y}.jpeg');
   const AERIAL = [
-    ['CZ', null, 'ČÚZK', 'https://geoportal.cuzk.gov.cz', CZ, air('https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}', { max: 20, from: 7 })],
+    ['CZ', null, 'ČÚZK, ' + new Date().getFullYear(), 'https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx', CZ, air('https://ags.cuzk.gov.cz/arcgis1/rest/services/ORTOFOTO_WM/MapServer/tile/{z}/{y}/{x}', { max: 20, from: 7 })],
     ['CH', null, 'swisstopo', 'https://www.swisstopo.admin.ch', [5.9, 45.8, 10.5, 47.85], SWISS], ['LI', null, 'swisstopo', 'https://www.swisstopo.admin.ch', [5.9, 45.8, 10.5, 47.85], SWISS],
     ['FR', null, 'IGN', 'https://geoservices.ign.fr', [-5.3, 41.3, 9.7, 51.2], air('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}')],
     ['ES', null, 'IGN España, PNOA', 'https://pnoa.ign.es', [-9.4, 35.9, 4.4, 43.9], air('https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}')],
@@ -66,7 +67,7 @@
       const within = (a, h) => !a[6] || !a[4] || !h.at || (h.at[1] >= a[4][0] && h.at[1] <= a[4][2] && h.at[0] >= a[4][1] && h.at[0] <= a[4][3]); // a photo of one town only counts over that town
       on.where(h => { const s = AERIAL.find(a => a[0] === h.cc && !(a[7] && OW.commercial) && (!a[1] || a[1].test(h.state || h.city || '')) && within(a, h)), k = s ? s[2] : ''; /* a city that is its own state (Hamburg) comes without a state */
         const none = () => on.say(h.cc ? `No plane’s photo of ${h.state && /^(DE|BE|AU|IT|CA|SE)$/.test(h.cc) ? h.state : h.country} is open yet. A satellite shows it from high up. Near the ground the map is drawn, in the satellite’s colours where the land is bare` : 'Satellite view. Fly over land for a sharper photo', 'none');
-        if (k === key && ds.length) { if (!s) none(); return; } key = k; ds.forEach(d => d.off()); on.by(s ? (s[6] ? s[2] + ', and Sentinel-2 cloudless by EOX' : s[2]) : 'Sentinel-2 cloudless by EOX', s ? s[3] : 'https://s2maps.eu');
+        if (k === key && ds.length) { if (!s) none(); return; } key = k; ds.forEach(d => d.off()); on.by(s ? (s[6] ? s[2] + ', and Sentinel-2 cloudless by EOX' : s[2] === 'basemap.at' ? 'Data source: basemap.at' : s[2]) : 'Sentinel-2 cloudless by EOX', s ? s[3] : 'https://s2maps.eu');
         bare = !s || !!s[6]; /* no photo here, or only of parts: the satellite's hues go on the roofs */ if (!s) { ds = [on.drape(LAND)]; return none(); }
         ds = [on.drape(s[6] ? LAND : { ...SAT, to: 9 }), ...[].concat(s[5]).map(t => on.drape({ area: s[4] || undefined, ...t }))]; on.say(s[6] ? `Photographed for ${s[2]} where their planes flew. Elsewhere a satellite gives the colours` : 'Photographed for ' + s[2]); }); },
   });

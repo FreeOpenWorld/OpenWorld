@@ -204,12 +204,12 @@ Some layers use the best open source of whichever country or city you are in. Th
 
 | Where | Source | Terms |
 |---|---|---|
-| Czechia | [ČÚZK](https://geoportal.cuzk.gov.cz) | CC BY 4.0 |
+| Czechia | [ČÚZK](https://geoportal.cuzk.gov.cz), under its [conditions](https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx) | CC BY 4.0, credit "ČÚZK" with the year |
 | Switzerland, Liechtenstein | [swisstopo](https://www.swisstopo.admin.ch), SWISSIMAGE | Free geodata, credit required |
 | France, with Réunion, Mayotte, Guadeloupe, Martinique, French Guiana, Saint-Pierre-et-Miquelon, Saint-Martin and Saint-Barthélemy | [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
 | Spain, with the Canaries, Ceuta and Melilla | [IGN España, PNOA](https://pnoa.ign.es) | CC BY 4.0 |
 | Netherlands | [Beeldmateriaal Nederland via PDOK](https://www.pdok.nl) | CC BY 4.0 |
-| Austria | [basemap.at](https://basemap.at) | CC BY 4.0 |
+| Austria | Data source: [basemap.at](https://basemap.at) | CC BY 4.0 |
 | Poland | [GUGiK](https://www.geoportal.gov.pl) | Open data, credit required |
 | Estonia | [Maa-amet](https://geoportaal.maaamet.ee) | Open data licence of the Estonian Land Board, credit required |
 | Portugal, the mainland | [Direção-Geral do Território](https://www.dgterritorio.gov.pt), orthophotos of 2025 | CC BY 4.0 |
@@ -231,7 +231,7 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Germany: Bremen and Bremerhaven | [Landesamt GeoInformation Bremen](https://www.geo.bremen.de), orthophoto of 2023 | CC BY, credit "Landesamt GeoInformation Bremen" |
 | Italy: South Tyrol | [Autonomous Province of Bolzano](https://geoportal.buergernetz.bz.it), orthophoto of 2023 | CC BY 4.0 |
 | Sweden: Gothenburg | [City of Gothenburg](https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data) | CC0 |
-| United States | [USGS](https://www.usgs.gov/programs/national-geospatial-program/national-map), NAIP | Public domain |
+| United States | [USGS](https://www.usgs.gov/programs/national-geospatial-program/national-map), NAIP | Public domain. Map services and data available from U.S. Geological Survey, National Geospatial Program |
 | Japan | [GSI](https://maps.gsi.go.jp/development/ichiran.html), seamless photo | GSI terms: free with credit |
 | Uruguay | [IDE Uruguay](https://www.gub.uy/infraestructura-datos-espaciales), flight of 2017 and 2018 | Licence for open data of Uruguay (Licencia de DAG), credit required |
 | Taiwan | [NLSC](https://maps.nlsc.gov.tw) | Open Government Data License, credit required |
