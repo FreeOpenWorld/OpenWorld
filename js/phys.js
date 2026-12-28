@@ -87,7 +87,7 @@
   /* What a photographed city holds where you stand, over your head, or between you and the thing: the crown of a tree, a hedge, a parked car.
      It does not stop you, and close to you it is left out of the picture (js/mesh.js), so it only says which of two spots
      is the better one. q: a spot, with the height of your eyes there */
-  Ph.hidden = (q, o) => { const M = OW.mesh; if (!M || !M.live) return false; const t = M.top(q.lat, q.lon); if (t !== null && t > q.eye - 0.7) return true; const r = G.distance(q.lat, q.lon, o.lat, o.lon), n = r - Math.max(1.5, (o.wide || 0) / 2), to = o.g + o.up; for (let x = 4; x < n; x += 1.5) { const f = x / r, h = M.top(q.lat + (o.lat - q.lat) * f, q.lon + (o.lon - q.lon) * f); if (h !== null && h > q.eye + (to - q.eye) * f - 0.5) return true; /* half a metre of air under the line, or the thing looks out over a hedge by its upper half */ } return false; };
+  Ph.hidden = (q, o) => { const M = OW.mesh; if (!M || !M.live) return false; const t = M.top(q.lat, q.lon); if (t !== null && t > q.eye - 0.7) return true; const r = G.distance(q.lat, q.lon, o.lat, o.lon), n = r - Math.max(1.5, (o.wide || 0) / 2), to = o.g + o.up; if (n > 4) for (let x = 4; x < n + 1.5; x += 1.5) { const f = Math.min(x, n) / r, h = M.top(q.lat + (o.lat - q.lat) * f, q.lon + (o.lon - q.lon) * f); if (h !== null && h > q.eye + (to - q.eye) * f - 0.5) return true; /* half a metre of air under the line, or the thing looks out over a hedge by its upper half */ } return false; };
   /* Where to stand to see a thing. The side you come from (b: the way from you to it) is tried first, then the others, then
      the same a step nearer and a step further back; and where the streets are too narrow all round it is looked at from
      above the roofs, unless you are on foot. In a photographed city a spot from which nothing hides the thing (Ph.hidden)
@@ -97,7 +97,7 @@
   const SIDES = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180];
   Ph.before = (o, b) => { const housed = !!W.buildingAt(o.lat, o.lon), at = (h, r, a) => { const q = G.dest(o.lat, o.lon, h + 180, r); return { lat: q[0], lon: q[1], agl: a, head: (h + 720) % 360, r, eye: (W.heightAt(q[0], q[1]) ?? o.g) + a }; };
     const low = [[o.s, o.agl], [Math.max(4, o.s * 0.65), o.agl], [o.s * 1.5, o.agl]], high = o.foot ? [] : [16, 28, 45, 70].filter(a => a > o.agl + 4).flatMap(a => [[Math.max(o.s, a * 0.9), a], [Math.max(4, (o.wide || 0) / 2, a * 0.4), a]]);
-    if (!housed) for (const list of [low, high]) { let under = null; for (const [r, a] of list) for (const d of SIDES) { const q = at(b + d, r, a); if (!Ph.sight(q.lat, q.lon, q.eye, o)) continue; if (!Ph.hidden(q, o)) return q; under ||= q; } if (under) return under; }
+    let under = null; if (!housed) for (const [r, a] of [...low, ...high]) for (const d of SIDES) { const q = at(b + d, r, a); if (!Ph.sight(q.lat, q.lon, q.eye, o)) continue; if (!Ph.hidden(q, o)) return q; under ||= q; /* half hidden, and only taken if it is so from everywhere, also from above */ } if (under) return under;
     for (const d of SIDES) { const q = at(b + d, o.s, o.agl); if (Ph.within(q.lat, q.lon, q.eye - 1, q.eye + 1) === null) return q; } return at(b, o.s, o.agl); };
   /* you ended up in a wall (a flight set you down there, or the house arrived after you): the nearest free spot */
   Ph.escape = (cam, lo, hi, r) => {
