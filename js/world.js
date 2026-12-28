@@ -5,7 +5,8 @@
       instead, so whatever is missing is covered by the picture one step coarser and never by one from far up the tree;
    2. the chosen set covers the ground all round you, also behind your back (there in coarser quarters, which cost no
       loading), and the graphics card skips what is off screen for each picture, so turning fast never shows a hole;
-   3. a tile leaves memory only after it has gone unused for a while, and never in the middle of a picture. */
+   3. a tile leaves memory only after it has gone unused for a while, and never in the middle of a picture.
+   And one keeps feet on the ground: the tiles one stands on, or will stand on when a flight ends, are asked for first. */
 (function () {
   'use strict';
   const OW = window.OW, T = THREE, G = OW.geo, U = OW.U, { merc } = G, N = 32, V = N + 1;
@@ -221,18 +222,21 @@
     if (W.tick % 12 === 0) { const all = [...W.tiles.values()]; let held = 0; for (const t of all) if (t.mesh) held++; if (held > 200 || all.length > 1200) { all.sort((a, b) => a.used - b.used); for (const t of all) { if (held <= 170 && W.tiles.size <= 800) break; if (t.used < W.tick - 20 && t.state === 0 && t.z > 1) { if (t.mesh) held--; drop(t); } } } W.stats.held = held; for (const c of W.cities.values()) if (c.used < W.tick - 120 && !c.busy) dropCity(c); }
     show = []; wish = []; let roots = 0;
     for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { const t = tile(1, x, y); t.used = W.tick; t.d = gap(t, cam); if (t.mesh) { roots++; visit(t, cam, K, top); } else wish.push([-9, t]); }
+    /* The ground one stands on, or will stand on when a flight ends, comes before all other ground, at every level at once: how high the eye is and what is
+       set down hang on it. In its turn it would come after some fifty coarser pieces, and one would stand tens of metres too high or too low for ten seconds and more */
+    { const f = cam.flight, la = f ? f.b[0] : cam.lat, up = f ? f.h1 : cam.agl; if (Math.abs(la) < 85 && up < 9000) { const mx = merc.x(f ? f.b[1] : cam.lon), my = merc.y(la); for (let z = 2; z <= (up < 2500 ? 15 : up < 5000 ? 14 : 13); z++) { const s = 2 ** z, t = tile(z, Math.min(s - 1, Math.max(0, Math.floor(mx * s))), Math.floor(my * s)); t.used = W.tick; if (!t.mesh) wish.push([z * 0.01 - 5, t]); } } }
     let deep = 0; for (const t of W.tiles.values()) { if (!t.mesh) continue; if ((t.mesh.visible = t.pick === W.tick && !beyond(t, cam))) { const i = indexFor(t.mask, !(t.z < 6 || t.d < t.S * 0.4)); if (t.mesh.geometry.index !== i) t.mesh.geometry.setIndex(i); if (t.d < 1 && t.z > deep) deep = t.z; } }
     const [near, R1] = cityList(cam); let built = 0;
     for (const [d, x, y, S] of near) { const k = x + '/' + y; let c = W.cities.get(k); if (!c) { const s = 2 ** 14, lat = merc.lat((y + 0.5) / s), lon = merc.lon((x + 0.5) / s); c = { k, x, y, S, lat, lon, frame: new G.Frame(lat, lon), roofs: 0 }; W.cities.set(k, c); } c.used = W.tick; c.d = d; if (!c.busy && !c.ready && now > (c.retry || 0)) wish.push([0.9 + d / 900, c, 1]); }
-    wish.sort((a, b) => a[0] - b[0]); let started = 0, missing = 0;
+    wish.sort((a, b) => a[0] - b[0]); let started = 0, missing = 0, close = 0;
     for (const [p, t, isCity] of wish) {
-      if (p < 9) missing++; if (started > 10) continue;
+      if (p < 9) missing++; if (p < 3 && !isCity) close++; if (started > 10) continue;
       if (isCity) { if (owner(14, t.x, t.y).busy >= 5) continue; started++; startCity(t); }
       else if (t.state === 0 && now > (t.retry || 0) && fetchGround(t)) started++;
     }
     W.stats.waiting = wish.length; W.stats.missing = missing; W.stats.ground = show.length; W.stats.depth = deep;
     { let h = 0; for (const t of show) h = (Math.imul(h, 31) + t.z * 7 + t.x * 13 + t.y * 17 + t.mask) | 0; W.sig = W.painted + ':' + h; } // changes whenever the ground looks different: other tiles drawn, or a new picture on one
-    if (!W.settled && roots === 4 && (missing === 0 || deep >= Math.min(top, 15))) W.settled = true; // enough of the ground stands to lift the curtain
+    if (!W.settled && roots === 4 && (missing === 0 || (deep >= Math.min(top, 15) && close < 4))) W.settled = true; // enough of the ground stands to lift the curtain: what is under one, and the coarser pieces round it
     // houses thin out with distance, in steps that do not flip back and forth; trees thin out one by one
     U.uStand.value = 1 - OW.sky.smooth(4300, 5500, cam.agl);
     let nt = 0; const qa = 800 * W.quality, qb = 1700 * W.quality;
