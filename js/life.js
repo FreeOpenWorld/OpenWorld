@@ -119,6 +119,10 @@
     const list = dayOf(a, D); let it = list[list.length - 1]; for (const s of list) if (m >= s.from && m < s.to) { it = s; break; }
     return { it, m, D, u: clamp((m - it.from) / Math.max(0.01, it.to - it.from), 0, 1), list };
   };
+  /* How far a time zone is ahead of Greenwich at that moment, in seconds; null if the browser knows none of that name. An avatar lives by the clock of its own town, also
+     while its maker reads about it from another country. Worked out once in a quarter of an hour */
+  const zones = new Map();
+  L.off = (zone, ms) => { if (!zone) return null; const h = Math.floor(ms / 900000), had = zones.get(zone); if (had && had.h === h) return had.v; let v = null; try { const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(new Date(ms))) p[x.type] = +x.value; v = Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - Math.floor(ms / 1000) * 1000) / 60000) * 60; if (!(Math.abs(v) <= 54000)) v = null; } catch (e) { v = null; } if (zones.size > 60) zones.clear(); zones.set(zone, { h, v }); return v; };
   L.clock = m => { const v = ((Math.round(m) % DAY) + DAY) % DAY; return `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; };
   /* the day as a short list to read: what follows on from the same thing is one line, and a minute's wait is none */
   L.lines = list => { const out = []; for (const it of list) { if (it.doing === 'wait' || it.doing === 'ready' || (it.go && it.to - it.from < 1.5)) continue; /* two steps to the café next door are no line of their own */ const text = L.say(it), z = out[out.length - 1]; if (z && z.text === text) { z.to = it.to; continue; } out.push({ from: it.from, to: it.to, text, it }); } return out; };

@@ -46,7 +46,7 @@
   const places = q => { if (q.asked || G.distance(cam.lat, cam.lon, q.a.lat, q.a.lon) > 4000) return; q.asked = true; F.pois(q.a.lat, q.a.lon).then(l => { q.a = { ...q.a, haunts: L.haunts(q.f.goes, l, q.a) }; }, () => { q.asked = false; }); };
 
   /* ---- where it is, roughly: for the mark, and to choose who is walked through the streets ---- */
-  const now = () => OW.time.ms(), zone = q => (q.d > 400000 ? Math.round(q.a.lon / 15) * 3600 : OW.time.offset), /* the clock of the world is that of the place you are at; one of yours who lives on another continent goes by the sun there */ moment = q => L.at(q.a, now() - q.lag, zone(q));
+  const now = () => OW.time.ms(), zone = q => L.off(q.f.zone, now()) ?? (q.d > 400000 ? Math.round(q.a.lon / 15) * 3600 : OW.time.offset), /* the clock of the town it lives in. Where that is not known (made before 28 December 2026, in the evening): the clock of the world is that of the place you are at, and one of yours who lives on another continent goes by the sun there */ moment = q => L.at(q.a, now() - q.lag, zone(q));
   const rough = q => { const m = (q.now = moment(q)), it = m.it; if (it.stay) { q.spot = it.stay; return it.stay; } const [a, b] = it.go; q.spot = { lat: a.lat + (b.lat - a.lat) * m.u, lon: a.lon + (b.lon - a.lon) * m.u }; return q.spot; };
 
   /* ---- where exactly, and how it stands: { lat, lon, head, go, step, pose, seat, in, h (only where it is known) } or null ---- */
