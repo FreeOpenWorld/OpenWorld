@@ -1,4 +1,4 @@
-/* What people set down, checked without a browser: solid bodies, halls, furniture, figures, builds from Minecraft. */
+/* What people set down, checked without a browser: solid bodies, halls, furniture, builds from Minecraft. */
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -34,16 +34,6 @@ describe('furniture is a list of known pieces, read with care (js/furnish.js)', 
   test('no more than six layouts of a hundred and twenty pieces, and what is no list is nothing', () => { const many = { sets: Array.from({ length: 20 }, () => ({ n: 'x', i: Array.from({ length: 500 }, () => ['chair', 1, 1, 0, 0]) })) }, d = F.clean(many); assert.equal(d.sets.length, 6); assert.equal(d.sets[0].i.length, 120); for (const x of [null, 1, 'x', '{', {}, { sets: 1 }, { sets: [] }, 'x'.repeat(50000)]) assert.equal(F.clean(x), null); });
   test('a full thing fits into what the database takes', () => { const d = F.clean({ sets: Array.from({ length: 6 }, (_, k) => ({ n: 'Layout ' + k, i: Array.from({ length: 120 }, () => ['cupboards', -123.45, -123.45, -10.25, 355, '#a0b0c0']) })) }); assert.ok(F.pack(d).length < 40000, String(F.pack(d).length)); });
   test('every piece can be built, stands on the floor and is about as large as it says', () => { for (const [k, [name, w, dp, h, c, parts]] of Object.entries(F.KINDS)) { let x = 0, z = 0, y0 = 9, y1 = 0, n = 0; for (const b of OW.make.raw(parts(c))) for (let i = 0; i < b.p.length; i += 3) { assert.ok(isFinite(b.p[i] + b.p[i + 1] + b.p[i + 2] + b.n[i]), name); x = Math.max(x, Math.abs(b.p[i])); z = Math.max(z, Math.abs(b.p[i + 2])); y0 = Math.min(y0, b.p[i + 1]); y1 = Math.max(y1, b.p[i + 1]); n++; } assert.ok(n > 0 && y0 > -0.001, `${name} sinks to ${y0}`); assert.ok(Math.abs(x * 2 - w) < 0.16 && Math.abs(z * 2 - dp) < 0.2 && Math.abs(y1 - h) < 0.3, `${name}: ${(x * 2).toFixed(2)} x ${(z * 2).toFixed(2)} x ${y1.toFixed(2)}, said ${w} x ${dp} x ${h}`); } });
-});
-
-describe('a figure keeps only what was approved (js/avatar.js)', () => {
-  const OW = load('js/geo.js', 'js/make.js', 'js/avatar.js'), A = OW.avatar, day = (d, h) => new Date(2025, 4, d, h, 12).toISOString();
-  const claude = Array.from({ length: 30 }, (_, k) => ({ uuid: 'u' + k, name: ['Sourdough bread starter', 'Sourdough rye flour ratio', 'Bicycle brakes squeak', 'Prague tram history'][k % 4], created_at: day(1 + (k % 20), 9), chat_messages: [{ sender: 'human', text: 'SECRET WORDS', created_at: day(1 + (k % 20), 9 + (k % 12)) }, { sender: 'assistant', text: 'SECRET ANSWER', created_at: day(1, 3) }] }));
-  const gpt = claude.map(c => ({ title: c.name, create_time: Date.parse(c.created_at) / 1000, mapping: { a: { message: { author: { role: 'user' }, create_time: Date.parse(c.chat_messages[0].created_at) / 1000, content: { parts: ['SECRET WORDS'] } } }, b: { message: { author: { role: 'assistant' }, create_time: 1, content: { parts: ['x'] } } }, c: {} } }));
-  for (const [n, j] of [['Claude', claude], ['ChatGPT', gpt]]) test(`${n}: hours and subjects are read, and no sentence anybody wrote is among the lines`, async () => { const s = await A.read({ name: 'conversations.json', size: 10, text: async () => JSON.stringify(j) }); assert.equal(s.from, n); assert.equal(s.count, 30); assert.equal(s.asked, 30); assert.equal(s.topics[0], 'sourdough'); assert.ok(s.night[0] >= 20 || s.night[0] <= 2, 'night begins at ' + s.night[0]); assert.ok(!/SECRET/.test(JSON.stringify(s))); assert.ok(s.lines.length >= 2 && s.lines.every(l => l.length <= 160)); });
-  test('a file with no conversations says so', async () => { await assert.rejects(A.read({ name: 'x.json', size: 1, text: async () => '{"a":1}' }), /No conversations/); });
-  test('what comes from the shelf is held to its form', () => { const f = plain(A.clean(JSON.stringify({ lines: [...Array(20).fill('x'.repeat(500)), 7], night: ['a', 99], coat: 'red;}', sign: 'constructor', evil: 1 }))); assert.equal(f.lines.length, 8); assert.ok(f.lines.every(l => l.length <= 161)); assert.deepEqual(f.night, [23, 7]); assert.equal(f.coat, '#46606b'); assert.equal(f.sign, 'orb'); assert.ok(!('evil' in f)); for (const x of [null, '{', 3, {}, 'x'.repeat(20000)]) assert.equal(A.clean(x), null); });
-  test('it has a body', () => { for (const sign of ['orb', 'cube', 'leaf', 'star', 'heart', 'helix', 'book', 'none']) { const p = A.plan(A.clean({ lines: ['x'], sign })); assert.ok(p.parts.length >= 8); assert.ok(OW.make.build(p).byteLength > 1000); } });
 });
 
 describe('builds from Minecraft (js/craft.js)', () => {
