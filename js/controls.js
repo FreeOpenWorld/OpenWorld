@@ -37,8 +37,14 @@
      again. You are lifted only where nothing of the photo lies at your own height, for down on a quay there is a street of
      its own; and never onto the deck of a bridge that you pass below, nor onto a house. */
   let looked = 0; const onto = feet => { const now = performance.now(), M = OW.mesh; if (now - looked < 400 || !M || !M.live || !M.street) return feet; looked = now; const g = OW.world.heightAt(cam.lat, cam.lon); if (g === null || feet > g + 0.6) return feet; const own = M.top(cam.lat, cam.lon, feet + 0.6); if ((own !== null && own > feet - 1.5) || OW.world.buildingAt(cam.lat, cam.lon) || (OW.bridges && OW.bridges.floor(cam.lat, cam.lon, 1e9) !== null)) return feet; const s = M.street(cam.lat, cam.lon, feet + 7, 0, g); return s !== null && s > feet + 0.25 ? s : feet; };
+  /* Set down from above on a spot where a bridge is, one stands on the bridge: that is what was seen from there. Its deck may
+     come a few seconds after you; until you walk off, you are lifted onto it. And whoever opens the link of somebody who stood
+     on a bridge, on a roof or on paving above the land stands there as well, and does not hover. */
+  const deckAt = (lat, lon) => { const z = OW.bridges ? OW.bridges.floor(lat, lon, 1e9) : null, g = OW.world.heightAt(lat, lon); return z === null || g === null ? 0 : Math.max(0, z - g); };
+  const fresh = feet => { const q = cam.fresh; if (performance.now() > q.until || G.distance(q.lat, q.lon, cam.lat, cam.lon) > 4) { cam.fresh = null; return feet; } const up = deckAt(cam.lat, cam.lon); if (up <= 0.6) return feet; cam.fresh = null; return Math.max(feet, cam.ground + up); };
+  C.arrive = agl => { if (agl < 60000) cam.hold = agl; if (agl < 200) cam.fresh = { lat: cam.lat, lon: cam.lon, until: performance.now() + 25000, link: true }; };
   C.setMode = m => {
-    if (m === cam.mode && !cam.flight) return;
+    if (m === cam.mode && !cam.flight) return; cam.fresh = null;
     cam.flight = null; spot = null; cam.turnTo = null; cam.aim = null;
     if (m === 'drive') { if (cam.agl > 60) return C.flyTo({ lat: cam.lat, lon: cam.lon, agl: 6, pitch: -8, then: 'drive' }); park(); cam.mode = 'drive'; cam.fall = 0; cam.hold = null; if (OW.ui) OW.ui.mode(); return; }
     if (m === 'walk') { const f = cam.agl < 600 ? OW.phys.floor(cam.lat, cam.lon, cam.h) : null, on = f === null ? 0 : Math.max(0, f - cam.ground), p = (on < 0.6 && cam.agl < 600 && openGround(cam.lat, cam.lon)) || [cam.lat, cam.lon], hop = G.distance(cam.lat, cam.lon, p[0], p[1]); // down to whatever is right below: the roof you hover over, or the street, there on a spot that is free
@@ -75,7 +81,7 @@
     if (agl <= 3 && cam.mode === 'walk' && !cam.flight) return;
     const high = agl > 1e6, want = high ? -89 : agl > 20000 ? -52 : agl > 700 ? -34 : agl > 30 ? -16 : -4, head = cam.heading;
     const reach = cam.pitch < -80 ? 0 : Math.min(cam.agl / Math.tan(clamp(-cam.pitch, 4, 89) * G.D2R), 6 * cam.agl, 4e5), s = G.dest(cam.lat, cam.lon, head, reach);
-    if (agl <= 3) return C.flyTo({ lat: s[0], lon: s[1], agl: EYE, pitch: -2, then: 'walk', land: true }); // down to the street: onto that very spot
+    if (agl <= 3) return C.flyTo({ lat: s[0], lon: s[1], agl: EYE + deckAt(s[0], s[1]), pitch: -2, then: 'walk', land: true }); // down to the street: onto that very spot
     const back = high ? 0 : Math.min(agl / Math.tan(-want * G.D2R), agl * 4), p = G.dest(s[0], s[1], reach > 1 ? G.bearing(s[0], s[1], cam.lat, cam.lon) : head + 180, back);
     C.flyTo({ lat: p[0], lon: p[1], agl, pitch: want, heading: high ? 0 : head });
   };
@@ -153,6 +159,7 @@
       if (f.look) { const w = smooth(0.45, 1, t); if (w > 0) turnAim(f.look, w * w); }
       if (t >= 1) { // set down: if that is inside a wall, the nearest free spot (walking) or the roof (flying)
         cam.flight = null; cam.fall = 0; if (f.then === 'walk') cam.mode = 'walk'; if (f.then === 'drive') { cam.mode = 'drive'; park(); }
+        cam.fresh = f.land && cam.mode === 'walk' ? { lat: cam.lat, lon: cam.lon, until: performance.now() + 15000 } : null; if (cam.fresh) cam.h = fresh(cam.h - EYE) + EYE;
         if (cam.agl < 400) { if (cam.mode === 'walk') { Ph.escape(cam, cam.h - EYE + 0.45, cam.h + 0.2, Ph.walkR); if (!(OW.indoor && OW.indoor.at(cam.lat, cam.lon, cam.h)) && OW.solid.floor(cam.lat, cam.lon, cam.h) === null /* not on the floor of something that was set down */ && Ph.floor(cam.lat, cam.lon, cam.h - EYE) < (g ?? cam.ground) + 0.6) { const p = openGround(cam.lat, cam.lon); if (p) { cam.lat = p[0]; cam.lon = p[1]; } if (f.land) faceOpen(); } } else { const top = Ph.within(cam.lat, cam.lon, cam.h - Ph.flyR, cam.h + Ph.flyR); if (top !== null) cam.h = top + EYE; } }
         if (cam.mode === 'fly' && f.h1 < 60000) cam.hold = f.h1; // see below
         cam.aim = f.look ? { ...f.look, t: 0 } : null; if (cam.aim) turnAim(cam.aim, 1);
@@ -161,7 +168,7 @@
     } else {
       /* At the far end of a flight the ground is often still a coarse stand-in and can be hundreds of metres out. Until it has
          come into focus, or you touch anything, you are kept at the height above the ground that the flight was for. */
-      if (cam.hold) { if (keys.size || touch.x || touch.y || touch.up || Math.abs(zoom) > 0.0004 || cam.mode !== 'fly') cam.hold = null; else if (g !== null) { const want = g + cam.hold; if (Ph.within(cam.lat, cam.lon, want - Ph.flyR, want + Ph.flyR) !== null) cam.hold = null; else { cam.h = Math.max(cam.h + (want - cam.h) * Math.min(1, dt * 6), g + EYE); if (fine && Math.abs(want - cam.h) < 0.3) cam.hold = null; } } } // not into a house that stands there: its roof decides then
+      if (cam.hold) { if (keys.size || touch.x || touch.y || touch.up || Math.abs(zoom) > 0.0004 || cam.mode !== 'fly') cam.hold = null; else if (g !== null) { const want = g + cam.hold; if (Ph.within(cam.lat, cam.lon, want - Ph.flyR, want + Ph.flyR) !== null) cam.hold = null; else { cam.h = Math.max(cam.h + (want - cam.h) * Math.min(1, dt * 6), g + EYE); if (fine && Math.abs(want - cam.h) < 0.3 && !(cam.fresh && cam.fresh.link)) cam.hold = null; } } } // not into a house that stands there: its roof decides then
       if (cam.aim) { const a = cam.aim; a.t += dt; if (keys.size || touch.x || touch.y || touch.up || Math.abs(zoom) > 0.0004 || C.held || (a.t > 1.2 && !cam.hold && fine) || a.t > 8) cam.aim = null; else turnAim(a, Math.min(1, dt * 8)); }
       if (cam.turnTo != null) { const d = ((cam.turnTo - cam.heading + 540) % 360) - 180; if (Math.abs(d) < 0.4 || C.held) cam.turnTo = null; else cam.heading = (cam.heading + d * Math.min(1, dt * 7) + 360) % 360; }
       const fast = keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.fast;
@@ -189,7 +196,7 @@
       }
       const g2 = W.heightAt(cam.lat, cam.lon); if (g2 !== null && cam.agl < 3000) cam.ground = g2;
       if (cam.mode === 'walk') { // feet follow the floor; more than a small step down is a fall
-        let feet = onto(cam.h - EYE); const fl = (low ? Ph.floor(cam.lat, cam.lon, feet) : null) ?? cam.ground; cam.floor = fl;
+        let feet = onto(cam.h - EYE); if (cam.fresh && !cam.fresh.link) feet = fresh(feet); const fl = (low ? Ph.floor(cam.lat, cam.lon, feet) : null) ?? cam.ground; cam.floor = fl;
         if (feet - fl > 0.4 || cam.fall < 0) { cam.fall -= 19 * dt; feet += cam.fall * dt; if (feet <= fl) { feet = fl; cam.fall = 0; } }
         else { cam.fall = 0; feet += (fl - feet) * (1 - Math.exp(-dt * 14)); if (Math.abs(fl - feet) > 40) feet = fl; }
         cam.h = feet + EYE;
@@ -197,6 +204,7 @@
         const top = Math.max(h0, cam.h), fl = (low ? Ph.floor(cam.lat, cam.lon, top - EYE) : null) ?? cam.ground; cam.floor = fl;
         if (low && cam.h > h0) { const c = Ph.ceiling(cam.lat, cam.lon, h0 + rad); if (cam.h > c - rad) { cam.h = Math.max(h0, c - rad); cam.v[2] = 0; } }
         cam.h = clamp(cam.h, fl + EYE, 3.2e7); if ((cam.h < fl + 2.3 && up < 0) || (low && OW.indoor && OW.indoor.at(cam.lat, cam.lon, cam.h))) { cam.mode = 'walk'; cam.fall = 0; cam.v[2] = 0; if (OW.ui) OW.ui.mode(); } // indoors you walk
+        if (cam.fresh) { if (C.used() || performance.now() > cam.fresh.until) cam.fresh = null; else if (cam.fresh.link && fl - cam.ground > 0.6 && Math.abs(cam.h - EYE - fl) < 0.45) { cam.fresh = null; cam.mode = 'walk'; cam.fall = 0; cam.v[2] = 0; if (OW.ui) OW.ui.mode(); } }
       }
       const m = maxPitch(cam.h); if (cam.pitch > m) cam.pitch += (m - cam.pitch) * Math.min(1, dt * 3);
     }
