@@ -146,7 +146,7 @@
       clock += dt; if (clock < 0.12) return; clock = 0; tick++;
       const root = nodes.get(0); if (!root) return; const show = []; asks = []; miss = 0;
       if (live) {
-        f = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)); q = by(1.9, 1.65, 1.5) * (0.85 / Math.max(0.55, OW.world.quality)) * (cam.flight && cam.flight.t < 0.7 ? 1.8 : 1); // coarser on a weak card, and while rushing past
+        f = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)); q = by(1.9, 1.65, 1.6) * (0.85 / Math.max(0.55, OW.world.quality)) * (cam.flight && cam.flight.t < 0.7 ? 1.8 : 1); // coarser on a weak card, and while rushing past
         const c3 = OW.view.camera; pm.multiplyMatrices(c3.projectionMatrix, c3.matrixWorldInverse); frustum.setFromProjectionMatrix(pm); walk(root, show);
       }
       if (live) { const moved = !seen || Math.abs(cam.agl - seen.agl) > 5 + seen.agl * 0.15 || Math.abs(((cam.heading - seen.head + 540) % 360) - 180) > 15 || Math.abs(cam.pitch - seen.pitch) > 10 || G.distance(seen.lat, seen.lon, cam.lat, cam.lon) > 25 + seen.agl * 0.15; if (moved) seen = { lat: cam.lat, lon: cam.lon, agl: cam.agl, head: cam.heading, pitch: cam.pitch }; thin = steer(way, show.length, miss, aim(), moved); }
