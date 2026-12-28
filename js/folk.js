@@ -75,7 +75,7 @@
 
   /* ---- a word to whoever comes close ---- */
   const talkers = new Map(), hush = q => { const t = talkers.get(q); if (t) { t.e.remove(); talkers.delete(q); } };
-  const speak = (q, text, secs = 7) => { hush(q); if (talkers.size > 2) hush(talkers.keys().next().value); const e = el('p', 'says', text); e.setAttribute('aria-hidden', 'true'); document.body.append(e); talkers.set(q, { e, until: performance.now() + secs * 1000 }); };
+  const speak = (q, text, secs = 7) => { hush(q); if (talkers.size > 2) hush(talkers.keys().next().value); const e = el('p', 'spoken', text); e.setAttribute('aria-hidden', 'true'); document.body.append(e); talkers.set(q, { e, until: performance.now() + secs * 1000 }); };
   const greet = q => { const h = OW.time.local().getUTCHours(), it = q.now.it, hi = h < 5 ? 'Hello' : h < 11 ? 'Good morning' : h < 18 ? 'Hello' : 'Good evening', f = q.f, n = q.said++; if (n && f.lines.length) return f.lines[(n - 1) % f.lines.length]; const doing = it.run ? 'I am out for a run.' : it.go ? `I am on my way ${it.go[1].home ? 'home' : 'to ' + (it.go[1].n || 'somewhere')}.` : it.doing === 'dog' ? 'We are out for our walk.' : it.stay.home ? 'This is where I live.' : `I like it here${it.stay.n ? ', at ' + it.stay.n : ''}.`; return `${hi}, I am ${q.o.name}. ${doing}`; };
 
   /* ---- marks: one over every avatar, wherever it is ---- */
