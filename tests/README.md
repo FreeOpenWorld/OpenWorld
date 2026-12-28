@@ -39,7 +39,7 @@ and with no proxy, so a request that is not answered by the stand-in is answered
 run proves that: it asks for the real database's host name and must get the stand-in's answer.
 
 - `regression.test.mjs`: one test for each thing the review of 26 December 2026 found wrong, and since then for what must not leave the page (a figure's file) and who sees a thing shown by link.
-- `places.test.mjs`: the poles, a photographed town in 3D Tiles, windows, a museum whose works hang in their own room, a world from a phone, a city from Cities: Skylines II, simulations of one's own.
+- `places.test.mjs`: the poles, a photographed town in 3D Tiles, windows, a museum whose works hang in their own room, a world from a phone, a city from Cities: Skylines II, simulations of one's own, the link of a thing with houses round it, and the dress of every page and form.
 - `scenarios/`: the longer walks through the site that the review's findings came from, and since then those that tried
   out something new: a path laid out from a made-up LinkedIn copy (`s11`), roofs and rooms (`s12`), the picture on a phone
   (`s13`), over and under a bridge, down onto it from above, and by the link of somebody who stood there (`s14`), a map
