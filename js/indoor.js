@@ -448,6 +448,7 @@
     const on = low || I.on ? I.at(cam.lat, cam.lon, cam.h) : null, X = on ? on.X : null; let near = null, nd = 70;
     if (on && !I.on && !(I.came && X.ways.some(w => G.distance(w.lat, w.lon, I.came.lat, I.came.lon) < 1.5))) { let best = null, bd = 9; for (const w of X.ways) { const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d < bd) { bd = d; best = w; } } I.came = best && { lat: best.lat, lon: best.lon }; } // you have just walked in: the door you came by is the one Leave takes you back to
     I.on = on; I.level = on ? lvl(on, cam.h - EYE) : null; cam.inside = !!on; const below = !!on && I.level < X.g; if (below !== !!I.below) { I.below = below; W.street(!below); } // on a floor below the street nothing of the street shows in the rooms
+    I.home = !!on && on.polys.some(q => q.home); /* in the home of an avatar nothing of the photographed city does either (js/mesh.js): where a house stands on arcades, or a little behind the outline the map has of it, its photo reaches into the rooms that were laid out for it */
     let felt = false;
     for (const p of I.plans.values()) {
       if (!p.fine && p.edges && (ground(p) || p.fine)) I.dirty = true; // the doorsteps are measured again too
