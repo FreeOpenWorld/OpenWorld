@@ -44,7 +44,7 @@ run proves that: it asks for the real database's host name and must get the stan
   out something new: a path laid out from a made-up LinkedIn copy (`s11`), roofs and rooms (`s12`), the picture on a phone
   (`s13`), over and under a bridge, down onto it from above, and by the link of somebody who stood there (`s14`), a map
   server that takes its time (`s15`), every page and form opened once in search of a box the browser drew by itself
-  (`s16`), and the link of a thing with houses round it (`s17`). They print what they saw
+  (`s16`), the link of a thing with houses round it (`s17`), and a path whose first page would stand in a house (`s18`). They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).
 

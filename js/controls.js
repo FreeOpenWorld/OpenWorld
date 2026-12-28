@@ -103,17 +103,17 @@
       const p = ptr.get(e.pointerId); if (!p) { if (C.onMove) C.onMove(e.clientX, e.clientY); return; }
       const dx = e.clientX - p[0], dy = e.clientY - p[1];
       if (ptr.size === 2) { const o = [...ptr.entries()].find(q => q[0] !== e.pointerId)[1], a = Math.hypot(p[0] - o[0], p[1] - o[1]), b = Math.hypot(e.clientX - o[0], e.clientY - o[1]); zoom -= Math.log(b / Math.max(1, a)) * 1.4; pinch = 1; }
-      else if (down) { down.far += Math.abs(dx) + Math.abs(dy); if (down.far > 4) { if (orbiting() && down.b === 0 && !e.shiftKey && (cam.pitch < -30 || cam.agl > 4e5)) pan(dx, dy); else look(dx, dy); moved = true; } /* from high up a drag turns the globe under you; with Shift or the other button you look round instead */ }
+      else if (down) { down.far += Math.abs(dx) + Math.abs(dy); if (down.far > 4) { if (orbiting() && down.b === 0 && !e.shiftKey && (cam.pitch < -30 || cam.agl > 4e5)) pan(dx, dy); else look(dx, dy); moved = performance.now(); } /* from high up a drag turns the globe under you; with Shift or the other button you look round instead */ }
       p[0] = e.clientX; p[1] = e.clientY;
     });
     const up = e => { ptr.delete(e.pointerId); if (down && !pinch && down.far <= 6 && performance.now() - down.t < 450 && e.type === 'pointerup' && C.onClick) C.onClick(e.clientX, e.clientY); if (!ptr.size) { down = null; pinch = 0; C.held = false; } };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', e => e.preventDefault());
-    el.addEventListener('wheel', e => { e.preventDefault(); C.stop(); zoom += clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * 0.0016; moved = true; }, { passive: false });
+    el.addEventListener('wheel', e => { e.preventDefault(); C.stop(); zoom += clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * 0.0016; moved = performance.now(); }, { passive: false });
     el.addEventListener('dblclick', e => { const p = OW.view.pick(e.clientX, e.clientY); if (!p) return; if (orbiting()) return C.centre(p.lat, p.lon, { agl: Math.max(60000, cam.agl * 0.5) }); /* from orbit: that spot to the middle of the picture, and half as high */ const d = G.distance(cam.lat, cam.lon, p.lat, p.lon), b = G.bearing(cam.lat, cam.lon, p.lat, p.lon), agl = cam.mode === 'walk' ? EYE : clamp(cam.agl * 0.35, 12, 4e6), stop = Math.max(0, d - Math.min(d * 0.4, agl * 1.8)); const q = G.along(cam.lat, cam.lon, p.lat, p.lon, d ? stop / d : 0); C.flyTo({ lat: q[0], lon: q[1], agl, heading: b, pitch: cam.mode === 'walk' ? cam.pitch : clamp(cam.pitch, -50, -14), then: cam.mode === 'walk' ? 'walk' : null }); });
-    addEventListener('keydown', e => { if (typing() || e.ctrlKey || e.metaKey || e.altKey) return; if (MOVE.test(e.code)) { if (document.activeElement && document.activeElement !== document.body && document.activeElement !== el && (e.code === 'Space' || /Arrow/.test(e.code))) return; keys.add(e.code); C.stop(); e.preventDefault(); moved = true; } else if (e.code === 'KeyF') C.setMode(cam.mode === 'walk' ? 'fly' : 'walk'); else if (e.code === 'KeyG') C.setMode(cam.mode === 'drive' ? 'walk' : 'drive'); });
+    addEventListener('keydown', e => { if (typing() || e.ctrlKey || e.metaKey || e.altKey) return; if (MOVE.test(e.code)) { if (document.activeElement && document.activeElement !== document.body && document.activeElement !== el && (e.code === 'Space' || /Arrow/.test(e.code))) return; keys.add(e.code); C.stop(); e.preventDefault(); moved = performance.now(); } else if (e.code === 'KeyF') C.setMode(cam.mode === 'walk' ? 'fly' : 'walk'); else if (e.code === 'KeyG') C.setMode(cam.mode === 'drive' ? 'walk' : 'drive'); });
     addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   };
-  C.used = () => moved || (moved = !!(touch.x || touch.y || touch.up)); /* the stick on a phone counts as well */
+  C.used = () => moved; // when you last moved by yourself, or false if you have not yet
 
   /* ---- the car ---- */
   const car = (C.car = { lat: 0, lon: 0, h: 0, head: 0, v: 0, orbit: 0, tilt: 0, roll: 0, body: null, wheels: [], last: [0, -8] });
@@ -147,6 +147,7 @@
   }
 
   C.update = dt => {
+    if (keys.size || touch.x || touch.y || touch.up) moved = performance.now(); /* also the stick on a phone, and for as long as a key is held */
     const W = OW.world, Ph = OW.phys, k = n => (keys.has(n) ? 1 : 0); dt = Math.min(dt, 0.1);
     if (car.body && car.body.visible && (cam.mode !== 'drive' || cam.flight)) { car.body.visible = false; if (cam.mode === 'walk') { cam.lat = car.lat; cam.lon = car.lon; cam.h = car.h + EYE; } } // you got out: the car is put away
     if (cam.mode === 'drive' && !cam.flight) { if (W.heightAt(cam.lat, cam.lon) === null) return; if (!car.body || !car.body.visible) park(); return drive(dt); }
