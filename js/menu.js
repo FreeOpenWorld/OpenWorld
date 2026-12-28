@@ -43,6 +43,8 @@
   if (me) me.watch(() => { if (document.body.classList.contains('side')) draw(); });
 
   /* ---------------------------------------------------------------- what you can do: tiles */
+  /* The same from a tile and from an answer to a question: this page steps aside first, or the thing would begin behind it */
+  const begin = t => { if (t.id === 'make' || t.id === 'say') return t.go(); P().close(); setTimeout(t.go, 80); };
   M.can = box => {
     const G = OW.guide, l = G.things(), plan = OW.plan, wrap = el('div', 'can'), grid = el('div', 'tiles'), u = signed();
     wrap.innerHTML = `<h2>What you can do here</h2><p class="lead">The world is the same for everybody. What you add to it is yours alone until you open it to others. Choose one to see how it goes.</p>`;
@@ -54,7 +56,7 @@
         if (t.steps) { const ol = el('ol', 'steps'); for (const s of t.steps) ol.append(el('li', '', esc(s))); body.append(ol); }
         if (t.talk) { const d = el('div', 'goes'); d.setAttribute('aria-label', 'How it goes back and forth'); for (const [who, text] of t.talk) d.append(el('p', who === 'you' ? 'you' : 'it', `<small>${who === 'you' ? 'You' : 'The world'}</small>${esc(text)}`)); body.append(d); }
         body.append(el('p', 'fine', t.soon ? 'Not built yet. This is how it is meant to go' + (t.plus === true ? `, as part of ${esc(plan.name)}` : '') + '.' : typeof t.plus === 'string' ? `Free. With ${esc(plan.name)}: ${esc(t.plus)}.` : 'Free.'));
-        if (!t.soon && t.go) { const acts = el('div', 'pair'); acts.append(btn(t.start || 'Start', () => { if (t.id === 'make' || t.id === 'say') return t.go(); P().close(); setTimeout(t.go, 80); }, 'ring next')); body.append(acts); }
+        if (!t.soon && t.go) { const acts = el('div', 'pair'); acts.append(btn(t.start || 'Start', () => begin(t), 'ring next')); body.append(acts); }
       };
       head.onclick = () => { const v = !a.classList.contains('open'); shut(); a.classList.toggle('open', v); head.setAttribute('aria-expanded', v); if (v && !body.childElementCount) fill(); if (v) requestAnimationFrame(() => a.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); };
       a.append(head, body); grid.append(a);
@@ -81,9 +83,10 @@
     const A = OW.ai, cur = S.cur && W().plan(S.cur) ? S.cur : (S.cur = null), plan = cur ? W().plan(cur) : null, kind = only && plan ? only : K().intent(text, !!plan); let got = null, note = '';
     if (A && A.ready()) {
       /* a question is answered from what stands on these pages, with the button it is about under the answer */
-      const told = async () => { const h = await A.help(text); return { text: h.text, acts: h.open ? [{ name: h.open.name, go: h.open.go }] : null }; };
+      const told = async () => { const h = await A.help(text); return { text: h.text, acts: h.open ? [{ name: h.open.name, go: () => begin(h.open) }] : null }; };
       if (!only && K().asks(text)) try { return await told(); } catch (e) { return { text: A.why(e), acts: /ai-key|no-ai/.test(String(e && e.message)) ? [connect] : null }; }
-      try { const raw = await A.design(text, plan), j = K().parse(raw);
+      const usable = raw => { const j = K().parse(raw); return (j && (((j.do === 'ask' || j.do === 'answer') && !only) || (Array.isArray(j.parts) && K().clean(j)))) || (kind === 'ask' && raw.trim() && !/^\s*[{\[]/.test(raw)) ? { raw, j } : null; };
+      try { const { raw, j } = (await A.twice(() => A.design(text, plan), usable)) || { raw: '{', j: null };
         if (j && (j.do === 'ask' || j.do === 'answer') && !only) return await told();
         if (j && Array.isArray(j.parts)) { const spec = K().centred(K().clean(j)); if (spec) { /* a picture stands only where the visitor named its address, now or before: an AI may place it, never choose it */ const ok = new Set([...K().pictures(plan), ...[...String(text).matchAll(/https:\/\/[^\s"'<>)\]]+/g)].map(m => K().picAt(m[0].replace(/[.,;:!?]+$/, '')))]); for (const q of spec.parts) if (q.picture && !ok.has(q.picture)) delete q.picture; } if (spec) got = { spec, place: typeof j.place === 'string' && j.place.trim() ? j.place.trim() : null, change: !!plan && (j.do === 'change' || kind === 'change') }; }
         if (!got && kind === 'ask' && !/^\s*[{\[]/.test(raw)) return { text: H.short(String(raw).trim(), 900) }; /* it answered in plain words after all */

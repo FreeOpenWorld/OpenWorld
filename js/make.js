@@ -247,7 +247,7 @@
     if (/\b(create|make|build|put|place|set up|set down|erect|raise|install|design|add|generate|give me|i want|i would like|i'd like|let there be)\b/.test(w) && THING.test(w)) return 'make'; if (/^\s*(an?|the)\s+/.test(w) && THING.test(w)) return 'make';
     if (had && (picsIn(words).length || /\b(pictures?|photos?|images?)\b/.test(w))) return 'change';
     if (had && /taller|higher|lower|shorter|flatter|bigger|larger|smaller|wider|narrower|slimmer|more|fewer|less|double|half|glow|bright|dark|turn|rotat|spin|float|hover|still|make it|change|instead|\bin (gold|bronze|silver|marble|steel|glass|red|blue|green|white|black)|colou?r/.test(w)) return 'change';
-    if (THING.test(w)) return 'make'; return 'ask';
+    if (THING.test(w) || (!had && /^\s*(an?|some|one|two|three|four|five|six|seven|eight|nine|ten|twelve|\d+)\s+\w/.test(w))) return 'make'; /* “a small bandstand of wood”: nobody asks a question like that */ return 'ask';
   }
 
   /* ---- the place the words name ---- */
