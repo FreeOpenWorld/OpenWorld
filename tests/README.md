@@ -40,12 +40,20 @@ run proves that: it asks for the real database's host name and must get the stan
 
 - `regression.test.mjs`: one test for each thing the review of 26 December 2026 found wrong, and since then for what must not leave the page (a figure's file) and who sees a thing shown by link.
 - `places.test.mjs`: the poles, a photographed town in 3D Tiles, windows, a museum whose works hang in their own room, a world from a phone, a city from Cities: Skylines II, simulations of one's own.
-- `scenarios/`: the longer walks through the site that the review's findings came from. They print what they saw
+- `scenarios/`: the longer walks through the site that the review's findings came from, and since then those that tried
+  out something new: a path laid out from a made-up LinkedIn copy (`s11`), roofs and rooms (`s12`), the picture on a phone
+  (`s13`), over and under a bridge, down onto it from above, and by the link of somebody who stood there (`s14`), and a map
+  server that takes its time (`s15`). They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).
 
 The stand-in database in `world.mjs` follows a reading of the rules written in JavaScript. It is there so that the
 page behaves as it would, not as proof of what the real database refuses. That proof is `rules/`.
+
+Without a browser, `static/` also walks through the parts that reckon: bridges and their decks (`bridges`), standing on a
+photographed street (`street`), roofs from Overture's lines (`houses`), reading a LinkedIn copy (`path`), what an AI's answer
+is made into (`ai`), and the archive of the time machine with the national grids its pictures are cut along (`archive`; the
+numbers come from `tools/grids.py`, which needs `pyproj`).
 
 `tools/` holds the scripts that made the synthetic Minecraft builds and worlds, the moving model and the USD files in the
 folders `fixtures`, a small `.zip` writer, a writer of map tiles, a made-up city from Cities: Skylines II, two made-up towns in

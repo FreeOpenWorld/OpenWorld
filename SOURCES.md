@@ -233,10 +233,12 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Sweden: Gothenburg | [City of Gothenburg](https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data) | CC0 |
 | United States | [USGS](https://www.usgs.gov/programs/national-geospatial-program/national-map), NAIP | Public domain |
 | Japan | [GSI](https://maps.gsi.go.jp/development/ichiran.html), seamless photo | GSI terms: free with credit |
+| Uruguay | [IDE Uruguay](https://www.gub.uy/infraestructura-datos-espaciales), flight of 2017 and 2018 | Licence for open data of Uruguay (Licencia de DAG), credit required |
 | Taiwan | [NLSC](https://maps.nlsc.gov.tw) | Open Government Data License, credit required |
 | Hong Kong | [Lands Department](https://portal.csdi.gov.hk) | Free with credit |
 | Australia: New South Wales | [Spatial Services](https://www.spatial.nsw.gov.au), © Department of Customer Service 2020, with older pictures © AAM, © Jacobs Group Ausimage and © LANDSAT | Creative Commons Attribution, as the state's portal says of this service |
 | Australia: Queensland \* | [State of Queensland](https://www.qld.gov.au/environment/land/title/mapping), what its own planes photographed. A satellite picture of Planet Labs in the same service is left out | CC BY-NC 4.0, so a site that earns money leaves it out |
+| Australia: Canberra | [Australian Capital Territory](https://www.actmapi.act.gov.au) and MetroMap, February 2024 | CC BY, as the service itself says |
 | Argentina, where the survey's planes flew | [Instituto Geográfico Nacional](https://www.ign.gob.ar) | Open data of Argentina, credit required |
 | Canada: Toronto | [City of Toronto](https://open.toronto.ca) | Open Government Licence – Toronto. Contains information licensed under that licence |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
@@ -248,7 +250,21 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Where | What | Source | Terms |
 |---|---|---|---|
 | Prague | Ten city plans, 1791 to 1944 | [IPR Praha](https://geoportalpraha.cz/en) | CC BY 4.0 |
-| Vienna | Aerial photos of 1938 and 1956 | [Stadt Wien](https://data.wien.gv.at) | CC BY 4.0 |
+| All of Czechia | The first flight over the whole country, most of it from 1952 to 1954 | [CENIA](https://micka.cenia.cz/record/basic/50210752-9d9c-4f47-956b-1951c0a80137) | CC BY 4.0. Credit: "Historická ortofotomapa © CENIA 2010 a © GEODIS Brno, spol. s r.o. 2010. Podkladové letecké snímky poskytl VGHMÚř Dobruška, © MO ČR 2009" |
+| Vienna | Aerial photos of 1938, 1956, 1976, 1992 and 2014 | [Stadt Wien](https://data.wien.gv.at) | CC BY 4.0 |
+| Tyrol | Aerial photos of 1940, 1949 to 1954, 1970 to 1982, 1999 to 2004 and 2004 to 2009 | [Land Tirol](https://www.tirol.gv.at/data) | CC BY 4.0 |
+| Netherlands | The newest maps of 88 years from 1815 to 2015 (*Topotijdreis*) | [Kadaster](https://www.topotijdreis.nl), laid out by Esri Nederland | Free to use with the credit "Kadaster" |
+| Berlin | Aerial photos of 1928 and 1938; before that the map sheets of Brandenburg | [Geoportal Berlin](https://gdi.berlin.de) | DL-DE Zero 2.0 |
+| Brandenburg | Map sheets of the German Empire at 1:25,000, up to 1945 | [GeoBasis-DE / LGB](https://geobasis-bb.de), Staatsbibliothek zu Berlin | DL-DE BY 2.0, credit "© Staatsbibliothek zu Berlin – Preußischer Kulturbesitz, dl-de/by-2-0" |
+| Hamburg | The map at 1:5,000 in every decade from 1925 to 2000 | [Landesbetrieb Geoinformation und Vermessung](https://www.hamburg.de/bsw/landesbetrieb-geoinformation-und-vermessung) | DL-DE BY 2.0 |
+| Saxony | Map sheets of 1922 to 1945, the maps of East Germany, the first maps after 1990 | [GeoSN](https://www.geodaten.sachsen.de) | DL-DE BY 2.0 |
+| Schleswig-Holstein | Prussian survey of 1878 to 1880, map sheets of 1902 to 1956 | [GeoBasis-DE/LVermGeo SH](https://www.schleswig-holstein.de/DE/landesregierung/ministerien-behoerden/LVERMGEOSH) | CC BY 4.0 |
+| Belgium: Flanders | Frickx 1712, Ferraris 1771 to 1778, Vandermaelen 1846 to 1854 | [Digitaal Vlaanderen](https://www.vlaanderen.be/digitaal-vlaanderen), Royal Library of Belgium | The service may be used by everyone, free of charge; the records of the maps name no licence |
+| Belgium: Wallonia | Ferraris 1770 to 1778, Vandermaelen 1846 to 1854, staff map 1865 to 1880 | [Service public de Wallonie](https://geoportail.wallonie.be) | Viewing services free for every user, credit required |
+| Sardinia | Aerial photos of 1940 to 1945, 1954 and 1955, 1997, 2004 | [Regione Autonoma della Sardegna](https://www.sardegnageoportale.it) | CC BY 4.0 |
+| Estonia | The three-verst map (1866 to 1915), the one-verst map (1894 to 1922), the 1:50,000 of 1935 to 1939 | [Maa- ja Ruumiamet](https://geoportaal.maaruum.ee) | Free for any purpose, commercial too, with the agency's name |
+| Norway | County maps, 1826 to 1917 | [Kartverket](https://www.kartverket.no/om-kartverket/historie/historiske-kart) | CC BY 4.0 |
+| Toronto | Aerial photos of 1939, 1954, 1965, 1978 and 1999 | [City of Toronto](https://open.toronto.ca/dataset/web-map-services/) | Open Government Licence – Toronto |
 | Switzerland | The national map of every year, 1844 to 2018 | [swisstopo](https://www.swisstopo.admin.ch/en/timetravel) | Free geodata, credit required |
 | North Rhine-Westphalia | Prussian surveys of 1836 to 1850 and 1891 to 1912, map sheets of 1936 to 1945 | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
 | France | Cassini’s map (1750s to 1780s), staff map (1820 to 1866), aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) and BnF | Licence Ouverte 2.0 |
@@ -267,7 +283,18 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | France | [IGN](https://geoservices.ign.fr), Parcellaire Express | Licence Ouverte 2.0 |
 | Spain | [Dirección General del Catastro](https://www.sedecatastro.gob.es) | Free with credit |
 | Poland | [GUGiK](https://www.geoportal.gov.pl) | Open data, credit required |
+| Austria | [BEV](https://data.bev.gv.at), the digital cadastral map | CC BY 4.0 |
+| Slovenia | [Geodetska uprava Republike Slovenije](https://www.e-prostor.gov.si) | CC BY 4.0 |
+| Norway | [Kartverket](https://www.kartverket.no) | CC BY 4.0 |
+| Belgium: Flanders | [Digitaal Vlaanderen](https://www.vlaanderen.be/digitaal-vlaanderen), GRB | Free open data licence of Flanders, credit required |
+| Belgium: Wallonia | [Service public de Wallonie](https://geoportail.wallonie.be), parcels of the AGDP | Viewing service free for every user, credit required |
+| Australia: New South Wales | [Spatial Services](https://www.spatial.nsw.gov.au) | Creative Commons Attribution |
+| Australia: Queensland | [State of Queensland](https://www.data.qld.gov.au) | CC BY 4.0 |
 | Germany: North Rhine-Westphalia | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
+| Germany: Hamburg, Rhineland-Palatinate | LGV Hamburg; [GeoBasis-DE / LVermGeoRP](https://lvermgeo.rlp.de) | DL-DE BY 2.0 |
+| Germany: Lower Saxony, Schleswig-Holstein, Thuringia, Bremen | LGLN; GeoBasis-DE/LVermGeo SH; GDI-Th; Landesamt GeoInformation Bremen | CC BY 4.0 |
+| Germany: Hesse | HVBG | Free for any use by state law (§ 24 HVGG) |
+| Germany: Mecklenburg-Vorpommern | [GeoBasis-DE / MV](https://www.laiv-mv.de) | No conditions but the credit "© GeoBasis-DE/M-V" |
 | Germany: Bavaria | [Bayerische Vermessungsverwaltung](https://geodaten.bayern.de) | CC BY 4.0 |
 | Germany: Berlin | [Geoportal Berlin](https://gdi.berlin.de) | DL-DE Zero 2.0 |
 | Germany: Brandenburg | [GeoBasis-DE / LGB](https://geobasis-bb.de) | DL-DE BY 2.0 |
@@ -279,6 +306,9 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 |---|---|---|
 | Germany | [PEGELONLINE](https://www.pegelonline.wsv.de) | DL-DE Zero 2.0 |
 | England | [Environment Agency](https://environment.data.gov.uk/flood-monitoring/doc/reference) | Open Government Licence |
+| Scotland | [Scottish Environment Protection Agency](https://timeseriesdoc.sepa.org.uk) | Open Government Licence |
+| Slovenia | [Agencija Republike Slovenije za okolje](https://www.arso.gov.si/vode) | CC BY 4.0 |
+| Finland | [Finnish Environment Institute, Syke](https://www.syke.fi/en/environmental-data) | CC BY 4.0 |
 | France | [Hub’Eau](https://hubeau.eaufrance.fr/page/api-hydrometrie) | Licence Ouverte 2.0 |
 | Switzerland | Federal Office for the Environment, through [existenz.ch](https://api.existenz.ch) | Open government data, credit required |
 | Poland \* | [IMGW-PIB](https://danepubliczne.imgw.pl) | Free for private, non-commercial use, with the institute's own credit; business use needs a contract with it |
