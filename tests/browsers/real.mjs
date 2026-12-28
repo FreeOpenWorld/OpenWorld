@@ -51,6 +51,11 @@ try {
   await scene('walk', '#50.09985,14.39488,1.7,62,4', 9000, async () => { const r = await js(async () => { const c = OW.cam, a = [c.lat, c.lon], K = OW.controls.keys; K.add('KeyW'); await new Promise(r => setTimeout(r, 4000)); K.delete('KeyW'); return { mode: c.mode, walked: Math.round(OW.geo.distance(a[0], a[1], c.lat, c.lon) * 10) / 10 }; }); say('walked', r); must(r.mode === 'walk' && r.walked > 6, 'walking does not walk: ' + JSON.stringify(r)); });
   await scene('helsinki', '#60.1675,24.9475,260,20,-22', 22000);
   await scene('museum', '#48.86062,2.33602,1.7,90,0', 14000);
+  /* old maps that are cut along the grid of their own country: the Dutch sheets of 1938, and the first flight over Czechia */
+  await scene('oldmap', '#52.3702,4.8952,1500,0,-70&on=timemachine', 24000);
+  await scene('flight', '#50.0935,14.3925,420,5,-28&on=aerial,timemachine', 6000, async () => { await js(() => { OW.layers.set('timemachine', 'year', 1953); return true; }); await sleep(26000); return js(() => { const on = OW.layers.running.get('timemachine'); return { note: on && on.note }; }); });
+  /* a drawn bridge: over the Seine on foot */
+  await scene('bridge', '#48.858650,2.337700,8.9,205,-4', 20000, async () => js(() => { const c = OW.cam; return { mode: c.mode, feet: +(c.h - 1.7).toFixed(1), deck: OW.bridges.floor(c.lat, c.lon, 1e9), land: OW.world.heightAt(c.lat, c.lon) }; }));
   await scene('pole', '#-89.99917,-37.7,1.7,0,-3', 6000);
   await scene('simulation', '#50.0949,14.3947,258,0,-27', 9000, async () => { const r = await js(async () => { const r = OW.sim.READY.find(x => x.id === 'green'), id = 'try'; OW.sim.stream({ id, name: r.name, own: true, home: { lat: 50.1003, lon: 14.3947 }, plan: r.plan, at: Date.now(), source: ['test', '#'], about: '' }); OW.layers.turnOn(id); const on = OW.layers.running.get(id); for (let i = 0; i < 120 && !(on.game && on.game()); i++) await new Promise(r => setTimeout(r, 250)); if (!on.game()) return null; for (let i = 0; i < 90; i++) OW.sim.step(on.game(), [3, 1]); await new Promise(r => setTimeout(r, 7000)); return on.note; }); say('simulated', r); must(!!r, 'the simulation did not begin'); });
   /* a model with a photo on it, made up here: a board of 90 by 45 metres that shows the picture of a shared link */
