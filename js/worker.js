@@ -484,17 +484,24 @@ OW.workerMain = function () {
   }
   /* a layer may fade out towards the ground (fade: [last level in full, first level without]): a satellite picture is fine from high up and a blur at your feet */
   const part = (o, z) => (!o.fade ? 1 : z <= o.fade[0] ? 1 : z >= o.fade[1] ? 0 : (o.fade[1] - z) / (o.fade[1] - o.fade[0]));
+  const owed = new Map(); /* what slow servers still owe: a layer and a piece, and the sheet to come. It is kept for when the piece is asked for again */
   async function ground(j) {
     if (j.z >= 15) await lettered;
     const { z, x, y, paintOnly } = j, C = j.size || 512, sz = Math.min(z, 14), k = 2 ** (z - sz);
     const s1 = 2 ** z, active = overlays.filter(o => z >= (o.from || 0) && z <= (o.to ?? 99) && (part(o, z) > 0 || o.tint) && (!o.box || hit(o.box, [x / s1, y / s1, (x + 1) / s1, (y + 1) / s1])));
     const [T, D] = await Promise.all([vector(sz, Math.floor(x / k), Math.floor(y / k)).catch(() => EMPTY), dem(z, x, y)]);
-    // layers that need the network load into their own canvases first, so painting itself never waits
-    const sheets = await Promise.all(active.map(async o => {
+    /* Layers that need the network load into their own canvases first, so painting itself never waits. Nor does the ground wait
+       for a slow server: lines laid over it (parcels, power lines) may come a second later, and a photo or an old map has a few
+       seconds, longer if there is a picture here already that it takes the place of. Whatever is late goes on loading; the page
+       is told (-1) and asks for this piece again. */
+    const late = new Set(), sheets = await Promise.all(active.map(o => {
       if (o.kind === 'names') return null;
-      const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high';
-      const ok = o.kind === 'vector' ? await drawVector(g, C, o, z, x, y) : o.kind === 'shapes' ? drawShapes(g, C, o, z, x, y) : o.kind === 'relief' ? drawRelief(g, C, o, z, x, y, D) : await drawRaster(g, C, o, z, x, y);
-      return ok ? c : null;
+      const name = `${o.id} ${o.url || ''} ${z}/${x}/${y}`, work = owed.get(name) || (async () => {
+        const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high';
+        const ok = o.kind === 'vector' ? await drawVector(g, C, o, z, x, y) : o.kind === 'shapes' ? drawShapes(g, C, o, z, x, y) : o.kind === 'relief' ? drawRelief(g, C, o, z, x, y, D) : await drawRaster(g, C, o, z, x, y);
+        return ok ? c : null;
+      })(); if (o.kind === 'shapes' || o.kind === 'relief') return work;
+      return Promise.race([work, new Promise(r => setTimeout(r, o.solid ? (paintOnly ? 15000 : 4000) : 1500, late))]).then(c => { owed.delete(name); if (c !== late) return c; late.add(o.id); owed.set(name, work); if (owed.size > 48) owed.delete(owed.keys().next().value); return null; });
     }));
     let blue = null;
     if (z <= 11) { const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high'; if (await drawRaster(g, C, BLUE, z, x, y)) blue = c; }
@@ -530,7 +537,7 @@ OW.workerMain = function () {
       }
     }
     const image = cfg.raw ? { width: C, height: C, data: g.getImageData(0, 0, C, C).data } : col.c.transferToImageBitmap(); // plain pixels for Safari on a Mac: see raw in js/gfx.js
-    const out = { sheets: active.map((o, i) => [o.id, o.kind === 'names' || sheets[i] ? 1 : 0]), image, mask, ms: performance.now() - clock };
+    const out = { sheets: active.map((o, i) => [o.id, late.has(o.id) ? -1 : o.kind === 'names' || sheets[i] ? 1 : 0]), image, mask, ms: performance.now() - clock };
     const move = [image.data ? image.data.buffer : image, mask.buffer];
     if (!paintOnly) {
       const V = N + 1, n = V * V + V * 4, pos = new Float32Array(n * 3), hgt = new Float32Array(n), put = local(z, x, y);

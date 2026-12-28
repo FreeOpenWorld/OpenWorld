@@ -16,7 +16,7 @@ import { Store } from './fake-store.mjs';
 import { houseTile } from '../tools/mvt.mjs';
 import { pmtiles } from '../tools/pmtiles.mjs';
 import { roomFiles } from '../tools/rooms.mjs';
-import { demTile } from '../tools/dem.mjs';
+import { demTile, flatTile } from '../tools/dem.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SITE = 'openworld.test', PROJECT = 'demo-openworld', KEEPER = 'synthetic-keeper-uid';
@@ -116,6 +116,8 @@ export async function startWorld({ root, port = 8443 }) {
       if (host === 'tiles.openfreemap.org') return u.pathname === '/planet' ? send(res, 200, { tiles: ['https://tiles.openfreemap.org/planet/synthetic/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 }) : send(res, 200, (m => (m && (state.houses.length || (state.land || []).length) ? houseTile(state.houses, +m[1], +m[2], +m[3], state.land) : Buffer.alloc(0)))(/synthetic\/(\d+)\/(\d+)\/(\d+)\.pbf$/.exec(u.pathname)), 'application/x-protobuf');
       /* the heights of the land, where a test gives it any: state.dem(lat, lon) in metres */
       if (state.dem && host === 's3.amazonaws.com') { const m = /terrarium\/(\d+)\/(\d+)\/(\d+)\.png$/.exec(u.pathname); if (m) return send(res, 200, demTile(state.dem, +m[1], +m[2], +m[3]), 'image/png'); }
+      /* map services that answer with one flat colour, after a while: state.pictures = { host: [milliseconds, [red, green, blue]] } */
+      if (state.pictures && state.pictures[host]) { const [ms, tone] = state.pictures[host]; return void setTimeout(() => { state.shown = (state.shown || 0) + 1; send(res, 200, flatTile(tone), 'image/png'); }, ms); }
       if (host === 'photon.komoot.io') return u.pathname === '/reverse' ? send(res, 200, state.photonReverse || { features: [{ properties: { countrycode: 'XX', country: 'Testland', state: 'Test Region', city: 'Testville', name: 'Testville', type: 'city' } }] }) : state.photon ? send(res, 200, { features: state.photon(u.searchParams.get('q') || '') }) : send(res, 200, { features: [{ geometry: { coordinates: [23.4567, 12.3456] }, properties: { name: 'Testville', osm_value: 'town', country: 'Testland', extent: [23.4, 12.4, 23.5, 12.3] } }] });
       if (host === 'get.geojs.io') return send(res, 200, { latitude: '12.3000', longitude: '23.4000', city: 'Testville' });
       if (host === 'api.bigdatacloud.net') return send(res, 200, { latitude: 12.3, longitude: 23.4, city: 'Testville' });
