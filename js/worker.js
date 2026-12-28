@@ -625,7 +625,7 @@ OW.workerMain = function () {
      traced from the air by machine. They lie in one very large file (PMTiles), of which only the few pieces round a block
      of houses are read: a first list, usually one more list, and the block itself. What is in OpenStreetMap already is
      passed over; a traced outline that stands where a drawn house stands is passed over too. */
-  const more = { url: null, head: null, lists: new LRU(24) };
+  const more = { url: null, head: null, lists: new LRU(24), pieces: new LRU(3) }; // pieces: a block is often wanted twice, for its roofs and for its traced houses
   const piece = async (url, from, n) => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 30000); try { const r = await fetch(url, { headers: { Range: `bytes=${from}-${from + n - 1}` }, signal: ac.signal }); if (r.status !== 206) throw new Error('HTTP ' + r.status); return new Uint8Array(await r.arrayBuffer()); } finally { clearTimeout(to); } };
   const wide = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   function listOf(b) { let p = 0; const v = () => { let r = 0, m = 1, c; do { c = b[p++]; r += (c & 127) * m; m *= 128; } while (c & 128); return r; }, n = v(), id = new Float64Array(n), run = new Float64Array(n), len = new Float64Array(n), off = new Float64Array(n); let q = 0; for (let i = 0; i < n; i++) id[i] = q += v(); for (let i = 0; i < n; i++) run[i] = v(); for (let i = 0; i < n; i++) len[i] = v(); for (let i = 0; i < n; i++) { const o = v(); off[i] = o === 0 && i ? off[i - 1] + len[i - 1] : o - 1; } return { n, id, run, len, off }; }
@@ -633,8 +633,22 @@ OW.workerMain = function () {
   /* the number of a tile along the winding line (Hilbert's) on which the file is sorted */
   const along = (z, x, y) => { let d = (4 ** z - 1) / 3; for (let s = 2 ** (z - 1); s >= 1; s /= 2) { const rx = x & s ? 1 : 0, ry = y & s ? 1 : 0; d += s * s * ((3 * rx) ^ ry); x &= s - 1; y &= s - 1; if (!ry) { if (rx) { x = s - 1 - x; y = s - 1 - y; } const t = x; x = y; y = t; } } return d; };
   async function traced(url, z, x, y) {
-    if (more.url !== url) { more.url = url; more.head = piece(url, 0, 16384).then(async h => { const d = new DataView(h.buffer), L = o => Number(d.getBigUint64(o, true)); if (td.decode(h.subarray(0, 7)) !== 'PMTiles' || h[7] !== 3 || h[97] !== 2 || h[98] !== 2) throw new Error('not that kind of file'); const at = L(8), n = L(16), root = at + n <= h.length ? h.subarray(at, at + n) : await piece(url, at, n); return { root: listOf(await wide(root)), leaf: L(40), data: L(56) }; }); more.head.catch(() => { more.url = null; }); }
-    const H = await more.head, k = along(z, x, y); let l = H.root; for (let hop = 0; hop < 4; hop++) { const i = lookup(l, k); if (i < 0) return null; if (l.run[i] > 0) { if (k >= l.id[i] + l.run[i] || l.len[i] > 6e6) return null; return readTile((await wide(await piece(url, H.data + l.off[i], l.len[i]))).buffer); } const from = H.leaf + l.off[i], n = l.len[i]; l = await memo(more.lists, from, async () => listOf(await wide(await piece(url, from, n)))); } return null;
+    if (more.url !== url) { more.url = url; more.lists.m.clear(); more.pieces.m.clear(); more.head = piece(url, 0, 16384).then(async h => { const d = new DataView(h.buffer), L = o => Number(d.getBigUint64(o, true)); if (td.decode(h.subarray(0, 7)) !== 'PMTiles' || h[7] !== 3 || h[97] !== 2 || h[98] !== 2) throw new Error('not that kind of file'); const at = L(8), n = L(16), root = at + n <= h.length ? h.subarray(at, at + n) : await piece(url, at, n); return { root: listOf(await wide(root)), leaf: L(40), data: L(56) }; }); more.head.catch(() => { more.url = null; }); }
+    const H = await more.head, k = along(z, x, y); let l = H.root; for (let hop = 0; hop < 4; hop++) { const i = lookup(l, k); if (i < 0) return null; if (l.run[i] > 0) { if (k >= l.id[i] + l.run[i] || l.len[i] > 6e6) return null; return readTile((await memo(more.pieces, H.data + l.off[i], async () => wide(await piece(url, H.data + l.off[i], l.len[i])))).buffer); } const from = H.leaf + l.off[i], n = l.len[i]; l = await memo(more.lists, from, async () => listOf(await wide(await piece(url, from, n)))); } return null;
+  }
+
+  /* What the same file says about the houses of a block that somebody described: the shape of a roof, its colour and
+     material, how high a house is, what it is built of and what it is. It becomes one line of text for each house or part of
+     a house, in the columns that readTags reads, with a spot that surely lies inside its outline; the page keeps these lines
+     (js/osm.js) and sends them along whenever the block is built. The parts of a house come before the house as a whole. */
+  const spotIn = poly => { const o = poly[0], n = o.length / 2 - 1; let a = 0, b = 0; for (let i = 0; i < n; i++) { a += o[i * 2]; b += o[i * 2 + 1]; } a /= n; b /= n; if (ringHas(o, a, b) && !poly.slice(1).some(r => ringHas(r, a, b))) return [a, b];
+    let y0 = 1e9, y1 = -1e9; for (let i = 1; i < o.length; i += 2) { y0 = Math.min(y0, o[i]); y1 = Math.max(y1, o[i]); } let best = null, w = 0; for (const f of [0.5, 0.31, 0.72]) { const y = y0 + (y1 - y0) * f + 0.013, xs = []; for (const r of poly) for (let i = 0; i + 3 < r.length; i += 2) if (r[i + 1] > y !== r[i + 3] > y) xs.push(r[i] + ((y - r[i + 1]) * (r[i + 2] - r[i])) / (r[i + 3] - r[i + 1])); xs.sort((p, q) => p - q); for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > w) { w = xs[i + 1] - xs[i]; best = [(xs[i] + xs[i + 1]) / 2, y]; } } return best; };
+  async function roofs({ url, x, y }) {
+    const T2 = await traced(url, 14, x, y); if (!T2) return [{ text: '' }, []]; const s = 2 ** 14, out = [[], [], []], word = v => String(v === undefined || v === null ? '' : v).replace(/[|\n\r]/g, ' ').slice(0, 40), n1 = v => (+v > 0 ? String(+(+v).toFixed(1)) : '');
+    for (const [name, part] of [['building_part', 1], ['building', 0]]) { const L = T2.layers[name]; if (!L) continue; for (const f of L.feats) { const p = f.p; if (f.type !== 3 || p.is_underground) continue; const kind = word(p.class || p.subtype), told = p.roof_shape || p.roof_height || p.roof_color || p.roof_material || p.facade_material, plain = p.height > 0 || p.num_floors > 0 || /^(church|cathedral|chapel|mosque|synagogue|temple|shrine|greenhouse|glasshouse|hangar|garage|garages|carport|shed|hut|roof|stadium|train_station|industrial|warehouse)$/.test(kind); if (!told && (!plain || !/openstreetmap/i.test(p['@geometry_source'] || p.sources || 'openstreetmap'))) continue; /* a traced outline brings its height along itself */
+      for (const poly of T2.geom(f)) { const q = spotIn(poly); if (!q) continue; const lon = ((x + q[0] / L.extent) / s) * 360 - 180, lat = (latOf((y + q[1] / L.extent) / s) * 180) / PI; if (q[0] < 0 || q[1] < 0 || q[0] > L.extent || q[1] > L.extent) continue; /* it stands in the next block and is told there */
+        out[part ? 0 : p.has_parts ? 2 : 1].push([lat.toFixed(6), lon.toFixed(6), part ? '' : kind === 'glasshouse' ? 'greenhouse' : kind, part ? 'yes' : '', word(p.roof_shape), n1(p.roof_height), '', word(p.roof_orientation), p.roof_direction >= 0 ? String(Math.round(p.roof_direction)) : '', word(p.roof_color), word(p.roof_material), word(p.facade_material), n1(p.num_floors), n1(p.height), n1(p.min_height)].join('|')); } } }
+    return [{ text: out.flat().slice(0, 20000).join('\n') }, []];
   }
 
   /* Where a house has been mapped in parts, its outline is marked as not to be drawn, for the parts stand in its place. But
@@ -906,7 +920,23 @@ OW.workerMain = function () {
     pass(4, e => e('transportation', p => (p.brunnel === 'tunnel' || (/^(path|track)$/.test(p.class) && side / n > 4) ? 0 : (ROAD[p.class] || [0])[0]), true)); pass(5, e => e('building', p => !p.hide_3d)); return [out, [out.buffer]];
   }
 
-  const JOBS = { ground, city, pois, features, tri, waters, relief, plot };
+  /* for js/bridges.js: the pieces of road, path and rail that the map marks as bridges, in one square of level 14, each with
+     the width it is drawn in. Where the outline of the bridge itself is mapped, it is as wide as that leaves room on both
+     sides. A piece is cut where the square ends; cut then says which neighbour it goes on in */
+  async function spans({ x, y }) {
+    const z = 14, s = 2 ** z, T = await vector(z, x, y), L = T.layers && T.layers.transportation, out = []; if (!L) return [out, []]; const E = L.extent, mpu = (2 * PI * R * Math.cos(latOf((y + 0.5) / s))) / s / E, areas = [], lines = [];
+    for (const f of L.feats) if (f.type === 3 && f.p.class === 'bridge') areas.push(...T.geom(f)); else if (f.type === 2 && f.p.brunnel === 'bridge') lines.push(f);
+    const room = p => { /* half the way from the middle line to the edges of the outline it lies in, in metres */ const got = []; for (let i = 0; i + 3 < p.length; i += 2) { const ax = p[i], ay = p[i + 1], dx = p[i + 2] - ax, dy = p[i + 3] - ay, l = Math.hypot(dx, dy); if (l < 1e-6) continue; const mx = ax + dx / 2, my = ay + dy / 2, nx = -dy / l, ny = dx / l; for (const a of areas) { if (!ringHas(a[0], mx, my)) continue; let r = 1e9, q = 1e9; for (const g of a) for (let k = 0; k + 3 < g.length; k += 2) { const ex = g[k + 2] - g[k], ey = g[k + 3] - g[k + 1], den = nx * ey - ny * ex; if (Math.abs(den) < 1e-9) continue; const t = ((g[k] - mx) * ey - (g[k + 1] - my) * ex) / den, u = ((g[k] - mx) * ny - (g[k + 1] - my) * nx) / den; if (u < 0 || u > 1) continue; if (t > 0) r = Math.min(r, t); else q = Math.min(q, -t); } if (r < 1e9 && q < 1e9) got.push([Math.min(r, q) * mpu, l]); break; } } if (!got.length) return 0; got.sort((a, b) => a[0] - b[0]); return got[got.length >> 1][0]; };
+    for (const f of lines) { const k = String(f.p.class || ''), rail = /rail|transit/.test(k), r = ROAD[k]; if (!r && !rail) continue;
+      for (const g of T.geom(f)) for (const a of g) { const w0 = rail ? 5 : Math.max(2.6, r[0] * (f.p.ramp ? 0.7 : 1) + (/^(path|track|service)$/.test(k) ? 0.8 : 2.4)), w = Math.min(34, Math.max(w0, Math.min(room(a) * 2, w0 * 2 + 9)));
+        let run = null; const put = () => { if (run && run.p.length > 3) out.push(run); run = null; }, way = (px, py) => (px <= 0 ? [-1, 0] : px >= E ? [1, 0] : py <= 0 ? [0, -1] : py >= E ? [0, 1] : null), at = (px, py) => [(x + px / E) / s, (y + py / E) / s];
+        for (let i = 0; i + 3 < a.length; i += 2) { const ax = a[i], ay = a[i + 1], dx = a[i + 2] - ax, dy = a[i + 3] - ay; let t0 = 0, t1 = 1; for (const [p, q] of [[-dx, ax], [dx, E - ax], [-dy, ay], [dy, E - ay]]) { if (p === 0) { if (q < 0) t0 = 2; } else if (p < 0) t0 = Math.max(t0, q / p); else t1 = Math.min(t1, q / p); } if (t0 >= t1) { put(); continue; }
+          const bx = ax + dx * t0, by = ay + dy * t0, cx = ax + dx * t1, cy = ay + dy * t1; if (!run) run = { w, rail, p: at(bx, by), cut: [way(bx, by), null] }; run.p.push(...at(cx, cy)); if (t1 < 1 || way(cx, cy)) { run.cut[1] = way(cx, cy); put(); } }
+        put(); } }
+    return [out, []];
+  }
+
+  const JOBS = { ground, city, roofs, spans, pois, features, tri, waters, relief, plot };
   self.onmessage = async e => {
     const m = e.data;
     if (m.type === 'config') { Object.assign(cfg, m.cfg); letters(m.cfg.fonts); return; }

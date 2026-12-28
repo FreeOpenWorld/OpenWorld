@@ -186,24 +186,27 @@
     const p = owner(14, c.x, c.y); c.busy = true; c.tags = tags;
     return ask(p, { type: 'city', x: c.x, y: c.y, tags, extra }).then(o => { c.busy = false; if (W.cities.get(c.k) === c) { c.drawn = o.drawn; c.filled = o.filled; if (extra && o.looked) c.extra = extra; buildCity(c, o); if (o.filled && !W.traced) { W.traced = true; if (OW.ui && OW.ui.credits) OW.ui.credits(); } } return o; }, e => { c.busy = false; c.retry = performance.now() + 6000; W.lastError = e.message; });
   }
+  /* What the files of the Overture Maps Foundation know of the houses: outlines that OpenStreetMap lacks (fill), and the
+     shapes, colours and heights of roofs (js/osm.js). Which file is the newest changes every month; their catalogue names it. */
+  let newest = null; const overture = () => newest || (newest = OW.net.json('https://stac.overturemaps.org/catalog.json', { keep: 86400, tries: 1, timeout: 12000 }).then(j => { if (!/^\d{4}-\d\d-\d\d\.\d+$/.test(j.latest || '')) throw new Error('no release named'); return `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/${j.latest}/buildings.pmtiles`; }).catch(e => { newest = null; throw e; }));
+  W.spans = (x, y) => ask(owner(14, x, y), { type: 'spans', x, y }); /* the bridges of a block (js/bridges.js) */
+  W.roofText = async (x, y) => (await ask(owner(14, x, y), { type: 'roofs', url: await overture(), x, y })).text;
   function startCity(c) { c.busy = true; const R = OW.osm; (R ? R.known(c.x, c.y) : Promise.resolve(null)).then(t => { if (t !== null) c.roofs = 2; askCity(c, t); }, () => askCity(c, null)); }
-  let roofBusy = false;
+  let roofBusy = false, roofAt = 0;
   function roofs(cam, now) { // one block at a time, the nearest first, and only when you are low and unhurried
-    const R = OW.osm; if (!R || roofBusy || cam.flight || cam.agl > 1500 || cam.speed > 90 || !R.free(now)) return; let best = null;
+    const R = OW.osm; if (!R || roofBusy || cam.flight || cam.agl > 1500 || cam.speed > 90 || now < roofAt) return; let best = null;
     for (const c of W.cities.values()) if (c.ready && !c.busy && !c.roofs && c.d < 650 && now > (c.roofRetry || 0) && (!best || c.d < best.d)) best = c;
     if (!best) return; roofBusy = true; best.roofs = 1;
-    R.roofs(best.x, best.y).then(t => { roofBusy = false; best.roofs = 2; if (t && t.length > 12 && W.cities.get(best.k) === best) askCity(best, t); }, () => { roofBusy = false; best.roofs = 0; best.roofRetry = performance.now() + 90000; });
+    R.roofs(best.x, best.y).then(t => { roofBusy = false; best.roofs = 2; if (t && t.length > 12 && W.cities.get(best.k) === best) askCity(best, t); }, () => { roofBusy = false; best.roofs = 0; best.roofRetry = performance.now() + 90000; roofAt = performance.now() + 10000; });
   }
   /* Where the map knows few houses (much of India, most villages of the world), the outlines that Google and Microsoft
      traced from the air and gave away are added: one block at a time, the nearest first, when you are low and unhurried,
-     and only for blocks with fewer than nine hundred drawn houses. Which file holds them changes every month; the
-     catalogue of the Overture Maps Foundation names the newest. W.fill = false switches this off. */
-  let fillBusy = false, fillFile = null, fillAt = 0; W.fill = true; const THIN = 900;
+     and only for blocks with fewer than nine hundred drawn houses. W.fill = false switches this off. */
+  let fillBusy = false, fillAt = 0; W.fill = true; const THIN = 900;
   function fill(cam, now) {
     if (!W.fill || fillBusy || cam.flight || cam.agl > 2500 || cam.speed > 120 || now < fillAt) return; let best = null;
     for (const c of W.cities.values()) if (c.ready && !c.busy && c.fill !== 2 && c.drawn < THIN && c.d < 1100 && (!best || c.d < best.d)) best = c; if (!best) return; fillBusy = true;
-    const file = fillFile || (fillFile = OW.net.json('https://stac.overturemaps.org/catalog.json', { keep: 86400, tries: 1, timeout: 12000 }).then(j => { if (!/^\d{4}-\d\d-\d\d\.\d+$/.test(j.latest || '')) throw new Error('no release named'); return `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/${j.latest}/buildings.pmtiles`; }));
-    file.then(u => askCity(best, best.tags, u)).then(o => { fillBusy = false; best.fill = 2; if (o && !o.looked) { best.tries = (best.tries || 0) + 1; if (best.tries < 3) best.fill = 0; fillAt = performance.now() + 20000 * best.tries; } }, () => { fillBusy = false; fillFile = null; fillAt = performance.now() + 120000; });
+    overture().then(u => askCity(best, best.tags, u)).then(o => { fillBusy = false; best.fill = 2; if (o && !o.looked) { best.tries = (best.tries || 0) + 1; if (best.tries < 3) best.fill = 0; fillAt = performance.now() + 20000 * best.tries; } }, () => { fillBusy = false; fillAt = performance.now() + 120000; });
   }
   let clock = 0;
   W.update = (dt, cam) => {
@@ -212,7 +215,7 @@
     for (let n = 0; n < (cam.flight || !W.settled ? 3 : 2) && arrived.length; n++) { const [t, o, ver, re] = arrived.shift(); let photo = false, over = -1e9; for (const [id, ok] of o.sheets) { const d = drapes.get(id); if (d && d.seen) d.seen[ok ? 'hit' : 'miss']++; if (d && ok && d.solid && (d.order || 0) >= over) { over = d.order || 0; photo = !!d.roofs; } } /* photo: the picture that lies on top here is an aerial photo, so the roofs may wear it; an old map laid over it is no roof */ t.state = 0; t.fails = 0; W.paint.push(o.ms); if (W.paint.length > 60) W.paint.shift(); if (W.tiles.get(t.k) !== t) { if (o.image.close) o.image.close(); n--; continue; } finish(t, o, re, photo); t.painted = ver; }
     if (clock < 0.09) return; clock = 0; W.tick++;
     pm.multiplyMatrices(c3.projectionMatrix, c3.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
-    const px = (innerHeight * OW.view.ratio) / (2 * Math.tan((cam.fov * G.D2R) / 2)), rush = cam.flight && cam.flight.t < 0.7 ? 0.5 : 1, K = Math.min(2.1, (px / 620) * W.quality * rush), top = 18; // coarser while rushing past
+    const px = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)), rush = cam.flight && cam.flight.t < 0.7 ? 0.5 : 1, K = Math.min(2.1, (px / 620) * W.quality * rush), top = 18; // coarser while rushing past
     // forgetting comes first, so that no tile is dropped between being chosen and being drawn
     if (W.tick % 12 === 0) { const all = [...W.tiles.values()]; let held = 0; for (const t of all) if (t.mesh) held++; if (held > 200 || all.length > 1200) { all.sort((a, b) => a.used - b.used); for (const t of all) { if (held <= 170 && W.tiles.size <= 800) break; if (t.used < W.tick - 20 && t.state === 0 && t.z > 1) { if (t.mesh) held--; drop(t); } } } W.stats.held = held; for (const c of W.cities.values()) if (c.used < W.tick - 120 && !c.busy) dropCity(c); }
     show = []; wish = []; let roots = 0;

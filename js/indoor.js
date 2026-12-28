@@ -66,14 +66,11 @@
     return cell;
   }
 
-  /* ---- asking: the ground is divided into boxes, so that the same question is asked again and found in memory ---- */
-  const DLAT = 0.004, DLON = 0.006;
+  /* ---- the rooms lie in files, one for each square of the map that holds any (js/osm.js) ---- */
   function ensure(lat, lon) {
-    const i = Math.floor(lat / DLAT), j = Math.floor(lon / DLON), k = i + '/' + j; if (I.cells.has(k) || !OW.osm) return;
-    const b = [i * DLAT, j * DLON, (i + 1) * DLAT, (j + 1) * DLON].map(v => v.toFixed(4)).join(','), cell = { k, lat: (i + 0.5) * DLAT, lon: (j + 0.5) * DLON, state: 'asking', data: null, done: new Set(), retry: 0 }; I.cells.set(k, cell);
-    const take = els => { cell.data = read(els || []); cell.state = 'here'; };
-    const later = ms => { cell.state = 'failed'; cell.retry = performance.now() + ms; }; // the box is forgotten then, and asked for again when you are still near
-    OW.osm.indoorKnown(b).then(old => (old !== null ? take(old) : OW.osm.free(performance.now()) ? OW.osm.indoor(b).then(take) : later(2500))).catch(() => later(120000));
+    const q = OW.osm && OW.osm.square(lat, lon); if (!q || I.cells.has(q.k)) return;
+    const cell = { k: q.k, lat: q.lat, lon: q.lon, state: 'asking', data: null, done: new Set(), retry: 0 }; I.cells.set(q.k, cell);
+    OW.osm.rooms(q).then(els => { cell.data = read(els); cell.state = 'here'; }).catch(() => { cell.state = 'failed'; cell.retry = performance.now() + 60000; }); // forgotten then, and asked for again when you are still near
   }
 
   /* ---- a part of a house that has rooms ---- */
@@ -417,7 +414,7 @@
   /* ---- every frame ---- */
   let clock = 0, sig = '';
   const gone = p => { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); drop(p.gate); if (p.signs) p.signs.off(); p.gate = p.signs = null; p.ready = false; I.plans.delete(p.k); if (I.on === p) I.on = null; if (I.near === p) I.near = null; };
-  const settle = () => { for (const cell of I.cells.values()) if (cell.data) for (const c of W.cities.values()) if (c.ready && c.count && !cell.done.has(c.k)) { cell.done.add(c.k); if (cell.data.polys.length && G.distance(cell.lat, cell.lon, c.lat, c.lon) < c.S * 0.75 + 700) place(cell, c); } if (I.dirty) group(); };
+  const settle = () => { for (const cell of I.cells.values()) if (cell.data) for (const c of W.cities.values()) if (c.ready && c.count && !cell.done.has(c.k)) { cell.done.add(c.k); if (cell.data.polys.length && G.distance(cell.lat, cell.lon, c.lat, c.lon) < c.S * 1.1 + 200) place(cell, c); } if (I.dirty) group(); };
   /* is this spot inside a house, on one of its mapped floors? Gives the part */
   I.at = (lat, lon, h) => { let on = null; Ph.near(lat, lon, 0.1, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (p && p.ready && !on && W.standing(c, b) && W.inside(c, b, x, z) && p.walls(h - 1.25, h + 0.2, x, z)) on = p; }); return on; };
   /* Beside a staircase the floor it leads to is drawn as well, for it is seen through the opening */

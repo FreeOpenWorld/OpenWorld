@@ -86,10 +86,11 @@
   };
   /* Take one step of (east, north) metres. Walls stop you and you slide along them. True if a wall was touched. */
   Ph.step = (cam, east, north, lo, hi, r) => {
-    const len = Math.hypot(east, north), n = len < 1e-6 ? 1 : Math.min(48, Math.ceil(len / (r * 0.7))); let touched = false;
+    const len = Math.hypot(east, north), n = len < 1e-6 ? 1 : Math.min(48, Math.ceil(len / (r * 0.7))), feet = lo - 0.45; let touched = false; /* feet: a walker and a car are held 45 cm above what they stand on */
     for (let i = 0; i < n; i++) {
       const p = len < 1e-6 ? [cam.lat, cam.lon] : G.offset(cam.lat, cam.lon, east / n, north / n), q = push(p[0], p[1], lo, hi, r);
       if (q[0] || q[1]) { touched = true; const s = G.offset(p[0], p[1], q[0], q[1]); p[0] = s[0]; p[1] = s[1]; }
+      if (r !== Ph.flyR && OW.bridges && OW.bridges.nets.length) { /* the parapet of a bridge: who is on its deck, high over the land, does not step off its side */ const deck = OW.bridges.floor(cam.lat, cam.lon, feet + 0.7), g = deck !== null && deck > feet - 0.7 ? W.heightAt(cam.lat, cam.lon) : null; if (g !== null && deck - g > 0.9) { const f = Ph.floor(p[0], p[1], feet); if (f === null || f < feet - 1.1) { const s = OW.bridges.inside(p[0], p[1], feet); touched = true; if (s) { p[0] = s[0]; p[1] = s[1]; } else { p[0] = cam.lat; p[1] = cam.lon; } } } }
       if (n > 1 && Math.abs(p[0]) > 84) { const t = G.turned(cam.lat, cam.lon, p[0], p[1]) * G.D2R, a = east; east = a * Math.cos(t) + north * Math.sin(t); north = north * Math.cos(t) - a * Math.sin(t); } /* straight on, though north has turned */
       cam.lat = clamp(p[0], 1e-9 - 90, 90 - 1e-9); cam.lon = p[1];
     }
@@ -104,8 +105,11 @@
       const pl = plan(c, b); if (pl) { const f = pl.floorAt(feet + tol, x, z); if (f !== null && (own === null || f > own)) own = f; }
     });
     const set = M.floor(lat, lon, feet + tol); /* the floor, the stairs or the roof of something that was set down here */
-    return Math.max(own !== null ? own : g, roof, set === null ? -1e9 : set);
+    const deck = OW.bridges ? OW.bridges.floor(lat, lon, feet + tol) : null; /* a bridge */
+    return Math.max(own !== null ? own : g, roof, set === null ? -1e9 : set, deck === null ? -1e9 : deck);
   };
+  /* what a car stands on: the land, or the deck of a bridge that it is already on or just reaching */
+  Ph.road = (lat, lon, h) => { const g = W.heightAt(lat, lon), d = OW.bridges ? OW.bridges.floor(lat, lon, h + 0.9) : null; return d === null ? g : g === null ? d : Math.max(g, d); };
   /* the lowest thing over your head: a house built across a passage, or a ceiling inside */
   Ph.ceiling = (lat, lon, head) => {
     let h = M.ceiling(lat, lon, head - 0.4);
@@ -114,7 +118,7 @@
   };
   /* metres to the nearest wall or roof, up to 60: the near edge of sight is set from this */
   Ph.clear = (lat, lon, h) => {
-    let d = Math.min(60, M.clear(lat, lon, h));
+    let d = Math.min(60, M.clear(lat, lon, h), OW.bridges ? OW.bridges.clear(lat, lon, h) : 60);
     near(lat, lon, 60, h - 60, (c, b, x, z) => { if (!W.standing(c, b)) return; const top = c.o.info[b * 8 + 1], bot = Ph.bottom(c, b), v = h > top ? h - top : h < bot ? bot - h : 0; if (v >= d) return; const q = W.inside(c, b, x, z) ? 0 : edge(c, b, x, z, hA).d, k = Math.hypot(q, v); if (k < d) d = k; });
     return d;
   };

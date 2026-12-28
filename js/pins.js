@@ -21,7 +21,7 @@
   }
 
   const quad = (() => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0]), 3)); return g; })();
-  const uCamA = { value: 0 }, uScale = { value: 1 };
+  const uCamA = { value: 0 }, uScale = { value: 1 }, uSeen = { value: 1 }; /* uSeen: how much shows of signs that stand behind something. Nothing, while you read a page or a picture from close by */
   const HEAD = /* glsl */ `
 attribute vec3 iPos, iBase; attribute vec4 iTex; uniform vec2 uView; uniform float uCamA, uScale; varying vec2 vQ; varying vec2 vCell; varying float vFade;
 float hidden(vec3 p) { // behind the curve of the Earth?
@@ -31,9 +31,9 @@ float hidden(vec3 p) { // behind the curve of the Earth?
 float px(float d) { return iTex.z * uScale * mix(36., 19., smoothstep(120., 5000., d)) * (1. - .22 * smoothstep(2e5, 6e6, d)); }`;
   const plate = ghost => OW.gfx.material({
     blending: T.CustomBlending, blendSrc: T.SrcAlphaFactor, blendDst: T.OneMinusSrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneMinusSrcAlphaFactor, // see FXAA in main.js
-    transparent: true, depthWrite: false, depthFunc: ghost ? T.GreaterDepth : T.LessEqualDepth, uniforms: { uView: U.uView, uCamA, uScale, uTex: { value: sheet } },
+    transparent: true, depthWrite: false, depthFunc: ghost ? T.GreaterDepth : T.LessEqualDepth, uniforms: { uView: U.uView, uCamA, uScale, uSeen, uTex: { value: sheet } },
     vs: HEAD + `void main(){ float d = distance(iPos, uCam), s = px(d); vec4 c = projectionMatrix * viewMatrix * vec4(iPos, 1.); vQ = vec2(position.x + .5, 1. - position.y); vCell = iTex.xy; vFade = (1. - hidden(iPos)) * step(.01, iTex.z); c.xy += position.xy * s * 2. / uView * c.w; c.z = min(c.z, c.w * .99999); gl_Position = vFade < .01 ? vec4(2., 2., 2., 1.) : c; }`,
-    fs: `uniform sampler2D uTex; varying vec2 vQ, vCell; varying float vFade; void main(){ vec4 t = texture(uTex, (vCell + clamp(vQ, .01, .99)) / vec2(${COLS}., ${ROWS}.)); float n = nightAt(vec3(0., 1., 0.)); gl_FragColor = vec4(t.rgb * mix(1., .88, n), t.a * vFade * ${ghost ? '.26' : '1.'}); if (gl_FragColor.a < .02) discard; }`,
+    fs: `uniform sampler2D uTex; uniform float uSeen; varying vec2 vQ, vCell; varying float vFade; void main(){ vec4 t = texture(uTex, (vCell + clamp(vQ, .01, .99)) / vec2(${COLS}., ${ROWS}.)); float n = nightAt(vec3(0., 1., 0.)); gl_FragColor = vec4(t.rgb * mix(1., .88, n), t.a * vFade * ${ghost ? '.26 * uSeen' : '1.'}); if (gl_FragColor.a < .02) discard; }`,
   });
   const stem = OW.gfx.material({
     transparent: true, depthWrite: false, uniforms: { uView: U.uView, uCamA, uScale },
@@ -136,7 +136,7 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
     update(dt) {
       const cam = OW.cam; uCamA.value = Math.acos(G.R / (G.R + Math.max(0.5, cam.h))); if (dirty) { sheet.needsUpdate = true; dirty = false; }
       tick += dt; const slow = tick > 0.3; if (slow) { tick = 0; let n = 0; for (const s of sets) if (s.geo && s.items.length < 4000 && !s.moving && n++ < 40) { s.stale = (s.stale + 1) % 4; if (s.stale === 0) s.lift(); } }
-      for (const b of boards) b.frame(dt);
+      let page = 99; for (const b of boards) { b.frame(dt); for (const q of b.list.values()) if (q.mesh && q.mesh.visible) page = Math.min(page, q.mesh.position.distanceTo(OW.view.camera.position)); } uSeen.value += (Math.max(0, Math.min(1, (page - 6) / 3)) - uSeen.value) * Math.min(1, dt * 4);
       if (!host) host = document.getElementById('tags'); if (slow || !dt) shown = labels();
       for (let i = 0; i < Math.max(tags.length, shown.length); i++) {
         let e = tags[i]; if (!e) { e = document.createElement('span'); host.appendChild(e); tags.push(e); } const q = shown[i]; if (!q || !q[0].geo || !q[0].items[q[1]]) { if (e.style.display !== 'none') e.style.display = 'none'; continue; }

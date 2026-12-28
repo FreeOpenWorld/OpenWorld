@@ -11,7 +11,7 @@ async function worker(src, code) { // its worker, with the decoder in front of i
   const out = [], self = { postMessage: m => out.push(m) }, ctx = { self, TextDecoder, Blob, AbortController, setTimeout, console, fetch: async u => ({ ok: true, arrayBuffer: async () => { const b = fs.readFileSync(file(u)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); } }), createImageBitmap: async (b, o = {}) => ({ width: o.resizeWidth || 640, height: o.resizeHeight || 480, close() {} }) };
   vm.createContext(ctx); vm.runInContext(code + '\n;self.DracoDecoderModule = DracoDecoderModule;', ctx); vm.runInContext('(' + src.toString() + ')()', ctx); return async m => { const n = out.length; await self.onmessage({ data: { id: n + 1, ...m } }); const o = out[n]; assert.ok(o.ok, o.error); return o; };
 }
-const plan = async def => { const OW = page(), nodes = new Map(), src = OW.tiles3d({ box: [23, 12, 24, 13], ...def }, { signal: {} }, nodes, false), code = await src.start(); return { OW, nodes, src, code, read: await worker(src.worker, code) }; };
+const plan = async def => { const OW = page(), nodes = new Map(), src = OW.tiles3d({ box: [23, 12, 24, 13], ...def }, { signal: {} }, nodes, () => false), code = await src.start(); return { OW, nodes, src, code, read: await worker(src.worker, code) }; };
 const top = o => { let y = -1e9; for (let i = 1; i < o.pos.length; i += 3) y = Math.max(y, o.pos[i]); return y; }, foot = o => { let y = 1e9; for (let i = 1; i < o.pos.length; i += 3) y = Math.min(y, o.pos[i]); return y; };
 const near = (a, b, d, what) => assert.ok(Math.abs(a - b) <= d, `${what}: ${a} is not ${b}`);
 

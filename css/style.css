@@ -505,6 +505,14 @@ body:not(.in) #side, body:not(.in) #help { display: none; }
 #card .laws, .laws ul { margin: 8px 0 0; padding: 0 0 0 16px; } #card .laws li { margin: 0 0 6px; font-size: 13.5px; line-height: 1.4; }
 @media (max-width: 700px) { .simform .top { grid-template-columns: 1fr; } .simform .eye { max-width: 300px; } }
 
+/* ---- a path through a life, laid out as a list before it is set down (js/path.js) ---- */
+#loom:has(.pathform) { width: min(760px, calc(100vw - 24px)); } .pathform { display: grid; gap: 14px; } .pathform > .quiet { justify-self: start; } .pathform fieldset { margin: 0; }
+.stations { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); } .station { position: relative; display: grid; gap: 7px; padding: 13px 0 12px 31px; border-top: 1px solid var(--line); }
+.stationTop { display: flex; align-items: center; gap: 12px; } .stationTop > input[type=checkbox] { position: absolute; left: 0; top: 21px; margin: 0; } .station input[type=text] { flex: 1; min-width: 0; width: 100%; height: 34px; margin: 0; } .stationTop input[type=text] { font: 400 20px/1.2 var(--serif); }
+.station .years { flex: none; font-size: 13px; font-weight: 600; color: var(--sun); font-variant-numeric: tabular-nums; } .station .place { display: flex; align-items: center; gap: 12px; } .station .where { flex: none; max-width: 45%; font-size: 13px; color: var(--haze); } .station .where:empty { display: none; } .station .where[data-tone=warn] { color: var(--sun); font-weight: 600; }
+.station.off .stationTop > :not(input[type=checkbox]), .station.off > :not(.stationTop) { opacity: .4; } .station details > summary { padding: 3px 0; cursor: pointer; font-size: 13px; color: var(--haze); } .station details > summary:hover { color: var(--chalk); } .station details[open] { display: grid; gap: 10px; } .station details label { display: block; margin-top: 8px; }
+@media (max-width: 560px) { .station { padding-left: 28px; } .stationTop { flex-wrap: wrap; gap: 4px 12px; } .stationTop input[type=text] { flex: 1 1 100%; } .station .place { flex-wrap: wrap; gap: 4px 12px; } .station .where { max-width: none; } }
+
 /* ---- the contact sheet: all that came in one parcel, small, to pick from (js/sheet.js) ---- */
 #loom:has(.sheet) { width: min(980px, calc(100vw - 24px)); }
 .chips { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 4px 0 10px; } .chips:empty { display: none; }

@@ -10,7 +10,7 @@
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; boot.classList.remove('gone', 'ready'); boot.inert = false; { const g = document.getElementById('go'); if (g) g.hidden = true; } bootSay('The graphics card took a break. Picking up where you were'); });
   canvas.addEventListener('webglcontextrestored', () => { lost = false; if (cam.mode === 'fly' && cam.agl < 60000) cam.hold = cam.agl; /* the ground comes back coarse first and can stand far too high: keep the height above it, or you are lifted and left there */ OW.world.restart(); OW.gfx.ready(renderer); OW.pins.redraw(); setTimeout(() => { boot.classList.add('gone'); boot.inert = true; }, 2500); });
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const view = (OW.view = { scene, camera, renderer, canvas, ratio: 1, fps: 60, shadows: true, bloom: true, scale: 1, look: { grain: 0.012, vignette: 0.3, grade: 1, bloom: 0.55 } }); /* grain: only as much as keeps the sky from showing bands. At 0.05 it read as noise over the whole picture, most of all in the dark and while moving */
+  const view = (OW.view = { scene, camera, renderer, canvas, ratio: 1, lod: 1, fps: 60, shadows: true, bloom: true, scale: 1, look: { grain: 0.012, vignette: 0.3, grade: 1, bloom: 0.55 } }); /* grain: only as much as keeps the sky from showing bands. At 0.05 it read as noise over the whole picture, most of all in the dark and while moving */
 
   /* #lat,lon,height above ground,heading,pitch opens the world at that spot */
   const m = /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); let agl0 = cam.agl; if (m && Math.abs(+m[1]) <= 90) { cam.lat = Math.max(-89.99999, Math.min(89.99999, +m[1])); cam.lon = G.wrapLon(+m[2]); agl0 = +(m[3] || 200); cam.heading = +(m[4] || 0); cam.pitch = +(m[5] || -15); cam.ground = 0; cam.h = agl0; cam.agl = agl0; bootSay('Unfolding the map'); }
@@ -23,8 +23,7 @@
 
   /* The picture is drawn to one side first, at a size that follows what the graphics card can keep up with, and then
      copied to the screen. On the way it gets what film gets: soft edges (FXAA, a tenth of the cost of hardware smoothing
-     on a laptop), a little glow round bright lights, darker corners and a fine grain. The canvas itself never changes
-     size while you move, so the picture never blinks. Signs mark themselves (alpha 0) so their lettering stays crisp. */
+     on a laptop), a little glow round bright lights, darker corners and a fine grain. Signs mark themselves (alpha 0) so their lettering stays crisp. */
   const rt = (w, h, depth) => new T.WebGLRenderTarget(w, h, { depthBuffer: depth, stencilBuffer: depth, generateMipmaps: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter }); // the stencil lets the inside of a house keep the land out (js/indoor.js)
   const stage = rt(4, 4, true), glowA = rt(2, 2, false), glowB = rt(2, 2, false), px = { value: new T.Vector2() }, res = { value: new T.Vector2() };
   const tri = new T.BufferGeometry().setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 3, -1, 0, -1, 3, 0]), 3)), VS = 'varying vec2 vQ; void main(){ vQ = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -58,10 +57,18 @@ void main() {
   gl_FragColor = vec4(c, 1.);
 }`, { uTex: { value: stage.texture }, uGlowTex: { value: glowA.texture }, uPx: px, uRes: res, uGrain: { value: 0 }, uVig: { value: 0 }, uGrade: { value: 0 }, uGlow: { value: 0 }, uSeed: { value: 0 } });
 
-  /* the canvas follows the window; the picture inside it follows the graphics card */
-  let W0 = 1, H0 = 1;
-  const fit = () => { const w = Math.max(1, Math.floor(W0 * view.scale)), h = Math.max(1, Math.floor(H0 * view.scale)); stage.setSize(w, h); const gw = Math.max(1, w >> 2), gh = Math.max(1, h >> 2); glowA.setSize(gw, gh); glowB.setSize(gw, gh); px.value.set(1 / w, 1 / h); blurH.u.uStep.value.set(1 / gw, 0); blurV.u.uStep.value.set(0, 1 / gh); view.ratio = (H0 / Math.max(1, innerHeight)) * view.scale; };
-  const size = () => { const r = Math.min(devicePixelRatio || 1, 1.5); renderer.setPixelRatio(r); renderer.setSize(innerWidth, innerHeight, false); W0 = Math.max(1, Math.floor(innerWidth * r)); H0 = Math.max(1, Math.floor(innerHeight * r)); res.value.set(W0, H0); camera.aspect = innerWidth / innerHeight; U.uView.value.set(innerWidth, innerHeight); fit(); };
+  /* The canvas follows the window; the picture inside it follows the graphics card. sharp: how many dots of the picture go to
+     one pixel of the page, along each side. It starts at 1.5 (or the screen's own figure, if that is less) and goes down where
+     the card cannot keep up. Where it can, it goes on up, to 2 on a computer and 2.25 on a phone, whose screen has two or three:
+     until December 2026 it stopped at 1.5 everywhere, and on a good phone the world looked softer than on a laptop. What a
+     device can carry is found out by trying (tune, below) and kept in this browser, so that the next visit starts with it. */
+  const coarse = matchMedia('(pointer: coarse)').matches, MOST = coarse ? 2.25 : 2, FIRST = 1.5, KEPT = 'openworld.sharp';
+  const kept = (() => { try { const j = JSON.parse(localStorage.getItem(KEPT) || 'null'); return j && +j.r >= 0.6 && +j.r <= 2.25 && Date.now() - j.t < 30 * 86400000 ? j : {}; } catch (e) { return {}; } })();
+  let W0 = 1, H0 = 1, sharp = Math.max(FIRST, +kept.r || 0), roof = +kept.top >= FIRST && Date.now() - kept.at < 7 * 86400000 ? +kept.top : MOST, grow = false, dpr = 0;
+  view.fine = coarse && !!kept.fine; /* a phone that may have the photographed cities as finely as a computer (js/mesh.js) */
+  const keep = more => { Object.assign(kept, more); try { localStorage.setItem(KEPT, JSON.stringify({ r: +Math.max(FIRST, sharp).toFixed(2), top: roof < MOST ? +roof.toFixed(2) : undefined, at: kept.at, fine: view.fine || undefined, bad: kept.bad, t: Date.now() })); } catch (e) { /* then it is found out anew each time */ } };
+  const fit = () => { const w = Math.max(1, Math.floor(W0 * view.scale)), h = Math.max(1, Math.floor(H0 * view.scale)); stage.setSize(w, h); const gw = Math.max(1, w >> 2), gh = Math.max(1, h >> 2); glowA.setSize(gw, gh); glowB.setSize(gw, gh); px.value.set(1 / w, 1 / h); blurH.u.uStep.value.set(1 / gw, 0); blurV.u.uStep.value.set(0, 1 / gh); view.ratio = (H0 / Math.max(1, innerHeight)) * view.scale; view.lod = view.ratio <= FIRST ? view.ratio : FIRST + (view.ratio - FIRST) / 2; /* how finely land and houses are fetched: half of what the picture gains above 1.5, for each step there costs loading and memory as well */ };
+  const size = () => { const own = devicePixelRatio || 1; if (own !== dpr) { if (dpr) sharp = Math.max(sharp, Math.min(own, FIRST)); dpr = own; } /* the window went to another screen, or the page was enlarged */ const r = Math.min(own, Math.max(FIRST, sharp)); sharp = Math.min(sharp, r); view.scale = sharp / r; renderer.setPixelRatio(r); renderer.setSize(innerWidth, innerHeight, false); W0 = Math.max(1, Math.floor(innerWidth * r)); H0 = Math.max(1, Math.floor(innerHeight * r)); res.value.set(W0, H0); camera.aspect = innerWidth / innerHeight; U.uView.value.set(innerWidth, innerHeight); fit(); };
   addEventListener('resize', size); size();
 
   const basis = new T.Matrix4(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), eul = new T.Euler(0, 0, 0, 'YXZ'), look = new T.Vector3(), here = [0, 0, 0];
@@ -86,11 +93,12 @@ void main() {
   let prev = performance.now(), frames = 0, since = prev, settled = false, landed = false, began = 0, seed = 0, seedT = 0, laid = false;
   function frame(now) {
     requestAnimationFrame(frame); if (OW.paused || lost) { prev = now; return; } const dt = Math.min(0.25, (now - prev) / 1000); prev = now;
+    if (grow) { grow = false; size(); } // a larger canvas comes up empty: it is filled within this same picture, so nothing blinks
     // until a fine enough piece of ground has arrived, keep the height you came for above whatever ground is known
     const g = OW.world.heightAt(cam.lat, cam.lon);
     if (!landed && g !== null) { if (OW.controls.used()) landed = true; else { cam.h += g - cam.ground; cam.ground = g; if (OW.world.heightZ >= 11 || OW.world.settled) { landed = true; cam.h = g + agl0; if (agl0 < 3) cam.mode = 'walk'; if (OW.ui) OW.ui.mode(); } } }
     if (g !== null) { if (OW.intro && OW.intro.on) OW.intro.frame(dt); else OW.controls.update(dt); }
-    aim(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
+    aim(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); if (OW.bridges) OW.bridges.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
     OW.gfx.shadows(renderer, scene, camera.position, look, cam.agl, view.shadows);
     renderer.setRenderTarget(stage); renderer.render(scene, camera); view.calls = renderer.info.render.calls; view.triangles = renderer.info.render.triangles;
     const L = view.look, u = soft.u, glow = view.bloom && L.bloom > 0;
@@ -105,14 +113,18 @@ void main() {
 
   /* Keep it smooth, but only by steps that help. Each step down is checked a few seconds later: if the pictures did not
      come faster, it is taken back and that knob is left alone (a screen that shows 30 pictures a second cannot be made
-     faster by showing less). Nothing here ever changes the size of the canvas, so nothing blinks. */
+     faster by showing less). A step up that makes the pictures come noticeably slower is taken back as well, and how sharp
+     the picture was before is then the most it gets on this device. */
+  const LOW = () => { const own = devicePixelRatio || 1; return own < FIRST ? own * 0.6 : 0.9; }, STEP = () => 0.14 * Math.min(FIRST, devicePixelRatio || 1), TOP = () => Math.min(devicePixelRatio || 1, roof), set = v => { sharp = +v.toFixed(3); grow = true; return true; };
   const KNOBS = [
-    { id: 'size', down: () => view.scale > 0.61 && ((view.scale = Math.max(0.6, +(view.scale - 0.14).toFixed(2))), fit(), true), up: () => view.scale < 0.99 && ((view.scale = Math.min(1, +(view.scale + 0.14).toFixed(2))), fit(), true) },
+    { id: 'size', least: 48, down: () => sharp > LOW() + 0.01 && set(Math.max(LOW(), sharp - STEP())), up: () => sharp < TOP() - 0.01 && set(Math.min(TOP(), sharp + STEP())), over: was => { roof = Math.max(FIRST, was); kept.at = Date.now(); /* tried again in a week: something else may have kept the device busy */ } },
     { id: 'glow', down: () => view.bloom && !(view.bloom = false), up: () => !view.bloom && (view.bloom = true) },
     { id: 'shadows', down: () => view.shadows && !(view.shadows = false), up: () => !view.shadows && (view.shadows = true) },
     { id: 'detail', down: () => OW.world.quality > 0.71 && ((OW.world.quality = +(OW.world.quality - 0.15).toFixed(2)), true), up: () => OW.world.quality < 0.84 && ((OW.world.quality = +(OW.world.quality + 0.15).toFixed(2)), true) },
-  ];
-  const hist = []; let slow = 0, fast = 0, trial = null, patience = 14;
+    { id: 'photo', least: 45, down: () => view.fine && !(view.fine = false), up: () => coarse && !view.fine && !kept.bad && (view.fine = true) }, // photographed cities on a phone: what is fetched from now on is as fine as on a computer
+  ], UP = ['detail', 'shadows', 'glow', 'size', 'photo'].map(id => KNOBS.find(k => k.id === id));
+  const hist = []; let slow = 0, fast = 0, trial = null, patience = 6;
+  canvas.addEventListener('webglcontextlost', () => { if (sharp > FIRST || view.fine) { roof = FIRST; view.fine = false; set(Math.min(sharp, FIRST)); trial = null; keep({ bad: 1, at: Date.now() }); } }); // it was too much for this device: back to what every device gets, and it stays so
   const median = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
   function tune(now) {
     if (view.steady || document.hidden || !settled || OW.world.busy() > 14 || (OW.intro && OW.intro.on)) { /* view.steady is for tests that must not change the picture */ slow = fast = 0; hist.length = 0; if (trial) trial.t = now; return; }
@@ -120,14 +132,16 @@ void main() {
     if (trial) { // did the last step help?
       if (now - trial.t < 3500 || hist.length < 3) return; const after = median(hist);
       if (trial.dir < 0 && after < trial.before * 1.1) { trial.k.up(); trial.k.rest = now + 300000; } // no use: put it back, leave this knob alone for five minutes
-      if (trial.dir > 0 && after < 30 && after < trial.before * 0.9) { trial.k.down(); patience = Math.min(120, patience * 2); } // too much: step back down, and wait longer next time
+      else if (trial.dir > 0 && after < (trial.k.least || 30) && after < trial.before * 0.9) { trial.k.down(); if (trial.k.over) trial.k.over(trial.was); patience = Math.min(120, patience * 2); keep(); } // too much: step back down, and wait longer next time
+      else if (trial.k.id === 'size' || trial.k.id === 'photo') keep();
       trial = null; slow = fast = 0; hist.length = 0; return;
     }
-    if (view.fps < 26) { slow++; fast = 0; } else if (view.fps > 55) { fast++; slow = 0; } else slow = fast = 0;
-    if (slow > 3 && hist.length >= 3) { const k = KNOBS.find(q => !(q.rest > now) && q.down()); if (k) { trial = { k, dir: -1, before: median(hist), t: now }; hist.length = 0; } slow = 0; }
-    if (fast > patience && hist.length >= 3) { const k = KNOBS.slice().reverse().find(q => q.up()); if (k) { trial = { k, dir: 1, before: median(hist), t: now }; hist.length = 0; } fast = 0; }
+    if (view.fps < (sharp > FIRST ? 40 : 26)) { slow++; fast = 0; } // what was given on top is taken back earlier
+    else if (view.fps > 55) { fast++; slow = 0; } else slow = fast = 0;
+    if (slow > 3 && hist.length >= 3) { const k = KNOBS.find(q => !(q.rest > now) && q.down()); if (k) { trial = { k, dir: -1, was: sharp, before: median(hist), t: now }; hist.length = 0; } slow = 0; }
+    if (fast > patience && hist.length >= 3) { const was = sharp, k = UP.find(q => !(q.rest > now) && q.up()); if (k) { trial = { k, dir: 1, was, before: median(hist), t: now }; hist.length = 0; } fast = 0; }
   }
-  view.tune = { knobs: KNOBS, state: () => ({ scale: view.scale, bloom: view.bloom, shadows: view.shadows, quality: OW.world.quality, trial: trial && trial.k.id }) };
+  view.tune = { knobs: KNOBS, state: () => ({ sharp, roof, fine: view.fine, scale: view.scale, bloom: view.bloom, shadows: view.shadows, quality: OW.world.quality, trial: trial && trial.k.id }) };
 
   /* while the first pieces of map are on their way, the graphics card prepares every program it will need */
   async function warm() {

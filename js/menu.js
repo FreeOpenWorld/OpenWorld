@@ -72,16 +72,21 @@
   M.see = async id => { P().close(); if (!L.running.has(id)) L.turnOn(id); const s = W().docs.get(id), plan = W().plan(id); if (!s || !s.home) return; const at = { lat: +s.home.lat, lon: +s.home.lon, alt: plan ? tallOf(plan) * (s.home.size || 1) : 8, wide: plan ? wideOf(plan) * (s.home.size || 1) : 0 };
     if (!OW.ui.visit(at)) OW.view.canvas.focus({ preventScroll: true });
     for (let k = 0; k < 40; k++) { const on = L.running.get(id), t = on && on.things ? on.things()[0] : null; if (t && t.card) { OW.ui.card(t.card(), at); return; } await OW.net.wait(250); } };
+  /* while an AI is at it: after a few seconds the line says for how long already, so that nobody wonders whether anything goes on */
+  const wait = (p, on) => { const t0 = S.since || Date.now(), say1 = () => { const s = Math.round((Date.now() - t0) / 1000); p.textContent = s < 7 ? 'Working on it' : `Working on it, ${s} seconds so far. Free models can be slow at busy hours`; }; say1(); const t = setInterval(() => { if (on()) say1(); else clearInterval(t); }, 1000); };
   const connect = { name: 'Connect an AI', go: () => OW.ai.connect().catch(() => {}) };
   /* One sentence in, one answer out, and perhaps a thing made or changed on the way. only: 'change' when the sentence
      comes from the card of a thing, where it can only mean a change to that thing. */
   async function answer(text, only) {
     const A = OW.ai, cur = S.cur && W().plan(S.cur) ? S.cur : (S.cur = null), plan = cur ? W().plan(cur) : null, kind = only && plan ? only : K().intent(text, !!plan); let got = null, note = '';
     if (A && A.ready()) {
+      /* a question is answered from what stands on these pages, with the button it is about under the answer */
+      const told = async () => { const h = await A.help(text); return { text: h.text, acts: h.open ? [{ name: h.open.name, go: h.open.go }] : null }; };
+      if (!only && K().asks(text)) try { return await told(); } catch (e) { return { text: A.why(e), acts: /ai-key|no-ai/.test(String(e && e.message)) ? [connect] : null }; }
       try { const raw = await A.design(text, plan), j = K().parse(raw);
-        if (j && j.do === 'answer' && typeof j.text === 'string' && j.text.trim() && !only) return { text: H.short(j.text.trim(), 900) };
-        if (j && Array.isArray(j.parts)) { const spec = K().clean(j); if (spec) { /* a picture stands only where the visitor named its address, now or before: an AI may place it, never choose it */ const ok = new Set([...K().pictures(plan), ...[...String(text).matchAll(/https:\/\/[^\s"'<>)\]]+/g)].map(m => K().picAt(m[0].replace(/[.,;:!?]+$/, '')))]); for (const q of spec.parts) if (q.picture && !ok.has(q.picture)) delete q.picture; } if (spec) got = { spec, place: typeof j.place === 'string' && j.place.trim() ? j.place.trim() : null, change: !!plan && (j.do === 'change' || kind === 'change') }; }
-        if (!got && kind === 'ask') return { text: H.short(String(raw).trim(), 900) }; /* it answered in plain words after all */
+        if (j && (j.do === 'ask' || j.do === 'answer') && !only) return await told();
+        if (j && Array.isArray(j.parts)) { const spec = K().centred(K().clean(j)); if (spec) { /* a picture stands only where the visitor named its address, now or before: an AI may place it, never choose it */ const ok = new Set([...K().pictures(plan), ...[...String(text).matchAll(/https:\/\/[^\s"'<>)\]]+/g)].map(m => K().picAt(m[0].replace(/[.,;:!?]+$/, '')))]); for (const q of spec.parts) if (q.picture && !ok.has(q.picture)) delete q.picture; } if (spec) got = { spec, place: typeof j.place === 'string' && j.place.trim() ? j.place.trim() : null, change: !!plan && (j.do === 'change' || kind === 'change') }; }
+        if (!got && kind === 'ask' && !/^\s*[{\[]/.test(raw)) return { text: H.short(String(raw).trim(), 900) }; /* it answered in plain words after all */
         if (!got) note = 'The AI’s design could not be read, so the page built from your words itself. ';
       } catch (e) { if (kind === 'ask') return { text: A.why(e), acts: /ai-key|no-ai/.test(String(e && e.message)) ? [connect] : null }; note = A.why(e) + ' Meanwhile the page built from your words itself. '; }
     }
@@ -98,14 +103,14 @@
   }
   const why = e => { const m = String((e && e.message) || e); return m.startsWith('say:') ? m.slice(4) : /signed-out/.test(m) ? 'You were signed out meanwhile. Sign in again and say it once more.' : /HTTP 4/.test(m) ? 'The shelf did not take it. Try again in a moment.' : 'That did not work. Try again in a moment.'; };
   async function send(text) {
-    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!text || S.busy) return; if (!(OW.ai && OW.ai.ready())) { paint(); return; } /* no words before an AI of the visitor's own is connected */ say('you', text); S.busy = true; paint(); let r;
+    text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 400); if (!text || S.busy) return; S.since = Date.now(); if (!(OW.ai && OW.ai.ready())) { paint(); return; } /* no words before an AI of the visitor's own is connected */ say('you', text); S.busy = true; paint(); let r;
     try { r = await answer(text); } catch (e) { r = { text: why(e) }; } S.busy = false; say('it', r.text, r.acts); paint();
     if (r.fresh && r.made) { OW.ui.toast(`Set down. Its card lets you change it with a few more words.`, 6500); M.see(r.made); } /* the first sight of a new thing is the thing itself, not a line about it */
   }
   function paint() {
     const box = S.box; if (!box || !box.isConnected) return; const th = box.querySelector('.thread'), A = OW.ai, st = box.querySelector('.aiState'), on = !!(A && A.ready()); if (!th) return; box.dataset.on = on ? '1' : '0';
     th.replaceChildren(...S.thread.map(t => { const p = el('div', t.who === 'you' ? 'you' : 'it'); p.append(el('small', '', t.who === 'you' ? 'You' : 'The world'), el('p', '', esc(t.text))); if (t.acts && t.acts.length) { const a = el('div', 'pair'); for (const x of t.acts) a.append(btn(x.name, x.go, x.quiet ? 'quiet' : 'act')); p.append(a); } return p; }));
-    if (S.busy) th.append(el('div', 'it busy', '<small>The world</small><p>Working on it</p>'));
+    if (S.busy) { const w = el('div', 'it busy', '<small>The world</small><p></p>'), p = w.lastChild; th.append(w); wait(p, () => S.busy && p.isConnected); }
     const cur = S.cur && W().docs.get(S.cur); box.querySelector('.about').textContent = cur ? `You are talking about “${cur.name}”. Say what should be different, or describe something new.` : '';
     /* who reads your words is said in one plain line, with a light that is on or off, so that nobody has to guess */
     st.replaceChildren(); st.dataset.on = A && A.ready() ? '1' : '0';
@@ -128,7 +133,7 @@
   M.reword = (box, id) => {
     if (!(OW.ai && OW.ai.ready())) { const p = el('div', 'reword'); p.append(el('p', 'fine', 'Changing it with words needs your OpenRouter account, which is not connected in this browser.'), btn('Connect OpenRouter', () => P().open('say', { id }))); box.append(p); return; }
     const f = el('form', 'reword', '<label><span>Change it with words</span><input type="text" name="q" maxlength="300" placeholder="taller, in bronze, twelve round it" autocomplete="off"></label><button type="submit" class="act">Change it</button><p class="note" data-tone="none"></p>'), n = f.querySelector('.note'), tell = (t, tone) => { n.textContent = t; n.dataset.tone = tone || ''; };
-    f.onsubmit = async e => { e.preventDefault(); const t = f.q.value.trim(); if (!t || S.busy) return; S.cur = id; S.busy = true; tell('Working on it', 'load'); say('you', t); let r; try { r = await answer(t, 'change'); } catch (x) { r = { text: why(x) }; } S.busy = false; say('it', r.text, r.acts); tell(r.text.split(' Say what else')[0], r.made ? '' : 'warn'); if (r.made) f.q.value = ''; };
+    f.onsubmit = async e => { e.preventDefault(); const t = f.q.value.trim(); if (!t || S.busy) return; S.cur = id; S.busy = true; S.since = Date.now(); tell('Working on it', 'load'); wait(n, () => S.busy && n.isConnected); say('you', t); let r; try { r = await answer(t, 'change'); } catch (x) { r = { text: why(x) }; } S.busy = false; say('it', r.text, r.acts); tell(r.text.split(' Say what else')[0], r.made ? '' : 'warn'); if (r.made) f.q.value = ''; };
     box.append(f);
   };
 

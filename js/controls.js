@@ -115,22 +115,22 @@
   }
   const M1 = new THREE.Matrix4(), E1 = new THREE.Euler(0, 0, 0, 'YXZ');
   /* set the car down where you are, facing the way you look */
-  function park() { const g = OW.world.heightAt(cam.lat, cam.lon) ?? cam.ground; Object.assign(car, { lat: cam.lat, lon: cam.lon, h: g, head: cam.heading, v: 0, orbit: 0, tilt: 0, roll: 0 }); OW.phys.escape(car, g + 0.4, g + 1.5, 1.2); if (!car.body) build(); car.body.visible = true; car.last = [cam.heading, -9]; cam.pitch = -9; }
+  function park() { const g = OW.phys.road(cam.lat, cam.lon, cam.h - 1.2) ?? cam.ground; Object.assign(car, { lat: cam.lat, lon: cam.lon, h: g, head: cam.heading, v: 0, orbit: 0, tilt: 0, roll: 0 }); OW.phys.escape(car, g + 0.4, g + 1.5, 1.2); if (!car.body) build(); car.body.visible = true; car.last = [cam.heading, -9]; cam.pitch = -9; }
   function drive(dt) {
     const W = OW.world, Ph = OW.phys, k = n => (keys.has(n) ? 1 : 0), fast = keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.fast;
     const gas = clamp(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') + touch.y, -1, 1), steer = clamp(k('KeyD') + k('ArrowRight') - k('KeyA') - k('ArrowLeft') + touch.x, -1, 1), top = fast ? 84 : 36; // 130 km/h, or 300 with Shift: the world is large
     car.orbit += ((cam.heading - car.last[0] + 540) % 360) - 180; const up = cam.pitch - car.last[1]; // what you have turned your head since the last picture
     car.v += (gas > 0 ? (car.v < 0 ? 26 : 9 * (1 - Math.max(0, car.v) / top)) * gas : gas < 0 ? (car.v > 0.5 ? 24 : 5 * (1 + car.v / 9)) * gas : 0) * dt; car.v -= car.v * (gas ? 0.05 : 0.5) * dt; if (!gas && Math.abs(car.v) < 0.15) car.v = 0; car.v = clamp(car.v, -9, top);
     car.head = (car.head + steer * Math.sign(car.v) * Math.min(1, Math.abs(car.v) / 3) * (64 / (1 + Math.abs(car.v) / 16)) * dt + 360) % 360; // the faster, the wider the turn
-    let r = car.head * G.D2R; const g0 = W.heightAt(car.lat, car.lon) ?? car.h, la = car.lat, lo = car.lon, polar = Math.abs(la) > 80; if (Ph.step(car, Math.sin(r) * car.v * dt, Math.cos(r) * car.v * dt, g0 + 0.45, g0 + 1.5, 1.15)) car.v *= 1 - Math.min(1, dt * 5); // a wall: it scrapes along and slows
+    let r = car.head * G.D2R; const g0 = Ph.road(car.lat, car.lon, car.h) ?? car.h, la = car.lat, lo = car.lon, polar = Math.abs(la) > 80; if (Ph.step(car, Math.sin(r) * car.v * dt, Math.cos(r) * car.v * dt, g0 + 0.45, g0 + 1.5, 1.15)) car.v *= 1 - Math.min(1, dt * 5); // a wall: it scrapes along and slows
     if (polar) { car.head = (car.head + G.turned(la, lo, car.lat, car.lon) + 360) % 360; r = car.head * G.D2R; } // see the end of C.update
-    const g = W.heightAt(car.lat, car.lon) ?? g0, f = G.offset(car.lat, car.lon, Math.sin(r) * 1.4, Math.cos(r) * 1.4), b = G.offset(car.lat, car.lon, -Math.sin(r) * 1.4, -Math.cos(r) * 1.4), l = G.offset(car.lat, car.lon, -Math.cos(r) * 0.86, Math.sin(r) * 0.86), q = G.offset(car.lat, car.lon, Math.cos(r) * 0.86, -Math.sin(r) * 0.86), e = 1 - Math.exp(-dt * 9), hA = (x, d) => W.heightAt(x[0], x[1]) ?? d;
+    const g = Ph.road(car.lat, car.lon, car.h) ?? g0, f = G.offset(car.lat, car.lon, Math.sin(r) * 1.4, Math.cos(r) * 1.4), b = G.offset(car.lat, car.lon, -Math.sin(r) * 1.4, -Math.cos(r) * 1.4), l = G.offset(car.lat, car.lon, -Math.cos(r) * 0.86, Math.sin(r) * 0.86), q = G.offset(car.lat, car.lon, Math.cos(r) * 0.86, -Math.sin(r) * 0.86), e = 1 - Math.exp(-dt * 9), hA = (x, d) => { const v = Ph.road(x[0], x[1], car.h); return v === null || Math.abs(v - d) > 1.5 ? d : v; }; /* a wheel beyond the edge of a bridge does not hang down to the water */
     car.h += (g - car.h) * (1 - Math.exp(-dt * 16)); car.tilt += (Math.atan2(hA(f, g) - hA(b, g), 2.8) - car.tilt) * e; car.roll += (Math.atan2(hA(l, g) - hA(q, g), 1.72) - car.roll) * e; // it leans with the ground under its four wheels
     const body = car.body; body.matrix.set(...OW.frame.placing(car.lat, car.lon, car.h)); E1.set(clamp(car.tilt, -0.7, 0.7), -r, clamp(car.roll, -0.6, 0.6)); body.matrix.multiply(M1.makeRotationFromEuler(E1)); body.matrixWorldNeedsUpdate = true;
     for (const w of car.wheels) { w.rotation.x -= (car.v * dt) / 0.34; w.updateMatrix(); }
     /* you ride behind it; a look to the side swings back by itself once it rolls */
     if (Math.abs(car.v) > 1.5 && !C.held) car.orbit *= Math.exp(-dt * 1.3); car.orbit = clamp(car.orbit, -179, 179); zoom *= 0.8;
-    const look = (car.head + car.orbit + 360) % 360, back = 6.6 + Math.abs(car.v) * 0.05, p = G.dest(car.lat, car.lon, look + 180, back), gc = W.heightAt(p[0], p[1]) ?? g;
+    const look = (car.head + car.orbit + 360) % 360, back = 6.6 + Math.abs(car.v) * 0.05, p = G.dest(car.lat, car.lon, look + 180, back), gc = Ph.road(p[0], p[1], car.h) ?? g;
     cam.lat = p[0]; cam.lon = p[1]; cam.heading = polar ? G.bearing(p[0], p[1], car.lat, car.lon) : look; cam.pitch = clamp(car.last[1] + up, -60, 25); cam.ground = gc; cam.floor = gc; cam.h = Math.max(car.h + 2.5 - back * Math.sin(Math.min(0, car.tilt)), gc + 1.1); cam.agl = Math.max(0.5, cam.h - gc); cam.clear = 1.5; cam.speed = Math.abs(car.v); cam.kmh = Math.abs(car.v) * 3.6; car.last = [cam.heading, cam.pitch];
   }
 

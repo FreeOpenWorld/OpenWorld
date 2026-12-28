@@ -70,7 +70,10 @@
 
   const P = [0, 0, 0], ball = new T.Sphere(), frustum = new T.Frustum(), pm = new T.Matrix4();
   const mlat = y => (2 * Math.atan(Math.exp(y / A)) - Math.PI / 2) * G.R2D;
-  const small = matchMedia('(pointer: coarse)').matches; // a phone or a tablet: fewer and lighter pieces. (How much memory a device has is no guide: some browsers blur that figure on purpose.)
+  /* A phone or a tablet gets fewer and lighter pieces. How much memory it has is no guide (some browsers blur that figure
+     on purpose), but how it copes is: once a phone has shown that it keeps up with ease, js/main.js sets OW.view.fine, and
+     what is fetched from then on comes nearly as finely as on a computer. */
+  const small = matchMedia('(pointer: coarse)').matches, lean = () => small && !OW.view.fine, by = (phone, good, desk) => (!small ? desk : OW.view.fine ? good : phone);
 
   /* the tree of an Esri I3S scene service. A source gives City the following (js/tiles.js has the other one):
      start() fetches what is needed first and gives back code its worker wants in front of its own, kids(n) says whether the
@@ -82,7 +85,7 @@
     const page = p => { let q = pages.get(p); if (!q) { q = OW.net.json(`${def.url}/nodepages/${p}`, { signal: on.signal, keep: 259200, parallel: 6 }).then(j => { for (const r of j.nodes) { const c = r.obb.center, lat = info.deg ? c[1] : mlat(c[1]), k = info.deg ? 1 : Math.cos(lat * G.D2R) * (G.R / A), h = r.obb.halfSize, m = r.mesh, geo = m && m.geometry, mat = m && m.material; nodes.set(r.index, { i: r.index, kids: r.children || [], th: Math.max(def.fine || 0, info.sq ? Math.sqrt(((r.lodThreshold || 0) * 4) / Math.PI) : r.lodThreshold || 0), c, lat, lon: info.deg ? c[0] : (c[0] / A) * G.R2D, r: info.deg ? Math.hypot(h[0], h[1], h[2]) : k * Math.hypot(h[0], h[1], h[2]), /* half sizes are metres also where the middle is given in degrees */ res: geo ? geo.resource : null, gdef: geo ? geo.definition || 0 : 0, tex: mat && mat.resource !== undefined ? mat.resource : null, state: 0, used: 0, mesh: null }); } q.done = true; }, e => { pages.delete(p); if (!on.signal.aborted) console.info('[mesh] a page of pieces did not arrive:', e.message || e); }); pages.set(p, q); } return q; };
     return { worker: OW.meshWorker, town: () => null, near: () => true,
       kids: n => { let all = true; for (const i of n.kids) if (!nodes.has(i)) { all = false; page(Math.floor(i / info.per)); } return all; },
-      job: n => { const lay = info.layouts[n.gdef] || info.layouts[0]; return { geo: `${def.url}/nodes/${n.res}/geometries/0`, tex: info.tex !== null && n.tex !== null ? `${def.url}/nodes/${n.tex}/textures/${info.tex}` : null, c: n.c, deg: info.deg, offset: lay.offset, layout: lay.layout, half: small || n.r > 45 }; }, // only the pieces the size of a house keep their photo at full size: the others are seen from afar, and at half size cost a quarter of the memory
+      job: n => { const lay = info.layouts[n.gdef] || info.layouts[0]; return { geo: `${def.url}/nodes/${n.res}/geometries/0`, tex: info.tex !== null && n.tex !== null ? `${def.url}/nodes/${n.tex}/textures/${info.tex}` : null, c: n.c, deg: info.deg, offset: lay.offset, layout: lay.layout, half: lean() || n.r > 45 }; }, // only the pieces the size of a house keep their photo at full size: the others are seen from afar, and at half size cost a quarter of the memory
       async start() {
       const j = await OW.net.json(def.url, { signal: on.signal, keep: 86400 }), wk = (j.spatialReference || {}).latestWkid || (j.spatialReference || {}).wkid, deg = wk === 4326 || wk === 4490;
       if (j.layerType !== 'IntegratedMesh' || !j.nodePages || !(deg || wk === 3857 || wk === 102100)) throw new Error('a kind of model this page cannot read yet');
@@ -95,18 +98,18 @@
 
   /* one city's model, streamed while its layer is on */
   function City(def, on) {
-    const nodes = new Map(), jobs = new Map(), arrived = [], shown = new Set(), from = (def.tiles ? OW.tiles3d : i3s)(def, on, nodes, small), whole = def.land !== false; let src = null, workers = [];
+    const nodes = new Map(), jobs = new Map(), arrived = [], shown = new Set(), from = (def.tiles ? OW.tiles3d : i3s)(def, on, nodes, lean), whole = def.land !== false; let src = null, workers = [];
     const hire = code => { src = URL.createObjectURL(new Blob([code, code ? '\n;' : '', '(' + from.worker.toString() + ')()'], { type: 'text/javascript' })); workers = [0, 1].map(() => { const w = new Worker(src); w.onmessage = e => { const j = jobs.get(e.data.id); if (!j) { shut(e.data.bm); return; } jobs.delete(e.data.id); j.n.job = 0; if (e.data.ok) arrived.push([j.n, e.data]); else { j.n.state = 0; if (e.data.error !== 'dropped' && !/abort/i.test(e.data.error)) { j.n.fails = (j.n.fails || 0) + 1; j.n.retry = performance.now() + 4000 * j.n.fails; if (j.n.fails === 1) console.info('[mesh] a piece did not arrive:', e.data.error); } } }; return w; }); };
     const shut = b => { if (b && b.close) b.close(); };
     let up = false, tick = 0, clock = 9, nextJob = 1, loaded = 0, bytes = 0, dead = false, failed = '';
-    const MAX = small ? 60 : 150, HEAVY = (small ? 110 : 300) * 1048576, FINE = 800; let fine = []; // pieces kept at once, and the memory of the graphics card they may fill; a piece whose ball is smaller than this stands in for the drawn houses and trees too
+    const MAX = () => by(60, 90, 150), HEAVY = () => by(110, 190, 300) * 1048576, FINE = 800; let fine = []; // pieces kept at once, and the memory of the graphics card they may fill; a piece whose ball is smaller than this stands in for the drawn houses and trees too
     const start = async () => { const code = await from.start(); if (dead) return; hire(code); up = true; };
     const want = n => { // ask a worker for this piece
       if (n.state !== 0 || performance.now() < (n.retry || 0)) return false; const id = nextJob++; n.state = 1; n.job = id; n.w = workers[id % workers.length]; jobs.set(id, { n }); n.w.postMessage({ id, raw: OW.gfx.raw, ...from.job(n) }); return true;
     };
     const build = (n, d) => { // a piece has arrived: hand it to the graphics card
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(d.pos, 3)); g.setAttribute('uv', new T.BufferAttribute(d.uv, 2)); if (d.col) g.setAttribute('aCol', new T.BufferAttribute(d.col, 4, true)); g.boundingSphere = new T.Sphere(new T.Vector3(d.ball[0], d.ball[1], d.ball[2]), d.ball[3]);
-      const m = OW.gfx.photo({ land: whole, col: !!d.col }); if (!whole && !n.last) { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -12; } let t = bare; if (d.bm) { t = OW.gfx.picture(d.bm); t.anisotropy = small ? 1 : 4; t.wrapS = t.wrapT = T.ClampToEdgeWrapping; } m.uniforms.uMap.value = t;
+      const m = OW.gfx.photo({ land: whole, col: !!d.col }); if (!whole && !n.last) { m.polygonOffset = true; m.polygonOffsetFactor = -1.5; m.polygonOffsetUnits = -12; } let t = bare; if (d.bm) { t = OW.gfx.picture(d.bm); t.anisotropy = by(1, 2, 4); t.wrapS = t.wrapT = T.ClampToEdgeWrapping; } m.uniforms.uMap.value = t;
       n.box = d.box; n.bytes = d.pos.byteLength + d.uv.byteLength + (d.col ? d.col.byteLength : 0) + (d.bm ? d.bm.width * d.bm.height * 5.4 : 0); bytes += n.bytes; loaded++;
       n.mesh = new T.Mesh(g, m); n.mesh.renderOrder = -3; n.mesh.visible = false; OW.view.scene.add(n.mesh); OW.place(n.mesh, n.lat, n.lon, 0); n.state = 2; // drawn before the land and the drawn houses, so they can make way for it
     };
@@ -114,7 +117,7 @@
 
     /* Walk down from the top. A piece that looks too large on the screen is exchanged for its children. Gives back whether
        this part of the model can be shown as it should be, and puts what to draw into out. */
-    let f = 1, q = 1, asks = [], thin = 0; const AIM = small ? 50 : def.aim || 120; // thin: how much coarser the far pieces are taken, so that a view to the horizon holds no more pieces than a view from the air
+    let f = 1, q = 1, asks = [], thin = 0; const aim = () => by(50, 75, def.aim || 120); // thin: how much coarser the far pieces are taken, so that a view to the horizon holds no more pieces than a view from the air
     const walk = (n, out, alone = true) => { // alone: nothing coarser stands above this one
       n.used = tick; OW.frame.toWorld(n.lat, n.lon, n.c[2], P); const c = OW.view.camera.position, d = Math.hypot(P[0] - c.x, P[1] - c.y, P[2] - c.z); ball.center.set(P[0], P[1], P[2]); ball.radius = n.r;
       const vis = d < n.r * 1.2 || frustum.intersectsSphere(ball); n.vis = vis; const size = d < n.r ? 1e9 : (2 * n.r * f) / d; // what is behind your back is kept coarser: it costs little, and a turn of the head finds something there
@@ -132,15 +135,15 @@
       clock += dt; if (clock < 0.12) return; clock = 0; tick++;
       const root = nodes.get(0); if (!root) return; const show = []; asks = [];
       if (live) {
-        f = (innerHeight * OW.view.ratio) / (2 * Math.tan((cam.fov * G.D2R) / 2)); q = (small ? 1.9 : 1.5) * (0.85 / Math.max(0.55, OW.world.quality)) * (cam.flight && cam.flight.t < 0.7 ? 1.8 : 1); // coarser on a weak card, and while rushing past
+        f = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)); q = by(1.9, 1.65, 1.5) * (0.85 / Math.max(0.55, OW.world.quality)) * (cam.flight && cam.flight.t < 0.7 ? 1.8 : 1); // coarser on a weak card, and while rushing past
         const c3 = OW.view.camera; pm.multiplyMatrices(c3.projectionMatrix, c3.matrixWorldInverse); frustum.setFromProjectionMatrix(pm); walk(root, show);
       }
-      if (live) thin = show.length > AIM ? Math.min(5, thin + 0.2) : show.length < AIM * 0.7 ? Math.max(0, thin - 0.05) : thin;
+      const AIM = aim(); if (live) thin = show.length > AIM ? Math.min(5, thin + 0.2) : show.length < AIM * 0.7 ? Math.max(0, thin - 0.05) : thin;
       const now = new Set(show); for (const n of shown) if (!now.has(n) && n.mesh) n.mesh.visible = false; for (const n of show) { n.mesh.visible = true; n.used = tick; } shown.clear(); fine = []; for (const n of show) { shown.add(n); if (whole ? n.r < FINE || !n.vis : n.last) fine.push(n); }
       const pw = OW.U.uPart.value, below = !!(OW.indoor && OW.indoor.below); for (const n of show) { let near = false; n.mesh.material.stencilFunc = below ? 517 : 519; /* a park above an underground hall does not hang through its ceiling */ if (pw.w > 0) { OW.frame.toWorld(n.lat, n.lon, n.c[2], P); near = Math.hypot(P[0] - pw.x, P[1] - pw.y, P[2] - pw.z) < n.r + pw.w + 8; } const m = n.mesh.material; if (whole && !!m.defines.PART !== near) { if (near) m.defines.PART = 1; else delete m.defines.PART; m.needsUpdate = true; } } /* only the pieces that reach into the shaft round walker or car are drawn with holes: that way of drawing is slower */
-      asks.sort((a, b) => a[0] - b[0]); let busy = jobs.size; for (const [, n] of asks) { if (busy >= (small ? 5 : 12)) break; if (want(n)) busy++; }
+      asks.sort((a, b) => a[0] - b[0]); let busy = jobs.size; for (const [, n] of asks) { if (busy >= by(5, 7, 12)) break; if (want(n)) busy++; }
       for (const [id, j] of jobs) if (j.n.wanted < tick - 8) { j.n.w.postMessage({ type: 'drop', id }); } // nobody is waiting for it any more
-      if ((loaded > MAX || bytes > HEAVY) && tick % 4 === 0) { const old = [], grace = loaded > MAX * 1.4 ? 2 : 14; for (const n of nodes.values()) if (n.state === 2 && n.used < tick - grace && !shown.has(n)) old.push(n); old.sort((a, b) => a.used - b.used); for (const n of old) { if (loaded <= MAX * 0.85 && bytes <= HEAVY * 0.85) break; forget(n); } } // what has not been needed for a moment goes first; when far over, at once
+      if ((loaded > MAX() || bytes > HEAVY()) && tick % 4 === 0) { const old = [], grace = loaded > MAX() * 1.4 ? 2 : 14; for (const n of nodes.values()) if (n.state === 2 && n.used < tick - grace && !shown.has(n)) old.push(n); old.sort((a, b) => a.used - b.used); for (const n of old) { if (loaded <= MAX() * 0.85 && bytes <= HEAVY() * 0.85) break; forget(n); } } // what has not been needed for a moment goes first; when far over, at once
       this.n = show.length; this.waiting = asks.length + jobs.size; this.loaded = loaded; this.mb = bytes / 1048576;
     };
     /* What of the model stands over this spot right now? 2: a fine piece. 1: a coarse one that is out of the picture, so it does not matter. 0: a coarse one in the picture, or nothing */

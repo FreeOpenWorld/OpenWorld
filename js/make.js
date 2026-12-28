@@ -21,7 +21,8 @@
    OW.make.clean(obj) / read(s)  a sound plan out of whatever came, or null
    OW.make.glb(plan)             its model, as the bytes of a .glb file
    OW.make.place(words)          the place the words name, if they name one that can be found
-   OW.make.intent(words, had)    'make', 'change' or 'ask'                                                            */
+   OW.make.intent(words, had)    'make', 'change' or 'ask'; asks(words): a question beyond doubt
+   OW.make.centred(plan)         the same plan round its own middle                                                   */
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, H = OW.help;
@@ -37,7 +38,7 @@
   const picsIn = words => [...new Set([...String(words || '').matchAll(/https:\/\/[^\s"'<>)\]]+/g)].map(m => picAt(m[0].replace(/[.,;:!?]+$/, ''))).filter(Boolean))].slice(0, PICS), noPics = words => String(words || '').replace(/https?:\/\/[^\s"'<>)\]]+/g, ' ');
   /* ---- a sound plan out of whatever came ---- */
   function clean(j) {
-    if (!j || typeof j !== 'object' || !Array.isArray(j.parts)) return null; const parts = []; let total = 0, pics = 0;
+    if (!j || typeof j !== 'object' || !Array.isArray(j.parts)) return null; const parts = [], twins = new Set(); let total = 0, pics = 0;
     for (const p of j.parts.slice(0, 80)) {
       if (!p || typeof p !== 'object') continue; const shape = SHAPES.includes(p.shape) ? p.shape : p.shape === 'slab' || p.shape === 'cube' ? 'box' : p.shape === 'torus' ? 'ring' : p.shape === 'column' || p.shape === 'disc' || p.shape === 'disk' ? 'cylinder' : p.shape === 'person' || p.shape === 'statue' ? 'figure' : p.shape === 'pipe' || p.shape === 'tunnel' ? 'tube' : p.shape === 'wedge' || p.shape === 'roof' ? 'prism' : p.shape === 'steps' || p.shape === 'stair' ? 'stairs' : p.shape === 'moon' ? 'crescent' : p.shape === 'spiral' || p.shape === 'coil' ? 'helix' : p.shape === 'pill' ? 'capsule' : p.shape === 'basin' ? 'bowl' : p.shape === 'board' || p.shape === 'frame' || p.shape === 'screen' || p.shape === 'picture' ? 'panel' : null; if (!shape) continue;
       const at = Array.isArray(p.at) ? p.at : [0, 0, 0], sz = Array.isArray(p.size) ? p.size : [1, 1, 1];
@@ -46,11 +47,15 @@
       if (p.finish === 'polished' || p.finish === 'glow') q.finish = p.finish; else if (p.glow === true) q.finish = 'glow';
       const r = p.ring; let n = 1; if (r && typeof r === 'object' && +r.n >= 2) { q.ring = { n: Math.round(clamp(r.n, 2, 72)), r: r2(clamp(r.r, 0.2, 40)) }; if (isFinite(+r.rise) && +r.rise) q.ring.rise = r2(clamp(r.rise, -3, 3)); if (isFinite(+r.start) && +r.start) q.ring.start = Math.round(clamp(r.start, -360, 360)); if (isFinite(+r.sweep) && +r.sweep && +r.sweep !== 360) q.ring.sweep = Math.round(clamp(r.sweep, 10, 1440)); n = q.ring.n; }
       if ((shape === 'panel' || shape === 'box') && pics < PICS) { const u = picAt(p.picture); if (u) { q.picture = u; pics++; } }
+      const twin = JSON.stringify(q); if (twins.has(twin)) continue; twins.add(twin); /* the same part twice on the same spot is one part */
       if (total + n > 420) break; total += n; parts.push(q);
     }
     if (!parts.length) return null; const line = (s, n) => H.short(String(s || '').replace(/\s+/g, ' ').trim(), n);
     return { title: line(j.title, 56) || 'An installation', plaque: line(j.plaque, 280), life: LIVES.includes(j.life) ? j.life : 'still', parts };
   }
+  /* A plan that stands beside its own middle altogether is moved back onto it: a small model once took the coordinates of
+     the place for metres, and the thing would have stood fifteen metres from where its sign is. */
+  const centred = p => { if (!p || p.parts.some(q => q.ring || Math.hypot(q.at[0], q.at[2]) <= Math.max(2, Math.hypot(q.size[0], q.size[2]) / 2 + 1))) return p; const m = [0, 2].map(i => { const a = Math.min(...p.parts.map(q => q.at[i] - q.size[i] / 2)), b = Math.max(...p.parts.map(q => q.at[i] + q.size[i] / 2)); return (a + b) / 2; }); return Math.hypot(...m) <= 1 ? p : { ...p, parts: p.parts.map(q => ({ ...q, at: [r2(q.at[0] - m[0]), q.at[1], r2(q.at[2] - m[1])] })) }; };
   const read = s => { if (typeof s !== 'string' || s.length > 40000) return null; try { return clean(JSON.parse(s)); } catch (e) { return null; } };
   /* what an AI wrote: the first thing in it that reads as one object, fences and chatter around it left aside */
   const parse = t => { t = String(t || '').replace(/```(?:json)?/gi, ''); const a = t.indexOf('{'), b = t.lastIndexOf('}'); if (a < 0 || b <= a) return null; const s = t.slice(a, b + 1); for (const v of [s, s.replace(/,\s*([}\]])/g, '$1')]) { try { const j = JSON.parse(v); if (j && typeof j === 'object') return j; } catch (e) { /* try the next reading */ } } return null; };
@@ -235,6 +240,8 @@
 
   /* ---- what kind of sentence it is ---- */
   const THING = /installation|sculpture|statue|monument|memorial|artwork|art ?work|art piece|tribute|tower|obelisk|fountain|pavilion|\barch\b|gate|shrine|temple|pillar|column|structure|landmark|totem|pyramid|sphere|cube|lantern|beacon|altar|garden of|circle of|ring of|wall of|forest of/;
+  /* a question in so many words, in any language that ends it with its mark: such a sentence never means something to build */
+  const asks = words => { const w = fold(words); return (/^\s*(how|what|why|where|when|who|which|can i|can you tell|could i|is there|is it|are there|do i|does|did)\b/.test(w) || /[?？؟]\s*$/.test(String(words))) && !THING.test(w); };
   function intent(words, had) {
     const w = fold(words); if (/^\s*(how|what|why|where|when|who|which|can i|can you tell|could i|is there|is it|are there|do i|does|did)\b/.test(w) && !/\b(create|make|build|put|place|erect|install)\b.*(installation|sculpture|monument|memorial|statue|tribute)/.test(w) || /\?\s*$/.test(w) && !THING.test(w)) return 'ask';
     if (/\b(create|make|build|put|place|set up|set down|erect|raise|install|design|add|generate|give me|i want|i would like|i'd like|let there be)\b/.test(w) && THING.test(w)) return 'make'; if (/^\s*(an?|the)\s+/.test(w) && THING.test(w)) return 'make';
@@ -258,5 +265,5 @@
     return null;
   }
 
-  OW.make = { compose, tweak, clean, read, parse, glb, build, count, intent, place, find, title, pictures, picAt, SHAPES, raw, hex };
+  OW.make = { compose, tweak, clean, centred, read, parse, glb, build, count, intent, asks, place, find, title, pictures, picAt, SHAPES, raw, hex };
 })();

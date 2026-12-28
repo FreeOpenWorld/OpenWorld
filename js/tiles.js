@@ -148,8 +148,8 @@
   /* the decoder's text, once for all cities. From a folder opened by double-click a page may not fetch, but it may run a file and read it back */
   let packer = null; const decoder = () => packer || (packer = fetch(new URL('js/vendor-draco.js', document.baseURI)).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).catch(() => OW.help.script('js/vendor-draco.js').then(() => 'var DracoDecoderModule=(()=>{var _scriptDir;return(' + window.DracoDecoderModule.toString() + ')})();')).catch(e => { packer = null; throw e; }));
 
-  /* ---- the tree of one city, for js/mesh.js. small: a phone, which gets smaller pictures ---- */
-  OW.tiles3d = (def, on, nodes, small) => {
+  /* ---- the tree of one city, for js/mesh.js. lean(): a phone, which gets smaller pictures until it has shown that it copes ---- */
+  OW.tiles3d = (def, on, nodes, lean) => {
     const SHARP = 16; let next = 0, sea = null; const towns = [];
     const add = (t, url, T, up, more = {}) => {
       if (t.transform) T = T ? times(T, t.transform) : t.transform; const s = space(t.boundingVolume, T), g = sea(s.lat, s.lon), ge = t.geometricError || 0, c = t.content || (t.contents || [])[0], to = c && new URL(c.uri || c.url, url).href, tree = to && /\.json(\?|$)/i.test(to), i = next++, holds = to && !tree, least = def.fine || 380;
@@ -174,7 +174,7 @@
       kids(n) {
         if (!n.ext) return true; if (!n.ext.busy && performance.now() > (n.ext.retry || 0)) { const e = n.ext; e.busy = true; load(e.url, 259200).then(j => { n.kids.push(add(j.root, e.url, e.T, (j.asset || {}).gltfUpAxis, { refine: 'REPLACE' })); n.ext = null; }, x => { e.busy = false; e.fails = (e.fails || 0) + 1; e.retry = performance.now() + 5000 * e.fails; if (!on.signal.aborted) console.info('[mesh] a part of the tree did not arrive:', x.message || x); }); } return false;
       },
-      job: n => ({ geo: n.res, c: n.c, at: n.T, up: n.up, sea: n.sea, half: n.r > (def.crisp || 45), cap: small ? 512 : 1024 }),
+      job: n => ({ geo: n.res, c: n.c, at: n.T, up: n.up, sea: n.sea, half: n.r > (def.crisp || 45), cap: lean() ? 512 : 1024 }),
       /* which town is this, and when was it photographed? The nearest one whose middle is within its own reach */
       town(lat, lon) { let best = null, bd = 1e12; for (const t of towns) { const d = G.distance(lat, lon, t.lat, t.lon) / t.r; if (d < 1.15 && d < bd) { bd = d; best = t; } } return best; },
       near: (lat, lon) => (def.apart ? !nodes.size || nodes.get(0).kids.some(i => { const t = nodes.get(i); return G.distance(lat, lon, t.lat, t.lon) < t.r + 4000; }) : def.sets ? !towns.length || towns.some(t => G.distance(lat, lon, t.lat, t.lon) < t.r + 9000) : true),

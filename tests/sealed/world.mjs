@@ -14,6 +14,9 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { Store } from './fake-store.mjs';
 import { houseTile } from '../tools/mvt.mjs';
+import { pmtiles } from '../tools/pmtiles.mjs';
+import { roomFiles } from '../tools/rooms.mjs';
+import { demTile } from '../tools/dem.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SITE = 'openworld.test', PROJECT = 'demo-openworld', KEEPER = 'synthetic-keeper-uid';
@@ -60,7 +63,7 @@ const queryOk = (coll, filters, uid) => { const has = (f, v) => filters.some(([k
 export async function startWorld({ root, port = 8443 }) {
   /* the store for files (js/files.js): its own rules, read from the file they are published from, are run here as they stand */
   const newStore = () => new Store(JSON.parse(fs.readFileSync(path.join(root, 'store.rules.json'), 'utf8')), { keeper: KEEPER });
-  const log = [], db = new Map(), state = { store: newStore(), storeDown: false, capped: true, countTime: new Map(), tick: 0, github: { branches: {}, elsewhere: [] }, fail: null, ai: { content: '{"form":"auto","where":null,"vis":null}', calls: [] }, station: null, feeds: new Map(), down: new Set(), photonReverse: null, houses: [], osm: [] }; /* houses: { ring: [[lat, lon]], height }, as the map tiles bring them; osm: what OpenStreetMap says of their insides */
+  const log = [], db = new Map(), state = { store: newStore(), storeDown: false, capped: true, countTime: new Map(), tick: 0, github: { branches: {}, elsewhere: [] }, fail: null, ai: { content: '{"form":"auto","where":null,"vis":null}', calls: [] }, station: null, feeds: new Map(), down: new Set(), photonReverse: null, photon: null /* q => features, where a test wants places of its own */, houses: [], osm: [] }; /* houses: { ring: [[lat, lon]], height }, as the map tiles bring them; osm: what OpenStreetMap says of their insides */
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS', 'Cache-Control': 'no-store' };
   const send = (res, code, body, type = 'application/json', extra = {}) => { const b = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)); res.writeHead(code, { 'Content-Type': type, 'Content-Length': b.length, ...cors, ...extra }); res.end(b); };
   const PIXEL = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64');
@@ -111,10 +114,17 @@ export async function startWorld({ root, port = 8443 }) {
       if (host === 'demo-openworld-default-rtdb.europe-west1.firebasedatabase.app') { if (state.storeDown) return send(res, 503, { error: 'down' }); const t = u.searchParams.get('auth') || '', who = t.startsWith('fake.') ? t.slice(5) : null, p = decodeURIComponent(u.pathname).replace(/\.json$/, '').split('/').filter(Boolean), r = req.method === 'GET' ? state.store.read(p, who) : req.method === 'PATCH' ? state.store.patch(p, body || {}, who) : { code: 405, body: {} }; if (r.code !== 200) entry.why = r.at || ''; return r.code === 200 && u.searchParams.get('print') === 'silent' ? send(res, 204, '') : send(res, r.code, JSON.stringify(r.body)); /* a lone string comes in its quotes, as from the real one */ }
       if (host === 'openrouter.ai') { if (u.pathname === '/api/v1/auth/keys') return send(res, 200, { key: 'sk-or-synthetic-key-for-tests' }); if (u.pathname === '/api/v1/chat/completions') { state.ai.calls.push({ auth, body }); return send(res, 200, { choices: [{ message: { content: state.ai.content } }] }); } if (u.pathname === '/auth') return send(res, 200, '<!doctype html><title>OpenRouter stand-in</title>ok', 'text/html'); }
       if (host === 'tiles.openfreemap.org') return u.pathname === '/planet' ? send(res, 200, { tiles: ['https://tiles.openfreemap.org/planet/synthetic/{z}/{x}/{y}.pbf'], minzoom: 0, maxzoom: 14 }) : send(res, 200, (m => (m && (state.houses.length || (state.land || []).length) ? houseTile(state.houses, +m[1], +m[2], +m[3], state.land) : Buffer.alloc(0)))(/synthetic\/(\d+)\/(\d+)\/(\d+)\.pbf$/.exec(u.pathname)), 'application/x-protobuf');
-      if (host === 'photon.komoot.io') return u.pathname === '/reverse' ? send(res, 200, state.photonReverse || { features: [{ properties: { countrycode: 'XX', country: 'Testland', state: 'Test Region', city: 'Testville', name: 'Testville', type: 'city' } }] }) : send(res, 200, { features: [{ geometry: { coordinates: [23.4567, 12.3456] }, properties: { name: 'Testville', osm_value: 'town', country: 'Testland', extent: [23.4, 12.4, 23.5, 12.3] } }] });
+      /* the heights of the land, where a test gives it any: state.dem(lat, lon) in metres */
+      if (state.dem && host === 's3.amazonaws.com') { const m = /terrarium\/(\d+)\/(\d+)\/(\d+)\.png$/.exec(u.pathname); if (m) return send(res, 200, demTile(state.dem, +m[1], +m[2], +m[3]), 'image/png'); }
+      if (host === 'photon.komoot.io') return u.pathname === '/reverse' ? send(res, 200, state.photonReverse || { features: [{ properties: { countrycode: 'XX', country: 'Testland', state: 'Test Region', city: 'Testville', name: 'Testville', type: 'city' } }] }) : state.photon ? send(res, 200, { features: state.photon(u.searchParams.get('q') || '') }) : send(res, 200, { features: [{ geometry: { coordinates: [23.4567, 12.3456] }, properties: { name: 'Testville', osm_value: 'town', country: 'Testland', extent: [23.4, 12.4, 23.5, 12.3] } }] });
       if (host === 'get.geojs.io') return send(res, 200, { latitude: '12.3000', longitude: '23.4000', city: 'Testville' });
       if (host === 'api.bigdatacloud.net') return send(res, 200, { latitude: 12.3, longitude: 23.4, city: 'Testville' });
       if (host === 'api.open-meteo.com') return send(res, 200, { current: { temperature_2m: 21, precipitation: 0, snowfall: 0, weather_code: 1, cloud_cover: 20, wind_speed_10m: 2, wind_direction_10m: 200, visibility: 20000, snow_depth: 0 }, utc_offset_seconds: 3600 });
+      /* what is mapped inside houses (github.com/FreeOpenWorld/rooms), made from state.osm */
+      if (host === 'freeopenworld.github.io' && u.pathname.startsWith('/rooms/')) { const f = roomFiles(state.osm || [])[u.pathname.slice(7)]; return f ? send(res, 200, f) : send(res, 404, 'not found', 'text/plain'); }
+      /* the houses of the Overture Maps Foundation, made from state.overture; read in pieces */
+      if (host === 'stac.overturemaps.org') return send(res, 200, { latest: '2026-12-16.0' });
+      if (/^overturemaps-/.test(host)) { const file = pmtiles(state.overture || []), r = /^bytes=(\d+)-(\d+)$/.exec(req.headers.range || ''); if (!r) return send(res, 200, file, 'application/octet-stream'); res.setHeader('Content-Range', `bytes ${r[1]}-${Math.min(+r[2], file.length - 1)}/${file.length}`); return send(res, 206, file.subarray(+r[1], +r[2] + 1), 'application/octet-stream'); }
       if (/overpass/.test(host)) return /out:csv/.test(decodeURIComponent(u.search)) ? send(res, 200, '', 'text/csv') : send(res, 200, { elements: /indoor/.test(decodeURIComponent(u.search)) ? state.osm : [] });
       if (host === 'qlever.dev' || host === 'query.wikidata.org') return send(res, 200, { results: { bindings: [] } });
       /* the address test builds run at since 27 December 2026: a page that holds nothing but the loader (js/dev.js) */

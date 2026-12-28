@@ -1,13 +1,16 @@
 /* Open World: the copy of your own data that the large services hand out, read where it lies.
 
-   Instagram, Facebook and TikTok let no page read your posts, but each must give you a copy of them on request, as one
-   .zip file or several. This file reads such a copy in the browser, as the .zip it came in (all its parts at once, if
+   Instagram, Facebook, TikTok and LinkedIn let no page read your posts, but each must give you a copy of them on
+   request, as one .zip file or several. This file reads such a copy in the browser, as the .zip it came in (all its parts at once, if
    there are several) or as the folder it was unpacked into. Of a .zip only the list of contents and the few entries that
    are wanted are read, so a copy of several gigabytes costs no more than a small one, and nothing leaves the device. Ask
    the service for the copy in the JSON format; the HTML format is for reading, and is recognised here only to say so.
 
-   What is looked at: your posts, stories, reels and longer videos, and the pictures and films they name. What is never
-   opened, whatever else the copy holds: messages, what you archived or deleted, comments, what you saved, lists of people.
+   What is looked at: your posts, stories, reels and longer videos, and the pictures and films they name; of LinkedIn's
+   tables the few named in LINKED below, and no other. What is never opened, whatever else the copy holds: messages, what
+   you archived or deleted, comments, what you saved, lists of people. Where a copy is of no kind known here and holds
+   several tables, none of them is opened either, because the largest is as likely as not somebody's letters: whoever
+   brought it is asked to choose the one they mean.
 
    H.unzip(file)         the entries of a .zip: names, and each one's bytes on request (stored or deflated; zip64 too)
    H.parcel(files)       one or more .zip files, or the files of a folder, as one: { name, list: [{ name, size, blob() }] }
@@ -16,12 +19,17 @@
                          place, shots: [{ u, clip, at, text, lat, lon }] }; null if the shape is not one of them
    H.readExport(parcel)  a whole copy: { from, name, items (what has words), shots (every picture and film, each with
                          what is known of it and get() for its bytes), parts: { post: n, story: n ... }, lost, plain }
+                         of LinkedIn also path: the jobs, schools and unpaid work, each { id, kind, title, what, place,
+                         from, to, text }, oldest first (js/path.js makes a path of them), and praise: what others
+                         wrote about you and you let stand
+   H.table(text)         a table with commas (CSV) as a list of things, by the names in its first line
    H.still(blob, max)    one picture out of a film
 
    The shapes of Instagram were read off a real copy of December 2026. It lists the posts twice: posts_1.json, short, and
    posts.json, a long form of labels and values that alone knows the place and the hashtags; the two are joined here by
-   the pictures they name. Those of Facebook and TikTok are still written from the services' own descriptions and tried on
-   samples made by hand: where one differs, the entry is skipped and the rest is read. */
+   the pictures they name. LinkedIn's tables were read off a real copy of August 2026; those a copy need not hold
+   (Volunteering, Projects, Publications) and those of Facebook and TikTok are still written from the services' own
+   descriptions and tried on samples made by hand: where one differs, the entry is skipped and the rest is read. */
 (function () {
   'use strict';
   const H = window.OW.help, say = t => { throw new Error('say:' + t); };
@@ -97,12 +105,36 @@
     if (own) return { from: 'Instagram or Facebook', items: own.map(x => (isMedia(x) ? post({ media: [x] }) : isPost(x) ? post(x) : null)).filter(Boolean) };
   } catch (e) { /* not one of them */ } return null; };
 
+  /* ---------------------------------------------------------------- LinkedIn: a heap of tables */
+  H.table = t => { const rows = []; let row = [], cell = '', q = false; t = String(t).replace(/^\uFEFF/, ''); for (let i = 0; i < t.length; i++) { const c = t[i]; if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; } else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; } else if (c === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; } else if (c !== '\r') cell += c; } if (cell || row.length) { row.push(cell); rows.push(row); } const head = (rows.shift() || []).map(h => h.trim()); return rows.filter(r => r.some(Boolean)).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || '').trim()]))); };
+  /* the only tables that are opened. A name can carry the number of the account: Shares_12345.csv */
+  const LINKED = { Shares: 'post', Positions: 'job', Education: 'school', Volunteering: 'help', Certifications: 'mark', Honors: 'mark', Publications: 'mark', Projects: 'mark', Recommendations_Received: 'praise' }, TELLING = /(?:^|\/)(?:Shares|Positions|Education|Connections|Profile|Skills|Invitations|Registration|messages)(?:_\d+)?\.csv$/i;
+  const linkedOf = n => { const m = /(?:^|\/)([A-Za-z_]+?)(?:_\d+)?\.csv$/.exec(n); return m && Object.prototype.hasOwnProperty.call(LINKED, m[1]) ? m[1] : null; };
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], month = s => { const m = /^(?:([A-Za-z]{3})[a-z]*\.? )?(\d{4})$/.exec(String(s || '').trim()), k = m && m[1] ? MONTHS.indexOf(m[1].toLowerCase()) : -1; return m ? m[2] + (k >= 0 ? '-' + String(k + 1).padStart(2, '0') : '') : ''; }; /* 'Jun 2025' -> 2025-06, '2018' -> 2018 */
+  const lines = s => String(s || '').replace(/"\r?\n"/g, '\n').replace(/\s{2,}(?=[-•*–]\s)/g, '\n').replace(/[ \t]{3,}/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); /* a new line in a post is written with a stray quotation mark on either side, and one in a description as a few blanks */
+  const usDay = s => { const m = /^(\d\d)\/(\d\d)\/(\d\d), (\d\d):(\d\d) (AM|PM)/.exec(s || ''); return m ? new Date(Date.UTC(2000 + +m[3], +m[1] - 1, +m[2], (+m[4] % 12) + (m[6] === 'PM' ? 12 : 0), +m[5])).toISOString() : undefined; };
+  async function linkedIn(parcel) {
+    const out = { from: 'LinkedIn', name: parcel.name, items: [], shots: [], parts: {}, lost: 0, path: [], praise: [] }, marks = [], id = s => 'x' + Math.round((window.OW.weave ? window.OW.weave.hash : plainHash)(s) * 1e9).toString(36), web = u => (/^https?:\/\//.test(u || '') ? u : undefined), day = s => (/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/.test(s || '') ? s.replace(' ', 'T') + 'Z' : undefined), n = k => { out.parts[k] = (out.parts[k] || 0) + 1; };
+    for (const en of parcel.list) { const what = linkedOf(en.name); if (!what) continue; let rows; try { rows = H.table(await (await en.blob(20e6)).text()); } catch (e) { continue; }
+      for (const r of rows.slice(0, 2000)) {
+        if (what === 'Shares') { const text = lines(r.ShareCommentary), link = web(r.ShareLink); if (text || r.SharedUrl) { out.items.push({ id: id((r.ShareLink || '') + r.Date), text: text || r.SharedUrl, at: day(r.Date), link: web(r.SharedUrl) || link }); n('post'); } }
+        else if (what === 'Positions' || what === 'Volunteering') { const at = r['Company Name'] || r.Organization || ''; if (at || r.Title || r.Role) { out.path.push({ id: id(what + at + (r.Title || r.Role) + r['Started On']), kind: LINKED[what], title: at || r.Title || r.Role, what: at ? r.Title || r.Role || '' : '', place: r.Location || '', from: month(r['Started On']), to: month(r['Finished On']), text: lines(r.Description) }); n(LINKED[what]); } }
+        else if (what === 'Education') { if (r['School Name']) { out.path.push({ id: id(what + r['School Name'] + r['Start Date']), kind: 'school', title: r['School Name'], what: r['Degree Name'] || '', place: '', from: month(r['Start Date']), to: month(r['End Date']), text: lines([r.Notes, r.Activities].filter(Boolean).join('\n')) }); n('school'); } }
+        else if (what === 'Recommendations_Received') { if (r.Status === 'VISIBLE' && r.Text) { out.praise.push({ id: id(what + r['First Name'] + r['Last Name'] + r['Creation Date']), title: [r['First Name'], r['Last Name']].filter(Boolean).join(' '), text: lines(r.Text) + ([r['Job Title'], r.Company].some(Boolean) ? '\n\n' + [r['Job Title'], r.Company].filter(Boolean).join(', ') : ''), at: usDay(r['Creation Date']), doc: true }); n('praise'); } }
+        else { const t = r.Title || r.Name, on = month(r['Issued On'] || r['Published On'] || r['Started On']); if (t) { marks.push({ t: t + (r.Authority || r.Publisher ? ', ' + (r.Authority || r.Publisher) : ''), on }); n('mark'); } } } }
+    /* what was earned stands with the job or school of that time: the one begun last before it */
+    out.path.sort((a, b) => (a.from || '0').localeCompare(b.from || '0')); const over = (p, d) => p.from && p.from <= d && (!p.to || p.to.slice(0, d.length) >= d.slice(0, p.to.length));
+    for (const m of marks.sort((a, b) => a.on.localeCompare(b.on))) { if (!m.on) continue; const p = out.path.filter(x => over(x, m.on)).pop() || out.path.filter(x => x.from && x.from <= m.on).pop(); if (p) (p.marks ||= []).push(m); }
+    for (const p of out.path) if (p.marks) { p.text = [p.text, 'In that time: ' + p.marks.map(m => m.t).join('; ') + '.'].filter(Boolean).join('\n'); delete p.marks; }
+    out.items.sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))); if (!out.path.length && !out.items.length && !out.praise.length) say('Nothing was found in that copy that can stand in the world: no posts, no jobs and no schools'); return out; }
+
   /* ---------------------------------------------------------------- a whole copy */
   const KNOWN = [[/(?:^|\/)(?:your_)?posts(?:__check_ins__photos_and_videos)?(?:_\d+)?\.json$/i, 'post'], [/(?:^|\/)stories\.json$/i, 'story'], [/(?:^|\/)reels\.json$/i, 'reel'], [/(?:^|\/)igtv_videos\.json$/i, 'film'], [/(?:^|\/)your_(?:uncategorized_)?(?:photos|videos)\.json$/i, 'photo'], [/(?:^|\/)user_data(?:_tiktok)?\.json$/i, 'post']];
-  const SHUT = /(?:^|\/)(?:__MACOSX|\.[^/]*|messages|inbox|message_requests|e2ee[^/]*|[^/]*archived[^/]*|[^/]*deleted[^/]*|drafts?|comments(?:_and_reactions)?|likes|saved[^/]*|story_interactions|ads[^/]*|personal_information|connections|friends[^/]*|logged_information|security[^/]*|preferences|payments|contacts)(?:\/|\.json$|$)/i, TABLE = /\.(json|geojson|csv|gpx|kml|txt)$/i;
+  const SHUT = /(?:^|\/)(?:__MACOSX|\.[^/]*|messages|inbox|message_requests|e2ee[^/]*|[^/]*archived[^/]*|[^/]*deleted[^/]*|drafts?|comments(?:_and_reactions|_\d+)?|reactions_\d+|likes|saved[^/]*|story_interactions|ads[^/]*|ad_targeting|personal_information|connections|friends[^/]*|logged_information|security[^/]*|preferences|payments|contacts|invitations|logins|receipts[^/]*|registration|inferences[^/]*|[^/]*messages|[^/]*phone ?numbers|email ?addresses|verifications?|job applic[^/]*|saved ?jobs?[^/]*|job ?seeker[^/]*)(?:\/|\.(?:json|csv|tsv|txt|html?|xml)$|$)/i, TABLE = /\.(json|geojson|csv|gpx|kml|txt)$/i;
   H.shutAway = name => SHUT.test(name); /* for the tests: is this a part of a copy that is never opened? */
   H.readExport = async parcel => {
     if (parcel instanceof Blob) parcel = await H.parcel([parcel]);
+    if (new Set(parcel.list.filter(en => TELLING.test(en.name)).map(en => en.name.replace(/^.*\//, '').replace(/(?:_\d+)?\.csv$/i, ''))).size > 1) return linkedIn(parcel);
     const byName = new Map(parcel.list.map(en => [en.name, en])), out = { from: '', name: parcel.name, items: [], shots: [], parts: {}, lost: 0 }, known = [];
     for (const en of parcel.list) { if (SHUT.test(en.name)) continue; const k = KNOWN.find(q => q[0].test(en.name)); if (k) known.push([en, k[1]]); }
     known.sort((a, b) => a[0].name.localeCompare(b[0].name, 'en', { numeric: true })); const all = [], at = new Map(); /* at: which thing names this picture already */
@@ -123,9 +155,10 @@
     if (all.length) return out;
     /* no copy of a known kind: pictures lying in a folder, or one table or text */
     if (parcel.list.some(en => /(?:^|\/)(?:posts_\d+|your_posts[^/]*|stories)\.html$/i.test(en.name))) say('This copy was made in the HTML format, which is for reading. Ask the service for your copy once more and choose JSON as the format');
-    const loose = parcel.list.filter(en => (PIC.test(en.name) || FILM.test(en.name)) && !SHUT.test(en.name)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })), one = parcel.list.filter(en => TABLE.test(en.name) && en.size < 20e6 && !SHUT.test(en.name)).sort((a, b) => b.size - a.size)[0];
+    const loose = parcel.list.filter(en => (PIC.test(en.name) || FILM.test(en.name)) && !SHUT.test(en.name)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })), tables = parcel.list.filter(en => TABLE.test(en.name) && en.size < 20e6 && !SHUT.test(en.name)), one = tables.length === 1 ? tables[0] : null;
     for (const en of loose.slice(0, 3000)) out.shots.push({ id: 's' + out.shots.length, part: 'photo', clip: FILM.test(en.name), at: en.at ? new Date(en.at).toISOString() : undefined, text: en.name.split('/').pop().replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), place: '', own: true, size: en.size, get: () => (FILM.test(en.name) ? en.blob(400e6, true) : en.blob(60e6)) });
     if (out.shots.length) out.parts.photo = out.shots.length; else if (one) { out.plain = await (await one.blob(20e6)).text(); out.name = one.name.split('/').pop().replace(/\.\w+$/, ''); }
+    if (!out.shots.length && tables.length > 1) say(`There are ${tables.length} tables and texts in there (${tables.slice(0, 4).map(en => en.name.split('/').pop()).join(', ')}${tables.length > 4 ? ' and more' : ''}). Choose the one you mean by itself, so that nothing private is opened by mistake`);
     if (!out.shots.length && !out.plain) say('Nothing was found in there that can stand in the world: no posts in the JSON format, no pictures, no table and no text');
     return out; };
 
