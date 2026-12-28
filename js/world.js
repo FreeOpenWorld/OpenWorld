@@ -190,7 +190,7 @@
      shapes, colours and heights of roofs (js/osm.js). Which file is the newest changes every month; their catalogue names it. */
   let newest = null; const overture = () => newest || (newest = OW.net.json('https://stac.overturemaps.org/catalog.json', { keep: 86400, tries: 1, timeout: 12000 }).then(j => { if (!/^\d{4}-\d\d-\d\d\.\d+$/.test(j.latest || '')) throw new Error('no release named'); return `https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/tiles/${j.latest}/buildings.pmtiles`; }).catch(e => { newest = null; throw e; }));
   W.spans = (x, y) => ask(owner(14, x, y), { type: 'spans', x, y }); /* the bridges of a block (js/bridges.js) */
-  W.roofText = async (x, y) => (await ask(owner(14, x, y), { type: 'roofs', url: await overture(), x, y })).text;
+  W.roofText = async (x, y) => { const o = await ask(owner(14, x, y), { type: 'roofs', url: await overture(), x, y }); if (o.text && !W.traced) { W.traced = true; if (OW.ui && OW.ui.credits) OW.ui.credits(); } return o.text; };
   function startCity(c) { c.busy = true; const R = OW.osm; (R ? R.known(c.x, c.y) : Promise.resolve(null)).then(t => { if (t !== null) c.roofs = 2; askCity(c, t); }, () => askCity(c, null)); }
   let roofBusy = false, roofAt = 0;
   function roofs(cam, now) { // one block at a time, the nearest first, and only when you are low and unhurried

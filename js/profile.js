@@ -35,6 +35,7 @@
 
   /* ---------------------------------------------------------------- what you wove in */
   const KIND = { marks: 'Notes left in the world', show: 'An exhibition of pictures', made: 'An installation made from words', fit: 'Furniture', avatar: 'A figure that lives at an address', sim: 'A simulation', path: 'A path through a life', model: 'A 3D model', file: 'A file from this device', feed: 'A feed or a table on the web' };
+  P.KIND = KIND;
   const kindOf = c => (c.s.kind === 'pics' ? 'Pictures from this device' : c.s.kind === 'model' && !c.way ? 'A 3D model from this device' : KIND[c.way.id] || c.way.name);
   const count = c => { const s = c.s; if (s.kind === 'path') return `${(s.items || []).length} stations`; const n = c.way && c.way.write ? (s.items || []).length : c.way && c.way.gather ? (s.items || []).length : s.kind === 'pics' ? (s.pics || []).filter(p => !p.x).length : -1, word = c.way && c.way.write ? 'note' : 'picture'; return n < 0 ? '' : `${n} ${word}${n === 1 ? '' : 's'}`; };
   const facts = c => [kindOf(c), count(c), c.way && c.way.travels && !c.way.model ? c.way.title(c.s.ref) : '', (c.s.home || {}).name && !(c.way && c.way.placed && !c.way.model) ? 'at ' + c.s.home.name : '', c.s.at ? 'since ' + H.date(c.s.at) : ''].filter(Boolean).join(' · ');
