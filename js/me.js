@@ -36,8 +36,12 @@
   me.signIn = () => { if (!got) return Promise.reject(new Error('not-ready')); const p = new got.A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return got.A.signInWithPopup(got.auth, p).then(() => me.user); };
   me.signOut = async () => { const { A, auth } = await me.load(); await A.signOut(auth); };
   me.token = async () => { const { auth } = await me.load(); return auth.currentUser ? auth.currentUser.getIdToken() : null; };
-  /* Deleting an account asks Google once more who you are if the last sign-in is not fresh: that is Firebase's rule */
-  me.remove = async () => { const { A, auth } = await me.load(), u = auth.currentUser; if (!u) return; try { await A.deleteUser(u); } catch (e) { if (e.code !== 'auth/requires-recent-login') throw e; await A.reauthenticateWithPopup(u, new A.GoogleAuthProvider()); await A.deleteUser(u); } };
+  /* Deleting an account asks Google once more who you are if the last sign-in is not fresh: that is Firebase's rule. It is
+     asked first (me.sure), right at the click and before anything is deleted: after all the deleting the browser would
+     hold the window back, and whoever closes it has lost nothing. An error of this first step carries the mark `first`. */
+  const again = (A, u) => { const p = new A.GoogleAuthProvider(); if (u.email) p.setCustomParameters({ login_hint: u.email }); return A.reauthenticateWithPopup(u, p); };
+  me.sure = async () => { try { if (!got) throw new Error('not-ready'); const { A, auth } = got, u = auth.currentUser; if (!u) return; let at = NaN; try { at = Date.parse((await u.getIdTokenResult()).authTime); /* when somebody signed in here, not on another device of theirs */ } catch (e) { /* then the window asks */ } if (!(Date.now() - at < 180000)) await again(A, u); } catch (e) { e.first = true; throw e; } };
+  me.remove = async () => { const { A, auth } = await me.load(), u = auth.currentUser; if (!u) return; try { await A.deleteUser(u); } catch (e) { if (e.code !== 'auth/requires-recent-login') throw e; await again(A, u); await A.deleteUser(u); } };
   me.why = e => { const c = String((e && (e.code || e.message)) || e); return /popup-closed|cancelled-popup/.test(c) ? 'The Google window was closed before it finished' : /popup-blocked/.test(c) ? 'Your browser held back the Google window. Allow pop-ups for this page and try again' : /unauthorized-domain/.test(c) ? 'Signing in works on the website only, not from a copy of the page' : /network/.test(c) ? 'Google did not answer. Check your connection and try again' : /not-ready/.test(c) ? 'One moment: Google’s part is still on its way' : 'Signing in did not work. Try again in a moment'; };
 
   /* ---- the shelf: one collection, weaves, read and written with plain questions (Firestore's REST door) ---- */

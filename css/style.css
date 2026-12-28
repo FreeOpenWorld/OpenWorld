@@ -292,9 +292,9 @@ body.in #top, body.in #dock, body.in #rail, body.in #tips, body.in #stick, body.
 .way b { display: block; font: 400 20px/1.2 var(--serif); } .way i { display: block; margin-top: 2px; font-style: normal; font-size: 13px; line-height: 1.35; color: var(--haze); }
 .way:hover, .way:focus-visible { background: rgba(244, 239, 230, .07); } .way:hover b { color: var(--sun); } .ways .fine { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
 .one > label { display: block; margin: 0 0 12px; } .one label > span { display: block; margin-bottom: 5px; font-size: 13px; color: var(--haze); }
-.one input[type=text], .one input[type=url], .one textarea { width: 100%; padding: 9px 16px; border: 1px solid rgba(244, 239, 230, .38); border-radius: 19px; background: var(--veil); color: var(--chalk); font: inherit; font-weight: 500; outline-offset: 2px; transition: border-color .25s; }
+.one input[type=text], .one input[type=url], .one textarea, .composer textarea { width: 100%; padding: 9px 16px; border: 1px solid rgba(244, 239, 230, .38); border-radius: 19px; background: var(--veil); color: var(--chalk); font: inherit; font-weight: 500; outline-offset: 2px; transition: border-color .25s; }
 .one input[type=text], .one input[type=url] { height: 38px; padding: 0 16px; border-radius: 99px; } .one textarea { resize: vertical; min-height: 76px; }
-.one input:hover, .one input:focus, .one textarea:hover, .one textarea:focus { border-color: var(--sun); }
+.one input:hover, .one input:focus, .one textarea:hover, .one textarea:focus, .composer textarea:hover, .composer textarea:focus { border-color: var(--sun); }
 .one fieldset { margin: 4px 0 4px; padding: 0; border: 0; } .one legend { padding: 0; margin-bottom: 6px; font-size: 13px; color: var(--haze); }
 .one fieldset > label { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; cursor: pointer; } .one fieldset > label > span { margin: 0; font-size: 13.5px; color: var(--haze); } .one fieldset b { display: block; font: 400 19px/1.15 var(--serif); color: var(--chalk); }
 .one input[type=radio] { flex: none; appearance: none; width: 17px; height: 17px; margin: 3px 0 0; border: 1px solid var(--sun); border-radius: 50%; background: radial-gradient(var(--sun) 0 0, transparent 0); transition: background .25s; cursor: pointer; }
@@ -473,7 +473,7 @@ body:not(.in) #side, body:not(.in) #help { display: none; }
 .said.chat .word { align-self: flex-start; max-width: min(70ch, 78%); margin: 0; padding: 9px 14px 10px; border: 1px solid var(--line); border-radius: 15px 15px 15px 3px; background: rgba(244, 239, 230, .05); } .said.chat .word:first-child { margin-top: auto; }
 .said.chat .word.mine { align-self: flex-end; border-color: var(--sun); border-radius: 15px 15px 3px 15px; background: none; } .said.chat .word .who { font-size: 11.5px; }
 .composer { flex: none; margin: 0; padding: 12px 22px 14px; border-top: 1px solid var(--line); } .composer .row { display: flex; align-items: flex-end; gap: 10px; } .composer textarea { flex: 1; min-height: 42px; max-height: 160px; resize: none; margin: 0; max-width: none; } .composer .act { flex: none; height: 42px; margin: 0; }
-.composer .note { min-height: 0; margin: 4px 0 0; } .composer .note:empty { display: none; } .composer .fine { margin: 6px 0 0; font-size: 12px; color: var(--haze); } .letterView .own { padding: 12px 22px 16px; margin: 0; border-top: 1px solid var(--line); }
+#profIn .composer .note { min-height: 0; margin: 10px 0 0; } #profIn .composer .note:empty { display: none; } #profIn .composer .fine { margin: 10px 0 0; font-size: 12px; color: var(--haze); } .letterView .own { padding: 12px 22px 16px; margin: 0; border-top: 1px solid var(--line); }
 @media (max-width: 900px) { #profIn[data-tab=letters] .mail { grid-template-columns: 1fr; } .mail .threads { border-right: 0; } .chatTop .back { display: inline-block; flex: none; } .chatTop { padding: 10px var(--edge); } .said.chat { padding: 14px var(--edge); } .composer { padding: 10px var(--edge) 12px; } .said.chat .word { max-width: 88%; } }
 
 /* who reads your words on the page of words: a light that is on or off, and the explanation folded away */

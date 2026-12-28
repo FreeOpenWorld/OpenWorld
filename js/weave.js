@@ -534,9 +534,12 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
      sign-in, and stands in the world beside whatever else is on. Its link stays in the address while it is on, so that
      the page can be opened again; it is never part of what the list of layers names. */
   const linked = new Set(), SHOW = /[#&]show=([\w-]{1,64}(?:,[\w-]{1,64}){0,5})/, showing = new Set();
-  async function byLink(id, n = 0) { const k = 'w' + id; if (showing.has(id) && !n) return; showing.add(id); if (docs.has(k)) { whenUp(() => L.turnOn(k)); return; } let s = null;
+  /* an address that names one thing and six decimals is the thing's own link (linkTo) and not the spot where somebody
+     walked (five, see share in js/ui.js): there the thing has to be seen */
+  const OWN = /^#-?\d+\.\d{6},-?\d+\.\d{6},[^&]*&show=[\w-]+$/.test(location.hash), turnUp = k => whenUp(() => { L.turnOn(k); if (OWN && OW.ui && OW.ui.shown) OW.ui.shown(k); });
+  async function byLink(id, n = 0) { const k = 'w' + id; if (showing.has(id) && !n) return; showing.add(id); if (docs.has(k)) { turnUp(k); return; } let s = null;
     try { s = await me.db.one(id); } catch (e) { if (/HTTP 40[34]/.test(String(e && e.message))) { showing.delete(id); whenUp(() => { if (OW.ui && OW.ui.toast) OW.ui.toast('That link shows nothing any more: whoever sent it has switched it off, or has taken the thing out', 12000); }); return; } if (n < 3) setTimeout(() => byLink(id, n + 1), [3000, 9000, 20000][n]); return; }
-    if (docs.has(k)) { whenUp(() => L.turnOn(k)); return; } linked.add(k); let d = null; try { d = put(s); } catch (e) { d = null; } if (d) whenUp(() => { L.turnOn(d.id); if (OW.ui && OW.ui.toast) OW.ui.toast(`${H.short(s.by || 'Somebody', 30)} shows you “${H.short(s.name, 50)}”`, 9000); }); else if (docs.get(k)) whenUp(() => L.turnOn('left')); }
+    if (docs.has(k)) { turnUp(k); return; } linked.add(k); let d = null; try { d = put(s); } catch (e) { d = null; } if (d) turnUp(d.id); if (d) whenUp(() => { if (OW.ui && OW.ui.toast) OW.ui.toast(`${H.short(s.by || 'Somebody', 30)} shows you “${H.short(s.name, 50)}”`, 9000); }); else if (docs.get(k)) whenUp(() => L.turnOn('left')); }
   const fromAddress = () => { const m = SHOW.exec(location.hash); if (m && me && OW.firebase) for (const id of m[1].split(',')) byLink(id); };
   let again = 0; const renote = () => { clearTimeout(again); again = setTimeout(() => { if (L.running.has('left')) { L.turnOff('left'); L.turnOn('left'); } }, 400); }; // the notes of other people have changed: set them down afresh
   const put = s => { const id = 'w' + s.id, was = L.running.has(id); if (L.byId.has(id)) drop(id); if (ambient.delete(s.id)) renote(); let d = null; try { d = shelf(s); } catch (e) { d = null; /* an entry this page cannot read is left out; the rest of the shelf stands */ } if (d === AMBIENT) { renote(); return null; } if (!d) { docs.delete(id); return null; } show(d); if (was || asked.delete(id)) whenUp(() => L.turnOn(id)); return d; };
@@ -628,12 +631,13 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
     const [id, s] = have, next = { ...s, items: [...(s.items || []), it].slice(-300) }; await keep(next); docs.set(id, next); L.turnOff(id); L.turnOn(id); if (OW.ui && OW.ui.show) OW.ui.show(id);
     return `Set down. ${next.items.length} notes of yours stand in the world`;
   }
-  /* Leaving for good. Every entry of theirs on the shelf goes, asked for afresh until none is left: also entries this
+  /* Leaving for good. First Google says once more who it is, if the last sign-in is not fresh (me.sure in js/me.js): until
+     then nothing is touched. Every entry of theirs on the shelf goes, asked for afresh until none is left: also entries this
      version of the page cannot read, and however many there are. Then their words and letters (js/talk.js), then what
      this browser kept for them, and only then the account itself. If any step fails nothing is hidden: the error goes
      to whoever asked, the account stays, and pressing again takes up where it stopped. */
   async function erase() {
-    if (!me || !me.user) throw new Error('signed-out'); const uid = me.user.uid;
+    if (!me || !me.user) throw new Error('signed-out'); const uid = me.user.uid; await me.sure();
     for (let pass = 0; pass < 60; pass++) { const l = await me.db.mine(); if (!l.length) break; for (const s of l) { await me.db.drop(s.id); const k = 'w' + s.id; if (L.byId.has(k)) drop(k); docs.delete(k); if (ambient.delete(s.id)) renote(); } }
     if (OW.files) await OW.files.leave(); /* every file they showed to others, also one that no thing of theirs names any more */
     await me.db.uncount(); /* the count of your things goes with them (it can only be removed once it stands at none) */

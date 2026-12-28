@@ -113,7 +113,7 @@
     addEventListener('keydown', e => { if (typing() || e.ctrlKey || e.metaKey || e.altKey) return; if (MOVE.test(e.code)) { if (document.activeElement && document.activeElement !== document.body && document.activeElement !== el && (e.code === 'Space' || /Arrow/.test(e.code))) return; keys.add(e.code); C.stop(); e.preventDefault(); moved = true; } else if (e.code === 'KeyF') C.setMode(cam.mode === 'walk' ? 'fly' : 'walk'); else if (e.code === 'KeyG') C.setMode(cam.mode === 'drive' ? 'walk' : 'drive'); });
     addEventListener('keyup', e => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
   };
-  C.used = () => moved;
+  C.used = () => moved || (moved = !!(touch.x || touch.y || touch.up)); /* the stick on a phone counts as well */
 
   /* ---- the car ---- */
   const car = (C.car = { lat: 0, lon: 0, h: 0, head: 0, v: 0, orbit: 0, tilt: 0, roll: 0, body: null, wheels: [], last: [0, -8] });
