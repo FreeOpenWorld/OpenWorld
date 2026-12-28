@@ -217,7 +217,7 @@
     if (!it || moving || !isFinite(it.lat) || !isFinite(it.lon)) return false; const g = OW.world.heightAt(it.lat, it.lon) ?? cam.ground, top = it.abs ? it.alt - g : it.alt ?? 7; if (!(top < 2500)) return false;
     if (it.flat) { /* a picture on a wall is looked at from straight before it, a few steps off; one in a room from inside the room */
       const back = it.inside ? 2.6 : 3 + (it.width || 3) * 1.5, q = G.dest(it.lat, it.lon, it.azimuth, back), low = it.inside || (it.up || 0) < 5, floor = it.inside && it.mid && it.mid() !== null ? Math.max(0, it.mid() - 1.62 - (OW.world.heightAt(q[0], q[1]) ?? it.mid() - 1.62)) : 0; UI.touched = true; $('#tip').hidden = true;
-      OW.controls.flyTo({ lat: q[0], lon: q[1], agl: low ? floor + 1.7 : Math.max(2, (it.up || 3) * 0.9), heading: (it.azimuth + 180) % 360, pitch: 0, look: { lat: it.lat, lon: it.lon, ...(it.mid && it.mid() !== null ? { abs: it.mid() } : { up: it.up || 2 }) }, then: low ? 'walk' : null }); return true; }
+      OW.controls.flyTo({ lat: q[0], lon: q[1], agl: low ? floor + 1.7 : Math.max(2, (it.up || 3) * 0.9), heading: (it.azimuth + 180) % 360, pitch: 0, look: { lat: it.lat, lon: it.lon, ...(it.mid && it.mid() !== null ? { abs: it.mid() } : { up: it.up || 2 }) }, exact: true, then: low ? 'walk' : null }); return true; }
     /* Wherever you come from, on foot or from the air, you end before the thing and not above it: a few steps off (further
        from a tall thing, so that all of it is in the picture), at the height of its middle or of your eyes, looking at it.
        The side you come from is kept if the thing can be seen from there; otherwise the nearest side from which it can

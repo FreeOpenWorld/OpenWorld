@@ -77,7 +77,7 @@
   P.stream = o => {
     const T = window.THREE, cam = OW.cam, items = o.items, L = P.lay(items), first = L.stand[0], n = items.length, key = s => o.id + '|' + s.id;
     /* where one stands to read a page: as close as it still fits into the picture, whatever shape the window has */
-    const view = p => { const c = OW.view.camera, up = Math.tan((c.fov * Math.PI) / 360), far = Math.max(2.7, Math.min(5.4, Math.max(1.42 / up, 1.04 / (up * c.aspect)) * 1.12)), a = (p.azimuth + 360) % 360, q = G.dest(p.lat, p.lon, a, far); return { name: 'Where it begins', lat: q[0], lon: q[1], agl: 1.75, heading: (a + 180) % 360, pitch: 9 }; };
+    const view = p => { const c = OW.view.camera, up = Math.tan((c.fov * Math.PI) / 360), far = Math.max(2.7, Math.min(5.4, Math.max(1.42 / up, 1.04 / (up * c.aspect)) * 1.12)), a = (p.azimuth + 360) % 360, q = G.dest(p.lat, p.lon, a, far); return { name: 'Where it begins', lat: q[0], lon: q[1], agl: 1.75, heading: (a + 180) % 360, pitch: 9, exact: true }; };
     const d = { id: o.id, group: 'streams', quiet: true, name: o.name, own: o.own, kind: 'path', ref: '', talk: o.talk, about: o.about, source: o.source, licence: o.own ? 'yours' : 'theirs', tag: o.tag, shared: o.shared, go: view(first), controls: [{ id: 'first', type: 'button', label: 'Follow it from the beginning', stop: 'Follow it from the beginning' }, ...(o.extra || [])],
       start(on) {
         const boards = on.boards({ width: 1.9, pole: 1.15 }), pins = OW.crowd.join(on.pins({ icon: 'path', alt: 5.4, labelRange: 700 }), { by: o.who || o.id, own: o.own, pulse: 5 }), urls = new Map(); on.off(() => { for (const u of urls.values()) if (u) URL.revokeObjectURL(u); });
