@@ -4,7 +4,7 @@
    licences/CHECKED.md. */
 (function () {
   'use strict';
-  const OW = window.OW, { inside, PRAGUE, IPR, xyz, praha, wms } = OW.kit;
+  const OW = window.OW, H = OW.help, { inside, PRAGUE, IPR, xyz, praha, wms } = OW.kit;
   const steps = list => y => { const s = list.filter(a => a[0] <= y && y < a[1]).pop(); return s ? [{ key: s[2], name: s[2], tiles: s[3], ...s[4] }] : []; }; // rows of [from year, until year, name, tiles, a credit of its own]
   const land = (cc, name) => (la, lo, h) => h.cc === cc && (!name || name.test(h.state || h.city || '')); /* a city that is a state of its own (Berlin, Hamburg) comes by its city's name */
   const arc = (base, o) => xyz(`${base}/export?bbox={bbox}&bboxSR=3857&imageSR=3857&size=512,512&format=png32&transparent=true&f=image`, { size: 512, parallel: 4, timeout: 45000, ...o }), PAPER = '#f1ebdc';
@@ -59,7 +59,7 @@
       pick: steps([[1878, 1902, 'Prussian survey of Schleswig-Holstein, 1878 to 1880', holstein('3')], [1902, 1932, 'Schleswig-Holstein on map sheets of 1902 to 1930', holstein('2')], [1932, 1953, 'Schleswig-Holstein on map sheets of 1932 to 1950', holstein('1')], [1953, 1970, 'Schleswig-Holstein on map sheets of 1953 to 1956', holstein('0')]]) },
     { id: 'fr', from: 1756, until: 1966, area: [-5.3, 41.3, 9.7, 51.2], at: (la, lo, h) => h.cc === 'FR' && inside(la, lo, [-5.3, 41.3, 9.7, 51.2]), source: ['IGN and BnF', 'https://geoservices.ign.fr'], credit: 'IGN-F / Géoplateforme, BnF',
       pick: steps([[1756, 1820, 'Cassini’s map of France, 1750s to 1780s', ign('BNF-IGNF_GEOGRAPHICALGRIDSYSTEMS.CASSINI', 'png', { max: 14 })], [1820, 1950, 'French staff map, 1820 to 1866', ign('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40', 'jpeg', { max: 15 })], [1950, 1966, 'France from the air, 1950 to 1965', ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'png', { max: 18, roofs: true })]]) },
-    { id: 'wallonia', from: 1770, until: 1900, area: [2.8, 49.45, 6.45, 50.85], at: land('BE', /Wallon/i), source: ['Service public de Wallonie', 'https://geoportail.wallonie.be'], credit: 'SPW',
+    { id: 'wallonia', from: 1770, until: 1900, area: [2.8, 49.45, 6.45, 50.85], at: land('BE', H.BELGIUM.wallonia), source: ['Service public de Wallonie', 'https://geoportail.wallonie.be'], credit: 'SPW',
       pick: steps([[1770, 1846, 'The Ferraris map, 1770 to 1778', wallonie('FERRARIS')], [1846, 1865, 'Vandermaelen’s map of Belgium, 1846 to 1854', wallonie('VDML')], [1865, 1900, 'Belgian staff map, 1865 to 1880', wallonie('DEPOT_GUERRE_1865_1880')]]) },
     { id: 'flanders', from: 1712, until: 1900, area: [2.5, 50.65, 5.95, 51.52], at: land('BE'), source: ['Digitaal Vlaanderen', 'https://www.vlaanderen.be/digitaal-vlaanderen'], credit: 'Digitaal Vlaanderen, Royal Library of Belgium',
       pick: steps([[1712, 1771, 'Frickx’s map of the Low Countries, 1712', vlaanderen('frickx', { max: 14 })], [1771, 1846, 'The Ferraris map, 1771 to 1778', vlaanderen('ferraris')], [1846, 1900, 'Vandermaelen’s map of Belgium, 1846 to 1854', vlaanderen('vandermaelen')]]) },
