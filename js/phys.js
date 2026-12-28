@@ -92,7 +92,7 @@
      your eyes, foot } */
   const SIDES = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180];
   Ph.before = (o, b) => { const housed = !!W.buildingAt(o.lat, o.lon), at = (h, r, a) => { const q = G.dest(o.lat, o.lon, h + 180, r); return { lat: q[0], lon: q[1], agl: a, head: (h + 720) % 360, r, eye: (W.heightAt(q[0], q[1]) ?? o.g) + a }; };
-    const low = [[o.s, o.agl], [Math.max(4, o.s * 0.65), o.agl], [o.s * 1.5, o.agl]], high = o.foot ? [] : [16, 28, 45, 70].filter(a => a > o.agl + 4).map(a => [Math.max(o.s, a * 0.9), a]), shade = q => { const t = OW.mesh && OW.mesh.live ? OW.mesh.top(q.lat, q.lon) : null; return t !== null && t > q.eye + 0.8; };
+    const low = [[o.s, o.agl], [Math.max(4, o.s * 0.65), o.agl], [o.s * 1.5, o.agl]], high = o.foot ? [] : [16, 28, 45, 70].filter(a => a > o.agl + 4).flatMap(a => [[Math.max(o.s, a * 0.9), a], [Math.max(4, (o.wide || 0) / 2, a * 0.4), a]]), shade = q => { const t = OW.mesh && OW.mesh.live ? OW.mesh.top(q.lat, q.lon) : null; return t !== null && t > q.eye + 0.8; };
     if (!housed) for (const list of [low, high]) { let under = null; for (const [r, a] of list) for (const d of SIDES) { const q = at(b + d, r, a); if (!Ph.sight(q.lat, q.lon, q.eye, o)) continue; if (!shade(q)) return q; under ||= q; } if (under) return under; }
     for (const d of SIDES) { const q = at(b + d, o.s, o.agl); if (Ph.within(q.lat, q.lon, q.eye - 1, q.eye + 1) === null) return q; } return at(b, o.s, o.agl); };
   /* you ended up in a wall (a flight set you down there, or the house arrived after you): the nearest free spot */
