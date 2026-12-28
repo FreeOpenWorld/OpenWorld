@@ -1,0 +1,13 @@
+/* The photographed street above the land (js/mesh.js, street): an embankment beside a river, a car, a hedge. */
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs'; import vm from 'node:vm';
+const src = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), M = 111195, HOME = [50.086, 14.413], K = M * Math.cos((HOME[0] * Math.PI) / 180);
+const ctx = { window: { OW: { world: {}, cam: {}, layers: { list: [] }, layer() {}, controls: {}, U: {} }, THREE: { Sphere: class {}, Vector3: class {}, Frustum: class {}, Matrix4: class {}, DataTexture: class {} } }, matchMedia: () => ({ matches: false }), console, performance, setTimeout }; ctx.OW = ctx.window.OW; ctx.THREE = ctx.window.THREE; vm.createContext(ctx); vm.runInContext(src('js/geo.js'), ctx); vm.runInContext(src('js/mesh.js'), ctx); const OW = ctx.window.OW;
+/* metres east and north; the land falls from 0 to -8 towards the river in the west, the paving stays at 0 up to a wall at -20 */
+const land = x => Math.max(-8, Math.min(0, x * 0.4)), photo = (x, y) => (x < -20 ? -8 : Math.abs(y - 30) < 0.9 && Math.abs(x + 6) < 2.2 ? 1.4 : Math.abs(y - 60) < 0.5 ? 1.3 : 0.004 * x), xy = (la, lo) => [(lo - HOME[1]) * K, (la - HOME[0]) * M], at = (x, y) => [HOME[0] + y / M, HOME[1] + x / K];
+OW.world.heightAt = (la, lo) => land(xy(la, lo)[0]); OW.mesh.live = true; OW.mesh.city = { whole: true, top: (la, lo, below = 1e9) => { const v = photo(...xy(la, lo)); return v <= below ? v : v > 1 && 0 <= below ? 0 : null; } }; const street = (x, y, feet) => OW.mesh.street(...at(x, y), feet);
+describe('the photographed street', () => {
+  test('is followed from where it leaves the land, and to its edge', () => { assert.equal(street(5, 0, 0), null, 'where it is the land itself nothing is needed'); let feet = 0; for (let x = 0; x > -19.6; x -= 0.1) { const s = street(x, 0, feet); feet = Math.max(land(x), s ?? -1e9); assert.ok(feet > -0.7, `sank to ${feet} at ${x}`); } assert.ok(feet > -0.2); assert.equal(street(-22, 0, feet), null, 'beyond the wall there is none'); });
+  test('nobody down by the river is lifted onto it, and nobody climbs a car or a hedge', () => { assert.equal(street(-15, 0, -8), null); for (const y of [30, 60]) { const s = street(-6, y, 0); assert.ok(s !== null && s < 0.1, `${s}: the paving, not the car or the hedge on it`); } const drop = (x, y) => OW.mesh.street(...at(x, y), land(x) + 9, 0); assert.ok(Math.abs(drop(-6, 0)) < 0.1, 'who is set down there stands on the paving'); assert.equal(drop(-6, 30), null, 'nobody is set down on a car'); assert.equal(drop(-6, 60), null); });
+});

@@ -32,6 +32,10 @@
      you are turned towards the most open view, if the one you have is shut in. */
   const sight = h => { let d = 0; for (const s of [2, 4, 7, 11, 16, 23, 32]) { const p = G.dest(cam.lat, cam.lon, h, s), g = OW.world.heightAt(p[0], p[1]); if (g === null || lump(p[0], p[1]) > 1.6 || OW.phys.within(p[0], p[1], g + 1, g + 2.6) !== null) break; d = s; } return d; };
   const faceOpen = () => { const now = sight(cam.heading); if (now >= 16) return; let best = null, bd = now * 1.6 + 3; for (let a = 30; a < 360; a += 30) { const h = cam.heading + (a > 180 ? a - 360 : a) * 1, d = sight(h) - Math.abs(a > 180 ? a - 360 : a) / 90; if (d > bd) { bd = d; best = h; } } if (best !== null) cam.turnTo = (best + 720) % 360; };
+  /* Set down in a photographed city, one stands on the street one sees, also where the land lies metres below it (OW.mesh.street).
+     The photographed pieces often arrive after you do, so this is looked at again until you touch anything. Below the deck
+     of a bridge the street over your head is not yours. */
+  let settle = performance.now() + 25000, looked = 0; const onto = feet => { const now = performance.now(); if (now > settle) return feet; if (keys.size || touch.x || touch.y || touch.up) { settle = 0; return feet; } if (now - looked < 400) return feet; looked = now; const g = OW.world.heightAt(cam.lat, cam.lon), s = g !== null && OW.mesh && OW.mesh.street && !OW.world.buildingAt(cam.lat, cam.lon) && !(OW.bridges && OW.bridges.floor(cam.lat, cam.lon, 1e9) !== null) ? OW.mesh.street(cam.lat, cam.lon, g + 9, 0, g) : null; return s !== null && s > feet + 0.25 ? s : feet; };
   C.setMode = m => {
     if (m === cam.mode && !cam.flight) return;
     cam.flight = null; spot = null; cam.turnTo = null; cam.aim = null;
@@ -147,7 +151,7 @@
       const far = smooth(3e5, 3e6, agl); cam.pitch = clamp((f.p0 + (f.p1 - f.p0) * smooth(0.1, 0.95, t)) * (1 - far * 0.7 * Math.sin(Math.PI * t)) - 80 * far * 0.7 * Math.sin(Math.PI * t), -89, maxPitch(cam.h));
       if (f.look) { const w = smooth(0.45, 1, t); if (w > 0) turnAim(f.look, w * w); }
       if (t >= 1) { // set down: if that is inside a wall, the nearest free spot (walking) or the roof (flying)
-        cam.flight = null; cam.fall = 0; if (f.then === 'walk') cam.mode = 'walk'; if (f.then === 'drive') { cam.mode = 'drive'; park(); }
+        cam.flight = null; cam.fall = 0; settle = performance.now() + 15000; if (f.then === 'walk') cam.mode = 'walk'; if (f.then === 'drive') { cam.mode = 'drive'; park(); }
         if (cam.agl < 400) { if (cam.mode === 'walk') { Ph.escape(cam, cam.h - EYE + 0.45, cam.h + 0.2, Ph.walkR); if (!(OW.indoor && OW.indoor.at(cam.lat, cam.lon, cam.h)) && OW.solid.floor(cam.lat, cam.lon, cam.h) === null /* not on the floor of something that was set down */ && Ph.floor(cam.lat, cam.lon, cam.h - EYE) < (g ?? cam.ground) + 0.6) { const p = openGround(cam.lat, cam.lon); if (p) { cam.lat = p[0]; cam.lon = p[1]; } if (f.land) faceOpen(); } } else { const top = Ph.within(cam.lat, cam.lon, cam.h - Ph.flyR, cam.h + Ph.flyR); if (top !== null) cam.h = top + EYE; } }
         if (cam.mode === 'fly' && f.h1 < 60000) cam.hold = f.h1; // see below
         cam.aim = f.look ? { ...f.look, t: 0 } : null; if (cam.aim) turnAim(cam.aim, 1);
@@ -184,7 +188,7 @@
       }
       const g2 = W.heightAt(cam.lat, cam.lon); if (g2 !== null && cam.agl < 3000) cam.ground = g2;
       if (cam.mode === 'walk') { // feet follow the floor; more than a small step down is a fall
-        let feet = cam.h - EYE; const fl = (low ? Ph.floor(cam.lat, cam.lon, feet) : null) ?? cam.ground; cam.floor = fl;
+        let feet = onto(cam.h - EYE); const fl = (low ? Ph.floor(cam.lat, cam.lon, feet) : null) ?? cam.ground; cam.floor = fl;
         if (feet - fl > 0.4 || cam.fall < 0) { cam.fall -= 19 * dt; feet += cam.fall * dt; if (feet <= fl) { feet = fl; cam.fall = 0; } }
         else { cam.fall = 0; feet += (fl - feet) * (1 - Math.exp(-dt * 14)); if (Math.abs(fl - feet) > 40) feet = fl; }
         cam.h = feet + EYE;

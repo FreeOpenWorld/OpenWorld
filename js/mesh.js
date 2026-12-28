@@ -223,5 +223,13 @@
     },
   });
   { const i = L.list.findIndex(d => d.id === 'aerial'); if (i >= 0) L.list.splice(i + 1, 0, L.list.pop()); } // its switch stands right below the aerial photo's
-  OW.mesh = { CITIES, live: false, city: null, here: () => CITIES.some(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3 && !((c.sets || c.apart) && OW.mesh.city && !OW.mesh.city.near(cam.lat, cam.lon))), top: (lat, lon, below) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.top(lat, lon, below) : null) }; // top: how high the photographed city stands over a spot, or null where it does not
+  /* The street as it was photographed, where it lies above the land. The land is measured without anything that was built:
+     at the head of a bridge and along an embankment it runs down to the river, and the street does not. Until December 2026
+     whoever walked there sank below the paving they saw. What counts as a street is flat: of the spots two and a half metres
+     round it nearly all pairs that lie opposite each other lie in one plane with it. A parked car, a hedge or a tree does not.
+     Who is on such a street already may follow it to its edge. feet: the height of the one who asks; tol: how high a step may
+     be; land: how high the land lies there. Null where there is no such street, or where it is the land itself. */
+  const street = (lat, lon, feet, tol = 0.6, land = OW.world.heightAt(lat, lon)) => { const M = OW.mesh; if (!M.live || !M.city || !M.city.whole || land === null) return null; const up = feet + tol, t = M.city.top(lat, lon, up); if (t === null || t < land + 0.25 || t > land + 25) return null;
+    const on = feet - land > 0.25, l = []; for (let k = 0; k < 8; k++) { const q = G.dest(lat, lon, k * 45, 2.5); l.push(M.city.top(q[0], q[1], up + 0.8)); } let flat = 0, near = 0; for (let k = 0; k < 4; k++) { const a = l[k], b = l[k + 4]; if (a === null || b === null || Math.abs(a - b) > 1.6) continue; const off = Math.abs((a + b) / 2 - t); if (off < 0.18) flat++; if (off < 0.25) near++; } return flat >= 3 || (on && Math.abs(t - feet) < 0.45 && near > 0) ? t : null; };
+  OW.mesh = { CITIES, street, live: false, city: null, here: () => CITIES.some(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3 && !((c.sets || c.apart) && OW.mesh.city && !OW.mesh.city.near(cam.lat, cam.lon))), top: (lat, lon, below) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.top(lat, lon, below) : null) }; // top: how high the photographed city stands over a spot, or null where it does not
 })();
