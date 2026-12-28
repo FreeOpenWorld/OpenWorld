@@ -448,12 +448,13 @@
     const on = low || I.on ? I.at(cam.lat, cam.lon, cam.h) : null, X = on ? on.X : null; let near = null, nd = 70;
     if (on && !I.on && !(I.came && X.ways.some(w => G.distance(w.lat, w.lon, I.came.lat, I.came.lon) < 1.5))) { let best = null, bd = 9; for (const w of X.ways) { const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d < bd) { bd = d; best = w; } } I.came = best && { lat: best.lat, lon: best.lon }; } // you have just walked in: the door you came by is the one Leave takes you back to
     I.on = on; I.level = on ? lvl(on, cam.h - EYE) : null; cam.inside = !!on; const below = !!on && I.level < X.g; if (below !== !!I.below) { I.below = below; W.street(!below); } // on a floor below the street nothing of the street shows in the rooms
+    let felt = false;
     for (const p of I.plans.values()) {
       if (!p.fine && p.edges && (ground(p) || p.fine)) I.dirty = true; // the doorsteps are measured again too
       if (!p.ready) { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); continue; }
       p.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); const d = Math.hypot(tmp[0] - p.cx, tmp[2] - p.cz) - p.r, here = X && p.X === X, up = W.standing(p.c, p.b);
 
-      if (p.gate && up && d < 120 && OW.mesh && OW.mesh.live && !(now < p.felt)) { p.felt = now + 1500; if (outs(p).join() !== p.out.join()) marks(p); } /* the model comes in pieces, finer and finer */
+      if (p.gate && up && d < 120 && !felt && OW.mesh && OW.mesh.live && !(now < p.felt)) { felt = true; const same = outs(p).join() === p.out.join(); p.calm = same ? Math.min(10, (p.calm || 0) + 1) : 0; p.felt = now + (d < 40 ? 1500 : 3000) * (1 + p.calm); if (!same) marks(p); } /* the photo comes in pieces, finer and finer; one house at a time, and more rarely once nothing changes any more */
       if (p.gate) p.gate.group.visible = up && d < 900; if (p.signs) p.signs.group.visible = up && d < 420 && !on; // indoors no signs show through the walls
       shell(p, !here || p === on ? 0 : under(p, on) ? 2 : 1);
       const want = !up ? [] : here ? (p.levels.includes(I.level) ? [I.level, ...beyond(p)] : []) : d < 90 && low && p.levels.includes(p.X.g) ? [p.X.g] : [], miss = want.find(l => !p.drawn.has(l) || p.drawn.get(l).stale);
