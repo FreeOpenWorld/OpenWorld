@@ -46,14 +46,15 @@
   const open = (c, b, lo, hi, x, z) => { const pl = plan(c, b); return pl ? pl.walls(lo, hi, x, z) : null; };
   const loose = (w, x, z, r, fn) => { for (let i = 0; i < w.length; i += 4) { hA.d = 1e9; closest(w, i / 2, i / 2 + 2, x, z, hA); if (hA.d < r) fn(hA); } };
 
-  /* a way that the map leads through a house (js/bridges.js): along it the house is open */
-  const passage = (lat, lon) => !!(OW.bridges && OW.bridges.ways.length && OW.bridges.through(lat, lon));
+  /* a way that the map leads through a house (js/bridges.js): along it the house is open. So is a tower that stands across a
+     bridge, for whoever is on its deck */
+  const passage = (lat, lon) => !!(OW.bridges && OW.bridges.ways.length && OW.bridges.through(lat, lon)), across = (lat, lon, feet) => { const z = OW.bridges && OW.bridges.nets.length ? OW.bridges.floor(lat, lon, feet + 1.2) : null; return z !== null && z > feet - 1.5; };
   /* Move a cylinder (radius r, from height lo to hi) out of every wall it touches. Gives the metres east and north it had to move. */
   const out = [0, 0];
   function push(lat, lon, lo, hi, r) {
     let east = 0, north = 0, la = lat, lo2 = lon;
     for (let it = 0; it < 4; it++) {
-      let mx = 0, mz = 0, any = false; const way = r !== Ph.flyR && passage(la, lo2);
+      let mx = 0, mz = 0, any = false; const way = r !== Ph.flyR && (passage(la, lo2) || across(la, lo2, lo - 0.45));
       near(la, lo2, r + 0.3, lo, (c, b, x, z) => {
         if (way || !W.standing(c, b)) return; const w = open(c, b, lo, hi, x, z);
         if (w) { loose(w, x, z, r, h => { const d = Math.max(h.d, 1e-4); mx += ((x - h.x) / d) * (r - h.d); mz += ((z - h.z) / d) * (r - h.d); any = true; }); return; } // a house you can enter: its own walls, with the doors open
@@ -69,7 +70,7 @@
   }
   /* is there room to stand here? */
   Ph.free = (lat, lon, lo, hi, r) => {
-    let ok = !M.touches(lat, lon, lo + 0.1, hi, r * 0.9); if (!ok) return false; if (r !== Ph.flyR && passage(lat, lon)) return true;
+    let ok = !M.touches(lat, lon, lo + 0.1, hi, r * 0.9); if (!ok) return false; if (r !== Ph.flyR && (passage(lat, lon) || across(lat, lon, lo - 0.45))) return true;
     near(lat, lon, r + 0.3, lo, (c, b, x, z) => {
       if (!ok || !W.standing(c, b)) return; const w = open(c, b, lo, hi, x, z);
       if (w) { loose(w, x, z, r * 0.9, () => { ok = false; }); return; }
