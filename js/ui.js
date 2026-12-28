@@ -210,7 +210,7 @@
   /* ---- cards ---- */
   /* Go and stand before a thing: a little way off, facing it. On foot and close by you walk up to it; otherwise you fly.
      Things high in the sky (aircraft, satellites) and things that move are only opened, not chased. */
-  UI.visit = (it, moving) => {
+  UI.visit = (it, moving, again) => {
     if (it && it.view && !moving) { UI.touched = true; $('#tip').hidden = true; OW.controls.flyTo(it.view); return true; } /* a thing as wide as a park says itself from where it is seen well (js/sim.js) */
     if (!it || moving || !isFinite(it.lat) || !isFinite(it.lon)) return false; const g = OW.world.heightAt(it.lat, it.lon) ?? cam.ground, top = it.abs ? it.alt - g : it.alt ?? 7; if (!(top < 2500)) return false;
     if (it.flat) { /* a picture on a wall is looked at from straight before it, a few steps off; one in a room from inside the room */
@@ -218,14 +218,16 @@
       OW.controls.flyTo({ lat: q[0], lon: q[1], agl: low ? floor + 1.7 : Math.max(2, (it.up || 3) * 0.9), heading: (it.azimuth + 180) % 360, pitch: 0, look: { lat: it.lat, lon: it.lon, ...(it.mid && it.mid() !== null ? { abs: it.mid() } : { up: it.up || 2 }) }, then: low ? 'walk' : null }); return true; }
     /* Wherever you come from, on foot or from the air, you end before the thing and not above it: a few steps off (further
        from a tall thing, so that all of it is in the picture), at the height of its middle or of your eyes, looking at it.
-       The side you come from is kept if a house does not stand there; otherwise the nearest free side is taken. */
-    const d = G.distance(cam.lat, cam.lon, it.lat, it.lon), b = d > 2 ? G.bearing(cam.lat, cam.lon, it.lat, it.lon) : cam.heading, foot = cam.mode === 'walk' && d < 260 && top < 30, tall = Math.max(0, top), wide = Math.max(0, +it.wide || 0), s = foot ? Math.min(d, 7 + tall * 0.6 + wide * 0.5) : OW.sky.clamp(4 + Math.max(tall * 1.1, wide * 1.15), 7, 260), /* far enough back that all of it is in the picture, its width as well as its height */ agl = foot ? 1.7 : OW.sky.clamp(tall * 0.45, 2, 400), eye = g + agl;
+       The side you come from is kept if the thing can be seen from there; otherwise the nearest side from which it can
+       (Ph.before in js/phys.js). Far from where you were the houses are not known yet: once they stand it is looked at
+       again, and if one of them is in the way you are taken round it. */
+    const d = G.distance(cam.lat, cam.lon, it.lat, it.lon), b = d > 2 ? G.bearing(cam.lat, cam.lon, it.lat, it.lon) : cam.heading, foot = cam.mode === 'walk' && d < 260 && top < 30, tall = Math.max(0, top), wide = Math.max(0, +it.wide || 0), s = foot ? Math.min(d, 7 + tall * 0.6 + wide * 0.5) : OW.sky.clamp(4 + Math.max(tall * 1.1, wide * 1.15), 7, 260), /* far enough back that all of it is in the picture, its width as well as its height */ agl = foot ? 1.7 : OW.sky.clamp(tall * 0.45, 2, 400);
     const look = it.abs ? { lat: it.lat, lon: it.lon, abs: it.alt - tall * 0.45 } : { lat: it.lat, lon: it.lon, up: tall * (foot ? 0.8 : 0.55) };
-    if (d < s * 1.25 && (foot || Math.abs(cam.agl - agl) < Math.max(3, agl * 0.6))) { OW.controls.aim(look); return false; } /* you stand before it already: only turn to it */
-    const free = h => { const q = G.dest(it.lat, it.lon, h + 180, s), P = OW.phys; return P && P.within && P.within(q[0], q[1], eye - 1, eye + 1) !== null ? null : q; }; let q = null, head = b;
-    for (const a of [0, 30, -30, 60, -60, 90, -90, 135, -135, 180]) { q = free(b + a); if (q) { head = (b + a + 360) % 360; break; } } if (!q) q = G.dest(it.lat, it.lon, b + 180, s);
-    UI.touched = true; $('#tip').hidden = true;
-    OW.controls.flyTo({ lat: q[0], lon: q[1], agl, heading: head, pitch: OW.sky.clamp(Math.atan2(tall * (foot ? 0.8 : 0.55) - agl, s) * G.R2D, -35, 25), look, then: foot ? 'walk' : null }); return true;
+    const P = OW.phys, up = tall * (foot ? 0.8 : 0.55), o = { lat: it.lat, lon: it.lon, g, up, wide, s, agl, foot }, seen = () => OW.world.buildingAt(it.lat, it.lon) || P.sight(cam.lat, cam.lon, cam.h, { ...o, g: OW.world.heightAt(it.lat, it.lon) ?? g });
+    if (d < s * 1.25 && (foot || Math.abs(cam.agl - agl) < Math.max(3, agl * 0.6)) && seen()) { OW.controls.aim(look); return false; } /* you stand before it already: only turn to it */
+    const q = P.before(o, b); UI.touched = true; UI.visiting = it; $('#tip').hidden = true;
+    const look2 = () => { const from = [cam.lat, cam.lon, cam.heading], t0 = performance.now(), ask = () => { if (UI.visiting !== it || cam.flight || cam.mode === 'drive' || G.distance(cam.lat, cam.lon, from[0], from[1]) > 1.5 || Math.abs(((cam.heading - from[2] + 540) % 360) - 180) > 30) return; if (OW.world.busy() && performance.now() - t0 < 12000) return void setTimeout(ask, 600); if (!seen()) UI.visit(it, false, true); }; setTimeout(ask, 900); };
+    OW.controls.flyTo({ lat: q.lat, lon: q.lon, agl: q.agl, heading: q.head, pitch: OW.sky.clamp(Math.atan2(up - q.agl, q.r) * G.R2D, -60, 25), look, then: foot ? 'walk' : null, done: again || it.moving ? null : look2 }); return true;
   };
   UI.card = (c, at) => {
     const b = $('#card'), was = UI.panelId; UI.panelId = (c && c.layer) || null; if (was !== UI.panelId) tuned(); if (!c) { b.hidden = true; UI.open = null; UI.at = null; return; } UI.open = c; UI.at = at && isFinite(at.lat) && isFinite(at.lon) && !at.moving ? at : null; const p = [];

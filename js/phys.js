@@ -81,6 +81,20 @@
   };
   /* inside a solid house at this height? Gives the height of its roof, or null */
   Ph.within = (lat, lon, lo, hi) => { let top = null; near(lat, lon, 0.1, lo, (c, b, x, z) => { if (!W.standing(c, b) || hi <= Ph.bottom(c, b) || !W.inside(c, b, x, z) || open(c, b, lo, hi, x, z)) return; const t = Ph.roofAt(c, b, x, z); if (lo < t - 0.05 && (top === null || t > top)) top = t; }); return top; };
+  /* Is a thing in sight from here? Not if a wall is within reach of your arms, nor if a house stands between. h: the height
+     of your eyes. o: the thing, as below */
+  Ph.sight = (lat, lon, h, o) => { if (!Ph.free(lat, lon, h - 1, h + 1, 1.2)) return false; const r = G.distance(lat, lon, o.lat, o.lon), n = r - Math.max(1.5, (o.wide || 0) / 2), to = o.g + o.up; for (let x = 1.5; x < n; x += 1.5) { const f = x / r, z = h + (to - h) * f; if (Ph.within(lat + (o.lat - lat) * f, lon + (o.lon - lon) * f, z - 0.3, z + 0.3) !== null) return false; } return true; };
+  /* Where to stand to see a thing. The side you come from (b: the way from you to it) is tried first, then the others, then
+     the same a step nearer and a step further back; and where the streets are too narrow all round it is looked at from
+     above the roofs, unless you are on foot. In a photographed city a spot with nothing over your head goes before one under
+     a tree. A thing on a house, or in one, is only kept from being looked at out of a wall.
+     o: { lat, lon, g: how high the land is there, up: how high above it one looks, wide, s: how far off, agl: how high
+     your eyes, foot } */
+  const SIDES = [0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180];
+  Ph.before = (o, b) => { const housed = !!W.buildingAt(o.lat, o.lon), at = (h, r, a) => { const q = G.dest(o.lat, o.lon, h + 180, r); return { lat: q[0], lon: q[1], agl: a, head: (h + 720) % 360, r, eye: (W.heightAt(q[0], q[1]) ?? o.g) + a }; };
+    const low = [[o.s, o.agl], [Math.max(4, o.s * 0.65), o.agl], [o.s * 1.5, o.agl]], high = o.foot ? [] : [16, 28, 45, 70].filter(a => a > o.agl + 4).map(a => [Math.max(o.s, a * 0.9), a]), shade = q => { const t = OW.mesh && OW.mesh.live ? OW.mesh.top(q.lat, q.lon) : null; return t !== null && t > q.eye + 0.8; };
+    if (!housed) for (const list of [low, high]) { let under = null; for (const [r, a] of list) for (const d of SIDES) { const q = at(b + d, r, a); if (!Ph.sight(q.lat, q.lon, q.eye, o)) continue; if (!shade(q)) return q; under ||= q; } if (under) return under; }
+    for (const d of SIDES) { const q = at(b + d, o.s, o.agl); if (Ph.within(q.lat, q.lon, q.eye - 1, q.eye + 1) === null) return q; } return at(b, o.s, o.agl); };
   /* you ended up in a wall (a flight set you down there, or the house arrived after you): the nearest free spot */
   Ph.escape = (cam, lo, hi, r) => {
     if (Ph.free(cam.lat, cam.lon, lo, hi, r)) return false;
