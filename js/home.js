@@ -67,14 +67,15 @@
     if (W >= 7) { const k = a < b, m = r2(k ? x0 + W * 0.6 : x1 - W * 0.6), z = r2(back + 0.95); return { rooms: k ? [['living', x0, back, m, f], ['bed', m, back, x1, f]] : [['living', m, back, x1, f], ['bed', x0, back, m, f]], doors: [[0, 0, 1.15], [m, z, 0.95]] }; }
     return { rooms: [['studio', x0, back, x1, f]], doors: [[0, 0, 1.15]] };
   };
-  /* behind which house fronts near a spot a flat fits in, the nearest first. A house whose rooms are mapped keeps them */
+  /* behind which house fronts near a spot a flat fits in, the nearest first. Of the house one points at itself every front counts, however large it is:
+     from the middle of a skyscraper the street is far. A house whose rooms are mapped keeps them */
   S.fronts = (lat, lon, reach = 45) => {
     const W = OW.world, Ph = OW.phys, l = [];
-    Ph.near(lat, lon, reach, -1e9, (c, b, x, z) => { if (!W.standing(c, b) || (c.plans && c.plans[b] && c.plans[b].polys.some(p => !p.home))) return; const o = c.o, ring = []; for (let i = o.start[b]; i < o.start[b + 1]; i++) ring.push([o.ring[i * 2], o.ring[i * 2 + 1]]); const n = ring.length; if (n < 3) return; const high = o.info[b * 8 + 7] || 0; if (high && high < 2.6) return; /* a shed, a bridge */
+    Ph.near(lat, lon, reach, -1e9, (c, b, x, z) => { if (!W.standing(c, b) || (c.plans && c.plans[b] && c.plans[b].polys.some(p => !p.home))) return; const o = c.o, ring = []; for (let i = o.start[b]; i < o.start[b + 1]; i++) ring.push([o.ring[i * 2], o.ring[i * 2 + 1]]); const n = ring.length; if (n < 3) return; const high = o.info[b * 8 + 7] || 0; if (high && high < 2.6) return; /* a shed, a bridge */ const here = W.inside(c, b, x, z);
       for (let i = 0, j = n - 1; i < n; j = i++) { const p = ring[j], q = ring[i], ex = q[0] - p[0], ez = q[1] - p[1], len = Math.hypot(ex, ez); if (len < 3.6) continue; const ux = ex / len, uz = ez / len; let nx = uz, nz = -ux; if (W.inside(c, b, (p[0] + q[0]) / 2 + nx * 0.3, (p[1] + q[1]) / 2 + nz * 0.3)) { nx = -nx; nz = -nz; }
-        const t = clamp((x - p[0]) * ux + (z - p[1]) * uz, Math.min(1.5, len / 2), Math.max(len - 1.5, len / 2)), dx = p[0] + ux * t, dz = p[1] + uz * t, far = Math.hypot(x - dx, z - dz); if (far > reach) continue; const behind = (x - dx) * nx + (z - dz) * nz < -0.5; /* the spot lies on the other side of this wall */
+        const t = clamp((x - p[0]) * ux + (z - p[1]) * uz, Math.min(1.5, len / 2), Math.max(len - 1.5, len / 2)), dx = p[0] + ux * t, dz = p[1] + uz * t, far = Math.hypot(x - dx, z - dz); if (far > reach && !here) continue; const before = c.frame.toGeo(dx + nx * 1.1, 0, dz + nz * 1.1); if (W.buildingAt(before.lat, before.lon)) continue; /* the wall of a tower that rises out of its own house, or one against the neighbour's */ const behind = (x - dx) * nx + (z - dz) * nz < -0.5; /* the spot lies on the other side of this wall */
         l.push({ c, b, x: dx, z: dz, nx, nz, ux, uz, t, len, far: far + (behind ? 9 : 0) }); } });
-    return l.sort((p, q) => p.far - q.far).slice(0, 40);
+    return l.sort((p, q) => p.far - q.far).slice(0, 80);
   };
   const depth = (w, s, most) => { /* how far one gets from the front, s metres along it, before the house ends */ const W = OW.world; let d = 0; for (let k = 0.3; k <= most; k += 0.3) { if (!W.inside(w.c, w.b, w.x + w.ux * s - w.nx * k, w.z + w.uz * s - w.nz * k)) break; d = k; } return d; };
   const flat = w => { /* as wide and as deep as the house allows, no larger than one needs */
@@ -85,8 +86,11 @@
   S.flat = flat; S.depth = depth;
   S.site = (lat, lon, taken = () => false) => {
     for (const w of S.fronts(lat, lon)) { const f = flat(w); if (!f) continue; const door = w.c.frame.toGeo(w.x, 0, w.z), n = w.c.frame.toGeo(w.x + w.nx * 5, 0, w.z + w.nz * 5), turn = Math.round(G.bearing(door.lat, door.lon, n.lat, n.lon) * 10) / 10, high = Math.max(3, OW.phys.roofAt(w.c, w.b, w.x - w.nx * 1.5, w.z - w.nz * 1.5) - (OW.world.heightAt(door.lat, door.lon) ?? 0)), floors = Math.max(1, Math.floor(high / 3.3)); let level = 0; while (level < floors && taken(door.lat, door.lon, level)) level++; if (level >= floors) continue; return { lat: +door.lat.toFixed(7), lon: +door.lon.toFixed(7), floors, house: { kind: 'flat', turn, level, ...S.rooms(...f), sets: [], wall: S.WALLS[0], floor: S.FLOORS[0], hang: [], books: [] } }; }
-    /* nothing to live in: a small house on this very spot, its front towards whoever looks */
-    return { lat: +lat.toFixed(7), lon: +lon.toFixed(7), floors: 1, house: { kind: 'cabin', turn: Math.round(G.distance(cam.lat, cam.lon, lat, lon) > 2 ? G.bearing(lat, lon, cam.lat, cam.lon) : 180), level: 0, rooms: [['living', -3.6, -4.2, 3.6, -0.12], ['bed', -3.6, -7.4, 1.5, -4.2], ['bath', 1.5, -7.4, 3.6, -4.2]], doors: [[0, 0, 1.15], [0.7, -4.2, 0.95], [2.55, -4.2, 0.85]], sets: [], wall: S.WALLS[0], floor: S.FLOORS[0], hang: [], books: [] } };
+    /* nothing to live in: a small house on this very spot, its front towards whoever looks. No house is pulled down for it: where one stands that has no room to
+       spare, it goes onto the nearest open ground */
+    const turn = Math.round(G.distance(cam.lat, cam.lon, lat, lon) > 2 ? G.bearing(lat, lon, cam.lat, cam.lon) : 180), open = q => [[0, 0.6], [4.2, 0], [-4.2, 0], [4.2, -7.8], [-4.2, -7.8], [0, -4]].every(([x, z]) => { const e = out({ lat: q[0], lon: q[1] }, turn, x, z); return !OW.world.buildingAt(e[0], e[1]); });
+    let at = [lat, lon], moved = false; if (!open(at)) for (const r of [6, 10, 15, 21, 28, 37, 48, 62, 80, 105, 140]) { for (let a = 0; a < 360 && !moved; a += 20) { const q = G.dest(lat, lon, a, r); if (open(q)) { at = q; moved = true; } } if (moved) break; }
+    return { lat: +at[0].toFixed(7), lon: +at[1].toFixed(7), floors: 1, moved, house: { kind: 'cabin', turn, level: 0, rooms: [['living', -3.6, -4.2, 3.6, -0.12], ['bed', -3.6, -7.4, 1.5, -4.2], ['bath', 1.5, -7.4, 3.6, -4.2]], doors: [[0, 0, 1.15], [0.7, -4.2, 0.95], [2.55, -4.2, 0.85]], sets: [], wall: S.WALLS[0], floor: S.FLOORS[0], hang: [], books: [] } };
   };
 
   /* ---- furnishing by rules. Everything stands with its back to a wall, the way to every door stays free ---- */
