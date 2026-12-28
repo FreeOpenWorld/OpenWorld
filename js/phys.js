@@ -81,9 +81,9 @@
   };
   /* inside a solid house at this height? Gives the height of its roof, or null */
   Ph.within = (lat, lon, lo, hi) => { let top = null; near(lat, lon, 0.1, lo, (c, b, x, z) => { if (!W.standing(c, b) || hi <= Ph.bottom(c, b) || !W.inside(c, b, x, z) || open(c, b, lo, hi, x, z)) return; const t = Ph.roofAt(c, b, x, z); if (lo < t - 0.05 && (top === null || t > top)) top = t; }); return top; };
-  /* Is a thing in sight from here? Not if a wall is within reach of your arms, nor if a house stands between. h: the height
-     of your eyes. o: the thing, as below */
-  Ph.sight = (lat, lon, h, o) => { if (!Ph.free(lat, lon, h - 1, h + 1, 1.2)) return false; const r = G.distance(lat, lon, o.lat, o.lon), n = r - Math.max(1.5, (o.wide || 0) / 2), to = o.g + o.up; for (let x = 1.5; x < n; x += 1.5) { const f = x / r, z = h + (to - h) * f; if (Ph.within(lat + (o.lat - lat) * f, lon + (o.lon - lon) * f, z - 0.3, z + 0.3) !== null) return false; } return true; };
+  /* Is a thing in sight from here? Not if a wall is within reach of your arms, nor if a house stands between or its corner
+     cuts it off. h: the height of your eyes. o: the thing, as below */
+  Ph.sight = (lat, lon, h, o) => { if (!Ph.free(lat, lon, h - 1, h + 1, 1.2)) return false; const r = G.distance(lat, lon, o.lat, o.lon), n = r - Math.max(1.5, (o.wide || 0) / 2), to = o.g + o.up; for (let x = 1.5; x < n; x += 1.5) { const f = x / r, z = h + (to - h) * f; if (!Ph.free(lat + (o.lat - lat) * f, lon + (o.lon - lon) * f, z - 0.3, z + 0.3, Math.min(1, 0.3 + (r - x) * 0.1))) return false; } return true; };
   /* Where to stand to see a thing. The side you come from (b: the way from you to it) is tried first, then the others, then
      the same a step nearer and a step further back; and where the streets are too narrow all round it is looked at from
      above the roofs, unless you are on foot. In a photographed city a spot with nothing over your head goes before one under
