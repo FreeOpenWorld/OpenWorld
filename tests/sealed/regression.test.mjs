@@ -92,7 +92,7 @@ describe('how many things one account may keep', () => {
 
 describe('files from the device, and two accounts on one browser', () => {
   test('a file is sent nowhere; a picture it names elsewhere is not fetched; the next account sees none of it', T, async () => { const { v, p } = await inWorld(ALICE);
-    assert.equal(await leaveNote(p, 'A private synthetic note', 'me'), 'kept');
+    assert.equal(await leaveNote(p, 'A private synthetic note', 'me'), 'kept'); await sleep(4000); /* letters are looked for two seconds and a half after signing in: that must be over, or it is taken for the file */
     for (const [file, names] of [['synthetic-photo.jpg', ['synthetic-photo']], ['synthetic-note.txt', ['synthetic-note', 'never left']], ['synthetic-model.glb', ['synthetic-model']], ['synthetic-table.csv', ['synthetic-table']]]) { const t0 = Date.now(); assert.equal(await chooseFiles(p, [FX(file)]), 'kept', file); await sleep(5000); assert.deepEqual(outside(t0).filter(e => (e.bytes > 0 && !whoLives(e)) || names.some(n => (e.path + e.query + e.body).includes(n))).map(e => e.host + e.path), [], file + ' left the browser'); assert.equal(outside(t0).filter(e => e.host === 'tracker.example').length, 0, 'a picture named inside the model was fetched'); }
     await p.evaluate(() => { OW.weave.signAs('Alice the Synthetic'); for (const [id, on] of OW.layers.running) { const d = OW.layers.byId.get(id); if (d && d.kind === 'marks' && d.own && on.things && on.things()[0]) OW.ui.card(on.things()[0].card(), null); } OW.profile.open('letters'); }); await sleep(1500);
     await signOut(p);
