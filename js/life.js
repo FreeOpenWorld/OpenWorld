@@ -233,7 +233,7 @@
   /* what it has in mind for the next day, if anything: said on the evening before */
   L.next = (a, D) => { const p = page(a, D + 1), x = p.list.find(s => s.stay && !s.stay.home && s.times && s.why !== 'lunch'); return p.fled ? 'Tomorrow I will not go to work. I have not told anybody yet.' : !x ? 'Tomorrow I stay in.' : x.times === 1 ? 'Tomorrow I want to see something new.' : `Tomorrow I want to go to ${x.stay.n}.`; };
   /* the places it has taken to: where it has been more than once, or liked it at once */
-  L.fond = (a, D) => { const M = page(a, D).after; return [...M.seen].map(([k, [times]]) => ({ ...(a.haunts || [])[k], times })).filter(h => h.n && h.k !== 'run' && taste(a, h) >= 0.45).sort((x, y) => y.times - x.times || taste(a, y) - taste(a, x)); };
+  L.fond = (a, D) => { if (a.born > 0 && D < a.born) return []; /* before it moved in there was nothing to take to */ const M = page(a, D).after; return [...M.seen].map(([k, [times]]) => ({ ...(a.haunts || [])[k], times })).filter(h => h.n && h.k !== 'run' && taste(a, h) >= 0.45).sort((x, y) => y.times - x.times || taste(a, y) - taste(a, x)); };
 
   /* ---- the places it may find round its home: of every kind the nearest few, more of what its likings lead it to, and not three of
      a kind next door to each other ---- */
