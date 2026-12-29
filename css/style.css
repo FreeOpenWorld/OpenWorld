@@ -356,8 +356,8 @@ body.in #top, body.in #dock, body.in #rail, body.in #tips, body.in #stick, body.
 #profile { position: fixed; inset: 0; width: 100%; height: var(--vh); max-width: none; max-height: none; margin: 0; padding: 0; border: 0; color: var(--chalk); background: none; overflow: hidden; }
 #profile:not([open]) { display: none; } #profile::backdrop { background: none; }
 #profile[open] { display: grid; grid-template-columns: minmax(56px, 1fr) minmax(0, 1120px) clamp(284px, 27vw, 348px); grid-template-rows: minmax(0, 1fr); }
-#profile[open] { cursor: pointer; } #index, #profIn, #pageBar { cursor: auto; } body:has(#profile[open]) :is(#cando, #menu, #north, #who, #rail, #help) { visibility: hidden; } #profile[data-at=menu] #profIn, #profile[data-at=menu] #pageBar { display: none; } #pageBar { display: none; }
-#index { grid-column: 3; grid-row: 1; position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 0; background: var(--glass); border-left: 1px solid var(--line); } #profile[data-at=page] #index { background: var(--deep); }
+#profile[open] { cursor: pointer; } #index, #profIn, #pageBar { cursor: auto; } body:has(#profile[open]) :is(#cando, #menu, #north, #who, #rail, #help) { visibility: hidden; } body:has(#profile[open][data-at=page]) :is(#mark, #dock, #foot, #tags) { visibility: hidden; } /* beside a page only the picture is left of the world */ #profile[data-at=menu] #profIn, #profile[data-at=menu] #pageBar { display: none; } #pageBar { display: none; }
+#index { grid-column: 3; grid-row: 1; position: relative; z-index: 2; display: flex; flex-direction: column; min-height: 0; background: var(--deep); border-left: 1px solid var(--line); }
 #profIn { grid-column: 2; grid-row: 1; container: page / inline-size; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(244, 239, 230, .3) transparent; padding: 40px clamp(20px, 4vw, 64px) 90px; background: var(--page); border-left: 1px solid var(--line); outline: none; }
 #profIn > * { max-width: 1040px; }
 /* it comes from where its button is; whoever asked for less motion gets none of it (further up) */
@@ -384,7 +384,7 @@ button.self:hover b, .self[aria-current] b { color: var(--sun); }
 #index > footer { flex: none; display: flex; align-items: center; min-height: 66px; padding: 10px 28px 12px; border-top: 1px solid var(--line); } #index > footer:empty { display: none; } #index > footer .quiet { padding-left: 0; font-size: 14px; }
 /* on the menu and its pages a button says what it does in plain letters; the widely set capitals belong to the way in */
 #profile .ring.next { height: 44px; padding: 0 22px; font: 700 14.5px/1 var(--sans); letter-spacing: 0; text-transform: none; } #profile .ring.next::after { content: none; }
-@media (max-height: 560px) and (min-width: 821px) { #index > header { min-height: 62px; padding-top: 8px; } #index .shut { top: 12px; } .entries { padding: 8px 0; gap: 8px; } #index .entry { padding: 5px 28px 6px; } #index .entry b { font-size: 23px; } #index .entry i { display: none; } #index .entries [aria-current]::before { top: 14px; } .entries .rest { display: grid; grid-template-columns: 1fr 1fr; padding: 0 14px 0 28px; } #index .rest .lesser { padding: 6px 0; font-size: 14px; } #index > footer { min-height: 56px; } #profIn { padding-top: 24px; } }
+@media (max-height: 560px) and (min-width: 821px) { #index > header { min-height: 62px; padding-top: 8px; } #index .shut { top: 12px; } .entries { padding: 8px 0; gap: 8px; } #index .entry { padding: 5px 28px 6px; } #index .entry b { font-size: 23px; } #index .entry i { display: none; } #index .entries [aria-current]::before { top: 14px; } .entries .rest { display: grid; grid-template-columns: 1fr 1fr; padding: 0 14px 0 28px; } #index .rest .lesser { padding: 9px 6px 9px 0; font-size: 14px; line-height: 1.25; } #index > footer { min-height: 56px; } #profIn { padding-top: 24px; } }
 @media (max-width: 820px) {
   #profile[open] { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; } #profile[data-at=menu] { background: var(--scrim); }
   #profIn { grid-column: 1; padding: 24px var(--edge) 44px; border-left: 0; }
@@ -401,7 +401,7 @@ button.self:hover b, .self[aria-current] b { color: var(--sun); }
   #profile[data-at=page] #pageBar { grid-column: 1; grid-row: 2; display: flex; align-items: center; justify-content: space-between; padding: 7px var(--edge) calc(8px + env(safe-area-inset-bottom)); background: var(--deep); border-top: 1px solid var(--line); }
   #pageBar .ring { height: 44px; gap: 9px; padding: 0 17px 0 14px; } #profBack { min-height: 44px; padding: 0 12px 0 0; border: 0; background: none; color: var(--chalk); font: 600 15px/1 var(--sans); }
 }
-#profIn h2 { margin: 0 0 12px; font: 400 clamp(38px, 4.2vw, 60px)/1.02 var(--serif); letter-spacing: -.012em; } #profIn h3 { margin: 0; font: 400 26px/1.15 var(--serif); overflow-wrap: anywhere; } #profIn h4 { margin: 26px 0 8px; font: italic 400 21px/1.2 var(--serif); }
+#profIn :is(h2, h3, h4) { color: var(--chalk); } #profIn h2 { margin: 0 0 12px; font: 400 clamp(38px, 4.2vw, 60px)/1.02 var(--serif); letter-spacing: -.012em; } #profIn h3 { margin: 0; font: 400 26px/1.15 var(--serif); overflow-wrap: anywhere; } #profIn h4 { margin: 26px 0 8px; font: italic 400 21px/1.2 var(--serif); }
 #profIn p { margin: 0 0 12px; max-width: 66ch; color: rgba(244, 239, 230, .88); } #profIn .lead { color: var(--haze); font-size: 15.5px; } #profIn .lead q, #profIn .fine em { color: var(--chalk); font-style: normal; } #profIn .fine { font-size: 13px; color: var(--haze); }
 #profIn .act { margin-top: 0; height: 38px; font-size: 14px; } #profIn .act:disabled, #profIn .quiet:disabled { opacity: .45; pointer-events: none; } #profIn .quiet { padding-left: 0; } #profIn .note { min-height: 1.4em; margin: 0; }
 #profIn .one input[type=number] { width: 100%; height: 38px; padding: 0 14px; border: 1px solid rgba(244, 239, 230, .38); border-radius: 99px; background: var(--veil); color: var(--chalk); font: inherit; font-weight: 500; font-variant-numeric: tabular-nums; } #profIn .one input[type=number]:hover, #profIn .one input[type=number]:focus { border-color: var(--sun); }
@@ -411,7 +411,7 @@ button.self:hover b, .self[aria-current] b { color: var(--sun); }
 .thing { border-top: 1px solid var(--line); } .thing:last-child { border-bottom: 1px solid var(--line); }
 .thing > header { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 4px 16px; padding: 15px 0 16px; cursor: pointer; }
 .thing .switch { width: auto; min-height: 0; padding: 6px 2px; --c: var(--sun); }
-.thing .what { padding: 0; border: 0; background: none; color: inherit; text-align: left; } .thing .what:hover h3 { color: var(--sun); } .thing h3 { transition: color .2s; }
+.thing .what { padding: 0; border: 0; background: none; color: inherit; text-align: left; } #profIn .thing .what:hover h3 { color: var(--sun); } .thing h3 { transition: color .2s; }
 .thing .facts { margin: 3px 0 0 !important; max-width: none !important; font-size: 13px; color: var(--haze) !important; }
 .thing .who { padding: 4px 11px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; font-weight: 600; color: var(--haze); white-space: nowrap; } .thing .who.pub { border-color: var(--sun); color: var(--sun); }
 .thing .fold { width: 8px; height: 8px; margin: 0 6px 4px 2px; border: solid rgba(244, 239, 230, .7); border-width: 0 1px 1px 0; transform: rotate(45deg); transition: transform .35s var(--ease); } .thing.open .fold { transform: translateY(4px) rotate(225deg); }
@@ -427,6 +427,8 @@ button.self:hover b, .self[aria-current] b { color: var(--sun); }
 .thread { min-height: 200px; } .thread .said { margin: 14px 0 20px; max-width: 70ch; } .thread .back { display: none; } .thread textarea { max-width: 70ch; }
 .desk h3 { margin: 30px 0 6px !important; font: italic 400 23px/1.2 var(--serif) !important; } .desk .word { max-width: 80ch; }
 .account section { padding: 20px 0 14px; border-top: 1px solid var(--line); max-width: 760px; } .account section h3 { margin-bottom: 8px !important; font: italic 400 23px/1.2 var(--serif) !important; } .account label { max-width: 420px; }
+/* a finger needs room: what is small to look at is large to touch */
+@media (pointer: coarse) { #profIn .quiet { min-height: 44px; } #profIn summary { min-height: 44px; padding: 11px 0; } #profIn .tries .quiet { padding: 9px 0 !important; } .thing .switch { position: relative; } .thing .switch::before { content: ""; position: absolute; inset: -13px -11px; } #profIn .nowline .quiet { padding: 12px 0; margin: -12px 0; } #profIn .act { min-height: 40px; } }
 @container page (max-width: 680px) {
   .thing > header { grid-template-columns: auto 1fr auto; } .thing .who { grid-column: 2; justify-self: start; } .thing .fold { grid-row: 1; grid-column: 3; } .thing .edit { padding-left: 0; } .nums { grid-template-columns: 1fr 1fr; }
   .mail { grid-template-columns: 1fr; } .mail.reading .threads { display: none; } .mail:not(.reading) .thread { display: none; } .thread .back { display: inline-block; }
@@ -471,13 +473,13 @@ body:not(.in) #help { display: none; }
 .goes, .thread { display: flex; flex-direction: column; gap: 10px; margin: 18px 0 16px; max-width: 640px; }
 .goes p, .thread > div { margin: 0 !important; max-width: 86% !important; padding: 10px 15px 11px; border: 1px solid var(--line); line-height: 1.42; } .thread > div p { margin: 0 !important; max-width: none !important; }
 .goes .you, .thread .you { align-self: flex-end; border-color: var(--sun); border-radius: 15px 15px 3px 15px; } .goes .it, .thread .it { align-self: flex-start; border-radius: 15px 15px 15px 3px; background: rgba(244, 239, 230, .05); }
-.goes small, .thread small { display: block; margin-bottom: 3px; font: 700 10px/1.2 var(--sans); letter-spacing: .18em; text-transform: uppercase; color: var(--haze); } .goes .you small, .thread .you small { color: var(--sun); }
+.goes small, .thread small { display: block; margin-bottom: 2px; font: 600 12.5px/1.3 var(--sans); color: var(--haze); } .goes .you small, .thread .you small { color: var(--sun); }
 .thread { max-height: 46vh; overflow-y: auto; scrollbar-width: thin; padding-right: 4px; } .thread:empty { display: none; } .thread .pair { margin: 9px 0 0; } .thread .busy p::after { content: "…"; }
 #profIn .foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); max-width: 78ch; }
 /* make it with words: the box you write in, and a few things to try */
 .sayForm { display: flex; align-items: flex-end; gap: 12px; max-width: 640px; margin: 6px 0 4px; } .sayForm textarea { flex: 1; min-height: 52px; font-size: 16px; } .sayForm .ring.next { flex: none; }
 .saying .about:empty, .saying .aiState:empty { display: none; } .saying .aiState { margin-bottom: 4px !important; } .saying .aiState .quiet, .tries .quiet { white-space: normal; text-align: left; }
-.tries { display: flex; flex-direction: column; align-items: flex-start; margin: 2px 0 18px; } .tries:empty { display: none; } .tries::before { content: "To try"; margin: 8px 0 2px; font: 700 10.5px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--haze); } .tries .quiet { padding: 4px 0 !important; font-size: 14px; color: var(--chalk); }
+.tries { display: flex; flex-direction: column; align-items: flex-start; margin: 2px 0 18px; } .tries:empty { display: none; } .tries::before { content: "To try"; margin: 10px 0 2px; font: 600 13px/1.2 var(--sans); color: var(--haze); } .tries .quiet { padding: 4px 0 !important; font-size: 14px; color: var(--chalk); }
 /* on the card of an installation of your own: a few more words change it */
 .reword { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .reword label { display: block; } .reword span { display: block; margin-bottom: 5px; font-size: 13px; color: var(--haze); }
 .reword input { width: 100%; height: 38px; padding: 0 16px; border: 1px solid rgba(244, 239, 230, .38); border-radius: 99px; background: var(--veil); color: var(--chalk); font: inherit; font-weight: 500; } .reword input:hover, .reword input:focus { border-color: var(--sun); } .reword .act { margin-top: 8px; height: 34px; } .reword .note { margin: 8px 0 0 !important; white-space: normal !important; } .reword .note:empty { display: none; }
@@ -495,7 +497,7 @@ body:not(.in) #help { display: none; }
 
 /* ---- letters, laid out as a place to talk (27 December): threads down one side, the one you read beside them with the
    newest words at its foot, and the box to answer in always in sight. Only the words scroll. ---- */
-#profIn[data-tab=letters] { display: flex; flex-direction: column; overflow: hidden; padding: 0; } #profIn[data-tab=letters] > * { max-width: none; } #profIn[data-tab=letters] > .one { padding: 34px clamp(20px, 4.6vw, 76px) 0; }
+#profIn[data-tab=letters] { display: flex; flex-direction: column; overflow: hidden; padding: 0; } #profIn[data-tab=letters] > * { max-width: none; } #profIn[data-tab=letters] > .one { padding: 40px clamp(20px, 4vw, 64px) 0; } @media (max-width: 820px) { #profIn[data-tab=letters] > .one { padding: 24px var(--edge) 0; } }
 #profIn[data-tab=letters] .mail { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(240px, 320px) 1fr; gap: 0; align-items: stretch; margin: 0; }
 .mail .threads { overflow-y: auto; scrollbar-width: thin; border-right: 1px solid var(--line); } .mail .threads .way { width: 100%; }
 .letterView { display: flex; flex-direction: column; min-width: 0; min-height: 0; } .letterView .pick { margin: auto; color: var(--haze); }

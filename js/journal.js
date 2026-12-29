@@ -31,7 +31,7 @@
     const a = OW.folk.life({ id: 'could', seed: f.seed, at: 0, lat, lon, fig: f }); try { a.haunts = L.haunts(a.goes, await OW.folk.pois(lat, lon), a); } catch (e) { return null; } return a.haunts.length > 2 ? { id: '', name: '', a, f, own: false } : null; };
   J.count = () => mine().length;
   J.live = () => { const l = mine(), n = near(); for (const c of l) { const q = OW.folk && OW.folk.all.get(c.id); if (q && q.now) return `${q.o.name}: ${low(L.say(q.now.it))}`; } return l.length ? `${H.short(l[0].s.name, 24)} keeps one` : n.length === 1 ? `${H.short(n[0].o.name, 24)} lives near here` : n.length ? `${n.length} avatars live near here` : 'What an avatar writes about its day'; };
-  const rest = () => new Promise(r => setTimeout(r, 0)), day = D => new Date(D * 864e5).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const rest = () => new Promise(r => setTimeout(r, 0)), day = D => new Date(D * 864e5).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(new Date(D * 864e5).getUTCFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }), timeZone: 'UTC' });
   let turn = 0, close = null;
 
   async function page(box, o) {

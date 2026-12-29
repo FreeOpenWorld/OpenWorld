@@ -60,6 +60,7 @@
   M.shut = () => { const d = dlg(); if (!d.open) return; if (paged() && phone.matches && d.dataset.index === 'open') { delete d.dataset.index; told(); $('#pageMenu').focus({ preventScroll: true }); return; } P().close(); };
   M.toggle = () => (dlg().open && (!paged() || dlg().dataset.index === 'open') ? M.shut() : M.open());
   M.told = told;
+  M.covers = () => { const d = dlg(); return !!d && d.open && paged() && phone.matches; }; /* a page that fills the screen of a phone (js/main.js) */
   { const d = dlg(); if (d) { d.addEventListener('cancel', e => { if (paged() && phone.matches && d.dataset.index === 'open') { e.preventDefault(); M.shut(); } }); d.addEventListener('close', () => { delete d.dataset.index; told(); });
       /* a touch beside the list and the page is a touch on the world: back to it */
       d.addEventListener('click', e => { if (e.target === d) M.shut(); }); d.addEventListener('pointerdown', e => { if (paged() && phone.matches && d.dataset.index === 'open' && !e.target.closest('#index')) { e.preventDefault(); e.stopPropagation(); M.shut(); } }, true);
@@ -94,7 +95,8 @@
     else { const more = el('div', 'withIn', '<div><h3 id="withAccount">With an account</h3><p>Everything here is free. Touch a tile to read how it goes.</p></div>'); if (me && me.can) more.append(btn('Sign in', () => W().enter(() => P().open('can')), 'ring next'));
       wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'These four need no account.'), grid(all.filter(t => t.open), false), more, grid(all.filter(t => !t.open), true)); }
     if (!plan.preview) wrap.append(el('p', 'fine foot', `Open World is free. <em>${esc(plan.name)}</em>, ${esc(plan.price)}, pays for storage.`));
-    box.replaceChildren(wrap); const want = o && o.tile && wrap.querySelector(`[data-tile="${CSS.escape(o.tile)}"]`); if (want) { if (want.unfold) want.unfold(true); else { want.firstChild.focus({ preventScroll: true }); want.scrollIntoView({ block: 'center' }); } }
+    /* the page is written afresh when somebody signs in or out: a tile that was open stays open */
+    const had = box.querySelector('.tile.open'), id = (o && o.tile) || (had && had.dataset.tile); box.replaceChildren(wrap); const want = id && wrap.querySelector(`[data-tile="${CSS.escape(id)}"]`); if (want) { if (want.unfold) want.unfold(true); else { want.firstChild.focus({ preventScroll: true }); want.scrollIntoView({ block: 'center' }); } }
   };
 
   /* ---------------------------------------------------------------- make it with words: a conversation */

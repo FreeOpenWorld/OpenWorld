@@ -8,19 +8,19 @@ are in `brand/`.
 
 ## Where it comes from
 
-Three sites that were judged the best of their kind, and what was taken from each.
+Sites that were judged the best of their kind, what was measured, and what was taken from each.
 
 - **Persepolis Reimagined** (Getty and Media.Monks; Awwwards Developer Site of the Year 2022, two Webby Awards 2023).
   A real place is the whole screen and the interface stays out of its way. A palette of three colours. The title
   waits while the place appears behind it, so loading is already arriving.
-- **GitHub's profile page.** Who the page is about stands down the left: a face, a name, a few figures. Its parts are
-  tabs across the top, with a count where a count says something. The avatar in the top right corner opens a panel
-  down the right edge with everything that is yours, in short groups. This is the model for the menu and for the
-  page behind it.
+- **Lando Norris** (OFF+BRAND; Awwwards Site of the Year 2025), **Exo Ape** and its **Ottografie** (Webby Award 2026,
+  Best Navigation), and **Off Menu** (Awwwards Site of the Day, April 2026). Their menus have the same bones: four names,
+  very large; everything else small, below; the one you are on marked; the way out on the very spot of the way in; the
+  page you came from still in sight behind. This is the model for the menu, further down.
 - **Nielsen Norman Group's research on menus.** Navigation that is hidden is used less than navigation that is seen,
   on phones and on large screens alike. So the things used all the time stay on the picture (a place to go, the
-  layers, how you move, the hour), and only what is used now and then goes into the menu. The menu button carries
-  the word Menu beside its sign, stands where people expect it, and opens a panel whose entries are plain names.
+  layers, how you move, the hour, *Enter*), and only what is used now and then goes into the menu. On a large screen
+  its first entry stands in sight as well.
 
 ## Seven rules
 
@@ -54,16 +54,19 @@ Both are open (SIL Open Font Licence) and served from `fonts/`; the page fetches
 | Arrival | `clamp(58px, 8.2vw, 124px)` / 0.94, serif | the name of a place, as you arrive |
 | Question | `clamp(38px, 5.9vw, 88px)` / 1.02, serif | one question to a screen; the head of a page uses `clamp(38px, 4.2vw, 60px)` |
 | Name | 42px / 1.04, serif | where you are; 34px for who a page is about |
-| Thing | 20 to 27px / 1.15, serif | a card, a tile, an entry of the menu, a row in a list |
+| Entry | 27 to 30px / 1.12, serif | what stands large in the menu |
+| Thing | 20 to 27px / 1.15, serif | a card, a tile, a row in a list |
+| Page of a book | 20px / 1.56, serif, a new paragraph set in | the journal of an avatar, and nothing else: it is somebody writing |
 | Text | 14.5 to 16px / 1.4 to 1.5, sans 500 | everything that is read |
 | Fine | 12.5 to 13px / 1.4, sans, `--haze` | what may be skipped |
-| Label | 10.5 to 12px / 1.2, sans 700, capitals, tracked 0.2em | a small line over a title, a group in a list, Soon on a tile |
+| Label | 13px / 1.3, sans 600, `--haze`, as a sentence is written | what a field or a group is called |
+| Label on the way in | 12px / 1.2, sans 700, capitals, tracked 0.2em | the title, the questions of a first visit and the welcome, nowhere else |
 
 **Rules.**
 
 - Serif for what a thing *is called*, sans for what it *says or does*. A button is sans, always.
 - Large serif is set tight: tracking -0.005em at 42px down to -0.022em at title size. Small capitals are set wide:
-  0.2em.
+  0.2em, and belong to the way in alone: on the menu, its pages and the picture a label is written like a sentence.
 - Land is upright and water is italic, as on a map. Italic also marks a section inside a page.
 - Numbers that change are tabular (`font-variant-numeric: tabular-nums`), so they do not dance.
 - A line of text is at most about 62 characters long.
@@ -121,18 +124,48 @@ on the world itself carries a soft shadow (`--lit`) and sits on a shade in its c
 
 - **Ring button** (`.ring`, `.act`): 38px high, a line of sun round it. Under the pointer or when chosen it fills
   from the middle, like an iris opening.
-- **The one thing to do next** (`.ring.next`): chalk, 52px, capitals, an arrow. One to a screen at most.
+- **The one thing to do next** (`.ring.next`): chalk. One to a screen at most. On the way in 52px, capitals, an arrow; on
+  the menu and its pages 44px and plain.
 - **Quiet** (`.quiet`): an underlined word, for the lesser choice beside a button.
-- **Panel**: glass, a hairline round it, the edge towards the middle in sun. Layers come from the left, the menu from
-  the right, a card stands on the right, whom to thank opens upward from the bottom line.
-- **Page** (`#profile`): paper. Who it is about down the left, tabs across the top, the part you chose beside them.
-- **Tab** (`.tab`): sans 600, underlined in sun when it is the one you are on, a count in a pill.
-- **Tile** (`.tile`): a name in serif and a fold mark. One opens at a time, across the whole row. Whoever is not signed in
-  sees only the tiles that work without an account, and one line that says what an account adds.
+- **Panel**: glass, a hairline round it, the edge towards the middle in sun. Layers come from the left, a card stands on the
+  right, whom to thank opens upward from the bottom line.
+- **Page** (`#profIn`): paper, between the menu and a strip of the world. One page at a time, and no navigation of its own.
+- **Tile** (`.tile`): a name in serif, one line, and either the word that starts it, in sun, or a fold mark. One opens at a
+  time, across the whole row. Everybody sees all of them. What needs an account is grey for whoever has none, with a lock in the
+  place of the fold; it can be opened and read, and ends in *Sign in to do this*, which leads back to that tile.
 - **Steps** (`.steps`): the order you take them in, each number in a ring, a hairline from one to the next.
 - **What goes back and forth** (`.goes`, `.thread`): your words to the right in a ring of sun, the world's answer to
   the left. Use it wherever a thing takes more than one exchange, and show an example of the exchange before it
   starts.
+
+## The menu
+
+One list, the same over the picture and inside every page (`#index`, `js/menu.js`). It was drawn anew on 29 December 2026,
+because one had to go back to the map to get from one page to another.
+
+| | Large screen | Phone |
+|---|---|---|
+| The button | top right, sign and word | lower right, under the thumb, sign and word |
+| The list | a panel at the right edge | a sheet from the bottom edge, over a veil |
+| The page | comes out to the left of the list, which stays | the whole screen; a bar at its foot has the same button on the same side |
+| The way out | × on the very spot of the button, Escape, a click on the strip of world | × on the very spot of the button, a touch beside the sheet, the phone's own Back |
+
+- **Two ranks and no third.** What one comes for stands large, at most four of them (five for the keeper). What is needed now
+  and then stands small below. No groups, no headings, no list inside a list: every page is one step from every other.
+- **Each large entry says what goes on there at this moment**, in one line: what your avatar is doing, what you added last,
+  how many sources are in the picture. That line is what one remembers of this menu. It is never a description that could stand
+  there on any other day, unless there is nothing to tell.
+- **Where one is** carries the sign of Open World, the ring with you in it, and the colour of the light.
+- Two columns for the small ones on a phone, so that all of it stands on one screen from 640px of height.
+- Back on a phone closes what is open, one thing at a time (`js/back.js`), and never leaves the site by surprise.
+
+What it rests on. In Nielsen Norman Group's study of 179 people a menu that is hidden was used by 57 % on phones and by 27 % on
+large screens; shown in part, by 86 % and 50 %. Hidden navigation made people slower, on large screens by 39 % and more
+([study](https://www.nngroup.com/articles/hamburger-menus/)). Their rules for sheets from the bottom: a visible way to close,
+Back must work, never one sheet on another, short visits only ([rules](https://www.nngroup.com/articles/bottom-sheet/)).
+Google Maps went from full pages to sheets that keep the map in sight in 2025. For what cannot be used yet: show it, and say
+why and how to get it ([Smashing Magazine](https://smashingmagazine.com/2024/05/hidden-vs-disabled-ux)). Targets are 44px where a
+finger is meant; WCAG 2.2 asks for 24.
 
 ## Movement
 
@@ -141,11 +174,14 @@ Ease `cubic-bezier(.2, .8, .2, 1)`. A panel slides in 0.5 to 0.6s, a ring fills 
 
 ## On a phone
 
-- The same parts, fewer of them: the name of the world steps aside for the search box, the word Menu for its sign,
-  the ? for an entry in the menu.
-- Everything that can be tapped is at least 44px high.
+- Upright, where you are stands at the top under the search. Everything one touches comes down to the thumb, from the bottom edge
+  up: whom to thank, how you move and the menu, the hour, what you stand before with *Enter*, and over them the stick and the arrows.
+- Held sideways, the place stands top left, and all the rest in one row along the bottom. The heights of the right edge step aside.
+- The name of the world steps aside for the search box, the ? for an entry in the menu.
+- Everything that can be tapped is at least 44px high. The few smaller ones have that much room round them.
 - The bottom line has one thing to tap. Its list opens as a sheet with its own ×.
-- A page is one column: who it is about in one line, the tabs in a row that scrolls sideways.
+- A page is one column and scrolls wherever the finger lands. A map in it must not hold the finger: up and down belong to the
+  page, sideways and two fingers to the map (`touch-action: pan-y`).
 
 ## Before a new page goes in
 
@@ -153,6 +189,6 @@ Ease `cubic-bezier(.2, .8, .2, 1)`. A panel slides in 0.5 to 0.6s, a ring fills 
 - Is every name in the serif and every control in the sans?
 - Is there one colour besides chalk?
 - Does anything open or move by itself? Then it must not.
-- Is it right at 390px wide, with a finger?
+- Is it right at 360 by 640, at 390 wide and at 740 by 360, with a finger? Can the last button of the page be reached?
 - Does it reach by the Tab key, and does Escape leave it?
 - No style written into a tag: the page's safety line refuses it. Looks go into `css/style.css`.

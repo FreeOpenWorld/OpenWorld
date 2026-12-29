@@ -90,9 +90,9 @@ void main() {
     let t = 0, d = above(0), last = 0; for (let i = 0; i < 260; i++) { last = t; t += Math.max(1.2, Math.min(d * 0.6, 1e6)); d = above(t); if (d <= 0) { let a = last, b = t; for (let k = 0; k < 18; k++) { const m2 = (a + b) / 2; if (above(m2) > 0) a = m2; else b = m2; } return { ...geoAt(b), dist: b }; } if (t > 9e7 || (d > cam.h * 1.5 && ray.y > 0)) return null; } return null;
   };
 
-  let prev = performance.now(), frames = 0, since = prev, settled = false, landed = false, began = 0, seed = 0, seedT = 0, laid = false;
+  let prev = performance.now(), frames = 0, since = prev, settled = false, landed = false, began = 0, seed = 0, seedT = 0, laid = false, covered = false, idle = 0;
   function frame(now) {
-    requestAnimationFrame(frame); if (OW.paused || lost) { prev = now; return; } const dt = Math.min(0.25, (now - prev) / 1000); prev = now;
+    requestAnimationFrame(frame); if (OW.paused || lost) { prev = now; return; } covered = !!OW.menu && OW.menu.covers(); if (covered && ++idle % 6) return; /* a page fills the whole screen of a phone: the world behind it goes on with one picture in six, and the page scrolls without a jerk */ const dt = Math.min(0.25, (now - prev) / 1000); prev = now;
     if (grow) { grow = false; size(); } // a larger canvas comes up empty: it is filled within this same picture, so nothing blinks
     // until a fine enough piece of ground has arrived, keep the height you came for above whatever ground is known
     const g = OW.world.heightAt(cam.lat, cam.lon);
@@ -127,7 +127,7 @@ void main() {
   canvas.addEventListener('webglcontextlost', () => { if (sharp > FIRST || view.fine) { roof = FIRST; view.fine = false; set(Math.min(sharp, FIRST)); trial = null; keep({ bad: 1, at: Date.now() }); } }); // it was too much for this device: back to what every device gets, and it stays so
   const median = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
   function tune(now) {
-    if (view.steady || document.hidden || !settled || OW.world.busy() > 14 || (OW.intro && OW.intro.on)) { /* view.steady is for tests that must not change the picture */ slow = fast = 0; hist.length = 0; if (trial) trial.t = now; return; }
+    if (covered || view.steady || document.hidden || !settled || OW.world.busy() > 14 || (OW.intro && OW.intro.on)) { /* view.steady is for tests that must not change the picture */ slow = fast = 0; hist.length = 0; if (trial) trial.t = now; return; }
     hist.push(view.fps); if (hist.length > 4) hist.shift();
     if (trial) { // did the last step help?
       if (now - trial.t < 3500 || hist.length < 3) return; const after = median(hist);
