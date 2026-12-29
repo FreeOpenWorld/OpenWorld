@@ -622,6 +622,7 @@ OW.workerMain = function () {
     done() { return this.a.slice(0, this.n); }
   }
   const FACADE = [[222, 205, 170], [214, 190, 150], [226, 214, 190], [205, 196, 178], [196, 180, 160], [219, 199, 176], [186, 178, 164], [208, 184, 160], [231, 222, 203], [200, 205, 186], [214, 176, 142], [190, 168, 150], [224, 196, 188]];
+  const OLD = [[186, 174, 152], [172, 160, 138], [200, 190, 170], [164, 152, 132], [180, 166, 150]]; /* the stone of old churches */
   const MODERN = [[188, 188, 184], [203, 201, 195], [170, 173, 174], [214, 211, 204], [178, 170, 158], [156, 160, 163]];
   const TILE = [[150, 78, 54], [138, 70, 50], [160, 90, 62], [128, 66, 50], [143, 84, 64]], DARK = [[104, 98, 92], [118, 112, 105], [92, 88, 84], [128, 121, 112]];
   const NAMED = { white: [235, 233, 228], black: [52, 50, 48], grey: [150, 149, 146], gray: [150, 149, 146], red: [160, 78, 62], brown: [128, 96, 72], beige: [214, 200, 170], yellow: [222, 196, 128], tan: [205, 176, 136], sand: [214, 194, 150], blue: [104, 128, 160], green: [120, 146, 110], orange: [204, 136, 84], cream: [230, 218, 190], pink: [214, 170, 164], silver: [180, 182, 184], maroon: [120, 62, 56], darkgrey: [98, 98, 98], darkgray: [98, 98, 98], lightgrey: [196, 196, 194], lightgray: [196, 196, 194], darkred: [128, 56, 48], darkbrown: [92, 68, 52], lightbrown: [176, 140, 108], darkgreen: [72, 100, 76], lightblue: [164, 190, 208], darkblue: [58, 74, 110], gold: [198, 164, 84], ivory: [236, 230, 212], khaki: [190, 178, 132], olive: [128, 128, 84], salmon: [222, 150, 128], turquoise: [96, 170, 168], purple: [124, 96, 140], violet: [140, 110, 160] };
@@ -735,12 +736,17 @@ OW.workerMain = function () {
      (js/osm.js) and sends them along whenever the block is built. The parts of a house come before the house as a whole. */
   const spotIn = poly => { const o = poly[0], n = o.length / 2 - 1; let a = 0, b = 0; for (let i = 0; i < n; i++) { a += o[i * 2]; b += o[i * 2 + 1]; } a /= n; b /= n; if (ringHas(o, a, b) && !poly.slice(1).some(r => ringHas(r, a, b))) return [a, b];
     let y0 = 1e9, y1 = -1e9; for (let i = 1; i < o.length; i += 2) { y0 = Math.min(y0, o[i]); y1 = Math.max(y1, o[i]); } let best = null, w = 0; for (const f of [0.5, 0.31, 0.72]) { const y = y0 + (y1 - y0) * f + 0.013, xs = []; for (const r of poly) for (let i = 0; i + 3 < r.length; i += 2) if (r[i + 1] > y !== r[i + 3] > y) xs.push(r[i] + ((y - r[i + 1]) * (r[i + 2] - r[i])) / (r[i + 3] - r[i + 1])); xs.sort((p, q) => p - q); for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] - xs[i] > w) { w = xs[i + 1] - xs[i]; best = [(xs[i] + xs[i + 1]) / 2, y]; } } return best; };
+  const CHURCH = /^(?:of )?(?:church|cathedral|chapel|monastery|basilica)$/, SHRINE = /^(?:of )?(?:mosque|temple|shrine|synagogue|mausoleum)$/, STONY = /stone|brick|marble|granite|masonry|plaster|adobe|timber|wood/;
   async function roofs({ url, x, y }) {
     const T2 = await traced(url, 14, x, y); if (!T2) return [{ text: '' }, []]; const s = 2 ** 14, out = [[], [], []], word = v => String(v === undefined || v === null ? '' : v).replace(/[|\n\r]/g, ' ').slice(0, 40), n1 = v => (+v > 0 ? String(+(+v).toFixed(1)) : '');
+    /* A cathedral is told part by part, and none of the parts says what they are parts of. It is noted beside them: 'of church'. Of the Taj Mahal nobody says it at all: a house of many domes and without storeys is taken for a place of that kind */
+    const wholes = []; { const L = T2.layers.building; if (L) for (const f of L.feats) if (f.type === 3 && f.p.has_parts) for (const poly of T2.geom(f)) wholes.push({ poly, b: poly.box, kind: word(f.p.class || f.p.subtype), n: 0, domes: 0, floors: 0 }); }
     for (const [name, part] of [['building_part', 1], ['building', 0]]) { const L = T2.layers[name]; if (!L) continue; for (const f of L.feats) { const p = f.p; if (f.type !== 3 || p.is_underground) continue; const kind = word(p.class || p.subtype), told = p.roof_shape || p.roof_height || p.roof_color || p.roof_material || p.facade_material, plain = p.height > 0 || p.num_floors > 0 || /^(church|cathedral|chapel|mosque|synagogue|temple|shrine|greenhouse|glasshouse|hangar|garage|garages|carport|shed|hut|roof|stadium|train_station|industrial|warehouse)$/.test(kind); if (!told && (!plain || !/openstreetmap/i.test(p['@geometry_source'] || p.sources || 'openstreetmap'))) continue; /* a traced outline brings its height along itself */
       for (const poly of T2.geom(f)) { const q = spotIn(poly); if (!q) continue; const lon = ((x + q[0] / L.extent) / s) * 360 - 180, lat = (latOf((y + q[1] / L.extent) / s) * 180) / PI; if (q[0] < 0 || q[1] < 0 || q[0] > L.extent || q[1] > L.extent) continue; /* it stands in the next block and is told there */
-        out[part ? 0 : p.has_parts ? 2 : 1].push([lat.toFixed(6), lon.toFixed(6), part ? '' : kind === 'glasshouse' ? 'greenhouse' : kind, part ? 'yes' : '', word(p.roof_shape), n1(p.roof_height), '', word(p.roof_orientation), p.roof_direction >= 0 ? String(Math.round(p.roof_direction)) : '', word(p.roof_color), word(p.roof_material), word(p.facade_material), n1(p.num_floors), n1(p.height), n1(p.min_height)].join('|')); } } }
-    return [{ text: out.flat().slice(0, 20000).join('\n') }, []];
+        const of = part ? wholes.find(w => q[0] >= w.b[0] && q[0] <= w.b[2] && q[1] >= w.b[1] && q[1] <= w.b[3] && ringHas(w.poly[0], q[0], q[1])) : null; if (of) { of.n++; if (/^(dome|onion)$/.test(p.roof_shape)) of.domes++; if (p.num_floors > 0) of.floors++; }
+        out[part ? 0 : p.has_parts ? 2 : 1].push([lat.toFixed(6), lon.toFixed(6), part ? of || '' : kind === 'glasshouse' ? 'greenhouse' : kind, part ? 'yes' : '', word(p.roof_shape), n1(p.roof_height), '', word(p.roof_orientation), p.roof_direction >= 0 ? String(Math.round(p.roof_direction)) : '', word(p.roof_color), word(p.roof_material), word(p.facade_material), n1(p.num_floors), n1(p.height), n1(p.min_height)]); } } }
+    for (const r of out[0]) { const w = r[2]; if (w) r[2] = CHURCH.test(w.kind) ? 'of church' : SHRINE.test(w.kind) || (w.domes > 3 && w.floors < w.n * 0.2) ? 'of shrine' : ''; }
+    return [{ text: out.flat().slice(0, 20000).map(r => r.join('|')).join('\n') }, []];
   }
 
   /* Where a house has been mapped in parts, its outline is marked as not to be drawn, for the parts stand in its place. But
@@ -848,8 +854,8 @@ OW.workerMain = function () {
         }
         const mean = sum / m, drop = (RX[0][0] ** 2 + RZ[0][0] ** 2) / (2 * R), base = lo - drop - y0, top = mean - drop - y0 + H, foot = lift ? mean - drop - y0 + lift : base - 1.5;
         const small = H < 27 && ar < 3200, tower = H >= 30, hall = ar > 2600 && H < 13, bmat = row ? row.bmat : '';
-        const kind = tower || /glass|mirror/.test(bmat) ? 2 : hall ? 3 : H <= 9 && ar < 320 ? 0 : 1;
-        const wall = tag || WALLMAT[bmat] || (kind >= 2 || (!small && seed2 > 0.4) ? MODERN[(seed * MODERN.length) | 0] : RG.wall[(seed * RG.wall.length) | 0]);
+        const faith = row ? (CHURCH.test(row.b) ? 4 : SHRINE.test(row.b) ? 5 : 0) : 0, kind = faith || (/glass|mirror/.test(bmat) || (tower && !STONY.test(bmat)) ? 2 : hall ? 3 : H <= 9 && ar < 320 ? 0 : 1); // 4: a church, with tall arched windows; 5: a mosque, a temple or a tomb, with blind arches. Neither has storeys
+        const wall = tag || WALLMAT[bmat] || (faith && H >= 22 ? OLD[(seed * OLD.length) | 0] : !faith && (kind >= 2 || (!small && seed2 > 0.4)) ? MODERN[(seed * MODERN.length) | 0] : RG.wall[(seed * RG.wall.length) | 0]);
 
         /* ---- which roof ---- */
         const B = boxOf(RX[0], RZ[0]), fill = ar / (B.ar || 1), kindOf = row ? row.b : '', room = Math.max(0.4, top - foot - 1.2); // room: the most a roof may take of the height
@@ -881,7 +887,7 @@ OW.workerMain = function () {
           else planes = facesOf(shape, box, eave, rise, seed3);
         }
         if (!tops && !planes && !rad) eave = ridge = top; // no roof came of it: a flat top at the full height
-        const floors = Math.max(1, row && row.levels > 0 && row.levels < 200 ? Math.round(row.levels) : Math.round((eave - base) / (kind === 3 ? 5 : 3.15))), first = vtx, bx = cell * 6;
+        const floors = Math.max(1, !faith && row && row.levels > 0 && row.levels < 200 ? Math.round(row.levels) : Math.round((eave - base) / (faith ? 12 : kind === 3 ? 5 : 3.15))), wide = faith ? Math.min(6.5, Math.max(2.6, ((eave - base) / floors) * 0.5)) : kind === 3 ? 5.5 : kind === 2 ? 3 : 2.75, blank = faith && (eave - foot < 3.5 || ar < 60) /* a ledge, a turret, a minaret */, first = vtx, bx = cell * 6;
         for (let i = 0; i < RX[0].length; i++) { const px = RX[0][i], pz = RZ[0][i]; if (px < boxes[bx]) boxes[bx] = px; if (px > boxes[bx + 3]) boxes[bx + 3] = px; if (pz < boxes[bx + 2]) boxes[bx + 2] = pz; if (pz > boxes[bx + 5]) boxes[bx + 5] = pz; } if (foot < boxes[bx + 1]) boxes[bx + 1] = foot; if (ridge > boxes[bx + 4]) boxes[bx + 4] = ridge;
 
         /* ---- walls, up to the eaves ---- */
@@ -890,7 +896,7 @@ OW.workerMain = function () {
           const X = RX[q], Z = RZ[q], n = X.length;
           for (let i = 0; i < n; i++) {
             const e = (i + 1) % n, dx = X[e] - X[i], dz = Z[e] - Z[i], l = Math.hypot(dx, dz); if (l < 0.05) continue;
-            const nx = dz / l, nz = -dx / l, cols = l < 1.6 ? 0 : Math.max(1, Math.round(l / (kind === 3 ? 5.5 : kind === 2 ? 3 : 2.75)));
+            const nx = dz / l, nz = -dx / l, cols = l < 1.6 || blank ? 0 : Math.max(1, Math.round(l / wide));
             const a = V(X[i], foot, Z[i], base, nx, 0, nz, kind, 0, vFoot, wall, seed), b = V(X[e], foot, Z[e], base, nx, 0, nz, kind, cols, vFoot, wall, seed), c = V(X[e], eave, Z[e], base, nx, 0, nz, kind, cols, floors, wall, seed), d = V(X[i], eave, Z[i], base, nx, 0, nz, kind, 0, floors, wall, seed);
             tri(a, c, b); tri(a, d, c);
             if (tops) {

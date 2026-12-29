@@ -23,7 +23,7 @@
   const R = (OW.osm = { home: 'https://freeopenworld.github.io/rooms/', asked: 0, answered: 0 });
 
   /* ---- roofs ---- */
-  const key = (x, y) => `roofs:${x}/${y}`;
+  const key = (x, y) => `roofs2:${x}/${y}`; /* 2: since 29 December 2026 each part of a church or a mosque says so */
   R.known = (x, y) => OW.net.recall(key(x, y), KEEP);
   R.roofs = async (x, y) => { R.asked++; const t = await OW.world.roofText(x, y); OW.net.remember(key(x, y), t); R.answered++; return t; };
 

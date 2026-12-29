@@ -294,6 +294,8 @@ void main() {
 uniform float uLit, uAge, uGhost, uGlow, uRoofs; uniform sampler2D uTopA, uTopB, uTopC, uSat; uniform vec3 uBoxA, uBoxB, uBoxC, uSatBox; varying vec3 vP, vN, vC, vUp; varying vec2 vUv; varying float vLow; flat varying float vKind, vSeed, vYear;
 ${ABOVE}/* share of a pixel of width w covered by the span a..b of a repeating cell */
 float span(float a, float b, float x, float w) { float f = fract(x), s = clamp((min(f + w * .5, b) - max(f - w * .5, a)) / max(w, 1e-4), 0., 1.); return mix(s, b - a, smoothstep(.55, 1.3, w)); }
+/* the window of an old wall: narrow and tall, closed by an arch. g: by how much its frame is larger */
+float arch(vec2 u, vec2 w, float g) { vec2 f = fract(u) - vec2(.5, .6); float k = clamp(f.y / (.25 + g), 0., 1.), h = (.16 + g) * sqrt(max(0., 1. - k * k * (.6 + .4 * k))), d = min(h - abs(f.x), min(f.y + .44 + g, .25 + g - f.y)), e = max(w.x, w.y * .6); return mix(smoothstep(-.7 * e, .7 * e, d), .2, smoothstep(.4, 1., e)); }
 vec3 ages(float y) { // oldest deep red, newest pale blue
   float t = clamp((y - 1840.) / 180., 0., 1.);
   vec3 a = vec3(.42, .02, .05), b = vec3(.85, .22, .04), c = vec3(.93, .66, .12), d = vec3(.35, .62, .42), e = vec3(.16, .38, .72);
@@ -306,10 +308,11 @@ void main() {
   if (vKind < 7.) {
     if (uRoofs > 0. && uAge < .5) alb = mix(alb, vec3(dot(alb, vec3(.3, .5, .2))), .3 * uRoofs) * (1. - .13 * uRoofs); // beside a photo the invented walls step back a little: less colour, less light
     vec2 w = fwidth(vUv), id = floor(vUv); float shop = step(vUv.y, 1.) * step(.5, vKind) * step(vKind, 1.5);
-    bool tower = vKind > 1.5 && vKind < 2.5, hall = vKind > 2.5;
+    bool tower = vKind > 1.5 && vKind < 2.5, hall = vKind > 2.5 && vKind < 3.5, old = vKind > 3.5, blind = vKind > 4.5; // old: a church. blind: a mosque, a temple, a tomb, whose arches are niches and not windows
     float x0 = tower ? .06 : hall ? .3 : mix(.29, .16, shop), y0 = tower ? .2 : hall ? .62 : mix(.27, .12, shop), y1 = tower ? .92 : hall ? .86 : mix(.83, .74, shop);
     float win = span(x0, 1. - x0, vUv.x, w.x) * span(y0, y1, vUv.y, w.y) * step(0., vUv.y) * step(.001, w.x + w.y);
     float frame = span(x0 - .05, 1.05 - x0, vUv.x, w.x) * span(y0 - .05, y1 + .04, vUv.y, w.y) * step(0., vUv.y);
+    if (old) { float has = step(0., vUv.y) * step(1e-6, w.x); win = arch(vUv, w, 0.) * has; frame = arch(vUv, w, .035) * has; }
     if (uAge < .5) alb *= mix(1., 1.16, clamp(frame - win, 0., 1.));
     alb *= mix(.72, 1., smoothstep(-.02, .28, vUv.y)) * (.93 + .07 * smoothstep(0., 9., vLow));
     float r = hash1(id + floor(vSeed * 255.) * vec2(1.37, 3.91) + .5), fine = 1. - smoothstep(.5, 1.2, max(w.x, w.y));
@@ -317,9 +320,10 @@ void main() {
     vec3 warm = mix(vec3(1., .60, .24), vec3(1., .80, .52), fract(r * 7.13)); if (tower) warm = mix(warm, vec3(.86, .93, 1.), .55);
     warm = mix(warm, vec3(.52, .70, 1.), step(.955, fract(r * 23.7)) * fine);
     float f = fract(vUv.x), curtain = mix(1., .55 + .45 * smoothstep(.0, .25, abs(f - .5)), fine);
+    if (old) { on = blind ? 0. : mix(.3, step(r, .3), fine) * .3; curtain = 1.; } // a candle here and there
     emit = warm * win * on * night * (.55 + .75 * fract(r * 3.7)) * curtain * 1.15;
     float fr = .04 + .96 * pow(1. - max(dot(n, v), 0.), 5.);
-    alb = mix(alb, vec3(.022, .028, .034), win * (1. - on * night)); gloss = win * mix(.28, 1., fr);
+    alb = mix(alb, blind ? alb * .5 : vec3(.022, .028, .034), win * (1. - on * night)); gloss = old ? (blind ? 0. : win * .18) : win * mix(.28, 1., fr);
   } else {
     float s = texture(uNoise, vP.xz * .11).b; alb *= .86 + .28 * s;
     if (vKind > 7.5 && vKind < 8.5) { float f = vP.y * 3., w = fwidth(f); alb *= mix(1., .86 + .14 * smoothstep(0., .3, fract(f)), 1. - smoothstep(.25, .9, w)); } // rows of tiles on a sloping roof, while near enough to tell them apart
