@@ -21,6 +21,10 @@ on:
         description: Which Mac. When GitHub has none of the usual ones free (29 December 2026), macos-15-intel or macos-14
         required: false
         default: macos-15
+      kinds:
+        description: Which browsers, as a list. An Intel Mac there has no graphics for Safari and Firefox, but wakes the iPhone
+        required: false
+        default: '["safari","firefox","iphone"]'
 permissions:
   contents: read
 concurrency:
@@ -34,7 +38,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [safari, firefox, iphone]
+        kind: ${{ fromJSON(inputs.kinds || '["safari","firefox","iphone"]') }}
     steps:
       - name: Fetch this commit
         env:
