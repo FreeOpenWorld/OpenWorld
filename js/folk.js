@@ -196,8 +196,8 @@
   F.view = q => { if (!q.now) rough(q); const o = q.o, k = o.fig.house, time = OW.controls.takes(G.distance(cam.lat, cam.lon, q.spot.lat, q.spot.lon), Math.max(1.5, cam.agl), 1.9), p = homely(q) ? null : soon(q, time) || exact(q); if (p) return { ...facing(q, p, 4.2, 1.9), time, exact: true };
     /* at home, or nowhere to be seen just now (in a theatre, on a tram, on a way the map does not show): its front door, where there is something to look at */
     const turn = k && isFinite(k.turn) ? k.turn : G.bearing(o.lat, o.lon, cam.lat, cam.lon), look = { lat: o.lat, lon: o.lon, up: 1.5 }; if (!OW.homes) return { ...outside(o), look, exact: true }; const d = OW.homes.before(o, turn); return { lat: d.lat, lon: d.lon, agl: d.agl, heading: d.head, pitch: d.pitch, look, exact: true }; };
-  /* where it will be in so many seconds: it goes on while one flies there */
-  const soon = (q, s) => { const { lag, now } = q; q.lag = lag - s * 1000; const p = exact(q); q.lag = lag; q.now = now; return p; };
+  /* where it will be in so many seconds: it goes on while one flies there. Null if it will have gone in by then */
+  const soon = (q, s) => { const { lag, now } = q; q.lag = lag - s * 1000; const at = exact(q), p = homely(q) ? null : at; q.lag = lag; q.now = now; return p; };
   /* A few steps from it, where one sees it. Of one who walks ahead and to the left, if there is room: so it comes towards one, stops and says a word, and does not run into one. The eyes go with it */
   const facing = (q, p, far, agl) => { const v = OW.phys.before({ lat: p.lat, lon: p.lon, g: p.h ?? OW.world.heightAt(p.lat, p.lon) ?? cam.ground, up: 1.3, s: far, agl, foot: true }, (p.head ?? 0) + (p.go ? 160 : 180)); return { lat: v.lat, lon: v.lon, agl, heading: v.head, pitch: -3, look: { lat: p.lat, lon: p.lon, up: 1.3, at: () => (q.at && q.at.z !== null ? { lat: q.at.lat, lon: q.at.lon, abs: q.at.z + 1.3 } : null) } }; };
   /* does one stand near it, with nothing in between, and has it not gone past already? */
