@@ -35,8 +35,10 @@
   let turn = 0, close = null;
 
   async function page(box, o) {
-    const me = ++turn, here = () => me === turn && box.isConnected; if (close) close(); close = null; const wrap = el('div', 'journal'), l = mine(), others = near(), first0 = l[0] ? l[0].id : others[0] && others[0].id; let id = (o && o.id) || first0, who = id && some(id); if (!who && first0) { id = first0; who = some(id); } box.replaceChildren(wrap); const top = el('header'), title = el('h2', '', who ? `${who.name}’s journal` : 'Journals'), sheet = el('div', 'open'); wrap.append(top, sheet); top.append(title);
-    const begin = el('div', 'pair'); begin.append(btn('Make an avatar', () => { OW.profile.close(); OW.avatar.begin(); }, 'ring next'));
+    const me = ++turn, here = () => me === turn && box.isConnected; if (close) close(); close = null; const wrap = el('div', 'journal'), l = mine(), others = near(), first0 = l[0] ? l[0].id : others[0] && others[0].id; let id = (o && o.id) || first0, who = id && some(id); if (!who && first0) { id = first0; who = some(id); } box.replaceChildren(wrap); const top = el('header'), sheet = el('div', 'open'); wrap.append(top, sheet);
+    /* a name takes an s only if it is one: some are whole sentences */
+    const plain = who && who.name.length < 19 && !/['’.,!?]/.test(who.name); top.append(el('h2', '', !who ? 'Journals' : plain ? `${who.name}’s journal` : who.name)); if (who && !plain) top.append(el('p', 'lead', 'Its journal'));
+    const begin = el('div', 'pair'); begin.append(btn('Make an avatar', () => { OW.profile.close(); const go = () => OW.avatar.begin(); if (OW.me && OW.me.user) go(); else OW.weave.enter(go); }, 'ring next'));
     if (!who) { const wait = el('p', 'fine', 'Finding the page'); sheet.append(wait); who = await could(); if (!here()) return; wait.remove(); top.append(el('p', 'lead', who ? 'Nobody lives near here yet. If somebody did, the journal might read like this. Every avatar keeps one.' : 'Every avatar keeps one: where it went, what it thought about it, and what it wants to do tomorrow.'), begin); if (!who) return; }
     /* whose: yours, or those of the neighbours */
     const row = who.own ? l.map(c => [c.id, c.s.name]) : who.id ? others.map(q => [q.id, q.o.name]) : []; if (row.length > 1) { const s = el('div', 'pills'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', who.own ? 'Your avatars' : 'Who lives near here'); for (const [k, n] of row.slice(0, 40)) { const b = btn(H.short(n, 32), () => page(box, { id: k }), 'pill'); b.setAttribute('aria-pressed', k === id); s.append(b); } top.append(s); }
@@ -86,6 +88,7 @@
       /* the places it has taken to by then */
       const fond = L.fond(a, today ? D - 1 : D); if (fond.length > 1) { const f = el('p', 'fond'); f.append(el('span', '', 'It has taken to ')); fond.slice(0, 5).forEach((x, i) => { if (i) f.append(', '); f.append(name({ ...x, t: x.n }, touch)); }); side.append(f); }
       const q = who.id && OW.folk.all.get(id); if (q) side.append(btn(`Walk along with ${who.name}`, () => { OW.profile.close(); OW.folk.follow(q); })); };
+    if (!l.length && who.id) { const own = el('footer'); own.append(el('p', 'fine', 'Every avatar keeps a journal. One of your own would live where you put it.'), begin); wrap.append(own); }
     show.n = 0; await show(); }
   J.page = page; if (OW.menu) OW.menu.journal = page;
 })();

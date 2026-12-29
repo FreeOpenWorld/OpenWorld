@@ -55,7 +55,7 @@
   setInterval(() => { if (!dlg() || !dlg().open || document.hidden) return; for (const b of list().querySelectorAll('.entry')) { const t = b.live(), i = b.lastChild; if (i.textContent !== t) i.textContent = t; } }, 4000);
   const told = () => { const d = dlg(), on = d.open && (!paged() || !phone.matches || d.dataset.index === 'open'); $('#who').setAttribute('aria-expanded', d.open); $('#pageMenu').setAttribute('aria-expanded', on); };
   const first = () => { const b = list().querySelector('[aria-current]') || list().querySelector('.entry'); if (b) b.focus({ preventScroll: true }); };
-  M.open = () => { const d = dlg(); if (!d.open) { for (const q of document.querySelectorAll('dialog[open]')) q.close(); d.dataset.at = 'menu'; delete d.dataset.index; M.draw(); if (OW.ui) OW.ui.sheet(false); d.showModal(); } else if (paged()) { d.dataset.index = 'open'; M.draw(); } told(); first(); };
+  M.open = () => { const d = dlg(); if (!d.open) { for (const q of document.querySelectorAll('dialog[open]')) q.close(); d.dataset.at = 'menu'; d.setAttribute('aria-label', 'Menu'); delete d.dataset.index; M.draw(); if (OW.ui) OW.ui.sheet(false); d.showModal(); } else if (paged()) { d.dataset.index = 'open'; M.draw(); } told(); first(); };
   /* On a phone the list that lies over a page goes back to that page; everywhere else closing it means: back to the world */
   M.shut = () => { const d = dlg(); if (!d.open) return; if (paged() && phone.matches && d.dataset.index === 'open') { delete d.dataset.index; told(); $('#pageMenu').focus({ preventScroll: true }); return; } P().close(); };
   M.toggle = () => (dlg().open && (!paged() || dlg().dataset.index === 'open') ? M.shut() : M.open());

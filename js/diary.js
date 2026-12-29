@@ -312,7 +312,7 @@
     if (over && (outs.length < 3 || !eve.length) && r('eve') < 0.62) P3.push(voice('eve'));
 
     /* ---- something that went through its head, or that it found out ---- */
-    const P4 = [];
+    const P4 = []; if (!over && (P1.length + P2.length + P3.length < 9)) P4.push(voice('muse')); /* a day that has only begun leaves room for a thought */
     if (over) {
       const facts = [], add = (v, s) => facts.push([v, s]), before = sun && sunOf(D - 7, a.lat, a.lon, off), M = p.after;
       const shift = a.zone ? (L.off(a.zone, (D * DAY + 720) * 6e4) - L.off(a.zone, (D * DAY - 720) * 6e4)) / 3600 : 0; if (Math.abs(shift) === 1) add(9, shift > 0 ? 'The clocks were put forward last night. I should like to know where that hour is now.' : 'The clocks were put back, and I was given an hour. I spent it wondering what to do with it.');

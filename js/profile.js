@@ -162,8 +162,9 @@
   function show(tab, o) { let t = tab || P.tab; if (OWN.includes(t) && !signed()) t = 'can'; if (t === 'desk' && !(T() && T().keeper)) t = 'things'; if (!OWN.includes(t) && !WORLD.includes(t)) t = signed() ? 'things' : 'can'; P.tab = t; P.counts(); const m = main(), far = OW.menu || {}; m.scrollTop = 0; m.dataset.tab = t;
     if (t === 'letters') T().lettersIn(m); else if (t === 'desk') T().deskIn(m); else if (t === 'account') account(); else if (t === 'things') things(o); else if (far[t]) far[t](m, o); }
   P.open = (tab, o) => { if (OWN.includes(tab) && !signed()) return W().enter(() => P.open(tab, o)); const d = dlg(), M = OW.menu; for (const q of document.querySelectorAll('dialog[open]')) if (q !== d) q.close(); if (OW.ui) OW.ui.sheet(false); const was = P.up(); d.dataset.at = 'page'; delete d.dataset.index; if (!d.open) d.showModal(); show(tab || P.tab, o); if (M && M.told) M.told();
-    /* whoever chose from the list with the keyboard goes on in the list where it still stands; else the page is what is read next */
-    if (matchMedia('(max-width: 820px)').matches || !was) main().focus({ preventScroll: true }); };
+    { const h = main().querySelector('h2'); d.setAttribute('aria-label', h ? h.textContent : 'Menu'); }
+    /* whoever chose from the list with the keys goes on in the list, where it still stands; for everybody else the keys now scroll the page */
+    const e = document.activeElement; if (!was || matchMedia('(max-width: 820px)').matches || !(e && e.closest('#index') && e.matches(':focus-visible'))) main().focus({ preventScroll: true }); };
   P.close = () => { const d = dlg(); if (d.open) d.close(); if (OW.view) OW.view.canvas.focus({ preventScroll: true }); };
   { const b = $('#profBack'); if (b) b.onclick = P.close; }
   let last = null; if (me) me.watch(u => { const now = u ? u.uid : null, changed = last !== now; if (last && changed) { main().replaceChildren(); const n = $('#index'); if (n) n.replaceChildren(); } last = now; if (!dlg().open) return; if (!P.up()) P.counts(); else if (!u && OWN.includes(P.tab)) P.close(); else if (changed) show(P.tab); else P.counts(); }); /* whoever signs out leaves the pages that were theirs, and nothing of theirs stays written in them for the next */
