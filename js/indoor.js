@@ -233,23 +233,24 @@
     const m = new Map(); for (const s of list) for (let j = Math.floor((Math.min(s[1], s[3]) - 1.7) / CW); j <= Math.floor((Math.max(s[1], s[3]) + 1.7) / CW); j++) for (let i = Math.floor((Math.min(s[0], s[2]) - 1.7) / CW); i <= Math.floor((Math.max(s[0], s[2]) + 1.7) / CW); i++) { const k = (j + 2048) * 4096 + i + 2048; let l = m.get(k); if (!l) m.set(k, (l = [])); l.push(s[0], s[1], s[2], s[3]); }
     for (const [k, l] of m) m.set(k, new Float32Array(l)); return m;
   }
-  /* a room nobody has mapped a door for: one on its longest side that looks onto a corridor, an open area or unmapped floor */
-  function ownDoor(p, r, rooms) {
+  /* a room nobody has mapped a door for: one on its longest side that looks onto a corridor or an open area. Where it has only unmapped
+     floor round it, the door is on the side that lies nearest to a way in, so that whoever comes in finds it before him */
+  function ownDoor(p, r, rooms, ways) {
     let best = null; const n = r.xz.length;
     for (let i = 0; i < n; i++) {
       const a = r.xz[i], b = r.xz[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz); if (len < 1.3) continue; const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; let nx = dz / len, nz = -dx / len; if (inPoly(r.xz, mx + nx * 0.3, mz + nz * 0.3)) { nx = -nx; nz = -nz; }
       const ox = mx + nx * 0.7, oz = mz + nz * 0.7; let sc = W.inside(p.c, p.b, ox, oz) ? 1 : -1; for (const q of rooms) if (q !== r && inPoly(q.xz, ox, oz)) { sc = q.kind === 'corridor' ? 3 : q.kind === 'area' ? 2 : -1; if (sc < 0) break; }
-      if (sc > 0 && (!best || sc > best.sc || (sc === best.sc && len > best.len))) best = { sc, len, x: mx, z: mz };
+      const near = sc === 1 && ways.length ? Math.min(...ways.map(w => Math.hypot(w.x - mx, w.z - mz))) : -len; if (sc > 0 && (!best || sc > best.sc || (sc === best.sc && near < best.near))) best = { sc, len, near, x: mx, z: mz };
     }
     return best && { x: best.x, z: best.z, w: Math.min(1.5, best.len * 0.6) };
   }
   function floorOf(p, l) {
-    let F = p.floors.get(l); if (F) return F; const x = p.X, gaps = [];
+    let F = p.floors.get(l); if (F) return F; const x = p.X, gaps = [], ways = l === x.g ? x.ways.filter(w => w.p === p) : [];
     let shell = []; for (const e of p.edges) if (!(e.q && e.q.ready && e.q.levels.includes(l))) shell.push([e.ax, e.az, e.bx, e.bz, e.nx, e.nz]);
     const rooms = p.polys.filter(r => r.lv.includes(l)), doors = p.doors.filter(d => !d.lv || d.lv.includes(l)).map(d => ({ x: d.x, z: d.z, w: d.w })); let inner = [];
     for (const r of rooms) if (r.kind === 'room') for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length]; inner.push([a[0], a[1], c[0], c[1]]); }
     for (const w of p.lines) if (w.lv.includes(l)) for (let i = 0; i + 1 < w.xz.length; i++) inner.push([w.xz[i][0], w.xz[i][1], w.xz[i + 1][0], w.xz[i + 1][1]]);
-    for (const r of rooms) if (r.kind === 'room' && !doors.some(d => { for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length]; if (onto(a[0], a[1], c[0], c[1], d.x, d.z).d < 0.5) return true; } return false; })) { const d = r.own || ownDoor(p, r, rooms); if (d) doors.push(d); }
+    for (const r of rooms) if (r.kind === 'room' && !doors.some(d => { for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length]; if (onto(a[0], a[1], c[0], c[1], d.x, d.z).d < 0.5) return true; } return false; })) { const d = r.own || ownDoor(p, r, rooms, ways); if (d) doors.push(d); }
     /* the door each named room is entered by: its plate goes over it, on the side that is not the room */
     const plates = []; for (const r of rooms) { if (r.kind !== 'room' || !(r.name || r.what)) continue; let best = null, bd = 0.5; for (const d of doors) for (let i = 0; i < r.xz.length; i++) { const a = r.xz[i], c = r.xz[(i + 1) % r.xz.length], len = Math.hypot(c[0] - a[0], c[1] - a[1]); if (len < 0.8) continue; const q = onto(a[0], a[1], c[0], c[1], d.x, d.z); if (q.d < bd) { bd = q.d; let nx = (c[1] - a[1]) / len, nz = -(c[0] - a[0]) / len; if (inPoly(r.xz, q.x + nx * 0.2, q.z + nz * 0.2)) { nx = -nx; nz = -nz; } best = { r, x: q.x, z: q.z, nx, nz }; } } if (best && W.inside(p.c, p.b, best.x + best.nx * 0.5, best.z + best.nz * 0.5)) plates.push(best); }
     /* cut each door out of the wall it stands in, and out of every other wall along the same line (two rooms share a wall) */
@@ -266,7 +267,7 @@
       }
       return list;
     };
-    const ways = l === x.g ? x.ways.filter(w => w.p === p) : [], over = []; inner = cut(inner, doors, gaps); shell = cut(shell, ways, over);
+    const over = []; inner = cut(inner, doors, gaps); shell = cut(shell, ways, over);
     const y = fy(p, l), rail = [], stop = [], holes = p.flights.flatMap(f => S.holes(f, y)), lids = p.flights.flatMap(f => S.holes(f, y + x.hL)); for (const f of p.flights) { const o = S.fence(f, y); rail.push(...o.rail); stop.push(...o.wall); } // the openings stairs come up and go up through, and what keeps you from falling into them
     const panes = windows(p, l, y, shell, inner);
     F = { l, y, shell, inner, gaps, over, panes, rooms, plates, ways, rail, holes, lids, flights: p.flights.filter(f => f.a <= l && f.b >= l), near: hash(shell.concat(inner, rail, stop)) }; p.floors.set(l, F); return F;
