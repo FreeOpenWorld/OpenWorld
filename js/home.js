@@ -25,7 +25,6 @@
 
    OW.homes.mapped(lat, lon, box) homes in houses whose rooms are mapped: the one at this spot, or all in a box, the nearest first
    OW.homes.site(lat, lon)        where a home could be near this spot: { lat, lon (its door), house }, always one
-   OW.homes.cabin(lat, lon, turn) a small house of its own on this spot, or on the nearest open ground
    OW.homes.ways(lat, lon)        where the streets are round it, for site: with them its door opens onto one
    OW.homes.furnish(house, f, o)  its furniture, by rules
    OW.homes.add(q)                the home of an avatar (js/folk.js) as something to walk into; gives { off }

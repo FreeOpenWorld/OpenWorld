@@ -141,6 +141,7 @@
   /* ---- the floor you are on ---- */
   let cur = null, clock = 0;
   const off = () => { const me = cur; cur = null; A.on = null; if (!me) return; for (const k of me.hooks) drop(k); for (const g of me.groups.values()) { OW.unplace(g); OW.view.scene.remove(g); } if (me.pins) me.pins.off(); };
+  A.again = () => off(); /* what somebody hung here has changed (js/weave.js): at the next look it is hung afresh */
   /* is this exhibition in this house? Its spot lies in one of the house's parts */
   const holds = (X, s) => X.parts.some(q => { q.c.frame.toWorld(s.lat, s.lon, 0, tmp); return W.inside(q.c, q.b, tmp[0], tmp[2]); });
   /* a picture somebody gave by its address says nothing of its shape: it is fetched first, and its frame is cut to it */

@@ -30,6 +30,16 @@ describe('ways of running text as code', () => {
   test('nothing listens to messages from other windows', () => { for (const f of OWN) assert.ok(!/addEventListener\(\s*['"]message['"]/.test(read(f)) && !/window\.onmessage/.test(read(f)), f); });
 });
 
+/* One file calls another by name, and nothing in a page without a build step says when that name has gone. On 27 December 2026 OW.indoor.rehang
+   went, js/weave.js still called it, and for two days no picture hung in any gallery. */
+describe('what one file calls in another', () => {
+  const plain = f => read(f).replace(/\/\*[\s\S]*?\*\//g, ' ').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1'), code = OWN.map(f => [f, plain(f)]), all = code.map(([, s]) => s).join('\n');
+  /* a name is there if some file gives it to a part of the page (X.name = ), or has it among the methods of a class or in a list of what it hands out */
+  const there = new Map(), has = n => { if (!there.has(n)) there.set(n, new RegExp(`\\.${n.replace(/\$/g, '\\$')} = |[{,]\\s*${n}\\s*[,}:]|(?:^|[;}\\n])\\s*(?:async )?${n}\\([^()]*\\) \\{`).test(all)); return there.get(n); };
+  test('is there', () => { const gone = new Set(); let calls = 0; for (const [f, s] of code) for (const m of s.matchAll(/\bOW\.([\w$]+)\.([\w$]+)(?:\?\.)?\(/g)) { calls++; if (!/^(then|catch|has|get|set|add|delete|toString)$/.test(m[2]) && !has(m[2])) gone.add(`${f} calls OW.${m[1]}.${m[2]}`); } assert.ok(calls > 800, String(calls)); assert.deepEqual([...gone], []); });
+  test('and the check sees what has gone', () => assert.equal(has('rehang'), false));
+});
+
 describe('the database door (js/me.js)', () => {
   const s = read('js/me.js');
   test('the name of an entry is always written as one piece of the address', () => { assert.ok(!/ask\(\s*['"`]\/(?:weaves|words|reports|\$\{coll\})\//.test(s), 'an entry name is joined into an address as it comes'); assert.match(s, /const at = \(coll, id\) => `\/\$\{coll\}\/\$\{encodeURIComponent\(String\(id\)\)\}`/); });

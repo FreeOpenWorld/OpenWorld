@@ -12,7 +12,7 @@
    It is kept as a short list of names and numbers (home.made: which piece, where it stands from the first one in metres
    east, south and up, which way it faces, its colour) and never as a model, and is read with care whoever wrote it.
 
-   OW.furnish.begin()         furnish where you are: goes on with furniture of yours near here, or starts afresh
+   OW.furnish.edit(id)        opens the panel for furniture of yours (OW.weave.furnish starts some, or goes on with what is near)
    OW.furnish.clean(text)     a sound list out of whatever came, or null
    OW.furnish.stream(o)       the furniture as a thing in the world (js/weave.js)                                         */
 (function () {
