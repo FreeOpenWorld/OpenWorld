@@ -49,7 +49,8 @@ run proves that: it asks for the real database's host name and must get the stan
   (`s19`; `OW_HOME=mapped` lets it move into a house whose rooms are mapped), what it does at home and whether anybody who walks
   along with it ends up in a wall (`s20`), its journal (`s21`), and a stranger who does things in no order at all around
   somebody's house, to see whether the bar below ever says what is not so (`s22`; `OW_HOUSE=mapped` for a house whose rooms
-  are mapped, `OW_STEPS` and `OW_SEED` for a longer or another walk). They print what they saw
+  are mapped, `OW_STEPS` and `OW_SEED` for a longer or another walk), and forty avatars on their way through a town, to see
+  whether whoever is taken to one stands before it (`s23`; `OW_HOURS=8.4,17.1` for other hours). They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).
 
