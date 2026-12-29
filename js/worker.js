@@ -437,12 +437,20 @@ OW.workerMain = function () {
     const s = (2 * HALF) / 2 ** z, x0 = -HALF + x * s, y1 = HALF - y * s;
     return o.url.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{-y}', 2 ** z - 1 - y).replace('{s}', o.subs ? o.subs[(x + y) % o.subs.length] : '').replace('{bbox}', [x0, y1 - s, x0 + s, y1].join(','));
   }
+  /* Some photos end in plain white where others end in nothing: a WMS that knows no transparency but in files five times as
+     large. Such a picture says so (white: true). Where a corner of a piece is white, the white is what lies beyond the edge,
+     and it is taken out; a white roof in the middle of a piece stays. */
+  const unwhite = async im => {
+    const s = new OffscreenCanvas(32, 32), h = s.getContext('2d', CPU); h.drawImage(im, 0, 0, 32, 32); const q = h.getImageData(0, 0, 32, 32).data, plain = i => q[i * 4] > 252 && q[i * 4 + 1] > 252 && q[i * 4 + 2] > 252; if (![0, 31, 992, 1023].some(plain)) return im;
+    let n = 0; for (let i = 0; i < 1024; i++) if (plain(i)) n++; if (n > 1016) { im.close(); return null; }
+    const c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d', CPU); g.drawImage(im, 0, 0); im.close(); const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i] > 246 && a[i + 1] > 246 && a[i + 2] > 246) a[i + 3] = 0; g.putImageData(d, 0, 0); return createImageBitmap(c);
+  };
   const image = (o, z, x, y) => {
     const u = urlFor(o, z, x, y);
     return memo(imgCache, u, () => gate(u, o.parallel || 6, async () => {
       const r = await get(u, 2, o.timeout || 25000); if (!r) return null;
       const b = await r.blob(); if (b.size < 60 || !/image|octet-stream/.test(b.type || 'image')) return null;
-      return createImageBitmap(b).catch(() => null);
+      const im = await createImageBitmap(b).catch(() => null); return im && o.white ? unwhite(im) : im;
     })).catch(() => null);
   };
   /* a map of black lines on nothing (many scans come like that) gets its paper back, wherever anything of the sheet is there */
