@@ -23,6 +23,7 @@
 [hidden] { display: none !important; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #151311; color: var(--chalk); font: 500 14.5px/1.4 var(--sans); -webkit-text-size-adjust: 100%; }
 button, input, select { font: inherit; color: inherit; }
+html { touch-action: manipulation; } /* two quick taps on a button are two taps, and no way to enlarge the page; two fingers still are */
 button { cursor: pointer; }
 /* a finger that rests on a button a moment too long must not mark its words (Safari listens to its own spelling only) */
 button, summary, #world, #top, #dock, #rail, #stick, #lift, #tags, #foot, #tips, #index, #pageBar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } input, textarea { -webkit-user-select: text; user-select: text; }
@@ -265,6 +266,7 @@ body.in #top, body.in #dock, body.in #rail, body.in #tips, body.in #stick, body.
 /* ---- fingers ---- */
 #stick, #lift { display: none; }
 @media (pointer: coarse) {
+  input, textarea, select { font-size: 16px !important; } /* an iPhone enlarges the whole page round a field with smaller letters, and leaves it so */
   #stick, #lift { display: block; position: fixed; z-index: 2; }
   #stick { left: 18px; bottom: calc(var(--foot, 22px) + 190px); width: 104px; height: 104px; border-radius: 50%; background: rgba(27, 25, 23, .3); border: 1px solid var(--sun); touch-action: none; }
   #stick i { position: absolute; left: 33px; top: 33px; width: 36px; height: 36px; border-radius: 50%; background: var(--sun); }
