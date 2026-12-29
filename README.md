@@ -309,7 +309,7 @@ data keeps the licences of those who publish it (`SOURCES.md`).
 | `js/avatar.js`, `js/traits.js` | avatars: the five steps in which one is made, and what is read out of the copies of your data for it |
 | `js/life.js`, `js/folk.js`, `js/figure.js`, `js/home.js`, `js/within.js` | how an avatar lives: its days, reckoned and never stored; its ways through the streets, whom you meet of other people's; its body; its house; the way round the furniture |
 | `js/journal.js`, `js/atlas.js` | its journal, and the small drawn map on a page |
-| `js/seek.js` | where a name or an address is: Photon, then Wikidata |
+| `js/seek.js` | where a name or an address is: Photon, then Wikidata (and Nominatim while Photon is silent) |
 | `js/osm.js`, `js/indoor.js`, `js/stairs.js`, `js/bridges.js` | where roofs and rooms come from; houses you can walk into, their stairs; bridges you can walk across |
 | `js/mesh.js`, `js/crowd.js`, `js/model.js`, `js/guide.js` | a city as photographed in 3D; the curator that keeps woven things from crowding and remembers what you have seen; 3D models people bring; the welcome, Plus and the AI |
 | `js/talk.js` | what people say to each other about a thing that was woven in: words beside it, letters, reports, and the keeper's desk |

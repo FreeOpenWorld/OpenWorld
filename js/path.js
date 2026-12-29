@@ -68,7 +68,18 @@
   P.chooseFirm = (features, name, at) => { const w = core(name); if (!w.length || w.join('').length < 3) return null;
     return (features || []).filter(f => f && f.geometry && f.properties && f.properties.name && !TOWN(f.properties) && !/^(?:highway|railway|natural|waterway)$/.test(f.properties.osm_key) && w.every(x => parts(f.properties.name).includes(x))).map(f => ({ f, m: G.distance(at.lat, at.lon, +f.geometry.coordinates[1], +f.geometry.coordinates[0]), extra: core(f.properties.name).length - w.length })).filter(q => q.m < 25000 && q.extra < 4).sort((a, b) => a.extra - b.extra || a.m - b.m).map(q => q.f)[0] || null; };
   P.words = { bare, parts, core, TOWN, SIZED, LEARN, named, sure: (f, q) => sure(f, q) }; /* for js/seek.js */
-  const search = async q => ((await OW.net.json(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lang=en`, { keep: 604800, tries: 2, timeout: 12000, parallel: 2 })).features || []);
+  /* ---- the two searches over OpenStreetMap ----
+     Photon is run by komoot for everybody and asks for fairness: so the stations of a path are looked for one question at a time, with a breath between two, and when
+     it does not answer it is left alone for half a minute. For that while Nominatim is asked, the search of the OpenStreetMap Foundation: once a second at most and never
+     while somebody types, as its rules have it. Both answer alike: features with their place and properties, as Photon writes them.
+     o: { limit, near, zoom, box (west, south, east, north), typing } */
+  let row = Promise.resolve(), rest = 0, last = 0;
+  const box4 = b => b.map(v => v.toFixed(3)).join(','), photon = async (q, o) => (await OW.net.json(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${o.limit || 8}&lang=en${o.near ? `&lat=${o.near.lat.toFixed(2)}&lon=${o.near.lon.toFixed(2)}${o.zoom ? `&zoom=${o.zoom}` : ''}` : ''}${o.box ? `&bbox=${box4(o.box)}` : ''}`, { keep: 604800, tries: 1, timeout: 9000, parallel: 2 })).features || [];
+  const nominatim = async (q, o) => { await OW.net.wait(Math.max(0, last + 1100 - Date.now())); last = Date.now(); return ((await OW.net.json(`https://nominatim.openstreetmap.org/search?format=geocodejson&addressdetails=1&accept-language=en&limit=${o.limit || 8}&q=${encodeURIComponent(q)}${o.box ? `&bounded=1&viewbox=${box4(o.box)}` : ''}`, { keep: 604800, tries: 1, timeout: 12000, parallel: 1 })).features || []).filter(f => f && f.geometry && f.properties && f.properties.geocoding).map(f => ({ geometry: f.geometry, properties: f.properties.geocoding })); };
+  P.ask = (q, o = {}) => {
+    if (o.typing) return Date.now() < rest ? Promise.reject(new Error('silent')) : photon(q, o).catch(e => { rest = Math.max(rest, Date.now() + 6000); throw e; });
+    const go = async () => { if (Date.now() >= rest) try { const t = Date.now(), l = await photon(q, o); if (Date.now() - t > 25) await OW.net.wait(200); /* from the store of answers it comes at once */ return l; } catch (e) { rest = Date.now() + 30000; } return nominatim(q, o); }, me = row.then(go, go); row = me.catch(() => {}); return me; };
+  const search = q => P.ask(q);
   P.find = async (text, kind = 'town') => { text = String(text || '').trim(); if (text.length < 2) return null; const c = /^(-?\d{1,2}(?:\.\d+)?)\s*[,;\s]\s*(-?\d{1,3}(?:\.\d+)?)$/.exec(text); if (c && Math.abs(+c[1]) <= 89 && Math.abs(+c[2]) <= 180) return { lat: +(+c[1]).toFixed(5), lon: +(+c[2]).toFixed(5), name: text };
     /* "Pune Area, India" is what LinkedIn calls Pune; and where all of it finds nothing, its first and last piece may */
     const cut = text.replace(/\b(?:Greater|Metropolitan|Metro|Area|Region|District)\b/gi, ' ').replace(/\s+,/g, ',').replace(/\s+/g, ' ').trim(), p = cut.split(/\s*,\s*/).filter(Boolean), tries = kind === 'town' ? [text, cut, p.length > 2 ? p[0] + ', ' + p[p.length - 1] : '', p[0] || ''] : [text];
