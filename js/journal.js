@@ -87,7 +87,7 @@
 
       /* the places it has taken to by then */
       const fond = L.fond(a, today ? D - 1 : D); if (fond.length > 1) { const f = el('p', 'fond'); f.append(el('span', '', 'It has taken to ')); fond.slice(0, 5).forEach((x, i) => { if (i) f.append(', '); f.append(name({ ...x, t: x.n }, touch)); }); side.append(f); }
-      const q = who.id && OW.folk.all.get(id); if (q) side.append(btn(`Walk along with ${who.name}`, () => { OW.profile.close(); OW.folk.follow(q); })); };
+      const q = who.id && OW.folk.all.get(id); if (q) side.append(btn(plain ? `Walk along with ${who.name}` : 'Walk along', () => { OW.profile.close(); OW.folk.follow(q); })); };
     if (!l.length && who.id) { const own = el('footer'); own.append(el('p', 'fine', 'Every avatar keeps a journal. One of your own would live where you put it.'), begin); wrap.append(own); }
     show.n = 0; await show(); }
   J.page = page; if (OW.menu) OW.menu.journal = page;
