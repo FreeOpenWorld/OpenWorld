@@ -812,6 +812,8 @@ OW.workerMain = function () {
         for (const n of l) { const j = jobs[n], poly = j[1], b = poly.box; if (r.tx < b[0] || r.tx > b[2] || r.ty < b[1] || r.ty > b[3] || !ringHas(poly[0], r.tx, r.ty)) continue; let inHole = false; for (let q = 1; q < poly.length; q++) if (ringHas(poly[q], r.tx, r.ty)) inHole = true; if (inHole) continue; const sc = (r.h ? Math.abs(j[3] - r.h) : 0) + (r.minh ? Math.abs(j[4] - r.minh) : j[4] ? 4 : 0) + Math.abs(area2(poly[0])) * 1e-9; if (sc < bs) { bs = sc; best = n; } }
         if (best >= 0 && (!jobs[best][6] || (r.shape && !jobs[best][6].shape))) jobs[best][6] = r;
       }
+      /* a part of a church that nobody described still belongs to the church it stands on */
+      const holy = jobs.filter(j => j[6] && (CHURCH.test(j[6].b) || SHRINE.test(j[6].b))); if (holy.length) for (const j of jobs) { if (j[6] && j[6].b) continue; const q = spotIn(j[1]), h = q && holy.find(k => { const p = k[1], b = p.box; return k !== j && q[0] >= b[0] && q[0] <= b[2] && q[1] >= b[1] && q[1] <= b[3] && ringHas(p[0], q[0], q[1]) && !p.slice(1).some(c => ringHas(c, q[0], q[1])); }); if (h) j[6] = { across: false, dir: null, rcol: null, glassy: false, bmat: '', ...j[6], b: CHURCH.test(h[6].b) ? 'of church' : 'of shrine' }; }
     }
     /* Heights nobody has mapped. Left at 5 m, a block of flats would stand as low as a garage. What OpenStreetMap itself says
        comes first (a height, or a number of storeys). Otherwise a house takes the usual height of the mapped houses round it
