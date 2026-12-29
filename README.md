@@ -299,7 +299,7 @@ data keeps the licences of those who publish it (`SOURCES.md`).
 | | |
 |---|---|
 | `index.html` | open this |
-| `js/config.js` | what this copy of the world is told first: commercial or not, and its Firebase project. Also keeps the page out of other websites' frames |
+| `js/config.js` | what this copy of the world is told first: commercial or not, whether the second search may be asked, and its Firebase project. Also keeps the page out of other websites' frames |
 | `layers/` | the switches, one file per group. `streams.js` holds the streams, `time.js` the time machine and `archive.js` its archives |
 | `js/` | the engine: streaming, drawing, sky, controls, markers, interface, `weave.js` for streams and the ways to weave, `me.js` for accounts, `near.js` for the town you start over, `phys.js` for solid houses, `osm.js`, `indoor.js` and `stairs.js` for roofs, interiors and the stairs in them, `runoff.js` for the way of a raindrop, `poles.js` for the two ends of the Earth, `hang.js` for what hangs on the walls of a museum |
 | `css/`, `fonts/`, `data/` | the look, the two typefaces, the icons, the star catalogue, the plate boundaries, the city of every time zone, the heights at the poles, the shape of the sea level in Japan, the rooms of the National Gallery of Art |
