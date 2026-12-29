@@ -253,9 +253,9 @@
   /* ---- the place the words name ---- */
   async function find(name, strong) {
     const key = fold(name).replace(/^(the|a|an)\s+/, '').trim(); if (key.length < 3) return null; const cam = OW.cam;
-    let j; try { j = await OW.net.json(`https://photon.komoot.io/api/?q=${encodeURIComponent(name.trim())}&limit=6&lang=en&lat=${cam.lat.toFixed(2)}&lon=${cam.lon.toFixed(2)}`, { keep: 3600, tries: 1, timeout: 9000 }); } catch (e) { return null; }
+    let l; try { l = await OW.path.ask(name.trim(), { limit: 6, near: cam }); } catch (e) { return null; }
     const toks = key.split(/[^a-z0-9]+/).filter(t => t.length > 2);
-    for (const f of (j && j.features) || []) { const p = f.properties || {}, n = fold([p.name, p.street, p.city].filter(Boolean).join(' ')), hits = toks.filter(t => n.includes(t)).length; if (!toks.length || hits < Math.max(1, Math.ceil(toks.length * (strong ? 0.5 : 0.75)))) continue; const c = f.geometry && f.geometry.coordinates; if (!c || !isFinite(c[0]) || !isFinite(c[1])) continue; return { name: H.short([p.name || p.street, p.city && p.city !== p.name ? p.city : ''].filter(Boolean).join(', '), 60), lat: +c[1].toFixed(6), lon: +c[0].toFixed(6) }; }
+    for (const f of l) { const p = f.properties || {}, n = fold([p.name, p.street, p.city].filter(Boolean).join(' ')), hits = toks.filter(t => n.includes(t)).length; if (!toks.length || hits < Math.max(1, Math.ceil(toks.length * (strong ? 0.5 : 0.75)))) continue; const c = f.geometry && f.geometry.coordinates; if (!c || !isFinite(c[0]) || !isFinite(c[1])) continue; return { name: H.short([p.name || p.street, p.city && p.city !== p.name ? p.city : ''].filter(Boolean).join(', '), 60), lat: +c[1].toFixed(6), lon: +c[0].toFixed(6) }; }
     return null;
   }
   async function place(words) {
