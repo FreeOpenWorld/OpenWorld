@@ -158,6 +158,8 @@ because one had to go back to the map to get from one page to another.
 - **Where one is** carries the sign of Open World, the ring with you in it, and the colour of the light.
 - Two columns for the small ones on a phone, so that all of it stands on one screen from 640px of height.
 - Back on a phone closes what is open, one thing at a time (`js/back.js`), and never leaves the site by surprise.
+- **Rings are for the keys.** Whoever opens the list with a key begins on an entry and sees the ring round it. Opened by a finger or
+  the mouse, nothing is marked but where one is (`byhand`, `js/ui.js`): Safari would ring an entry that nobody chose.
 
 What it rests on. In Nielsen Norman Group's study of 179 people a menu that is hidden was used by 57 % on phones and by 27 % on
 large screens; shown in part, by 86 % and 50 %. Hidden navigation made people slower, on large screens by 39 % and more
