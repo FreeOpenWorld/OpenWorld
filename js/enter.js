@@ -22,7 +22,7 @@
    OW.enter.go()       enter it.  OW.enter.leave() out again, by the door you came in
    OW.enter.out()      out at once, without the walk: for whoever flies or drives off from inside (js/controls.js)
    OW.enter.rooms()    the rooms of this house: [{ name, level, here, go() }]
-   OW.enter.home(q, test)  in by the door of this avatar's home, if one is near it. test: only whether that can be done
+   OW.enter.home(q, test, then)  in by the door of this avatar's home, if one is near it. test: only whether that can be done. then: once inside
    OW.enter.under(x, y)  the door at that spot of the picture, or null
    OW.enter.gates      Map of { name, sub, lat, lon (a spot before its door), into: [lat, lon], turn (the way in), floor(), inside(lat, lon, h) } */
 (function () {
@@ -89,11 +89,11 @@
 
   /* ---- a gallery, a cabin: things that somebody set down ---- */
   const gate = () => { let best = null; for (const [key, g] of E.gates) { const d = G.distance(cam.lat, cam.lon, g.lat, g.lon), y = g.floor(); if (y === null || d > FAR) continue; const a = d < 2.6 ? side(g.into[0], g.into[1]) : side(g.lat, g.lon) /* on its doorstep one looks at the door, not at the step */, up = Math.max(0, cam.h - EYE - y); if (!worth(d, up, a, { of: key })) continue; const s = d * (1 + Math.min(120, a) / 70); if (!best || s < best.s) best = { s, d: Math.hypot(d, up), key, g }; } return best; };
-  const enterGate = g => { const y = g.floor(); if (y === null) return; const inn = { lat: g.into[0], lon: g.into[1], h: y + EYE }, out = { lat: g.lat, lon: g.lon, h: (W.heightAt(g.lat, g.lon) ?? y) + EYE }, far = G.distance(cam.lat, cam.lon, g.lat, g.lon); if (OW.ui) OW.ui.card(null); if (cam.mode === 'walk' && far < 16 && Math.abs(cam.h - out.h) < 2.5 && clear(me(), out)) return lead([me(), out, inn]); C.flyTo({ lat: g.lat, lon: g.lon, agl: EYE, heading: g.turn, pitch: 0, exact: true, then: 'walk', time: clamp(0.7 + far / 60, 0.8, 1.8), done: () => lead([me(), inn]) }); };
+  const enterGate = (g, then) => { const y = g.floor(); if (y === null) return; const inn = { lat: g.into[0], lon: g.into[1], h: y + EYE }, out = { lat: g.lat, lon: g.lon, h: (W.heightAt(g.lat, g.lon) ?? y) + EYE }, far = G.distance(cam.lat, cam.lon, g.lat, g.lon); if (OW.ui) OW.ui.card(null); if (cam.mode === 'walk' && far < 16 && Math.abs(cam.h - out.h) < 2.5 && clear(me(), out)) return lead([me(), out, inn], then); C.flyTo({ lat: g.lat, lon: g.lon, agl: EYE, heading: g.turn, pitch: 0, exact: true, then: 'walk', time: clamp(0.7 + far / 60, 0.8, 1.8), done: () => lead([me(), inn], then) }); };
 
   E.gate = id => { const g = E.gates.get(id); if (g) enterGate(g); return !!g; };
-  E.home = (q, test = false) => {
-    const o = q.o, key = 'home' + q.id, g = E.gates.get(key); if (cam.flight || cam.agl > 60 || G.distance(cam.lat, cam.lon, o.lat, o.lon) > 60 || (E.in && E.in.key === key)) return false; if (g && g.floor() !== null) { if (!test) enterGate(g); return true; }
+  E.home = (q, test = false, then = null) => {
+    const o = q.o, key = 'home' + q.id, g = E.gates.get(key); if (cam.flight || cam.agl > 60 || G.distance(cam.lat, cam.lon, o.lat, o.lon) > 60 || (E.in && E.in.key === key)) return false; if (g && g.floor() !== null) { if (!test) enterGate(g, then); return true; }
     for (const p of I.plans.values()) if (p.ready && p.X && p.X.ways && !(I.on && I.on.X === p.X)) for (const w of p.X.ways) if (w.p.ready && W.standing(w.p.c, w.p.b) && G.distance(w.lat, w.lon, o.lat, o.lon) < 2.5) { if (!test) E.house(w); return true; } return false; };
   /* the name plate over a door inside: through that door */
   E.plate = (p, l, t) => { const q = doors(p, l).filter(d => d.a === t.r || d.b === t.r).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z))[0]; if (q) E.door(p, l, q, q.a === t.r ? 1 : -1); else E.into(p, l, t.r); };
