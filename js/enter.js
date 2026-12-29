@@ -66,7 +66,7 @@
   const next = () => {
     const p = I.on, l = I.level; if (!p || !p.ready || !p.levels.includes(l)) return null; const [x, , z] = here(p), mine = roomAt(p, l, x, z); let best = null;
     for (const q of doors(p, l)) { const at = (x - q.x) * q.nx + (z - q.z) * q.nz, s = at > 0 ? -1 : 1, to = s > 0 ? q.a : q.b, from = s > 0 ? q.b : q.a, d = Math.hypot(x - q.x, z - q.z); if (!to || to === mine || from !== mine || d > 14) continue; const g = geo(p, q.x, q.z), v = d < 0.5 ? 0 : side(g.lat, g.lon); if (d > 3.5 && v > 75) continue; const sc = d * (1 + Math.min(120, v) / 60) * (past === l + '/' + q.k + p.k ? 4 : 1); /* not at once back through the door one has just come by, if there is another */ if (!best || sc < best.sc) best = { sc, d, q, s, to }; }
-    return best && { kind: 'room', name: (mine && best.to.name && best.to.name === mine.name ? 'the next room' : best.to.name) || (n => (n === 'Room' ? 'the next room' : 'the ' + n.charAt(0).toLowerCase() + n.slice(1)))(called(best.to)), d: best.d, key: 'r' + p.k + l + '/' + best.q.k + best.s, go: () => E.door(p, l, best.q, best.s) };
+    return best && { kind: 'room', name: (mine && best.to.name && best.to.name === mine.name ? 'next room' : best.to.name) || (n => (n === 'Room' ? 'next room' : n.charAt(0).toLowerCase() + n.slice(1)))(called(best.to)), d: best.d, key: 'r' + p.k + l + '/' + best.q.k + best.s, go: () => E.door(p, l, best.q, best.s) };
   };
   /* straight into a room of this house, on whichever floor: just inside its door, looking in */
   E.into = (p, l, r) => {

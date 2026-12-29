@@ -253,8 +253,27 @@
     grey: ['The sun did not show itself once. It must have had its reasons.', 'A grey lid on the day, from edge to edge.', 'Not a ray of sun today. I switched on a lamp instead.'],
   };
 
+  /* The first day. Whoever makes an avatar reads this page before any other, often before that day is over. So it has more to tell than most:
+     what it is like to move in for somebody like this, what stands in the rooms, and how far it is to the nearest place it knows of */
+  const NEW = Y.NEW = {
+    open: ['My first day here. I do not know yet which key is which.', 'A new home and a new notebook. One of them creaks.', 'The first page. The rooms still have an echo, and I try not to argue with it.', 'I have moved in. So far I still knock at my own door.', 'My first day here. I have been to the window more often than I needed to, to see whether it is all still there.'],
+    any: ['The kettle was the first thing that worked here. I was the second.', 'I know already which floorboard to step over.', 'I found a light switch that does nothing. I am fond of it already.', 'I have hung up my keys. That is how one can tell that somebody lives here.'],
+    curious: ['I opened every cupboard once, and the odd ones twice.', 'There is a switch by the door that does nothing yet. I will find out.', 'I have looked into every corner. One of them is not quite a corner.'],
+    sociable: ['I said good morning to everybody I met on the way in, to some of them twice.', 'I have learned three names today. I hope I have put them on the right people.', 'I have two chairs more than I need. That is on purpose.'],
+    shy: ['I learned the way to my door by heart, so that I would not have to ask.', 'Somebody said hello to me outside. I said it back a little later, indoors.', 'I have put my name on the door, quite small.'],
+    calm: ['Before the first box I sat on the floor for a while. It was a good floor for that.', 'There is no hurry with the boxes. They are not going anywhere either.', 'I opened one box, and then the window, and then nothing for a while.'],
+    restless: ['I put the table in three places before breakfast. It is back in the first.', 'I unpacked standing up, and half of it while walking.', 'I know the way from the door to the window by now: nine steps, or five if one is in a hurry.'],
+    homely: ['I made the bed first. After that it was a home with boxes in it.', 'I have chosen my chair. The others may stay as well.', 'I baked something, so that it smells of somebody.'],
+    orderly: ['The boxes are numbered. Number seven is missing.', 'Everything has its place now, and the places are written down.', 'I have made a list of the lists.'],
+    dreamy: ['I lay on the floor and listened to what the rooms sound like.', 'The light goes round the room like somebody who is looking for something.', 'I unpacked a box and found that I had been thinking of something else since the string.'],
+    early: ['I was up before the light, and unpacked by the one from the fridge.', 'The first morning here, and I had an hour of it to myself.', 'I now know which window the sun will try first.'],
+    late: ['I unpacked the lamps first. For me that is the important part.', 'I want to know what it sounds like here at one in the night. I will stay up for it.', 'The curtains are up. The morning may come when it likes, but it will have to knock.'],
+    has: { shelf: ['The books were the first thing out of the boxes.', 'The shelf is full already. It was the one box I had labelled.'], tv: ['The television is plugged in. That was the easy part.', 'The television has found its corner.'], plant: ['The plant pretends that it has always lived here.', 'I introduced the plant to the window.'], piano: ['The piano is in. Nobody asks how.', 'The piano came through the door after some discussion.'], desk: ['The desk has a wobble. A folded ticket took care of it.', 'I cleared the desk before there was anything on it.'] },
+    near: ['From my door to {n} it is {d}, as a crow would go.', 'The nearest place I mean to look into is {n}, {d} from the door.', '{n} is {d} away. That is good to know.'],
+  };
+
   /* what nobody says who moved in a few days ago */
-  Y.LONG = /home” now without|where one comes from|people by their coats|greeting for weeks|my steps by heart|every time I pass|since I moved in|nod to each other/;
+  Y.LONG = /home” now without|where one comes from|people by their coats|greeting for weeks|my steps by heart|every time I pass|since I moved in|nod to each other|as usual|as I always do|I always say/;
 
   /* ---- the page ---- */
   Y.page = (a, D, o = {}) => {
@@ -280,12 +299,16 @@
 
     /* ---- the morning ---- */
     const P1 = [], here = a.born > 0 ? D - a.born : -1, up = l[0].from, date = new Date(D * 864e5), md = `${date.getUTCMonth() + 1}-${date.getUTCDate()}`;
-    const great = here === 0 ? 'My first day here. I do not know yet which key is which.' : here === 7 ? 'A week ago I could not find the light switches. Now I find them in the dark.' : here === 30 ? 'A month here today. The boxes are gone, all but one.' : here === 100 ? 'A hundred days here. I counted twice.' : here > 0 && here % 365 === 0 ? (here === 365 ? 'I moved in a year ago today. I bought myself a bun.' : `I moved in ${num(here / 365)} years ago today.`) : md === '1-1' ? `The first page of ${date.getUTCFullYear()}. It is still quite white.` : md === '12-31' ? `The last page of ${date.getUTCFullYear()}.` : md === '2-29' ? 'The twenty-ninth of February. A day one gets for nothing.' : '';
+    const great = here === 0 ? one('new open', NEW.open) : here === 7 ? 'A week ago I could not find the light switches. Now I find them in the dark.' : here === 30 ? 'A month here today. The boxes are gone, all but one.' : here === 100 ? 'A hundred days here. I counted twice.' : here > 0 && here % 365 === 0 ? (here === 365 ? 'I moved in a year ago today. I bought myself a bun.' : `I moved in ${num(here / 365)} years ago today.`) : md === '1-1' ? `The first page of ${date.getUTCFullYear()}. It is still quite white.` : md === '12-31' ? `The last page of ${date.getUTCFullYear()}.` : md === '2-29' ? 'The twenty-ninth of February. A day one gets for nothing.' : '';
     if (great) P1.push(great);
     P1.push(fill(voice(p.feel < 0.28 ? 'low' : p.feel < 0.72 ? 'mid' : 'high'), { at: at(up, exact) }));
     if (air && (AIR[air].length > 2 || r('air') < 0.75)) P1.push(fill(one('air' + air, AIR[air]), { max: deg(w.max) }));
     else if (!great && r('week') < 0.4) P1.push(day === 1 && work ? 'Monday. Nobody is to blame for it.' : day === 5 && work ? 'Friday. One can hear it in people’s voices.' : day === 6 && !work ? 'Saturday, and nobody waiting for me anywhere.' : day === 0 && !work ? 'Sunday. Even the street took its time.' : day === 3 && work ? 'The middle of the week, neither hill nor valley.' : '');
     if (p.fled) P1.push(one('fled', ['I was supposed to go to work today. I did not. I wanted the day for myself.', 'Then I did something I seldom do: I did not go to work. I will explain it to myself later.', 'I did not go to work today. The sky did not fall in. I looked.']));
+
+    /* ---- moving in ---- */
+    const P0 = []; if (here === 0) { const own = nature.flatMap(n => NEW[n] || []), has = (a.has || []).flatMap(k => NEW.has[k] || []), far = m => (m >= 1000 ? `${(m / 1000).toFixed(1)} kilometres` : `${exact ? Math.round(m) : Math.round(m / 10) * 10} metres`), near = (a.haunts || []).filter(h => h.n && isFinite(h.lat)).map(h => [OW.geo.distance(a.lat, a.lon, h.lat, h.lon), h]).filter(x => x[0] > 25 && x[0] < 2500).sort((x, y) => x[0] - y[0])[0];
+      P0.push(one('new', own.length ? own : NEW.any)); if (has.length) P0.push(one('new has', has)); P0.push(own.length > 3 ? one('new', own) : one('new any', NEW.any)); if (near) P0.push(fill(one('new near', NEW.near), { n: link(near[1].n, near[1]), d: far(near[0]) })); }
 
     /* ---- what it did ---- */
     const P2 = [], P3 = []; let said = '', last = null, box = P2; const first = new Set();
@@ -293,7 +316,7 @@
     for (const e of ev) {
       if (e.t === 'work' || e.t === 'job') {
         const going = e.to > until, n = e.t === 'work' ? link(e.s.n, e.s, e.m) : ''; let s;
-        if (going) s = e.t === 'work' ? `I am at work, at ${n}, so this is only a note.` : 'I am at work, at home, so this is only a note.';
+        if (going) s = e.t === 'work' ? `I am at work, at ${n}, so this is only a note.` : 'I am working, at home, so this is only a note.';
         else { const T = till(e.to, exact), early = a.day.work && e.to < a.day.work[1] * 60 - 50 + (a.day.work[1] < a.day.work[0] ? DAY : 0); s = e.t === 'work' ? one('at', [`I was at work until ${T}, at ${n}.`, `Work, at ${n}, until ${T}.`, `It was ${T} before I got away from ${n}.`, `The working day at ${n} went on until ${T}.`, `Until ${T} I belonged to ${n}.`]) : one('at', [`I worked at home until ${T}.`, `Work until ${T}, at my own desk.`, `I had work to do, and did it at home, until ${T}.`]); if (early) s += ' ' + one('early', ['I left early and told nobody why, because there was no why.', 'I left early. Nobody stopped me.', 'I left early, with the face of somebody who has an appointment.', 'I left early, and the afternoon was quite surprised.']); }
         P2.push(s); if (!going && (outs.length < 3 || r('w') < 0.6)) P2.push(voice(e.t === 'work' ? 'work' : 'home')); last = e; continue; }
       if (e.t === 'run') { box = outs.length > 1 && outs.indexOf(e) > 0 && outs.length > 2 ? P3 : P2; const x = time(e); box.push(fill(one('run', [`{w} I ran ${e.km.toFixed(1)} kilometres.`, `{w} I went for a run, ${e.km.toFixed(1)} kilometres of it.`]), { w: x })); if (e.it.times === 1) box.push('It was my first run here.'); if (e === chief || r('run') < 0.5) box.push(voice('run')); last = { t: 'run', it: e.it }; continue; }
@@ -340,9 +363,9 @@
     if (c && c.t === 'out') { if (c.it.why === 'wish') t.push([5, a.wish.t.length < 30 ? cap(a.wish.t) : 'What I had wanted to do']); if (c.it.why === 'instead') t.push([5, 'Not where I was going']); if (c.it.times === 1 && short(cn, 22)) t.push([c.it.taste > 0.6 ? 4.6 : 3.2, one('T1', [`${cn}, for the first time`, c.it.taste > 0.6 ? `Found: ${cn}` : `A look at ${cn}`])]); if (c.it.why === 'habit') t.push([3, `As on every ${WEEK[day]}`]); if (/^(?:stage|museum|library|learn)$/.test(c.s.k)) t.push([3, one('T2', ['Something to think about', 'A full head', short(cn) ? `An hour or two at ${cn}` : 'An hour or two away', c.s.k === 'stage' ? 'When the lights went down' : 'Quiet, please', c.s.k === 'library' ? 'Four books and no ending' : 'What I understood of it'])]); if (short(cn)) t.push([2.2, one('T3', [cn, `To ${cn} and back`, `${cn} again`].slice(0, c.it.times > 1 ? 3 : 2))]); }
     if (c && c.t === 'run') t.push([2.6, `${c.km.toFixed(1)} kilometres`]); if (air === 'snow') t.push([4.2, 'Snow']); if (air === 'wet') t.push([2.6, one('T4', ['Rain', 'The day it rained'])]); if (air === 'hot') t.push([3.4, `${cap(deg(w.max))} degrees`]); if (air === 'fog') t.push([3.6, 'Fog']); if (km > 7) t.push([3.4, `${Math.round(km)} kilometres on foot`]); if (full) t.push([2.4, 'Full moon']);
     if (over && !outs.length) t.push([3, work ? one('T5', ['Work, and home again', 'A day like a corridor', 'A working day', 'There and back', 'Nothing between two doors']) : one('T6', ['A day indoors', 'The day I did not go out', 'With the door shut'])]); t.push([1.6, p.feel < 0.28 ? one('T7', ['A slow beginning', 'A crumpled day', 'Better than it began', 'Uphill, mostly']) : p.feel > 0.72 ? one('T8', ['A good one', 'A light day', 'One to keep', 'Everything in its pocket', 'Glad, for no reason']) : one('T9', [`An ordinary ${WEEK[day]}`, `${WEEK[day]}, more or less`, 'Nothing much, gladly', `What one calls a ${WEEK[day]}`, 'A page like the others'])]);
-    const title = !over ? 'So far' : t.map(([v, s], i) => [v + r('title' + i) * 1.6, s]).sort((x, y) => y[0] - x[0])[0][1];
+    const title = !over ? (here === 0 ? 'The first day, so far' : 'So far') : t.map(([v, s], i) => [v + r('title' + i) * 1.6, s]).sort((x, y) => y[0] - x[0])[0][1];
 
-    const paras = [P1, P2, P3, P4].map(q => q.filter(Boolean).join(' ').trim()).filter(Boolean); if (paras.length > 2 && paras[0].length < 60) paras.splice(0, 2, paras[0] + ' ' + paras[1]);
+    const paras = [P1, P0, P2, P3, P4].map(q => q.filter(Boolean).join(' ').trim()).filter(Boolean); if (paras.length > 2 && paras[0].length < 60 && here !== 0) paras.splice(0, 2, paras[0] + ' ' + paras[1]);
     return { title, open: !over, km, paras: paras.map(s => s.split(/\u0001(\d+)\u0001/).map((x, i) => (i % 2 ? refs[+x] : x)).filter(x => x !== '')) };
   };
 })();
