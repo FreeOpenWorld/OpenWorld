@@ -18,7 +18,8 @@
    OW.folk.stream(o)       one avatar as a thing in the list of layers (js/weave.js)
    OW.folk.others(ask)     the layer of everybody else's avatars, asked for by neighbourhood; stranger(o) and gone(id)
    OW.folk.follow(q)       walk along with it
-   OW.folk.visit(q)        to its front door                                                                             */
+   OW.folk.visit(q)        to its front door
+   OW.folk.view(q)         from where one sees it best: its front door while it is at home, else itself                  */
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, L = OW.life, H = OW.help, cam = OW.cam, all = new Map(), F = (OW.folk = { all });
@@ -97,6 +98,7 @@
   let slips = 0; F.update = dt => { try { tend(dt); } catch (e) { if (slips++ < 5) console.warn('[avatars]', e); if (slips > 200) F.update = () => {}; for (const q of all.values()) if (!q.o.own && q.now === null) all.delete(q.id); } };
   const tend = dt => {
     if (!OW.world.started) return; if (cold.length) warming(); if (OW.homes) OW.homes.update(dt); if (!all.size && !marks && !talkers.size) { if (crowd) { crowd.off(); crowd = null; } return; } tick += dt; fast += dt; const low = cam.agl < HIGH && !(cam.flight && cam.agl > 400);
+    if (F.ride && OW.controls.ride !== ride) F.ride = null; /* somebody else leads now, in by a door or out of it: one no longer walks along, and it is drawn again */
     if (tick > 0.45 || fresh) { tick = 0; const near = []; groups.clear();
       for (const q of all.values()) { const p = rough(q, q.warm || !!q.fix), d = G.distance(cam.lat, cam.lon, p.lat, p.lon); q.d = d; if (q.o.more) inside(q); if (!q.now) continue; if (!q.a.haunts.length && q.f.goes.length && !q.asked) places(q); if (q.fix || (low && d < SEE + 200)) near.push(q); if (q.now.it.stay && !q.now.it.stay.home && !q.fix) { const k = key(q.now.it.stay); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(q); } }
       if (cold.length > 1) cold.sort((x, y) => x.d - y.d);
@@ -142,7 +144,7 @@
     const s = q.at || q.spot, k = state(q); if (k === 'over') { const b = G.dest(s.lat, s.lon, 200, 60); return go({ lat: b[0], lon: b[1], agl: 75, heading: 20, pitch: -45 }); } if (k === 'wait') return go({ ...outside(s), look: { lat: s.lat, lon: s.lon, up: 2 } });
     if (G.distance(cam.lat, cam.lon, s.lat, s.lon) < 14 && cam.agl < 14 && !OW.indoor.on) return start(q); const head = q.head ?? 0, v = G.dest(s.lat, s.lon, head + 180, Math.max(1.2, back(s, q.at.z + 1.6, head + 180, 0.1, 4.8))); go({ lat: v[0], lon: v[1], agl: 2.1, heading: head, pitch: -6 }); };
   const start = (q, still = false) => { if (!all.has(q.id)) return; if (OW.ui) { OW.ui.card(null); if (!still) OW.ui.toast(`You walk along with ${q.o.name}. Drag to look round, step to let go.`, 6000); } const s = q.at || q.spot, d = G.distance(cam.lat, cam.lon, s.lat, s.lon);
-    F.ride = { q, kind: '', turn: 0, nod: 0, swing: 0, want: 0, look: cam.heading, last: [cam.heading, cam.pitch], far: 4.8, d: clamp(d, 0.4, 4.8), told: '', blend: 1, t: 0, trail: [], v: 0 }; if (d < 14) blend(F.ride); cam.mode = 'fly'; cam.hold = null; cam.aim = null; cam.fresh = null; OW.controls.ride = ride; if (OW.ui) OW.ui.mode(); };
+    F.ride = { q, kind: '', turn: 0, nod: 0, swing: 0, want: 0, look: cam.heading, last: [cam.heading, cam.pitch], far: 4.8, d: clamp(d, 0.4, 4.8), told: '', blend: 1, t: 0, trail: [], v: 0 }; if (d < 14) blend(F.ride); cam.flight = null; /* one that was still under way, to its door for instance, would wait and go on once one lets go */ cam.mode = 'fly'; cam.hold = null; cam.aim = null; cam.fresh = null; OW.controls.ride = ride; if (OW.ui) OW.ui.mode(); };
   const blend = R => { R.from = { lat: cam.lat, lon: cam.lon, h: cam.h }; R.blend = 0; }, tellOnce = (R, t) => { if (R.told !== t) { R.told = t; if (OW.ui) OW.ui.toast(t, 6500); } };
   const flyOn = (q, v) => { F.ride = null; OW.controls.flyTo({ exact: true, ...v, done: () => start(q, true) }); return true; };
   function ride(dt, zoom) {
@@ -186,14 +188,16 @@
     cam.lat = lat; cam.lon = lon; cam.h = h; cam.heading = (look + 720) % 360; cam.pitch = pitch; R.last = [cam.heading, cam.pitch]; cam.ground = OW.world.heightAt(lat, lon) ?? cam.ground; cam.floor = k === 'room' ? h - 1.62 : cam.ground; cam.agl = Math.max(0.5, h - cam.ground); cam.clear = 1; cam.speed = G.distance(was[0], was[1], lat, lon) / Math.max(dt, 1e-3); cam.v = [0, 0, 0]; return true;
   }
   F.visit = q => { const o = q.o, k = o.fig.house, t = k && isFinite(k.turn) ? k.turn : G.bearing(o.lat, o.lon, cam.lat, cam.lon), p = OW.homes ? OW.homes.before(o, t, { foot: true }) : { lat: o.lat, lon: o.lon, agl: 1.7 }; if (OW.ui) OW.ui.card(null); OW.controls.flyTo({ lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: 2, look: { lat: o.lat, lon: o.lon, up: 1.5 }, exact: true, then: 'walk' }); };
+  F.view = q => { if (!q.now) rough(q); const o = q.o, k = o.fig.house, turn = k && isFinite(k.turn) ? k.turn : G.bearing(o.lat, o.lon, cam.lat, cam.lon); if (OW.homes && homely(q)) { const p = OW.homes.before(o, turn); return { lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: p.pitch, look: { lat: o.lat, lon: o.lon, up: 1.5 }, exact: true }; }
+    const p = q.at || q.spot, head = q.at && q.head !== undefined ? q.head : G.distance(cam.lat, cam.lon, p.lat, p.lon) > 3 ? G.bearing(p.lat, p.lon, cam.lat, cam.lon) : 0, v = G.dest(p.lat, p.lon, head, 4.2); return { lat: v[0], lon: v[1], agl: 1.9, heading: (head + 180) % 360, pitch: -3, look: { lat: p.lat, lon: p.lon, up: 1.3 }, exact: true }; };
   F.meet = q => { const p = q.at || rough(q), b = G.distance(cam.lat, cam.lon, p.lat, p.lon) > 3 ? G.bearing(p.lat, p.lon, cam.lat, cam.lon) : 0, v = G.dest(p.lat, p.lon, q.at && q.head !== undefined ? q.head : b, 3.1); OW.controls.flyTo({ lat: v[0], lon: v[1], agl: 1.7, pitch: -3, look: { lat: p.lat, lon: p.lon, up: 1.3 }, exact: true, then: 'walk' }); };
 
   /* ---- its card ---- */
   F.now = q => { const it = q.now.it, last = q.now.list[q.now.list.length - 1]; return `${L.say(it)}, until ${L.clock(it.to)}${it === last ? '' : '. Then: ' + (x => x.charAt(0).toLowerCase() + x.slice(1))(L.say(next(q)))}.`; };
   const next = q => { const l = q.now.list, i = l.indexOf(q.now.it); return l.slice(i + 1).find(x => x.doing !== 'wait' && x.doing !== 'ready' && !(x.go && x.to - x.from < 1.5) && L.say(x) !== L.say(q.now.it)) || q.now.it; };
   F.card = q => { const o = q.o, f = q.f; if (!q.now) rough(q); return { title: o.name, sub: [f.does, o.by ? 'by ' + o.by : ''].filter(Boolean).join(', '), build: box => {
-    const line = el('p', 'livesNow', F.now(q)); box.append(line); const t = setInterval(() => { if (!line.isConnected || !all.has(q.id)) return clearInterval(t); const x = F.now(q); if (line.textContent !== x) line.textContent = x; }, 1000);
-    const p = el('div', 'pair'); p.append(btn('Walk along', () => F.follow(q))); if (OW.journal) p.append(btn('Its journal', () => OW.journal.open(q.id), 'quiet')); p.append(btn('Its house', () => F.visit(q), 'quiet')); if (q.at && q.d > 12 && !homely(q)) p.append(btn('Meet it', () => F.meet(q), 'quiet')); box.append(p);
+    let named = null; const line = el('p', 'livesNow', F.now(q)); box.append(line); const t = setInterval(() => { if (!line.isConnected || !all.has(q.id)) return clearInterval(t); const x = F.now(q); if (line.textContent !== x) line.textContent = x; if (named) named(); }, 1000);
+    const p = el('div', 'pair'); p.append(btn('Walk along', () => F.follow(q))); if (OW.journal) p.append(btn('Its journal', () => OW.journal.open(q.id), 'quiet')); const door = btn('Its house', () => { if (!(OW.enter && OW.enter.home(q))) F.visit(q); }, 'quiet'), name = () => { const s = OW.enter && OW.enter.home(q, true) ? 'Go in' : 'Its house'; if (door.textContent !== s) door.textContent = s; }; name(); named = name; p.append(door); /* before its door the way is in */ if (q.at && q.d > 12 && !homely(q)) p.append(btn('Meet it', () => F.meet(q), 'quiet')); box.append(p);
     if (f.lines.length || f.likes.length) { const k = el('details', 'knows'); k.append(el('summary', '', 'About it')); for (const s of f.lines) k.append(el('p', '', s)); if (f.likes.length) k.append(el('p', '', 'It likes ' + f.likes.join(', ') + '.')); if (f.speaks.length) k.append(el('p', '', 'It speaks ' + f.speaks.join(', ') + '.')); if (f.of.length) k.append(el('p', 'fine', 'Made from ' + f.of.join(', ') + '.')); box.append(k); }
     if (o.meet) o.meet(box, () => F.now(q)); if (o.own && o.yours) o.yours(box); const ref = o.talk && OW.talk ? o.talk(null) : null; if (ref) OW.talk.attach(box, ref); else if (o.foot) o.foot(box); } }; };
 
@@ -201,7 +205,7 @@
   F.stream = o => {
     const d = { id: o.id, group: 'streams', quiet: true, name: o.name, own: o.own, kind: 'avatar', ref: '', talk: o.talk, about: o.about, source: o.source, licence: o.own ? 'yours' : 'theirs', tag: o.tag, shared: o.shared, go: { name: 'Its front door', lat: o.lat, lon: o.lon, agl: 9, pitch: -20 },
       controls: [{ id: 'along', type: 'button', label: 'Walk along', stop: 'Walk along' }, { id: 'journal', type: 'button', label: 'Its journal', stop: 'Its journal' }, { id: 'door', type: 'button', label: 'Its house', stop: 'Its house' }, ...(o.extra || [])],
-      start(on) { const h = F.add(o).live(); on.off(() => h.off()); on.folk = h; on.things = () => [{ ...{ lat: h.q.spot.lat, lon: h.q.spot.lon }, key: mark(h.q).key, title: o.name, moving: true, card: () => F.card(h.q) }]; let t = 9; on.frame(dt => { t += dt; if (t < 2) return; t = 0; if (h.q.now) on.say(L.say(h.q.now.it)); }); on.onChange(k => { if (k === 'door') F.visit(h.q); if (k === 'along') F.follow(h.q); if (k === 'journal' && OW.journal) OW.journal.open(o.id); }); } };
+      start(on) { const h = F.add(o).live(); on.off(() => h.off()); on.folk = h; on.things = () => [{ ...{ lat: h.q.spot.lat, lon: h.q.spot.lon }, key: mark(h.q).key, title: o.name, moving: true, from: () => F.view(h.q), card: () => F.card(h.q) }]; let t = 9; on.frame(dt => { t += dt; if (t < 2) return; t = 0; if (h.q.now) on.say(L.say(h.q.now.it)); }); on.onChange(k => { if (k === 'door') F.visit(h.q); if (k === 'along') F.follow(h.q); if (k === 'journal' && OW.journal) OW.journal.open(o.id); }); } };
     OW.layer(d); return d;
   };
 
@@ -222,7 +226,7 @@
       try { await go(due(ring(cam.lat, cam.lon, 1)), 120); if (strangers.size < 60) await go(due(ring(cam.lat, cam.lon, 2)), 60); if (strangers.size > 400) for (const [id, x] of [...strangers]) if (G.distance(cam.lat, cam.lon, x.o.lat, x.o.lon) > 20000) { asked.delete(x.o.cell); F.gone(id); left(id); } missed = 0; } catch (e) { where = ''; wait = performance.now() + Math.min(900000, 60000 * 3 ** missed++); /* a database that does not answer is asked again after a minute, then ever more rarely */ } busy = false; };
     const d = { id: 'folk', group: 'streams', quiet: true, name: 'People who live here', kind: 'avatar', about: 'Avatars that visitors made. They decide for themselves what to do.', source: ['Visitors of Open World', 'https://github.com/FreeOpenWorld/OpenWorld#avatars'], licence: 'theirs',
       controls: [{ id: 'mine', type: 'button', label: 'Make your own', stop: 'Make your own' }],
-      start(on) { round = on; for (const x of strangers.values()) enter(x); on.off(() => { round = null; where = ''; for (const x of strangers.values()) { if (x.h) x.h.off(); x.h = null; } }); on.things = () => [...strangers.values()].filter(x => x.h).map(({ o, h }) => ({ lat: h.q.spot.lat, lon: h.q.spot.lon, key: mark(h.q).key, title: o.name, moving: true, who: o.who, card: () => F.card(h.q) }));
+      start(on) { round = on; for (const x of strangers.values()) enter(x); on.off(() => { round = null; where = ''; for (const x of strangers.values()) { if (x.h) x.h.off(); x.h = null; } }); on.things = () => [...strangers.values()].filter(x => x.h).map(({ o, h }) => ({ lat: h.q.spot.lat, lon: h.q.spot.lon, key: mark(h.q).key, title: o.name, moving: true, who: o.who, from: () => F.view(h.q), card: () => F.card(h.q) }));
         on.frame(dt => { t += dt; if (t < 1.4) return; t = 0; if (!busy) look(); const l = [...strangers.values()].filter(x => x.h && x.h.q.d < 4000), out = l.filter(x => x.h.q.now && (x.h.q.now.it.go || !x.h.q.now.it.stay.home)).length; on.say(l.length ? `${l.length} ${l.length === 1 ? 'lives' : 'live'} round here, ${out === l.length ? 'and ' + (out === 1 ? 'is' : 'all are') + ' out' : out ? `${out} ${out === 1 ? 'is' : 'are'} out` : 'at home now'}` : cam.agl > 4000 ? 'Come down to a town to meet them' : 'Nobody has settled here yet'); });
         on.onChange(k => { if (k === 'mine' && OW.avatar) OW.avatar.begin(); }); } };
     OW.layer(d); return d;

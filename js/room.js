@@ -82,7 +82,8 @@
     const level = () => { if (Math.abs(h.lat - cam.lat) > 0.05 || Math.abs(G.wrapLon(h.lon - cam.lon)) > 0.08) { mesh.visible = false; return; } let g = null; for (const p of probe) { const v = OW.world.heightAt(p[0], p[1]); if (v === null) return; if (g === null || v > g) g = v; } base = g + 0.12 + (+h.lift || 0); mesh.matrix.set(...OW.frame.placing(h.lat, h.lon, base)); mesh.matrix.multiply(ROT); mesh.matrixWorldNeedsUpdate = true; mesh.visible = true; };
     let t = 9, frame0 = null, live = true; on.frame(dt => { if (!live) return; t += dt; if (t < 0.6 && frame0 === OW.frame) return; t = 0; frame0 = OW.frame; level(); });
     const place = { lat: h.lat, lon: h.lon, h: null, turn, s: 1 }, body = OW.solid.add({ tris: OW.solid.trisOf([geo]), id: o.id, at: () => { place.h = base; return base === null ? null : place; } });
-    done.push(() => { live = false; body.off(); OW.view.scene.remove(mesh); geo.dispose(); mat.dispose(); });
+    const plot = OW.solid.plot({ lat: h.lat, lon: h.lon, a: th, box: [-x - TH - 0.5, -z - TH - 0.5, x + TH + 0.5, z + 3], high: HIGH + 0.8, floor: () => base });
+    done.push(() => { live = false; body.off(); plot.off(); OW.view.scene.remove(mesh); geo.dispose(); mat.dispose(); });
     o.items.forEach((i, k) => { const [sx, sz, nx, nz] = q.slots[k], p = world(sx, sz); bills.push({ ...i, lat: p[0], lon: p[1], azimuth: face(nx, nz), width: 1.95, flat: true, inside: true, up: EYE, mid: () => (base === null ? null : base + EYE) }); });
     const door = world(0, z + 6), before = world(0, z + 2.4), into = world(0, z - 1.3), say = `${o.items.length} ${o.items.length === 1 ? 'picture' : 'pictures'}`;
     /* its door, for Enter and Leave (js/enter.js) */

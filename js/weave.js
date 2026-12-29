@@ -809,7 +809,11 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
     if (!t) { say('You have seen everything that is here'); return false; }
     const back = G.distance(cam.lat, cam.lon, t.lat, t.lon) > 5 ? G.bearing(t.lat, t.lon, cam.lat, cam.lon) : cam.heading + 180, q = G.dest(t.lat, t.lon, back, t.flies ? 60 : 12);
     say(t.title ? H.short(t.title, 40) : 'On the way'); if (OW.ui) { OW.ui.card(null); OW.ui.touched = true; }
-    OW.controls.flyTo({ ...(t.view || { lat: q[0], lon: q[1], agl: t.flies ? 30 + (t.up || 0) : 3.2, heading: (back + 180) % 360, pitch: t.flies ? -17 : -3 }), done: () => { OW.seen.add(t.key); const c = t.card && t.card(); if (c && OW.ui) OW.ui.card(c); } });
+    /* somebody's house is looked at from before its door. From afar one does not know yet which way that is, nor what stands there: once the houses and trees have
+       come it is looked at again, unless one has moved on by oneself */
+    const low = OW.ui ? OW.ui.low() : 0, view = v => (v.look && low ? { ...v, look: { ...v.look, low } } : v), at = () => view(t.from ? t.from() : t.view || { lat: q[0], lon: q[1], agl: t.flies ? 30 + (t.up || 0) : 3.2, heading: (back + 180) % 360, pitch: (t.flies ? -17 : -3) - low });
+    const again = () => { const t0 = performance.now(), was = [cam.lat, cam.lon, cam.heading], look = () => { if (cam.flight || OW.controls.ride || cam.mode !== 'fly' || G.distance(cam.lat, cam.lon, was[0], was[1]) > 1.5 || Math.abs(((cam.heading - was[2] + 540) % 360) - 180) > 30) return; const c = OW.world.cityAt(t.lat, t.lon), M = OW.mesh && OW.mesh.city, here = c && c.ready && !(M && (!OW.mesh.live || M.waiting > 0)); if (!here && performance.now() - t0 < 14000) return void setTimeout(look, 500); const v = at(); if (G.distance(cam.lat, cam.lon, v.lat, v.lon) > 2 || Math.abs(v.agl - cam.agl) > 1.2) OW.controls.flyTo({ ...v, time: 1.5 }); }; setTimeout(look, 900); };
+    OW.controls.flyTo({ ...at(), done: () => { OW.seen.add(t.key); const c = t.card && t.card(); if (c && OW.ui) OW.ui.card(c); if (t.from) again(); } });
     return true;
   }
 

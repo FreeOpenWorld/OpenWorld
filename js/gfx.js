@@ -52,6 +52,7 @@
     uAirK: { value: v3() }, uAmbN: { value: v3() }, uSolN: { value: v3() }, uNitN: { value: 0 }, uSunAz: { value: new T.Vector2(1, 0) }, uHor: { value: hor },
     uSat: { value: null }, uSatBox: { value: v3(0, 0, 0) }, // the land as a satellite saw it, a few kilometres round you: the roofs take their colour from it where no plane's photo is open (layers/ground.js)
     uSolid: { value: null }, uSolidBox: { value: v3(1e9, 1e9, 1) }, uPart: { value: new T.Vector4(0, 0, 0, 0) }, uPartH: { value: 6 }, uTilt: { value: new T.Vector2(0, 0) }, // where houses stand around you, and the spot round which a photographed city opens (js/mesh.js)
+    uPlots: { value: 0 }, uPlot: { value: Array.from({ length: 6 }, () => new T.Vector4(0, 0, 1, 0)) }, uPlotB: { value: Array.from({ length: 6 }, () => new T.Vector4()) }, uPlotH: { value: Array.from({ length: 6 }, () => new T.Vector2()) }, // the plots of small houses and galleries that somebody set down (js/solid.js)
     uTop: { value: 0 }, uRoofs: { value: 0 }, uTopA: { value: null }, uTopB: { value: null }, uTopC: { value: null }, uBoxA: { value: v3(1e9, 1e9, 1) }, uBoxB: { value: v3(1e9, 1e9, 1) }, uBoxC: { value: v3(1e9, 1e9, 1) }, // the ground seen from straight above, for the roofs (see the end of this file)
   });
 
@@ -220,6 +221,14 @@ vec4 fromAbove(vec2 p) {
   vec4 c = above(uTopC, uBoxC, p, dx, dy, wc); return mix(mix(c * wc, b, wb), a, wa);
 }
 `;
+  /* The plots of what was set down (S.plot in js/solid.js): middle and direction, how far each reaches, its floor and how high it is cleared. Nothing that a plane
+     photographed there stands in its rooms, and no tree of the map grows through its floor */
+  const PLOTU = ['uPlots', 'uPlot', 'uPlotB', 'uPlotH'], PLOTS = /* glsl */ `
+uniform int uPlots; uniform vec4 uPlot[6], uPlotB[6]; uniform vec2 uPlotH[6];
+bool onPlot(int i, vec2 p, float m) { vec2 d = p - uPlot[i].xy, q = vec2(d.x * uPlot[i].z - d.y * uPlot[i].w, d.x * uPlot[i].w + d.y * uPlot[i].z); vec4 b = uPlotB[i]; return q.x > b.x - m && q.x < b.z + m && q.y > b.y - m && q.y < b.w + m; }
+bool cleared(vec3 p) { for (int i = 0; i < 6; i++) { if (i >= uPlots) return false; float h = p.y - uPlotH[i].x; if (h > -.25 && h < uPlotH[i].y && onPlot(i, p.xz, 0.)) return true; } return false; }
+bool uprooted(vec2 p) { for (int i = 0; i < 6; i++) { if (i >= uPlots) return false; if (onPlot(i, p, 1.)) return true; } return false; }
+`;
   /* ---------------------------------------------------------------- a city as a plane photographed it, in 3D (js/mesh.js)
      One photographed surface, cut into pieces. Like the aerial photo on the ground it brings the light of its own day, so it is
      lit evenly and only dimmed by the hour. Each piece marks the picture where it stands (the stencil), and the land is not
@@ -246,8 +255,14 @@ uniform sampler2D uMap, uSolid; uniform vec3 uSolidBox; uniform vec4 uPart; unif
 varying vec4 vCol; uniform float uRoofs; uniform sampler2D uTopA, uTopB, uTopC; uniform vec3 uBoxA, uBoxB, uBoxC;
 ${ABOVE}
 #endif
+#ifdef PLOT
+${PLOTS}
+#endif
 void main() {
   vec3 up = normalize(vUp);
+#ifdef PLOT
+  if (cleared(vP)) discard;
+#endif
 #ifdef PART
   if (uPart.w > 0.) { vec3 d = vP - uPart.xyz; float h = dot(d, up), r = length(d - up * h); if (r < uPart.w && h - d.x * uTilt.x + d.z * uTilt.y > .3 && h < uPartH) { /* uTilt: how the street rises to the east and to the north, so that paving which goes uphill before you stays */  vec2 q = (vP.xz - uSolidBox.xy) * uSolidBox.z + .5; float house = q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1. ? textureLod(uSolid, q, 0.).r : 0.; if (house < .5 && r < uPart.w * .9) discard; } } /* a clean edge: a stippled one shimmered like grain whenever you moved */
 #endif
@@ -260,7 +275,7 @@ void main() {
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
   /* land: false for a model that holds houses only: the land is drawn round its feet as ever. col: its faces have colours of their own */
-  const photo = ({ land = true, col = false } = {}) => { const m = material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH', 'uTilt'], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: land ? 7681 : 7680 }); if (col) { m.defines.COL = 1; for (const k of ['uRoofs', 'uTopA', 'uTopB', 'uTopC', 'uBoxA', 'uBoxB', 'uBoxC']) m.uniforms[k] = U[k]; } return m; };
+  const photo = ({ land = true, col = false } = {}) => { const m = material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH', 'uTilt', ...PLOTU], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: land ? 7681 : 7680 }); if (col) { m.defines.COL = 1; for (const k of ['uRoofs', 'uTopA', 'uTopB', 'uTopC', 'uBoxA', 'uBoxB', 'uBoxC']) m.uniforms[k] = U[k]; } return m; };
   const ground = () => material({ side: T.DoubleSide, ...STENCIL.keepOut, vs: groundVS, fs: groundFS, also: ['uGlow', 'uCity', 'uRoad', 'uContour', 'uTop'], uniforms: { uMap: { value: null }, uMask: { value: null }, uGrain: { value: 16 }, uTiny: { value: 1 }, uPhoto: { value: 0 } } });
 
   /* ---------------------------------------------------------------- buildings */
@@ -336,11 +351,12 @@ void main() {
     for (const cx of [128, 384]) { g.save(); g.beginPath(); g.rect(cx - 128, 0, 256, 256); g.clip(); grow(cx, 258, 0, 68, 9, 6); g.restore(); }
     const t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.generateMipmaps = true; t.minFilter = T.LinearMipmapLinearFilter; t.anisotropy = 4; t.flipY = false; return t;
   })();
-  const TREE = /* glsl */ `
+  const TREE = PLOTS + /* glsl */ `
 attribute vec4 iAt, iLook; attribute float aPart; uniform vec2 uWind; uniform float uSize, uWinter; varying vec2 vTwig;
 /* leaves fall tree by tree through the autumn; a bare tree swaps its crown for branches */
 bool leafless() { return iLook.x * 255. < .5 && uWinter > .15 + iLook.z * .7; }
 vec3 grown(vec3 p) {
+  if (uPlots > 0 && uprooted((modelMatrix * vec4(iAt.xyz, 1.)).xz)) { vTwig = vec2(-1.); return vec3(0.); }
   float kind = floor(iLook.x * 255. + .5), a = iLook.w * 6.2832, c = cos(a), s = sin(a); bool bare = leafless();
   vTwig = aPart > 1.5 ? vec2((normal.x + step(.5, iLook.y)) * .5, normal.y) : vec2(-1.);
   if (aPart > 1.5 ? !bare : bare && aPart < 1.1) return vec3(0.);
@@ -374,8 +390,8 @@ void main() {
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
   const winter = { value: 0 };
-  const tree = size => material({ ...STENCIL.street, vs: treeVS, fs: treeFS, also: ['uWind', ...NEARU], uniforms: { uWinter: winter, uTwigs: { value: twigs }, uSize: { value: size || 1 } }, side: T.DoubleSide });
-  const treeDepth = size => new T.ShaderMaterial({ uniforms: { uWind: U.uWind, uWinter: winter, uTwigs: { value: twigs }, uSize: { value: size || 1 } }, vertexShader: TREE + 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(iAt.xyz+grown(position),1.);}', fragmentShader: 'uniform sampler2D uTwigs; varying vec2 vTwig; void main(){ if (vTwig.x >= 0. && texture2D(uTwigs, vTwig).a < .3) discard; gl_FragColor=vec4(1.);}', side: T.DoubleSide });
+  const tree = size => material({ ...STENCIL.street, vs: treeVS, fs: treeFS, also: ['uWind', ...PLOTU, ...NEARU], uniforms: { uWinter: winter, uTwigs: { value: twigs }, uSize: { value: size || 1 } }, side: T.DoubleSide });
+  const treeDepth = size => new T.ShaderMaterial({ uniforms: { ...Object.fromEntries(PLOTU.map(k => [k, U[k]])), uWind: U.uWind, uWinter: winter, uTwigs: { value: twigs }, uSize: { value: size || 1 } }, vertexShader: TREE + 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(iAt.xyz+grown(position),1.);}', fragmentShader: 'uniform sampler2D uTwigs; varying vec2 vTwig; void main(){ if (vTwig.x >= 0. && texture2D(uTwigs, vTwig).a < .3) discard; gl_FragColor=vec4(1.);}', side: T.DoubleSide });
 
   function welded(g) { // share equal corners: far fewer points for the graphics card to move
     const p = g.attributes.position.array, m = g.attributes.normal.array, a = g.attributes.aPart.array, seen = new Map(), P = [], M = [], A = [], I = [];

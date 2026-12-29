@@ -13,7 +13,15 @@
    OW.solid.add({ tris, at })   tris: corners, nine numbers to a triangle, in the model's own metres, y up from its base
                                 at(): { lat, lon, h, turn (degrees), s (scale) } as it stands now, or null while it does not
                                 gives { off() }
-   What js/phys.js asks: push, floor, ceiling, touches, clear. ray() is for pointing at things (js/furnish.js).        */
+   What js/phys.js asks: push, floor, ceiling, touches, clear. ray() is for pointing at things (js/furnish.js).
+
+   OW.solid.plot({ lat, lon, a, box, high, floor })   the ground a small house or a gallery stands on. Where a plane has photographed
+                                a city in 3D, a hedge, a parked car or the crown of a tree may stand on that very spot, and would stand in the
+                                rooms: within the box (metres in the measure of the house: [x0, z0, x1, z1], turned by a), from its floor to
+                                `high` metres above it, nothing of the photo is drawn, and no tree of the map. floor(): its height, or null
+                                while it is not known. Gives { off() }. The six nearest count
+   OW.solid.plotted(lat, lon)   how high the floor of the plot at this spot is, or null
+   OW.solid.lay()               every picture: tells the graphics card where they lie (js/main.js) */
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, bodies = new Set(), S = (OW.solid = { bodies });
@@ -78,6 +86,14 @@
   S.inside = (lat, lon, h) => { let on = null; if (bodies.size) each(lat, lon, 0, b => { if (on) return; const f = S.floor(lat, lon, h), c = S.ceiling(lat, lon, h); if (f !== null && h - f < 4 && c < 1e8 && c - h < 30) on = b; }); return on; };
 
   S.add = o => { const b = { ...o, g: null }; bodies.add(b); return { body: b, off: () => bodies.delete(b) }; };
+
+  /* ---- plots ---- */
+  const plots = new Set(), P0 = [0, 0, 0]; S.plots = plots;
+  S.plot = o => { const p = { ...o, c: Math.cos(o.a), s: Math.sin(o.a) }; plots.add(p); return { off: () => plots.delete(p) }; };
+  S.plotted = (lat, lon) => { for (const p of plots) { if (Math.abs(lat - p.lat) > 0.001 || Math.abs(G.wrapLon(lon - p.lon)) > 0.01) continue; const [e, n] = G.apart(p.lat, p.lon, lat, lon), x = e * p.c + n * p.s, z = e * p.s - n * p.c, b = p.box; if (x > b[0] && x < b[2] && z > b[1] && z < b[3]) return p.floor(); } return null; };
+  S.lay = () => { const U = OW.U, cam = OW.cam; if (!plots.size) { U.uPlots.value = 0; return; } const l = []; for (const p of plots) { const y = p.floor(), d = G.distance(cam.lat, cam.lon, p.lat, p.lon); if (y !== null && d < 1500) l.push([d, p, y]); } l.sort((q, r) => q[0] - r[0]); const n = (U.uPlots.value = Math.min(6, l.length));
+    for (let i = 0; i < n; i++) { const [, p, y] = l[i]; OW.frame.toWorld(p.lat, p.lon, y, P0); U.uPlot.value[i].set(P0[0], P0[2], p.c, p.s); U.uPlotB.value[i].set(...p.box); U.uPlotH.value[i].set(P0[1], p.high); } };
+
   /* the corners of some meshes as one list of triangles (geometries with an index or without), as add() wants them */
   S.trisOf = (geos, most = MOST) => { let n = 0; for (const g of geos) n += g.index ? g.index.count : g.attributes.position.count; if (n / 3 > most) return null; const t = new Float32Array(n * 3); let o = 0; for (const g of geos) { const p = g.attributes.position.array, ix = g.index && g.index.array, m = ix ? ix.length : p.length / 3; for (let k = 0; k < m; k++) { const i = (ix ? ix[k] : k) * 3; t[o++] = p[i]; t[o++] = p[i + 1]; t[o++] = p[i + 2]; } } return t; };
 })();

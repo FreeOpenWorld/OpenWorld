@@ -46,14 +46,14 @@
   C.arrive = agl => { if (agl < 60000) cam.hold = agl; if (agl < 200) cam.fresh = { lat: cam.lat, lon: cam.lon, until: performance.now() + 25000, link: true }; };
   /* somebody else leads: C.ride(dt, zoom) puts the camera where it belongs, and says false when it lets go (js/folk.js) */
   C.ride = null;
-  C.setMode = m => { C.ride = null;
-    if (m === cam.mode && !cam.flight) return; cam.fresh = null;
+  C.setMode = m => { const led = !!C.ride; C.ride = null;
+    if (m === cam.mode && !cam.flight && !(led && m === 'fly')) return; cam.fresh = null; /* whoever walks along with somebody is in the air for the page already, and still means it when he presses Fly */
     cam.flight = null; spot = null; cam.turnTo = null; cam.aim = null;
-    if (m === 'drive') { if (cam.agl > 60) return C.flyTo({ lat: cam.lat, lon: cam.lon, agl: 6, pitch: -8, then: 'drive' }); park(); cam.mode = 'drive'; cam.fall = 0; cam.hold = null; if (OW.ui) OW.ui.mode(); return; }
+    if (m === 'drive') { if (cam.agl > 60) return C.flyTo({ lat: cam.lat, lon: cam.lon, agl: 6, pitch: -8, then: 'drive' }); if (OW.enter) OW.enter.out(); /* no car starts in a living room */ park(); cam.mode = 'drive'; cam.fall = 0; cam.hold = null; if (OW.ui) OW.ui.mode(); return; }
     if (m === 'walk') { const f = cam.agl < 600 ? OW.phys.floor(cam.lat, cam.lon, cam.h) : null, on = f === null ? 0 : Math.max(0, f - cam.ground), p = (on < 0.6 && cam.agl < 600 && openGround(cam.lat, cam.lon)) || [cam.lat, cam.lon], hop = G.distance(cam.lat, cam.lon, p[0], p[1]); // down to whatever is right below: the roof you hover over, or the street, there on a spot that is free
       if (cam.h - cam.ground - on > 60 || hop > 0.5) C.flyTo({ lat: p[0], lon: p[1], agl: on + EYE, pitch: -2, then: 'walk', land: true, time: cam.h - cam.ground - on > 60 ? 0 : 0.9 }); else { cam.mode = 'walk'; cam.fall = 0; } }
     else { /* up and away: out by the door first if you are in a house, and from a spot with open sky, so that no ceiling, no eaves and no tree is flown through */
-      if (cam.agl < 12 && OW.indoor && OW.indoor.on) OW.indoor.out(); cam.mode = 'fly';
+      if (cam.agl < 12 && OW.enter) OW.enter.out(); cam.mode = 'fly';
       if (cam.agl < 12) { const feet = cam.h - EYE, p = openSky(cam.lat, cam.lon, feet) || [cam.lat, cam.lon]; C.flyTo({ lat: p[0], lon: p[1], agl: 45, pitch: Math.min(cam.pitch, -12), time: 1.6 }); } }
     if (OW.ui) OW.ui.mode();
   };
@@ -61,7 +61,7 @@
   /* Looking at a thing. A flight that is for a thing (look: { lat, lon, up or abs }) turns to it over its last part, and
      the camera goes on facing it after setting down, while the ground under both is still coming into focus and the
      camera is still being moved (onto open ground, onto a roof, to its height). It lets go at the first touch. */
-  const aimAt = k => { const d = G.distance(cam.lat, cam.lon, k.lat, k.lon); if (!(d > 0.5)) return null; const h = k.abs ?? (OW.world.heightAt(k.lat, k.lon) ?? cam.ground) + (k.up || 0); return [G.bearing(cam.lat, cam.lon, k.lat, k.lon), clamp(Math.atan2(h - cam.h, d) * G.R2D, -89, maxPitch(cam.h))]; };
+  const aimAt = k => { const d = G.distance(cam.lat, cam.lon, k.lat, k.lon); if (!(d > 0.5)) return null; const h = k.abs ?? (OW.world.heightAt(k.lat, k.lon) ?? cam.ground) + (k.up || 0); return [G.bearing(cam.lat, cam.lon, k.lat, k.lon), clamp(Math.atan2(h - cam.h, d) * G.R2D - (k.low || 0), -89, maxPitch(cam.h))]; }; /* low: so many degrees below it, so that it stands above the middle: over a card that fills the lower half of a phone (js/ui.js) */
   const turnAim = (k, w) => { const a = aimAt(k); if (!a) return; cam.heading = (cam.heading + (((a[0] - cam.heading + 540) % 360) - 180) * w + 360) % 360; cam.pitch += (a[1] - cam.pitch) * w; };
   C.aim = k => { if (cam.flight) return; cam.turnTo = null; cam.aim = k && isFinite(k.lat) && isFinite(k.lon) ? { ...k, t: 0 } : null; };
   C.flyTo = o => {

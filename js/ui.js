@@ -219,6 +219,8 @@
      Things high in the sky (aircraft, satellites) and things that move are only opened, not chased. */
   const inSight = it => { const g = OW.world.heightAt(it.lat, it.lon) ?? cam.ground, top = it.abs ? it.alt - g : it.alt ?? 7, d = G.distance(cam.lat, cam.lon, it.lat, it.lon), b = d > 2 ? G.bearing(cam.lat, cam.lon, it.lat, it.lon) : cam.heading, foot = cam.mode === 'walk' && d < 260 && top < 30, tall = Math.max(0, top), wide = Math.max(0, +it.wide || 0), s = foot ? Math.min(d, 7 + tall * 0.6 + wide * 0.5) : OW.sky.clamp(4 + Math.max(tall * 1.1, wide * 1.15), 7, 260), /* far enough back that all of it is in the picture, its width as well as its height */ agl = foot ? 1.7 : OW.sky.clamp(tall * 0.45, 2, 400), up = tall * (foot ? 0.8 : 0.55);
     return { d, b, foot, s, agl, up, o: { lat: it.lat, lon: it.lon, g, up, wide, s, agl, foot }, look: it.abs ? { lat: it.lat, lon: it.lon, abs: it.alt - tall * 0.45 } : { lat: it.lat, lon: it.lon, up }, seen: () => { if (OW.world.buildingAt(it.lat, it.lon)) return true; const P = OW.phys, t = { lat: it.lat, lon: it.lon, g: OW.world.heightAt(it.lat, it.lon) ?? g, up, wide, s, agl, foot }; return P.sight(cam.lat, cam.lon, cam.h, t) && (!P.hidden({ lat: cam.lat, lon: cam.lon, eye: cam.h }, t) || P.hidden(P.before(t, b), t)); /* behind a hedge or a parked car one stays only if there is no better spot */ } }; };
+  /* On a phone held upright a card fills the lower half. What it is about then stands above the middle of the picture, so that both can be seen: by so many degrees */
+  UI.low = () => (innerWidth <= 820 && innerHeight > innerWidth ? 13 : 0);
   UI.visit = (it, moving, again) => {
     if (it && it.visit && !moving) { UI.touched = true; $('#tip').hidden = true; it.visit(); return true; } /* a page of a path knows the way to itself (js/path.js) */
     if (it && it.view && !moving) { UI.touched = true; $('#tip').hidden = true; OW.controls.flyTo(it.view); return true; } /* a thing as wide as a park says itself from where it is seen well (js/sim.js) */
@@ -231,7 +233,7 @@
        The side you come from is kept if the thing can be seen from there; otherwise the nearest side from which it can
        (Ph.before in js/phys.js). Far from where you were the houses are not known yet: once they stand it is looked at
        again, and if one of them is in the way you are taken round it. */
-    const { d, b, foot, s, agl, up, o, look, seen } = inSight(it);
+    const { d, b, foot, s, agl, up, o, look, seen } = inSight(it); if (UI.open) look.low = UI.low();
     if (d < s * 1.25 && (foot || Math.abs(cam.agl - agl) < Math.max(3, agl * 0.6)) && seen()) { OW.controls.aim(look); return false; } /* you stand before it already: only turn to it */
     const q = OW.phys.before(o, b); UI.touched = true; UI.visiting = it; $('#tip').hidden = true;
     const look2 = () => { const from = [cam.lat, cam.lon, cam.heading], t0 = performance.now(), ask = () => { if (UI.visiting !== it || cam.flight || cam.mode === 'drive' || G.distance(cam.lat, cam.lon, from[0], from[1]) > 1.5 || Math.abs(((cam.heading - from[2] + 540) % 360) - 180) > 30) return; const known = p => { const c = OW.world.cityAt(p.lat, p.lon); return !!(c && c.ready); }; if (!(known(it) && known(cam)) && OW.world.busy() && performance.now() - t0 < 12000) return void setTimeout(ask, 400); if (!seen() || Math.abs(cam.agl - q.agl) > Math.max(4, q.agl * 0.7)) UI.visit(it, false, true); /* the second: a house that came after you has lifted you onto its roof */ }; setTimeout(ask, 900); };

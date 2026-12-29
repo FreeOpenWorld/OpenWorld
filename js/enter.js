@@ -11,19 +11,25 @@
    A tap on a lit doorway, on the sign over it, or on an open door or a name plate inside does the same, and so does the key
    Enter. You are not put there at once: you walk, so that you see where you went. Whoever moves by himself on the way is let go.
 
+   What is offered is what one may want just now (worth, below): on foot a door that lies before you; in the air or at the wheel
+   only one close by that you look at while you hardly move. The house you have come out of is not offered again until you turn
+   round to it or have been away.
+
    Walking in by yourself still works, and it is easier now: whoever walks towards a door is drawn to its middle (guide).
 
    OW.enter.now        what one can enter from here: { kind: 'house' | 'room' | 'gate', name, d (metres), key, go() }, or null
    OW.enter.in         the gallery or cabin one is in: { name, sub, leave() }, or null
    OW.enter.go()       enter it.  OW.enter.leave() out again, by the door you came in
+   OW.enter.out()      out at once, without the walk: for whoever flies or drives off from inside (js/controls.js)
    OW.enter.rooms()    the rooms of this house: [{ name, level, here, go() }]
+   OW.enter.home(q, test)  in by the door of this avatar's home, if one is near it. test: only whether that can be done
    OW.enter.under(x, y)  the door at that spot of the picture, or null
    OW.enter.gates      Map of { name, sub, lat, lon (a spot before its door), into: [lat, lon], turn (the way in), floor(), inside(lat, lon, h) } */
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, W = OW.world, Ph = OW.phys, I = OW.indoor, K = I.kit, cam = OW.cam, C = OW.controls, EYE = 1.7, DOOR = 2.25, E = (OW.enter = { now: null, in: null, gates: new Map() });
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => ((((a + 180) % 360) + 360) % 360) - 180, P0 = [0, 0, 0], FAR = 60; // metres from which a door is offered
-  let clock = 0, sig = '', led = null, past = ''; // led: the walk that is under way. past: the door one has come through last
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), wrap = a => ((((a + 180) % 360) + 360) % 360) - 180, P0 = [0, 0, 0], FAR = 45, CLOSE = 24; // metres from which a door is offered: on foot, and from the air or a car
+  let clock = 0, sig = '', led = null, past = '', was = null, left = null; // led: the walk that is under way. past: the door one has come through last. was: what one was inside of when it was looked at last. left: what one has come out of
   const geo = (p, x, z) => p.c.frame.toGeo(x, 0, z), here = p => p.c.frame.toWorld(cam.lat, cam.lon, 0, P0), side = (lat, lon) => Math.abs(wrap(G.bearing(cam.lat, cam.lon, lat, lon) - cam.heading));
 
   /* ---- what a room is called: by its name, by what it is, or by what it is for in the home of an avatar ---- */
@@ -51,13 +57,20 @@
   /* is the straight way from here to there free for somebody on foot? */
   const clear = (a, b) => { const d = G.distance(a.lat, a.lon, b.lat, b.lon), n = Math.ceil(d / 0.6); for (let i = 1; i <= n; i++) { const f = i / n, h = a.h + (b.h - a.h) * f - EYE; if (!Ph.free(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f, h + 0.5, h + EYE + 0.1, Ph.walkR * 0.8)) return false; } return true; };
 
+  /* ---- which door is worth offering ----
+     d: metres along the ground, up: how high one is above its doorstep, s: how far off the middle of the picture it lies, in degrees, k: what it belongs to, for left.
+     Height counts as distance: from thirty metres up no door is "right here". Until the evening of 29 December 2026 only the ground counted and every door within sixty metres
+     was offered, also behind one's back: whoever left an avatar's house and flew off went on being asked in, and on a phone the bar lay where New stands */
+  const same = (a, b) => !!a && !!b && (a.of === b.of || (a.lat !== undefined && b.lat !== undefined && G.distance(a.lat, a.lon, b.lat, b.lon) < 3)); /* the same house, or the same door of a house that was put together afresh meanwhile */
+  const worth = (d, up, s, k) => { const far = Math.hypot(d, up); if (same(left, k)) { if (far > 0.8 && s < 42 && far < FAR) left = null; else return false; } return cam.mode === 'walk' ? far < 4 || (far < FAR && s < 80) : far < CLOSE && s < 60 && cam.speed < 8; };
+
   /* ---- a house, from the street ---- */
   const step = (p, w) => 1.7 + ((p.out && p.out[p.X.ways.filter(q => q.p === p).indexOf(w)]) || 0); // how far before the door one stands: in a photographed city its wall may stand out
   E.house = w => {
     const p = w.p, X = p.X, k = step(p, w), y = X.y0, out = spot(p, w.x + w.nx * k, w.z + w.nz * k, 0); out.h = (W.heightAt(out.lat, out.lon) ?? y) + EYE; const d = free(p, w.x, w.z, w.nx, w.nz, -1, y), sill = spot(p, w.x, w.z, y + EYE), inn = spot(p, w.x - w.nx * d, w.z - w.nz * d, y + EYE), go = () => { I.came = { lat: w.lat, lon: w.lon }; lead([me(), sill, inn]); }, far = G.distance(cam.lat, cam.lon, out.lat, out.lon);
     if (OW.ui) OW.ui.card(null); if (cam.mode === 'walk' && far < 16 && Math.abs(cam.h - out.h) < 2.5 && clear(me(), out)) { I.came = { lat: w.lat, lon: w.lon }; return lead(far > 0.8 ? [me(), out, sill, inn] : [me(), sill, inn]); }
     C.flyTo({ lat: out.lat, lon: out.lon, agl: EYE, heading: (Math.atan2(-w.nx, w.nz) * G.R2D + 360) % 360, pitch: 0, exact: true, then: 'walk', time: clamp(0.7 + far / 60, 0.8, 1.8), done: go }); };
-  const houses = () => { let best = null; const had = new Set(); for (const p of I.plans.values()) { const X = p.ready && p.X; if (!X || had.has(X) || !X.ways) continue; had.add(X); for (const w of X.ways) { if (!w.p.ready || !W.standing(w.p.c, w.p.b)) continue; const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d > FAR) continue; const s = d * (1 + Math.min(120, side(w.lat, w.lon)) / 70); if (!best || s < best.s) best = { s, d, w }; } } return best; };
+  const houses = () => { let best = null; const had = new Set(); for (const p of I.plans.values()) { const X = p.ready && p.X; if (!X || had.has(X) || !X.ways) continue; had.add(X); for (const w of X.ways) { if (!w.p.ready || !W.standing(w.p.c, w.p.b)) continue; const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d > FAR) continue; const a = side(w.lat, w.lon), up = Math.max(0, cam.h - EYE - X.y0); if (!worth(d, up, a, { of: X, lat: w.lat, lon: w.lon })) continue; const s = d * (1 + Math.min(120, a) / 70); if (!best || s < best.s) best = { s, d: Math.hypot(d, up), w }; } } return best; };
 
   /* ---- rooms, from inside ---- */
   const through = (p, l, q, s) => { const y = feet(p, l), d = free(p, q.x, q.z, q.nx, q.nz, s, y); return [spot(p, q.x - q.nx * s * 0.7, q.z - q.nz * s * 0.7, y + EYE), spot(p, q.x, q.z, y + EYE), spot(p, q.x + q.nx * d * s, q.z + q.nz * d * s, y + EYE)]; };
@@ -75,10 +88,13 @@
   E.rooms = () => { const on = I.on; if (!on || !on.X) return []; const had = new Set(), out = []; for (const p of on.X.parts) if (p.ready) for (const r of p.polys) { if (!(r.name || r.what || r.use) || r.kind === 'wall') continue; for (const l of r.lv) { const k = r.id + '|' + l; if (!p.levels.includes(l) || had.has(k) || (r.lv.length > 3 && r.stairs)) continue; had.add(k); out.push({ name: called(r), what: r.name && r.what ? cap(r.what) : '', level: l, here: r === I.room && l === I.level, go: () => E.into(p, l, r) }); } } return out.sort((a, b) => a.level - b.level || a.name.localeCompare(b.name, undefined, { numeric: true })); };
 
   /* ---- a gallery, a cabin: things that somebody set down ---- */
-  const gate = () => { let best = null; for (const [key, g] of E.gates) { const d = G.distance(cam.lat, cam.lon, g.lat, g.lon), y = g.floor(); if (y === null || d > FAR) continue; const s = d * (1 + Math.min(120, side(g.lat, g.lon)) / 70); if (!best || s < best.s) best = { s, d, key, g }; } return best; };
+  const gate = () => { let best = null; for (const [key, g] of E.gates) { const d = G.distance(cam.lat, cam.lon, g.lat, g.lon), y = g.floor(); if (y === null || d > FAR) continue; const a = d < 2.6 ? side(g.into[0], g.into[1]) : side(g.lat, g.lon) /* on its doorstep one looks at the door, not at the step */, up = Math.max(0, cam.h - EYE - y); if (!worth(d, up, a, { of: key })) continue; const s = d * (1 + Math.min(120, a) / 70); if (!best || s < best.s) best = { s, d: Math.hypot(d, up), key, g }; } return best; };
   const enterGate = g => { const y = g.floor(); if (y === null) return; const inn = { lat: g.into[0], lon: g.into[1], h: y + EYE }, out = { lat: g.lat, lon: g.lon, h: (W.heightAt(g.lat, g.lon) ?? y) + EYE }, far = G.distance(cam.lat, cam.lon, g.lat, g.lon); if (OW.ui) OW.ui.card(null); if (cam.mode === 'walk' && far < 16 && Math.abs(cam.h - out.h) < 2.5 && clear(me(), out)) return lead([me(), out, inn]); C.flyTo({ lat: g.lat, lon: g.lon, agl: EYE, heading: g.turn, pitch: 0, exact: true, then: 'walk', time: clamp(0.7 + far / 60, 0.8, 1.8), done: () => lead([me(), inn]) }); };
 
   E.gate = id => { const g = E.gates.get(id); if (g) enterGate(g); return !!g; };
+  E.home = (q, test = false) => {
+    const o = q.o, key = 'home' + q.id, g = E.gates.get(key); if (cam.flight || cam.agl > 60 || G.distance(cam.lat, cam.lon, o.lat, o.lon) > 60 || (E.in && E.in.key === key)) return false; if (g && g.floor() !== null) { if (!test) enterGate(g); return true; }
+    for (const p of I.plans.values()) if (p.ready && p.X && p.X.ways && !(I.on && I.on.X === p.X)) for (const w of p.X.ways) if (w.p.ready && W.standing(w.p.c, w.p.b) && G.distance(w.lat, w.lon, o.lat, o.lon) < 2.5) { if (!test) E.house(w); return true; } return false; };
   /* the name plate over a door inside: through that door */
   E.plate = (p, l, t) => { const q = doors(p, l).filter(d => d.a === t.r || d.b === t.r).sort((a, b) => Math.hypot(a.x - t.x, a.z - t.z) - Math.hypot(b.x - t.x, b.z - t.z))[0]; if (q) E.door(p, l, q, q.a === t.r ? 1 : -1); else E.into(p, l, t.r); };
 
@@ -87,11 +103,14 @@
     if (E.in) { const g = E.in.g, y = g.floor() ?? cam.h - EYE; if (OW.ui) OW.ui.card(null); const inn = { lat: g.into[0], lon: g.into[1], h: y + EYE }, out = { lat: g.lat, lon: g.lon, h: (W.heightAt(g.lat, g.lon) ?? y) + EYE }; if (!clear(me(), inn)) { cam.lat = inn.lat; cam.lon = inn.lon; cam.h = inn.h; cam.heading = (g.turn + 180) % 360; } return lead([me(), inn, out]); }
     const v = I.on && I.way(); if (!v) return false; const w = v.w, p = w.p, y = p.X.y0, k = step(p, w), a = spot(p, w.x - w.nx * 0.9, w.z - w.nz * 0.9, y + EYE), b = spot(p, w.x + w.nx * k, w.z + w.nz * k, 0); b.h = (W.heightAt(b.lat, b.lon) ?? y) + EYE; if (OW.ui) OW.ui.card(null);
     if (I.level !== p.X.g || G.distance(cam.lat, cam.lon, a.lat, a.lon) > 7 || !clear(me(), a)) { cam.lat = a.lat; cam.lon = a.lon; cam.h = a.h; cam.heading = (Math.atan2(w.nx, -w.nz) * G.R2D + 360) % 360; cam.pitch = 0; } lead([me(), a, b]); return true; };
+  E.out = () => { if (I.on) return I.out(); let g = null; for (const q of E.gates.values()) if (q.inside(cam.lat, cam.lon, cam.h)) { g = q; break; } if (!g) return false; C.stop(); C.ride = null; cam.lat = g.lat; cam.lon = g.lon; cam.h = (W.heightAt(g.lat, g.lon) ?? g.floor()) + EYE; cam.heading = (g.turn + 180) % 360; cam.pitch = 0; cam.fall = 0; cam.v = [0, 0, 0]; cam.mode = 'walk'; clock = 1; return true; };
 
   /* ---- what is offered just now: looked at six times a second ---- */
   E.update = dt => {
     clock += dt; if (clock < 0.16 || !W.started || (led && C.ride === led)) return; /* what was offered stays until one is there */ clock = 0; led = null; let now = null; E.in = null;
-    if (!cam.flight && cam.agl < 30) { for (const g of E.gates.values()) if (g.inside(cam.lat, cam.lon, cam.h)) { E.in = { name: g.name, sub: g.sub, g }; break; }
+    if (left && left.at && G.distance(cam.lat, cam.lon, left.at[0], left.at[1]) > 30) left = null; /* been away */
+    if (!cam.flight && cam.agl < 60) { for (const [k, g] of E.gates) if (g.inside(cam.lat, cam.lon, cam.h)) { E.in = { name: g.name, sub: g.sub, g, key: k }; break; }
+      const inn = I.on ? { of: I.on.X, ...(I.came || {}) } : E.in ? { of: E.in.key } : null; if (inn) left = null; else if (was) left = { ...was, at: [cam.lat, cam.lon] }; was = inn;
       if (C.ride) now = null; /* somebody else leads: walking along with an avatar */ else if (I.on) now = next(); else if (!E.in) { const h = houses(), g = gate(); if (h && (!g || h.s <= g.s)) { const w = h.w; now = { kind: 'house', w, name: I.called(w.p) || 'A house with mapped rooms', d: h.d, key: 'h' + w.lat.toFixed(6) + w.lon.toFixed(6), go: () => E.house(w) }; } else if (g) now = { kind: 'gate', name: g.g.name, d: g.d, key: 'g' + g.key, go: () => enterGate(g.g) }; } }
     E.now = now; const s = (now ? now.key + now.name + Math.round(now.d / (now.d < 12 ? 2 : 5)) : '') + '|' + (E.in ? E.in.name : ''); if (s !== sig) { sig = s; if (OW.ui && OW.ui.inside) OW.ui.inside(); } };
   E.go = () => { if (!E.now) return false; E.now.go(); return true; };
