@@ -307,6 +307,9 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Belgium: Wallonia | [Service public de Wallonie](https://geoportail.wallonie.be), parcels of the AGDP | Viewing service free for every user, credit required |
 | Australia: New South Wales | [Spatial Services](https://www.spatial.nsw.gov.au) | Creative Commons Attribution |
 | Australia: Queensland | [State of Queensland](https://www.data.qld.gov.au) | CC BY 4.0 |
+| Australia: Victoria | [Vicmap Property](https://discover.data.vic.gov.au/dataset/vicmap-property-parcel-polygon-with-parcel-detail), © State of Victoria | CC BY 4.0 |
+| Australia: Tasmania | [the LIST](https://www.thelist.tas.gov.au), © State of Tasmania | CC BY 3.0 AU |
+| Canada: British Columbia | [ParcelMap BC](https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric) | Open Government Licence – British Columbia |
 | Germany: North Rhine-Westphalia | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
 | Germany: Hamburg, Rhineland-Palatinate | LGV Hamburg; [GeoBasis-DE / LVermGeoRP](https://lvermgeo.rlp.de) | DL-DE BY 2.0 |
 | Germany: Lower Saxony, Schleswig-Holstein, Thuringia, Bremen | LGLN; GeoBasis-DE/LVermGeo SH; GDI-Th; Landesamt GeoInformation Bremen | CC BY 4.0 |
