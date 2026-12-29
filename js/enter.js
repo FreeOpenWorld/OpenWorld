@@ -114,7 +114,7 @@
     if (!cam.flight && cam.agl < 60) { for (const [k, g] of E.gates) if (g.inside(cam.lat, cam.lon, cam.h)) { E.in = { name: g.name, sub: g.sub, g, key: k }; break; }
       const inn = I.on ? { of: I.on.X, ...(I.came || {}) } : E.in ? { of: E.in.key } : null; if (inn) left = null; else if (was) left = { ...was, at: [cam.lat, cam.lon] }; was = inn;
       if (C.ride) now = null; /* somebody else leads: walking along with an avatar */ else if (I.on) now = next(); else if (!E.in) { const h = houses(), g = gate(); if (h && (!g || h.s <= g.s)) { const w = h.w; now = { kind: 'house', w, name: I.called(w.p) || 'A house with mapped rooms', d: h.d, key: 'h' + w.lat.toFixed(6) + w.lon.toFixed(6), go: () => E.house(w) }; } else if (g) now = { kind: 'gate', name: g.g.name, d: g.d, key: 'g' + g.key, go: () => enterGate(g.g) }; } }
-    E.now = now; const s = (now ? now.key + now.name + Math.round(now.d / (now.d < 12 ? 2 : 5)) : '') + '|' + (E.in ? E.in.name : ''); if (s !== sig) { sig = s; if (OW.ui && OW.ui.inside) OW.ui.inside(); } };
+    E.now = now; const s = (now ? now.key + now.name + Math.round(now.d / (now.d < 12 ? 2 : 5)) : '') + '|' + (E.in ? E.in.name : I.on ? 'in a mapped house' : ''); /* out of one with nothing offered is another thing than inside one with nothing offered: the bar has to be drawn again */ if (s !== sig) { sig = s; if (OW.ui && OW.ui.inside) OW.ui.inside(); } };
   E.go = () => { if (!E.now) return false; E.now.go(); return true; };
 
   /* ---- a door under a finger ---- */

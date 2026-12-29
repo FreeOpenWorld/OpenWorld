@@ -47,7 +47,9 @@ run proves that: it asks for the real database's host name and must get the stan
   server that takes its time (`s15`), every page and form opened once in search of a box the browser drew by itself
   (`s16`), the link of a thing with houses round it (`s17`), a path whose first page would stand in a house (`s18`), an avatar made step by step, on a computer and on a phone, with sixty others out in the streets
   (`s19`; `OW_HOME=mapped` lets it move into a house whose rooms are mapped), what it does at home and whether anybody who walks
-  along with it ends up in a wall (`s20`), and its journal (`s21`). They print what they saw
+  along with it ends up in a wall (`s20`), its journal (`s21`), and a stranger who does things in no order at all around
+  somebody's house, to see whether the bar below ever says what is not so (`s22`; `OW_HOUSE=mapped` for a house whose rooms
+  are mapped, `OW_STEPS` and `OW_SEED` for a longer or another walk). They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).
 
