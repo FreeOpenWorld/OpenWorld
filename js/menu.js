@@ -32,7 +32,7 @@
 
   /* ---------------------------------------------------------------- the list */
   const dlg = () => $('#profile'), list = () => $('#index'), phone = matchMedia('(max-width: 820px)'), paged = () => dlg().dataset.at === 'page';
-  M.items = () => { const u = signed(), own = u ? W().own() : [], k = u && T() ? T().unread : 0, J = OW.journal, last = own[own.length - 1], fingers = matchMedia('(pointer: coarse)').matches;
+  M.items = () => { const u = signed(), own = u ? W().own() : [], k = u && T() ? T().unread : 0, J = OW.journal, stamp = d => +new Date(d.s.at || 0) || 0, last = own.length ? own.reduce((a, b) => (stamp(b) >= stamp(a) ? b : a)) : null, fingers = matchMedia('(pointer: coarse)').matches;
     return { main: [{ id: 'can', name: 'What you can do', live: () => (u ? 'Leave a note, hang pictures, make an avatar' : 'Four things now, the rest with an account') },
       ...(u ? [{ id: 'things', name: 'What you wove in', count: own.length ? String(own.length) : '', live: () => (last ? 'The latest: ' + H.short(last.s.name, 34) : ({ read: 'Nothing yet', silent: 'Your shelf does not answer just now' }[W().reading()] || 'Reading what is yours')) }] : []),
       { id: 'journal', name: 'Journals', count: J && J.count() ? String(J.count()) : '', live: () => (J ? J.live() : '') },
