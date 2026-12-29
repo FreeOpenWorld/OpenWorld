@@ -17,6 +17,10 @@ on:
         description: Single places, with commas (bridge,walk). Empty for all
         required: false
         default: ''
+      mac:
+        description: Which Mac. When GitHub has none of the usual ones free (29 December 2026), macos-15-intel or macos-14
+        required: false
+        default: macos-15
 permissions:
   contents: read
 concurrency:
@@ -25,7 +29,7 @@ concurrency:
 jobs:
   look:
     name: ${{ matrix.kind }}
-    runs-on: macos-15
+    runs-on: ${{ inputs.mac || 'macos-15' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

@@ -62,8 +62,9 @@
   M.told = told;
   M.covers = () => { const d = dlg(); return !!d && d.open && paged() && phone.matches; }; /* a page that fills the screen of a phone (js/main.js) */
   { const d = dlg(); if (d) { d.addEventListener('cancel', e => { if (paged() && phone.matches && d.dataset.index === 'open') { e.preventDefault(); M.shut(); } }); d.addEventListener('close', () => { delete d.dataset.index; told(); });
-      /* a touch beside the list and the page is a touch on the world: back to it */
-      d.addEventListener('click', e => { if (e.target === d) M.shut(); }); d.addEventListener('pointerdown', e => { if (paged() && phone.matches && d.dataset.index === 'open' && !e.target.closest('#index')) { e.preventDefault(); e.stopPropagation(); M.shut(); } }, true);
+      /* a touch beside the list and the page is a touch on the world: back to it. It must begin there as well: whoever marks a line of text and lets go beside the page stays */
+      let down = null, eat = 0; d.addEventListener('click', e => { if (eat && performance.now() - eat < 700) { e.preventDefault(); e.stopPropagation(); } eat = 0; }, true); /* the finger that put the sheet away must not press what lay under it as well */
+      d.addEventListener('click', e => { if (e.target === d && down === d) M.shut(); }); d.addEventListener('pointerdown', e => { down = e.target; if (paged() && phone.matches && d.dataset.index === 'open' && !e.target.closest('#index')) { eat = performance.now(); e.preventDefault(); e.stopPropagation(); M.shut(); } }, true);
       $('#pageMenu').onclick = () => M.toggle();
       list().addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const l = [...list().querySelectorAll('button, a')], i = l.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); }); } }
   addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !(OW.ui && OW.ui.entered) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return; const d = dlg(); if (!d.open && document.querySelector('dialog[open]')) return; e.preventDefault(); if (d.open) P().close(); else M.open(); });
