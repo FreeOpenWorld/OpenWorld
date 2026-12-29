@@ -93,7 +93,7 @@
     };
     const grid = (l, locked) => { const g = el('div', 'tiles' + (l.length < 6 ? ' few' : '')); g.append(...l.map(t => tile(t, locked))); return g; };
     if (u) wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'What you add is private until you open it to others.'), grid(all, false));
-    else { const more = el('div', 'withIn', '<div><h3 id="withAccount">With an account</h3><p>Everything here is free. Touch a tile to read how it goes.</p></div>'); if (me && me.can) more.append(btn('Sign in', () => W().enter(() => P().open('can')), 'ring next'));
+    else { const more = el('div', 'withIn', '<div><h3 id="withAccount">With an account</h3><p>Everything here is free. Open a tile to read how it goes.</p></div>'); if (me && me.can) more.append(btn('Sign in', () => W().enter(() => P().open('can')), 'ring next'));
       wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'These four need no account.'), grid(all.filter(t => t.open), false), more, grid(all.filter(t => !t.open), true)); }
     if (!plan.preview) wrap.append(el('p', 'fine foot', `Open World is free. <em>${esc(plan.name)}</em>, ${esc(plan.price)}, pays for storage.`));
     /* the page is written afresh when somebody signs in or out: a tile that was open stays open */
