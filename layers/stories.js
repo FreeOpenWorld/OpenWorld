@@ -18,7 +18,7 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'radio', group: 'stories', name: 'World radio', about: 'Real stations at their real place. The nearest one plays and fades as you leave. Click any sign to tune in.', source: ['Radio Browser', 'https://www.radio-browser.info'], licence: 'public domain list; each stream belongs to its station',
+    id: 'radio', group: 'stories', name: 'World radio', about: 'Real stations at their real place. The nearest one plays and fades as you leave.', source: ['Radio Browser', 'https://www.radio-browser.info'], licence: 'public domain list; each stream belongs to its station',
     controls: [{ id: 'auto', type: 'choice', label: 'Tuning', value: 'yes', options: [['yes', 'The nearest station plays'], ['no', 'Only when I click']] }],
     go: { name: 'Orbit, to hear the world', lat: 45, lon: 15, agl: 6000000, heading: 0, pitch: -89 },
     start(on) {
@@ -43,7 +43,7 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'wikipedia', group: 'stories', name: 'Wikipedia articles', about: 'Everything around you that has an article, in English and the local language. Click to read the beginning.', source: ['Wikipedia', 'https://www.wikipedia.org'], licence: 'CC BY-SA 4.0',
+    id: 'wikipedia', group: 'stories', name: 'Wikipedia articles', about: 'Everything around you that has an article, in English and the local language.', source: ['Wikipedia', 'https://www.wikipedia.org'], licence: 'CC BY-SA 4.0',
     start(on) {
       const pins = on.pins({ icon: 'book', alt: 12, labelRange: 700 });
       on.near(c => Math.min(9, Math.max(1.8, c.agl / 300)), async (lat, lon, km) => {
@@ -93,7 +93,7 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'cameras', group: 'stories', name: 'Live cameras', about: 'Public cameras that publish openly: London, Finland, Singapore, Hong Kong, Washington State and US volcanoes, plus webcams that volunteers have put on the map near you. Click one to see it now.', source: ['TfL, Fintraffic, LTA, Transport Department HK, WSDOT, USGS, OpenStreetMap', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open government licences, ODbL',
+    id: 'cameras', group: 'stories', name: 'Live cameras', about: 'Public cameras: London, Finland, Singapore, Hong Kong, Washington State, US volcanoes, and webcams on the map near you.', source: ['TfL, Fintraffic, LTA, Transport Department HK, WSDOT, USGS, OpenStreetMap', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open government licences, ODbL',
     go: [{ name: 'London', lat: 51.4995, lon: -0.0905, agl: 330, heading: 330, pitch: -16 }, { name: 'Hong Kong', lat: 22.29, lon: 114.17, agl: 900, heading: 200, pitch: -30 }, { name: 'Seattle', lat: 47.59, lon: -122.33, agl: 900, heading: 0, pitch: -30 }, { name: 'Kīlauea, Hawaii', lat: 19.375, lon: -155.29, agl: 2600, heading: 10, pitch: -28 }],
     start(on) {
       const pins = on.pins({ icon: 'camera', alt: 9, labelRange: 900 }), all = []; let local = []; const show = () => { pins.set([...all, ...local]); on.count(all.length + local.length, 'camera'); }, add = l => { all.push(...l); show(); }, now = () => '?t=' + Math.floor(Date.now() / 60000);

@@ -2,7 +2,7 @@ rules_version = '2';
 
 // PROPOSED rules for Open World: the place to try a change before it is published. The rules that count are the ones
 // in the Firebase console, of which firestore.rules in the top folder is the copy. Everything here is published since
-// 27 December 2026. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
+// 29 December 2026. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
 // console, and copy to firestore.rules.
 
 service cloud.firestore {
@@ -48,7 +48,7 @@ service cloud.firestore {
           && (!('versions' in h) || (h.versions is list && h.versions.size() <= 12));
       }
       function sound(d) {
-        return d.keys().hasOnly(['owner', 'by', 'kind', 'ref', 'name', 'public', 'link', 'home', 'items', 'at'])
+        return d.keys().hasOnly(['owner', 'by', 'kind', 'ref', 'name', 'public', 'link', 'home', 'items', 'at', 'cells'])
           && d.owner == request.auth.uid
           && d.by is string && d.by.size() <= 40
           && d.kind is string && d.kind.size() <= 12
@@ -58,7 +58,10 @@ service cloud.firestore {
           && (!('link' in d) || d.link is bool)
           && d.home is map && placed(d.home)
           && d.at is number && d.at > 0 && d.at < request.time.toMillis() + 86400000
-          && (!('items' in d) || (d.items is list && d.items.size() <= 300));
+          && (!('items' in d) || (d.items is list && d.items.size() <= 300))
+          // since 29 December 2026: the squares of the map a public thing stands in, so that whoever comes by can ask for what
+          // stands round them instead of reading the whole shelf
+          && (!('cells' in d) || (d.cells is list && d.cells.size() <= 300));
       }
       // the name of a new entry is plain letters, digits, dash and underscore, so that it can never
       // be mistaken for part of an address; and only its owner can take the name "<their id>-self", which the

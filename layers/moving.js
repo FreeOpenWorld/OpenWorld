@@ -33,7 +33,7 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'transit', group: 'moving', name: 'Trams, buses and trains', about: 'Every vehicle at its live or timetabled position, with its line number. Works in most of Europe and beyond.',
+    id: 'transit', group: 'moving', name: 'Trams, buses and trains', about: 'Every vehicle at its live or timetabled position, in most of Europe and beyond.',
     source: ['Transitous', 'https://transitous.org/sources/'], licence: 'mixed open licences', personal: true, credit: 'transit data Transitous',
     go: { name: 'Vítězné náměstí', lat: 50.0988, lon: 14.3932, agl: 95, heading: 48, pitch: -22 },
     start(on) {
@@ -62,7 +62,7 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'planes', group: 'moving', name: 'Aircraft overhead', about: 'Planes at their true height and heading, from volunteers’ radio receivers. Look up, or rise to a few kilometres.',
+    id: 'planes', group: 'moving', name: 'Aircraft overhead', about: 'Planes at their true height and heading. Look up, or rise to a few kilometres.',
     source: ['AvioADSB', 'https://avioadsb.org'], licence: 'CC BY-NC 4.0', personal: true, credit: 'Data: AvioADSB (CC BY-NC 4.0)',
     go: { name: 'Václav Havel Airport', lat: 50.0905, lon: 14.246, agl: 700, heading: 345, pitch: -8 },
     start(on) {
@@ -84,7 +84,7 @@
     return { locate };
   };
   OW.layer({
-    id: 'satellites', group: 'moving', name: 'Space stations and bright satellites', about: 'The ISS with its path, the Chinese station and the brightest satellites, where they really are. Look up, or go to orbit.',
+    id: 'satellites', group: 'moving', name: 'Space stations and bright satellites', about: 'The ISS, the Chinese station and the brightest satellites. Look up, or go to orbit.',
     source: ['CelesTrak', 'https://celestrak.org'], licence: 'free to use', go: { name: 'Above the ISS path', lat: 20, lon: 10, agl: 9000000, heading: 0, pitch: -89 },
     start(on) { const path = line(on, [[0, 0, 0], [0, 0, 0]], '#ffd23a', 0.9); sats(on, ['stations', 'visual'], { done(list, S) { const iss = list.find(s => /^ISS/.test(s.name)); if (!iss) return; const draw = () => { const p = [], t = OW.time.ms(); for (let m = -20; m <= 72; m += 0.75) { const d = new Date(t + m * 60000), q = S.propagate(iss.r, d); if (!q || !q.position) continue; const g = S.eciToGeodetic(q.position, S.gstime(d)); p.push([g.latitude * G.R2D, g.longitude * G.R2D, g.height * 1000]); } path.set(p); }; draw(); const i = setInterval(draw, 60000); on.off(() => clearInterval(i)); } }); },
   });
@@ -111,7 +111,7 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'sondes', group: 'moving', name: 'Weather balloons in flight', about: 'Weather balloons rise over Prague and hundreds of other places around 0:00, 6:00, 12:00 and 18:00 UTC. Follow the ones up now.', needsWeb: true,
+    id: 'sondes', group: 'moving', name: 'Weather balloons in flight', about: 'Weather balloons that are up now. They rise around 0:00, 6:00, 12:00 and 18:00 UTC.', needsWeb: true,
     source: ['SondeHub', 'https://sondehub.org'], licence: 'CC BY-SA 2.0', go: { name: 'Prague-Libuš launch site', lat: 49.985, lon: 14.4465, agl: 1500, heading: 0, pitch: 4 },
     start(on) {
       const fleet = new Fleet(on, 'balloon', 200, { self: 0.5 }), pins = on.pins({ icon: 'balloon', labelRange: 400000, alt: 0 }); let list = [];

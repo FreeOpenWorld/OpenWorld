@@ -38,7 +38,7 @@ describe('the database door (js/me.js)', () => {
 describe('what the weaver must keep doing (js/weave.js, js/talk.js, js/guide.js)', () => {
   const w = read('js/weave.js'), t = read('js/talk.js'), g = read('js/guide.js');
   test('a kind is looked up among the ways only', () => assert.match(w, /const WAY = Object\.assign\(Object\.create\(null\)/));
-  test('each entry of the public shelf is read by itself', () => assert.match(w, /for \(const s of l\) \{ if \(docs\.has\('w' \+ s\.id\)\) continue; try \{[^]*?const d = put\(s\);[^]*?\} catch/));
+  test('each entry of the public shelf is read by itself', () => assert.match(w, /for \(const s of l\.sort\(old\)\) \{ if \(docs\.has\('w' \+ s\.id\)\) continue; try \{[^]*?const d = put\(s\);[^]*?\} catch/));
   test('an AI\'s answer can make a thing private, never public', () => { assert.match(g, /vis: j\.vis === 'me' \? 'me' : null/); assert.ok(!/j\.vis === 'all'/.test(g)); });
   test('words said in public carry no title and no spot of the thing', () => assert.match(t, /title: open \? '' : H\.short\(ref\.title/));
   test('leaving for good does not swallow a failure', () => { const f = t.slice(t.indexOf('T.forgetMe = async'), t.indexOf('mail = null; };', t.indexOf('T.forgetMe = async'))); assert.ok(f.length > 50 && !/catch/.test(f), 'forgetMe hides errors'); });
@@ -52,7 +52,7 @@ describe('what is too large is refused in words that help (js/net.js and those w
     vm.createContext(ctx); vm.runInContext(read('js/net.js'), ctx);
     try { await ctx.window.OW.net.text('https://feeds.example/a.json', { keep: 0, tries: 3, ...o }); return { asked, said: null }; } catch (e) { return { asked, said: e.message, status: e.status }; } };
   test('what fits is read', async () => { const r = await net(1000, { max: 2000 }); assert.equal(r.said, null); });
-  test('what is over is refused, the limit is named, and it is not asked for a second time', async () => { const r = await net(3e6, { max: 2e6 }); assert.equal(r.said, 'say:That file is larger than 2 MB, which is the most this page reads from an address'); assert.equal(r.status, 413); assert.equal(r.asked, 1); });
+  test('what is over is refused, the limit is named, and it is not asked for a second time', async () => { const r = await net(3e6, { max: 2e6 }); assert.equal(r.said, 'say:That file is larger than 2 MB'); assert.equal(r.status, 413); assert.equal(r.asked, 1); });
   test('whoever asks can say what it was and what to do about it', async () => { const r = await net(3e6, { max: 2e6, big: 'That feed is too long. A shorter one will be read' }); assert.equal(r.said, 'say:That feed is too long. A shorter one will be read'); });
   const w = read('js/weave.js'), l = read('js/layers.js');
   test('a feed and a model that are over say so with their limit and a way out', () => { assert.match(w, /FEED_BIG = 'That feed is larger than 8 MB[^']+shorter one/); assert.match(w, /MODEL_BIG = 'That model is larger than 40 MB[^']+thinner one/); assert.equal((w.match(/max: FEED_MOST, big: FEED_BIG/g) || []).length, 2); assert.equal((w.match(/max: MODEL_MOST, big: MODEL_BIG/g) || []).length, 4); assert.ok(!/max: (FEED|MODEL)_MOST \}/.test(w)); });

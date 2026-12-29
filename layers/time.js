@@ -63,7 +63,7 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'timemachine', group: 'time', name: 'Time machine', about: 'Slide to a year: an old map or photograph covers the ground, and where houses have dates only those already built stand up. Richest in Czechia, the Netherlands, Switzerland, France, Belgium, Spain, much of Germany, Vienna, Tyrol, Estonia, Japan and Toronto.',
+    id: 'timemachine', group: 'time', name: 'Time machine', about: 'Slide to a year: an old map or photograph covers the ground, and houses with a date stand up only if they were built. Richest in Czechia, the Netherlands, Switzerland, France and Belgium.',
     source: ['National and city archives, Wikimedia Commons', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each place',
     go: [{ name: 'Dejvice in 1938', lat: 50.0968, lon: 14.3868, agl: 620, heading: 45, pitch: -33, set: { year: 1938 } }, { name: 'Dejvice from the air, 1953', lat: 50.1012, lon: 14.3915, agl: 900, heading: 0, pitch: -60, set: { year: 1953 } }, { name: 'Brno from the air, 1953', lat: 49.193, lon: 16.607, agl: 1500, heading: 0, pitch: -50, set: { year: 1953 } }, { name: 'Amsterdam, back to 1815', lat: 52.37, lon: 4.893, agl: 1800, heading: 0, pitch: -50 }, { name: 'Berlin in 1928', lat: 52.517, lon: 13.4, agl: 1100, heading: 60, pitch: -40, set: { year: 1930 } }, { name: 'Paris, back to 1756', lat: 48.848, lon: 2.335, agl: 1500, heading: 20, pitch: -40 }, { name: 'Bern, every year since 1844', lat: 46.94, lon: 7.44, agl: 1500, heading: 30, pitch: -42 }, { name: 'Tokyo, back to 1945', lat: 35.672, lon: 139.75, agl: 1300, heading: 20, pitch: -42 }],
     controls: [{ id: 'year', type: 'range', label: 'Year', min: 1710, max: 2025, step: 1, value: 1938, lag: 0 }, { id: 'play', type: 'button', label: 'Watch the place grow', stop: 'Stop' }],
@@ -85,14 +85,14 @@
   });
 
   OW.layer({
-    id: 'ages', group: 'time', name: 'How old is each house?', about: 'Deep red before 1850, orange around 1900, yellow 1930, green 1960s, blue today. Grey has no date. From registers in Czechia, and wherever volunteers have noted a year, as in all of the Netherlands. Click a house to ask.',
+    id: 'ages', group: 'time', name: 'How old is each house?', about: 'Deep red before 1850, orange around 1900, yellow 1930, green 1960s, blue today. Grey has no date.',
     source: ['IPR Praha, ČÚZK, OpenStreetMap', 'https://www.openstreetmap.org/copyright'], licence: 'CC BY 4.0 and ODbL', go: [{ name: 'Dejvice from above', lat: 50.0962, lon: 14.3858, agl: 480, heading: 45, pitch: -30 }, { name: 'Amsterdam canal ring', lat: 52.366, lon: 4.886, agl: 520, heading: 40, pitch: -34 }],
     start(on) { U.uAge.value = 1; on.off(() => (U.uAge.value = 0)); withAges(on, 'ages', () => { const [, n, all] = tally(9999); on.say(n ? `${n.toLocaleString('en')} of ${all.toLocaleString('en')} houses nearby have a date, from ${whose()}` : all ? 'Nobody has recorded house dates here yet' : 'Come close to a town to see its houses', n ? '' : 'none'); }); on.tap = askHouse; },
   });
 
   /* ================================================================== */
   OW.layer({
-    id: 'growth', group: 'time', name: 'Rings of growth', about: 'Where towns spread and when, like tree rings. Everywhere on Earth from 1985 to 2015, seen by satellite. In Prague from 1840, from the city’s own records.',
+    id: 'growth', group: 'time', name: 'Rings of growth', about: 'Where towns spread and when, like tree rings: from 1985 to 2015, in Prague from 1840.',
     source: ['DLR World Settlement Footprint, IPR Praha', 'https://geoservice.dlr.de/web/datasets/wsf_evo'], licence: 'CC BY 4.0', credit: 'WSF Evolution © DLR', quiet: true,
     go: [{ name: 'All of Prague', lat: 49.955, lon: 14.43, agl: 17000, heading: 0, pitch: -58 }, { name: 'Dubai', lat: 24.95, lon: 55.2, agl: 42000, heading: 20, pitch: -55 }, { name: 'Shenzhen', lat: 22.42, lon: 114.05, agl: 45000, heading: 0, pitch: -58 }],
     start(on) {
@@ -106,7 +106,7 @@
   /* ================================================================== */
   const GSW = 'https://storage.googleapis.com/global-surface-water/tiles2021/', FLOOD = { p2013: ['TIV_CUR_TIV_VDS_ZAPLAVA_2013_P', 'Prague in June 2013'], pq100: ['TIV_CUR_TIV_VDS_ZAPL_VLT_Q100_P', 'Prague, once in a hundred years on average'] };
   OW.layer({
-    id: 'floods', group: 'time', name: 'Where the water has been', about: 'Every place a satellite has seen under water since 1984: pink where it came now and then, blue where it always is. Or floods of the last days, or Prague’s great flood of 2013.',
+    id: 'floods', group: 'time', name: 'Where the water has been', about: 'Every place seen under water since 1984: pink now and then, blue always. Or the floods of the last days, or Prague’s of 2013.',
     source: ['EC JRC and Google, NASA, IPR Praha', 'https://global-surface-water.appspot.com'], licence: 'free with credit', credit: 'Global Surface Water: EC JRC/Google', quiet: true,
     go: [{ name: 'Above the Vltava', lat: 50.0935, lon: 14.4085, agl: 1500, heading: 20, pitch: -38 }, { name: 'The wandering Brahmaputra', lat: 25.3, lon: 89.7, agl: 90000, heading: 0, pitch: -62 }, { name: 'The shrunken Aral Sea', lat: 44.6, lon: 59.6, agl: 420000, heading: 0, pitch: -70 }],
     controls: [{ id: 'kind', type: 'choice', label: 'Show', value: 'ever', options: [['ever', 'where water has been since 1984'], ['now', 'floods seen from space this week'], ['p2013', 'Prague: the flood of 2013'], ['pq100', 'Prague: a hundred-year flood']] }],
@@ -121,7 +121,7 @@
 
   /* ================================================================== */
   OW.layer({
-    id: 'oldroads', group: 'time', name: 'Roads of the ancestors', about: 'Roman roads, pilgrim ways and old trade routes that people have traced on the map, laid over today’s land. In Prague, the royal and trade roads from the 10th century on.',
+    id: 'oldroads', group: 'time', name: 'Roads of the ancestors', about: 'Roman roads, pilgrim ways and old trade routes, laid over today’s land.',
     source: ['OpenStreetMap, IPR Praha', 'https://www.openstreetmap.org/copyright'], licence: 'ODbL and CC BY 4.0', quiet: true,
     go: [{ name: 'Above Prague', lat: 50.02, lon: 14.4, agl: 7000, heading: 5, pitch: -48 }, { name: 'Via Appia, Rome', lat: 41.78, lon: 12.56, agl: 9000, heading: 320, pitch: -45 }, { name: 'Roman roads of Kent', lat: 51.2, lon: 0.9, agl: 60000, heading: 0, pitch: -60 }],
     start(on) {

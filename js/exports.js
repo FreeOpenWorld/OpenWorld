@@ -8,7 +8,8 @@
 
    What is looked at: your posts, stories, reels and longer videos, and the pictures and films they name; of LinkedIn's
    tables the few named in LINKED below, and no other. What is never opened, whatever else the copy holds: messages, what
-   you archived or deleted, comments, what you saved, lists of people. Where a copy is of no kind known here and holds
+   you archived or deleted, comments, what you saved, lists of people. (Facebook puts every story into "archived" by itself
+   when its day is over: that one list, archived_stories.json, is read as Instagram's stories.json is.) Where a copy is of no kind known here and holds
    several tables, none of them is opened either, because the largest is as likely as not somebody's letters: whoever
    brought it is asked to choose the one they mean.
 
@@ -22,14 +23,17 @@
                          of LinkedIn also path: the jobs, schools and unpaid work, each { id, kind, title, what, place,
                          from, to, text }, oldest first (js/path.js makes a path of them), and praise: what others
                          wrote about you and you let stand
+   H.lifeOf(parcel, whole)  the schools, jobs and towns on a Facebook profile, in the form of LinkedIn's path; with whole also
+                         who (the name on it) and city (where that person lives now), for an avatar (js/traits.js)
    H.table(text)         a table with commas (CSV) as a list of things, by the names in its first line
    H.still(blob, max)    one picture out of a film
 
    The shapes of Instagram were read off a real copy of December 2026. It lists the posts twice: posts_1.json, short, and
    posts.json, a long form of labels and values that alone knows the place and the hashtags; the two are joined here by
-   the pictures they name. LinkedIn's tables were read off a real copy of August 2026; those a copy need not hold
-   (Volunteering, Projects, Publications) and those of Facebook and TikTok are still written from the services' own
-   descriptions and tried on samples made by hand: where one differs, the entry is skipped and the rest is read. */
+   the pictures they name. LinkedIn's tables were read off a real copy of August 2026, Facebook's profile and stories off one of
+   December 2026; those a copy need not hold (Volunteering, Projects, Publications), Facebook's posts and those of TikTok are
+   still written from the services' own descriptions and tried on samples made by hand: where one differs, the entry is
+   skipped and the rest is read. */
 (function () {
   'use strict';
   const H = window.OW.help, say = t => { throw new Error('say:' + t); };
@@ -130,11 +134,23 @@
     out.path.sort((a, b) => (a.from || '0').localeCompare(b.from || '0')); const over = (p, d) => p.from && p.from <= d && (!p.to || p.to.slice(0, d.length) >= d.slice(0, p.to.length));
     for (const m of marks.sort((a, b) => a.on.localeCompare(b.on))) { if (!m.on) continue; const p = out.path.filter(x => over(x, m.on)).pop() || out.path.filter(x => x.from && x.from <= m.on).pop(); if (p) (p.marks ||= []).push(m); }
     for (const p of out.path) if (p.marks) { p.text = [p.text, 'In that time: ' + p.marks.map(m => m.t).join('; ') + '.'].filter(Boolean).join('\n'); delete p.marks; }
-    out.items.sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))); if (!out.path.length && !out.items.length && !out.praise.length) say('Nothing was found in that copy that can stand in the world: no posts, no jobs and no schools'); return out; }
+    out.items.sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))); if (!out.path.length && !out.items.length && !out.praise.length) say('No posts, jobs or schools in that copy'); return out; }
+
+  /* ---------------------------------------------------------------- the schools, jobs and towns on somebody's Facebook profile, for a path (js/path.js)
+     The file they stand in also holds addresses, numbers and a birthday. It is opened only when a path or an avatar is asked for, and nothing but these lists is looked at (for an avatar the name too) */
+  H.mend = mend;
+  H.lifeOf = async (parcel, whole) => {
+    const en = parcel.list.find(e => /(?:^|\/)profile_information\/profile_information\.json$/i.test(e.name)); if (!en) return null; let v; try { const j = JSON.parse(await (await en.blob(5e6)).text()); v = j.profile_v2 || j.profile; } catch (e) { return null; } if (!v || typeof v !== 'object') return null;
+    const out = { from: 'Facebook', name: parcel.name, items: [], shots: [], praise: [], parts: {}, path: [] }, list = x => (Array.isArray(x) ? x.filter(q => q && typeof q === 'object') : []), say1 = x => mend(typeof x === 'string' ? x : '').trim(), on = t => { const d = iso(t); return !d ? '' : d.slice(5, 10) === '01-01' ? d.slice(0, 4) : d.slice(0, 7); }, had = new Set(), put = (kind, title, what, place, from, to, text = '') => { const k = `${kind}|${title}|${what}|${from}`; if (!title || had.has(k)) return; had.add(k); out.path.push({ id: 'f' + Math.round(plainHash(k) * 1e9).toString(36), kind, title, what, place, from, to, text }); out.parts[kind] = (out.parts[kind] || 0) + 1; };
+    for (const x of list(v.education_experiences)) put('school', say1(x.name), [say1(x.degree), ...(Array.isArray(x.concentrations) ? x.concentrations.map(say1) : [])].filter(Boolean).join(', '), say1(x.location), on(x.start_timestamp), on(x.end_timestamp));
+    for (const x of list(v.work_experiences)) put('job', say1(x.employer), say1(x.title), say1(x.location), on(x.start_timestamp), on(x.end_timestamp), told(say1(x.description)));
+    const lived = list(v.places_lived).map(x => [say1(x.place), on(x.start_timestamp)]); for (const x of [v.hometown, v.current_city]) if (x && typeof x === 'object' && say1(x.name) && !lived.some(l => l[0] === say1(x.name))) lived.push([say1(x.name), '']); for (const [t, from] of lived) put('home', t && `Home in ${t.split(',')[0]}`, '', t, from, '');
+    if (whole) { out.who = say1((v.name && typeof v.name === 'object' ? v.name : {}).full_name); out.city = say1((v.current_city && typeof v.current_city === 'object' ? v.current_city : {}).name); }
+    out.path.sort((a, b) => (a.from || a.to || '9').localeCompare(b.from || b.to || '9')); return out.path.length || out.who ? out : null; };
 
   /* ---------------------------------------------------------------- a whole copy */
-  const KNOWN = [[/(?:^|\/)(?:your_)?posts(?:__check_ins__photos_and_videos)?(?:_\d+)?\.json$/i, 'post'], [/(?:^|\/)stories\.json$/i, 'story'], [/(?:^|\/)reels\.json$/i, 'reel'], [/(?:^|\/)igtv_videos\.json$/i, 'film'], [/(?:^|\/)your_(?:uncategorized_)?(?:photos|videos)\.json$/i, 'photo'], [/(?:^|\/)user_data(?:_tiktok)?\.json$/i, 'post']];
-  const SHUT = /(?:^|\/)(?:__MACOSX|\.[^/]*|messages|inbox|message_requests|e2ee[^/]*|[^/]*archived[^/]*|[^/]*deleted[^/]*|drafts?|comments(?:_and_reactions|_\d+)?|reactions_\d+|likes|saved[^/]*|story_interactions|ads[^/]*|ad_targeting|personal_information|connections|friends[^/]*|logged_information|security[^/]*|preferences|payments|contacts|invitations|logins|receipts[^/]*|registration|inferences[^/]*|[^/]*messages|[^/]*phone ?numbers|email ?addresses|verifications?|job applic[^/]*|saved ?jobs?[^/]*|job ?seeker[^/]*)(?:\/|\.(?:json|csv|tsv|txt|html?|xml)$|$)/i, TABLE = /\.(json|geojson|csv|gpx|kml|txt)$/i;
+  const KNOWN = [[/(?:^|\/)(?:your_)?posts(?:__check_ins__photos_and_videos)?(?:_\d+)?\.json$/i, 'post'], [/(?:^|\/)(?:archived_)?stories\.json$/i, 'story'], [/(?:^|\/)reels\.json$/i, 'reel'], [/(?:^|\/)igtv_videos\.json$/i, 'film'], [/(?:^|\/)your_(?:uncategorized_)?(?:photos|videos)\.json$/i, 'photo'], [/(?:^|\/)user_data(?:_tiktok)?\.json$/i, 'post']];
+  const SHUT = /(?:^|\/)(?:__MACOSX|\.[^/]*|messages|inbox|message_requests|e2ee[^/]*|(?!archived_stories\.json$)[^/]*archived[^/]*|[^/]*deleted[^/]*|drafts?|comments(?:_and_reactions|_\d+)?|reactions_\d+|likes|saved[^/]*|story_interactions|ads[^/]*|ad_targeting|personal_information|connections|friends[^/]*|logged_information|security[^/]*|preferences|payments|contacts|invitations|logins|receipts[^/]*|registration|inferences[^/]*|[^/]*messages|[^/]*phone ?numbers|email ?addresses|verifications?|job applic[^/]*|saved ?jobs?[^/]*|job ?seeker[^/]*)(?:\/|\.(?:json|csv|tsv|txt|html?|xml)$|$)/i, TABLE = /\.(json|geojson|csv|gpx|kml|txt)$/i;
   H.shutAway = name => SHUT.test(name); /* for the tests: is this a part of a copy that is never opened? */
   H.readExport = async parcel => {
     if (parcel instanceof Blob) parcel = await H.parcel([parcel]);
@@ -158,12 +174,12 @@
     out.items = out.items.slice(0, 4000); for (const k in NAMES) if (NAMES[k]) out.parts[k] = NAMES[k];
     out.all = all; /* the same once more with place and hashtags: js/traits.js draws an avatar from them */ if (all.length) return out;
     /* no copy of a known kind: pictures lying in a folder, or one table or text */
-    if (parcel.list.some(en => /(?:^|\/)(?:posts_\d+|your_posts[^/]*|stories)\.html$/i.test(en.name))) say('This copy was made in the HTML format, which is for reading. Ask the service for your copy once more and choose JSON as the format');
+    if (parcel.list.some(en => /(?:^|\/)(?:posts_\d+|your_posts[^/]*|stories)\.html$/i.test(en.name))) say('This copy is in the HTML format. Ask for it once more, as JSON');
     const loose = parcel.list.filter(en => (PIC.test(en.name) || FILM.test(en.name)) && !SHUT.test(en.name)).sort((a, b) => a.name.localeCompare(b.name, 'en', { numeric: true })), tables = parcel.list.filter(en => TABLE.test(en.name) && en.size < 20e6 && !SHUT.test(en.name)), one = tables.length === 1 ? tables[0] : null;
     for (const en of loose.slice(0, 3000)) out.shots.push({ id: 's' + out.shots.length, part: 'photo', clip: FILM.test(en.name), at: en.at ? new Date(en.at).toISOString() : undefined, text: en.name.split('/').pop().replace(/\.\w+$/, '').replace(/[_-]+/g, ' '), place: '', own: true, size: en.size, get: () => (FILM.test(en.name) ? en.blob(400e6, true) : en.blob(60e6)) });
     if (out.shots.length) out.parts.photo = out.shots.length; else if (one) { out.plain = await (await one.blob(20e6)).text(); out.name = one.name.split('/').pop().replace(/\.\w+$/, ''); }
-    if (!out.shots.length && tables.length > 1) say(`There are ${tables.length} tables and texts in there (${tables.slice(0, 4).map(en => en.name.split('/').pop()).join(', ')}${tables.length > 4 ? ' and more' : ''}). Choose the one you mean by itself, so that nothing private is opened by mistake`);
-    if (!out.shots.length && !out.plain) say('Nothing was found in there that can stand in the world: no posts in the JSON format, no pictures, no table and no text');
+    if (!out.shots.length && tables.length > 1) say(`There are ${tables.length} tables and texts in there (${tables.slice(0, 4).map(en => en.name.split('/').pop()).join(', ')}${tables.length > 4 ? ' and more' : ''}). Choose the one you mean by itself`);
+    if (!out.shots.length && !out.plain) say('Nothing in there can stand in the world: no posts as JSON, no pictures, no table, no text');
     return out; };
 
   /* ---------------------------------------------------------------- one picture out of a film: a fifth of the way in, where most have begun */

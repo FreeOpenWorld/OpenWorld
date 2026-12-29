@@ -24,9 +24,9 @@
 
   /* the two parts of a .glb: what is in it, written out, and the numbers */
   function open(buf) {
-    const dv = new DataView(buf); if (buf.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67) say('That is not a .glb file. Blender writes one under File, Export, glTF 2.0, with the format set to glTF Binary'); if (dv.getUint32(4, true) !== 2) say('That file is in an old glTF form. Export it again as glTF 2.0');
+    const dv = new DataView(buf); if (buf.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67) say('That is not a .glb file. In Blender: File, Export, glTF 2.0, glTF Binary'); if (dv.getUint32(4, true) !== 2) say('That file is in an old glTF form. Export it again as glTF 2.0');
     let o = 12, json = null, bin = null; while (o + 8 <= buf.byteLength) { const n = dv.getUint32(o, true), t = dv.getUint32(o + 4, true); if (t === 0x4e4f534a) json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, o + 8, n))); else if (t === 0x004e4942) bin = buf.slice(o + 8, o + 8 + n); o += 8 + n + ((4 - (n % 4)) % 4); }
-    if (!json || !json.meshes) say('There is no shape in that file'); const used = [...(json.extensionsRequired || [])]; if (used.some(e => /draco|meshopt/i.test(e))) say('That file is packed (Draco or Meshopt), which this page cannot unpack yet. Export it again without compression');
+    if (!json || !json.meshes) say('There is no shape in that file'); const used = [...(json.extensionsRequired || [])]; if (used.some(e => /draco|meshopt/i.test(e))) say('That file is compressed (Draco or Meshopt). Export it again without compression');
     return { json, bin };
   }
   /* one list of numbers out of the file, as plain floats or whole numbers */
@@ -57,7 +57,7 @@
         if (A.COLOR_0 !== undefined) { const c = numbers(g, A.COLOR_0, true), w = c.w; for (let v = 0; v < count; v++) { col[v * 3] = c.a[v * w] * k[0]; col[v * 3 + 1] = c.a[v * w + 1] * k[1]; col[v * 3 + 2] = c.a[v * w + 2] * k[2]; } } else for (let v = 0; v < count; v++) { col[v * 3] = k[0]; col[v * 3 + 1] = k[1]; col[v * 3 + 2] = k[2]; }
         const out = new Uint32Array(ix ? ix.length : count), at = b.n; if (ix) for (let q = 0; q < ix.length; q++) out[q] = ix[q] + at; else for (let q = 0; q < count; q++) out[q] = q + at; if (limbs) { const [jo, pu] = limbs(A, count); b.jo.push(jo); b.pu.push(pu); } if (flip && !limbs) for (let q = 0; q + 2 < out.length; q += 3) { const t = out[q + 1]; out[q + 1] = out[q + 2]; out[q + 2] = t; }
         b.pos.push(geo.attributes.position.array); b.nor.push(geo.attributes.normal.array); b.col.push(col); if (!plain) b.uv.push(numbers(g, A.TEXCOORD_0, true).a); b.ix.push(out); b.n += count; geo.dispose();
-        tris += out.length / 3; parts++; if (tris > 1500000) say('That model has more than a million and a half triangles. Thin it out first: the workshop that comes with Open World does it with Blender, or in Blender itself the Decimate modifier'); }
+        tris += out.length / 3; parts++; if (tris > 1500000) say('That model has more than 1.5 million triangles. Thin it out first, in Blender with the Decimate modifier'); }
       for (const c of n.children || []) walk(c, m);
     };
     for (const r of (j.scenes && j.scenes[j.scene || 0] ? j.scenes[j.scene || 0].nodes : j.nodes.map((_, i) => i)) || []) walk(r, M.identity());

@@ -106,7 +106,7 @@
 
   /* ---- a build that a structure block saved ---- */
   B.structure = buf => {
-    const s = tags(new Uint8Array(buf)).root(), q = s.structure, size = s.size && [...s.size]; if (!q || !size || !q.block_indices || !q.palette || !q.palette.default) return null; const [X, Y, Z] = size, pal = q.palette.default.block_palette || [], ids = q.block_indices[0], under = q.block_indices[1]; if (!(X > 0 && Y > 0 && Z > 0)) say('That build is empty'); if (X * Y * Z > 40e6) say(`That build is ${X} by ${Y} by ${Z} blocks, which is more than this page opens. Save a smaller part of it`);
+    const s = tags(new Uint8Array(buf)).root(), q = s.structure, size = s.size && [...s.size]; if (!q || !size || !q.block_indices || !q.palette || !q.palette.default) return null; const [X, Y, Z] = size, pal = q.palette.default.block_palette || [], ids = q.block_indices[0], under = q.block_indices[1]; if (!(X > 0 && Y > 0 && Z > 0)) say('That build is empty'); if (X * Y * Z > 40e6) say(`That build is ${X} by ${Y} by ${Z} blocks, which is too much. Save a smaller part of it`);
     const names = ['air', ...pal.map(b => B.name(b.name, b.states, b.val))], box = new Uint16Array(X * Y * Z); for (let x = 0, n = 0; x < X; x++) for (let y = 0; y < Y; y++) for (let z = 0; z < Z; z++, n++) { let v = ids[n]; if ((v === undefined || v < 0 || names[v + 1] === 'air') && under && under[n] >= 0) v = under[n]; box[(y * Z + z) * X + x] = v >= 0 && v < pal.length ? v + 1 : 0; }
     B.join(box, size, names); return { size, names, box };
   };

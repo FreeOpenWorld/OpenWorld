@@ -11,26 +11,27 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Open World</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The real Earth, drawn from open data. Walk its streets, fly over it, and switch on what is happening there now.">
+<meta name="description" content="The real Earth in your browser, from open data. Explore any street, see what is happening there now, leave something of your own, let an avatar live there, and try out what would happen if.">
 <meta name="theme-color" content="#151311">
 <link rel="canonical" href="https://freeopenworld.github.io/OpenWorld/">
 <!-- What a link to this page looks like when it is sent to somebody. Apps cut long words and take squares out of wide
      pictures, so the words here stay under 40 letters and all that is written in the picture stands in its middle square
-     (brand/make-preview.mjs draws it). The longer description above is for search engines. -->
+     (brand/make-preview.mjs draws it). The picture says what this is, the words beside it say what one does here: they
+     stand together, so neither repeats the other. The longer description above is for search engines. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Open World">
 <meta property="og:title" content="Open World">
-<meta property="og:description" content="The real Earth, to walk and fly over.">
+<meta property="og:description" content="Explore. Live. Simulate.">
 <meta property="og:url" content="https://freeopenworld.github.io/OpenWorld/">
-<meta property="og:image" content="https://freeopenworld.github.io/OpenWorld/preview.jpg?v=2026-12-28i">
+<meta property="og:image" content="https://freeopenworld.github.io/OpenWorld/preview.jpg?v=2026-12-29a">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The name Open World over Vítězné náměstí in Prague, seen from the air">
-<meta name="twitter:image" content="https://freeopenworld.github.io/OpenWorld/preview.jpg?v=2026-12-28i">
+<meta name="twitter:image" content="https://freeopenworld.github.io/OpenWorld/preview.jpg?v=2026-12-29a">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Open World">
-<meta name="twitter:description" content="The real Earth, to walk and fly over.">
+<meta name="twitter:description" content="Explore. Live. Simulate.">
 <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
 <link rel="preconnect" href="https://tiles.mapterhorn.com" crossorigin>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -39,76 +40,80 @@
 <link rel="preload" href="fonts/oldstandard-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/openworld-name.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/sofiasans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/font.css?v=2026-12-28i">
-<link rel="stylesheet" href="css/style.css?v=2026-12-28i">
+<link rel="stylesheet" href="css/font.css?v=2026-12-29a">
+<link rel="stylesheet" href="css/style.css?v=2026-12-29a">
 <!-- Every script file of the page is asked for here, all at once; the tags at the foot of the page then run them in order.
      Without these lines the browser fetches them one after the other: a safety line written into the page (above) keeps
      it from looking ahead for scripts. The list must be the same as the one at the foot; tests/static checks that. -->
-<link rel="preload" href="js/config.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/near.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/vendor-three.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/vendor-satellite.js?v=2026-12-28i" as="script">
-<link rel="preload" href="data/icons.js?v=2026-12-28i" as="script">
-<link rel="preload" href="data/stars.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/geo.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/net.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/osm.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/worker.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/gfx.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/sky.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/controls.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/world.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/solid.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/phys.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/stairs.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/indoor.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/bridges.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/pins.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/crowd.js?v=2026-12-28i" as="script">
-<link rel="preload" href="data/poles.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/poles.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/layers.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/cover.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/hang.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/exports.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/me.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/files.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/model.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/make.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/craft.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/bedrock.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/skylines.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/life.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/figure.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/folk.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/home.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/traits.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/avatar.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/sim.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/path.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/room.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/furnish.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/sheet.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/weave.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/talk.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/guide.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/profile.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/menu.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/streams.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/moving.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/stories.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/sky.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/nature.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/time.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/archive.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/city.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/ground.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/runoff.js?v=2026-12-28i" as="script">
-<link rel="preload" href="layers/whatif.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/tiles.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/mesh.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/ui.js?v=2026-12-28i" as="script">
-<link rel="preload" href="js/main.js?v=2026-12-28i" as="script">
+<link rel="preload" href="js/config.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/near.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/vendor-three.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/vendor-satellite.js?v=2026-12-29a" as="script">
+<link rel="preload" href="data/icons.js?v=2026-12-29a" as="script">
+<link rel="preload" href="data/stars.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/geo.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/net.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/osm.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/worker.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/gfx.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/sky.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/controls.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/world.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/solid.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/phys.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/stairs.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/indoor.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/bridges.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/pins.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/crowd.js?v=2026-12-29a" as="script">
+<link rel="preload" href="data/poles.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/poles.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/layers.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/cover.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/hang.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/exports.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/me.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/files.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/model.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/make.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/craft.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/bedrock.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/skylines.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/life.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/figure.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/folk.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/within.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/home.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/traits.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/avatar.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/sim.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/path.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/seek.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/room.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/furnish.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/sheet.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/weave.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/talk.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/guide.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/profile.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/menu.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/atlas.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/journal.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/streams.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/moving.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/stories.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/sky.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/nature.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/time.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/archive.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/city.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/ground.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/runoff.js?v=2026-12-29a" as="script">
+<link rel="preload" href="layers/whatif.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/tiles.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/mesh.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/ui.js?v=2026-12-29a" as="script">
+<link rel="preload" href="js/main.js?v=2026-12-29a" as="script">
 </head>
 <body>
 <canvas id="world" tabindex="0" aria-label="The world. Drag to look around, use W A S D to move, E and Q to rise and sink."></canvas>
@@ -121,7 +126,7 @@
     <div id="places" hidden></div>
   </div>
   <button id="menu" type="button" class="ring" aria-expanded="false" aria-controls="post"><span>Layers</span><output id="count"></output></button>
-  <button id="north" type="button" class="ring round" aria-label="North up, with the middle of the picture kept where it is" title="North up, with the middle of the picture kept where it is (N)"><i></i></button>
+  <button id="north" type="button" class="ring round" aria-label="North up" title="North up (N)"><i></i></button>
   <button id="who" type="button" class="ring" aria-haspopup="true" aria-expanded="false" aria-controls="side" aria-label="Menu"><i class="bars"></i><span>Menu</span></button>
 </header>
 <!-- the menu: a panel down the right edge, filled in by js/menu.js when it opens -->
@@ -148,10 +153,10 @@
     <p id="tuned" hidden></p>
   </section>
   <div id="bar">
-    <div id="mode"><button type="button" class="ring" data-m="walk">Walk</button><button type="button" class="ring" data-m="fly">Fly</button><button type="button" class="ring" data-m="drive" title="A small car that follows the ground anywhere on Earth">Drive</button><output id="speed" hidden></output></div>
+    <div id="mode"><button type="button" class="ring" data-m="walk">Walk</button><button type="button" class="ring" data-m="fly">Fly</button><button type="button" class="ring" data-m="drive">Drive</button><output id="speed" hidden></output></div>
     <div id="when"><span id="clock">12:00</span><div id="day"><input id="hour" type="range" min="0" max="23.98" step="0.05" aria-label="Time of day"></div><button id="live" type="button" class="ring">Now</button></div>
-    <button id="fresh" type="button" class="ring" hidden title="Take me to something people wove into this world that I have not seen yet"><span>Something new</span><output id="freshN"></output></button>
-    <div id="house" hidden><p><b id="houseName"></b><span id="houseFloor"></span></p><button id="floorUp" type="button" class="ring round" aria-label="One floor up" title="One floor up">↑</button><button id="floorDown" type="button" class="ring round" aria-label="One floor down" title="One floor down">↓</button><button id="leave" type="button" class="ring" title="Back out by the door you came in">Leave</button></div>
+    <button id="fresh" type="button" class="ring" hidden title="Go to something others left here that you have not seen yet"><span>Something new</span><output id="freshN"></output></button>
+    <div id="house" hidden><p><b id="houseName"></b><span id="houseFloor"></span></p><button id="floorUp" type="button" class="ring round" aria-label="One floor up" title="One floor up">↑</button><button id="floorDown" type="button" class="ring round" aria-label="One floor down" title="One floor down">↓</button><button id="leave" type="button" class="ring" title="Out by the door you came in">Leave</button></div>
     <button id="enter" type="button" class="ring" hidden></button>
   </div>
 </div>
@@ -162,21 +167,21 @@
   <dt>One finger</dt><dd>look around</dd>
   <dt>Round stick</dt><dd>move</dd>
   <dt>The two arrows</dt><dd>rise and sink</dd>
-  <dt>Two fingers</dt><dd>zoom, all the way out to orbit</dd>
+  <dt>Two fingers</dt><dd>zoom, out to orbit</dd>
   <dt>Double-tap</dt><dd>go there</dd>
-  <dt>Tap a sign</dt><dd>hear what it says, and be taken to it</dd>
-  <dt>Drive</dt><dd>the stick becomes pedals and wheel</dd>
+  <dt>Tap a sign</dt><dd>read it</dd>
+  <dt>Drive</dt><dd>the stick is pedals and wheel</dd>
 </dl><dl class="mouse">
   <dt>Drag</dt><dd>look around</dd>
-  <dt>W A S D</dt><dd>move, with Shift to go faster</dd>
+  <dt>W A S D</dt><dd>move; with Shift, faster</dd>
   <dt>E and Q</dt><dd>rise and sink</dd>
-  <dt>Scroll</dt><dd>zoom, all the way out to orbit</dd>
-  <dt>Double-click</dt><dd>go there. From orbit it brings that spot to the middle</dd>
-  <dt>Click a sign</dt><dd>hear what it says, and be taken to it</dd>
-  <dt>N</dt><dd>north up, with the middle of the picture kept</dd>
-  <dt>F</dt><dd>switch between walking and flying</dd>
-  <dt>G</dt><dd>get into the car, or out of it. W and S are its pedals, A and D steer</dd>
-</dl><p>Houses are solid. In a photographed city everything else gives way: parked cars, hedges and trees open before you. A lit doorway is a way into a house whose rooms are mapped.</p></div>
+  <dt>Scroll</dt><dd>zoom, out to orbit</dd>
+  <dt>Double-click</dt><dd>go there</dd>
+  <dt>Click a sign</dt><dd>read it</dd>
+  <dt>N</dt><dd>north up</dd>
+  <dt>F</dt><dd>walk or fly</dd>
+  <dt>G</dt><dd>into the car, or out of it</dd>
+</dl><p>A lit doorway is a way in.</p></div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div id="lift"><button type="button" class="ring round" data-v="1" aria-label="Rise" title="Rise">↑</button><button type="button" class="ring round" data-v="-1" aria-label="Sink" title="Sink">↓</button></div>
 
@@ -187,7 +192,7 @@
 <div id="tip" hidden></div>
 <div id="foot"><div id="credits"></div><p id="credit"></p> <button id="sources" type="button">Sources and licences</button></div>
 <p id="perf" hidden></p>
-<dialog id="book"><form method="dialog"><button class="ring">Close</button></form><h2>Sources and licences</h2><p>Every layer comes from an open source. A marked one is free for personal use, but not for a paid product.</p><p id="mend"></p><div id="booklist"></div></dialog>
+<dialog id="book"><form method="dialog"><button class="ring">Close</button></form><h2>Sources and licences</h2><p>Everything here comes from an open source. What is marked is free for personal use only.</p><p id="mend"></p><div id="booklist"></div></dialog>
 <dialog id="guide" class="stage" aria-label="Welcome, and what you can do here"><p class="brand wordmark" aria-hidden="true"><span>Open</span><span>World</span></p><button id="guideBack" type="button" class="corner back" hidden>Back</button><button id="guideSkip" type="button" class="corner skip">Skip</button><div id="guideIn" class="scene"></div></dialog>
 <dialog id="profile" aria-label="The pages of Open World: your profile, what you can do here, how to move, about this world"><header id="profTop"><button id="profBack" type="button" class="corner back">Back to the world</button><p class="brand wordmark" aria-hidden="true"><span>Open</span><span>World</span></p></header><aside id="profNav" aria-label="Who this page is about"></aside><nav id="profTabs" aria-label="The parts of this page"></nav><main id="profIn"></main></dialog>
 <dialog id="talk" aria-label="Write to somebody"><form method="dialog"><button class="ring">Close</button></form><div id="talkIn"></div></dialog>
@@ -198,7 +203,7 @@
   <div id="bootIn" class="scene">
     <p class="over">The real Earth, from open data</p>
     <h1 id="bootMark" class="wordmark" aria-label="Open World"><span>Open</span><span>World</span></h1>
-    <p id="bootLine" class="line">Walk its streets, fly over it, and switch on what is happening there this minute.</p>
+    <p id="bootLine" class="line">Explore. Live. Simulate.</p>
     <p id="bootSay" role="status">Unfolding the map</p>
     <div class="acts"><button id="go" type="button" class="ring next" hidden>Enter</button></div>
   </div>
@@ -212,71 +217,75 @@
      with the new date, so that returning visitors get the new files together and never a mix of old and new. -->
 
 <!-- engine -->
-<script src="js/config.js?v=2026-12-28i"></script>
-<script src="js/near.js?v=2026-12-28i"></script>
-<script src="js/vendor-three.js?v=2026-12-28i"></script>
-<script src="js/vendor-satellite.js?v=2026-12-28i"></script>
-<script src="data/icons.js?v=2026-12-28i"></script>
-<script src="data/stars.js?v=2026-12-28i"></script>
-<script src="js/geo.js?v=2026-12-28i"></script>
-<script src="js/net.js?v=2026-12-28i"></script>
-<script src="js/osm.js?v=2026-12-28i"></script>
-<script src="js/worker.js?v=2026-12-28i"></script>
-<script src="js/gfx.js?v=2026-12-28i"></script>
-<script src="js/sky.js?v=2026-12-28i"></script>
-<script src="js/controls.js?v=2026-12-28i"></script>
-<script src="js/world.js?v=2026-12-28i"></script>
-<script src="js/solid.js?v=2026-12-28i"></script>
-<script src="js/phys.js?v=2026-12-28i"></script>
-<script src="js/stairs.js?v=2026-12-28i"></script>
-<script src="js/indoor.js?v=2026-12-28i"></script>
-<script src="js/bridges.js?v=2026-12-28i"></script>
-<script src="js/pins.js?v=2026-12-28i"></script>
-<script src="js/crowd.js?v=2026-12-28i"></script>
-<script src="data/poles.js?v=2026-12-28i"></script>
-<script src="js/poles.js?v=2026-12-28i"></script>
-<script src="js/layers.js?v=2026-12-28i"></script>
-<script src="js/cover.js?v=2026-12-28i"></script>
-<script src="js/hang.js?v=2026-12-28i"></script>
-<script src="js/exports.js?v=2026-12-28i"></script>
-<script src="js/me.js?v=2026-12-28i"></script>
-<script src="js/files.js?v=2026-12-28i"></script>
-<script src="js/model.js?v=2026-12-28i"></script>
-<script src="js/make.js?v=2026-12-28i"></script>
-<script src="js/craft.js?v=2026-12-28i"></script>
-<script src="js/bedrock.js?v=2026-12-28i"></script>
-<script src="js/skylines.js?v=2026-12-28i"></script>
-<script src="js/life.js?v=2026-12-28i"></script>
-<script src="js/figure.js?v=2026-12-28i"></script>
-<script src="js/folk.js?v=2026-12-28i"></script>
-<script src="js/home.js?v=2026-12-28i"></script>
-<script src="js/traits.js?v=2026-12-28i"></script>
-<script src="js/avatar.js?v=2026-12-28i"></script>
-<script src="js/sim.js?v=2026-12-28i"></script>
-<script src="js/path.js?v=2026-12-28i"></script>
-<script src="js/room.js?v=2026-12-28i"></script>
-<script src="js/furnish.js?v=2026-12-28i"></script>
-<script src="js/sheet.js?v=2026-12-28i"></script>
-<script src="js/weave.js?v=2026-12-28i"></script>
-<script src="js/talk.js?v=2026-12-28i"></script>
-<script src="js/guide.js?v=2026-12-28i"></script>
-<script src="js/profile.js?v=2026-12-28i"></script>
-<script src="js/menu.js?v=2026-12-28i"></script>
+<script src="js/config.js?v=2026-12-29a"></script>
+<script src="js/near.js?v=2026-12-29a"></script>
+<script src="js/vendor-three.js?v=2026-12-29a"></script>
+<script src="js/vendor-satellite.js?v=2026-12-29a"></script>
+<script src="data/icons.js?v=2026-12-29a"></script>
+<script src="data/stars.js?v=2026-12-29a"></script>
+<script src="js/geo.js?v=2026-12-29a"></script>
+<script src="js/net.js?v=2026-12-29a"></script>
+<script src="js/osm.js?v=2026-12-29a"></script>
+<script src="js/worker.js?v=2026-12-29a"></script>
+<script src="js/gfx.js?v=2026-12-29a"></script>
+<script src="js/sky.js?v=2026-12-29a"></script>
+<script src="js/controls.js?v=2026-12-29a"></script>
+<script src="js/world.js?v=2026-12-29a"></script>
+<script src="js/solid.js?v=2026-12-29a"></script>
+<script src="js/phys.js?v=2026-12-29a"></script>
+<script src="js/stairs.js?v=2026-12-29a"></script>
+<script src="js/indoor.js?v=2026-12-29a"></script>
+<script src="js/bridges.js?v=2026-12-29a"></script>
+<script src="js/pins.js?v=2026-12-29a"></script>
+<script src="js/crowd.js?v=2026-12-29a"></script>
+<script src="data/poles.js?v=2026-12-29a"></script>
+<script src="js/poles.js?v=2026-12-29a"></script>
+<script src="js/layers.js?v=2026-12-29a"></script>
+<script src="js/cover.js?v=2026-12-29a"></script>
+<script src="js/hang.js?v=2026-12-29a"></script>
+<script src="js/exports.js?v=2026-12-29a"></script>
+<script src="js/me.js?v=2026-12-29a"></script>
+<script src="js/files.js?v=2026-12-29a"></script>
+<script src="js/model.js?v=2026-12-29a"></script>
+<script src="js/make.js?v=2026-12-29a"></script>
+<script src="js/craft.js?v=2026-12-29a"></script>
+<script src="js/bedrock.js?v=2026-12-29a"></script>
+<script src="js/skylines.js?v=2026-12-29a"></script>
+<script src="js/life.js?v=2026-12-29a"></script>
+<script src="js/figure.js?v=2026-12-29a"></script>
+<script src="js/folk.js?v=2026-12-29a"></script>
+<script src="js/within.js?v=2026-12-29a"></script>
+<script src="js/home.js?v=2026-12-29a"></script>
+<script src="js/traits.js?v=2026-12-29a"></script>
+<script src="js/avatar.js?v=2026-12-29a"></script>
+<script src="js/sim.js?v=2026-12-29a"></script>
+<script src="js/path.js?v=2026-12-29a"></script>
+<script src="js/seek.js?v=2026-12-29a"></script>
+<script src="js/room.js?v=2026-12-29a"></script>
+<script src="js/furnish.js?v=2026-12-29a"></script>
+<script src="js/sheet.js?v=2026-12-29a"></script>
+<script src="js/weave.js?v=2026-12-29a"></script>
+<script src="js/talk.js?v=2026-12-29a"></script>
+<script src="js/guide.js?v=2026-12-29a"></script>
+<script src="js/profile.js?v=2026-12-29a"></script>
+<script src="js/menu.js?v=2026-12-29a"></script>
+<script src="js/atlas.js?v=2026-12-29a"></script>
+<script src="js/journal.js?v=2026-12-29a"></script>
 <!-- layers: each block in these files is one switch -->
-<script src="layers/streams.js?v=2026-12-28i"></script>
-<script src="layers/moving.js?v=2026-12-28i"></script>
-<script src="layers/stories.js?v=2026-12-28i"></script>
-<script src="layers/sky.js?v=2026-12-28i"></script>
-<script src="layers/nature.js?v=2026-12-28i"></script>
-<script src="layers/time.js?v=2026-12-28i"></script>
-<script src="layers/archive.js?v=2026-12-28i"></script>
-<script src="layers/city.js?v=2026-12-28i"></script>
-<script src="layers/ground.js?v=2026-12-28i"></script>
-<script src="js/runoff.js?v=2026-12-28i"></script>
-<script src="layers/whatif.js?v=2026-12-28i"></script>
-<script src="js/tiles.js?v=2026-12-28i"></script>
-<script src="js/mesh.js?v=2026-12-28i"></script>
-<script src="js/ui.js?v=2026-12-28i"></script>
-<script src="js/main.js?v=2026-12-28i"></script>
+<script src="layers/streams.js?v=2026-12-29a"></script>
+<script src="layers/moving.js?v=2026-12-29a"></script>
+<script src="layers/stories.js?v=2026-12-29a"></script>
+<script src="layers/sky.js?v=2026-12-29a"></script>
+<script src="layers/nature.js?v=2026-12-29a"></script>
+<script src="layers/time.js?v=2026-12-29a"></script>
+<script src="layers/archive.js?v=2026-12-29a"></script>
+<script src="layers/city.js?v=2026-12-29a"></script>
+<script src="layers/ground.js?v=2026-12-29a"></script>
+<script src="js/runoff.js?v=2026-12-29a"></script>
+<script src="layers/whatif.js?v=2026-12-29a"></script>
+<script src="js/tiles.js?v=2026-12-29a"></script>
+<script src="js/mesh.js?v=2026-12-29a"></script>
+<script src="js/ui.js?v=2026-12-29a"></script>
+<script src="js/main.js?v=2026-12-29a"></script>
 </body>
 </html>

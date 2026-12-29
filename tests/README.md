@@ -38,13 +38,15 @@ is still named anywhere in the copy. `lab.mjs` starts Chrome with every host nam
 and with no proxy, so a request that is not answered by the stand-in is answered by nobody. The first test of every
 run proves that: it asks for the real database's host name and must get the stand-in's answer.
 
-- `regression.test.mjs`: one test for each thing the review of 26 December 2026 found wrong, and since then for what must not leave the page (the copy an avatar is made from), who sees a thing shown by link, whom one meets of other people's avatars, and that one comes back from connecting an AI to where one was.
+- `regression.test.mjs`: one test for each thing the review of 26 December 2026 found wrong, and since then for what must not leave the page (the copy an avatar is made from), who sees a thing shown by link, whom one meets of other people's avatars, that what stands round one is found by the squares of the map, and that one comes back from connecting an AI to where one was.
 - `places.test.mjs`: the poles, a photographed town in 3D Tiles, windows, a museum whose works hang in their own room, a world from a phone, a city from Cities: Skylines II, simulations of one's own, the link of a thing with houses round it, and the dress of every page and form.
 - `scenarios/`: the longer walks through the site that the review's findings came from, and since then those that tried
   out something new: a path laid out from a made-up LinkedIn copy (`s11`), roofs and rooms (`s12`), the picture on a phone
   (`s13`), over and under a bridge, down onto it from above, and by the link of somebody who stood there (`s14`), a map
   server that takes its time (`s15`), every page and form opened once in search of a box the browser drew by itself
-  (`s16`), the link of a thing with houses round it (`s17`), a path whose first page would stand in a house (`s18`), and an avatar made step by step, on a computer and on a phone, with sixty others out in the streets (`s19`). They print what they saw
+  (`s16`), the link of a thing with houses round it (`s17`), a path whose first page would stand in a house (`s18`), an avatar made step by step, on a computer and on a phone, with sixty others out in the streets
+  (`s19`; `OW_HOME=mapped` lets it move into a house whose rooms are mapped), what it does at home and whether anybody who walks
+  along with it ends up in a wall (`s20`), and its journal (`s21`). They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).
 
@@ -52,11 +54,11 @@ The stand-in database in `world.mjs` follows a reading of the rules written in J
 page behaves as it would, not as proof of what the real database refuses. That proof is `rules/`.
 
 Without a browser, `static/` also walks through the parts that reckon: bridges and their decks (`bridges`), standing on a
-photographed street (`street`), roofs from Overture's lines (`houses`), reading a LinkedIn copy (`path`), what an AI's answer
-is made into (`ai`), the archive of the time machine with the national grids its pictures are cut along (`archive`; the
+photographed street (`street`), roofs from Overture's lines (`houses`), reading a LinkedIn copy, finding the place that goes with
+a name and laying a path out (`path`), what an AI's answer is made into and how the connection to it is kept (`ai`), the archive of the time machine with the national grids its pictures are cut along (`archive`; the
 numbers come from `tools/grids.py`, which needs `pyproj`), avatars (`avatar`: made-up copies of thirteen services, of which
 nothing private may be opened; four hundred lives, each day of which must hold together; bodies, houses and what stands in
-them), height pictures unpacked by hand (`webp`; made with the reference
+them), what an avatar decides for itself, its journal and its way round the furniture (`life`), height pictures unpacked by hand (`webp`; made with the reference
 encoder by `tools/make-webp.py`), and where one is set down before a thing (`visit`).
 
 `tools/` holds the scripts that made the synthetic Minecraft builds and worlds, the moving model and the USD files in the

@@ -4,6 +4,9 @@
    shave the top and bottom, many round the corners. So everything that must be read stands inside the middle square,
    with room to spare: at most 520 wide and 540 high round the middle. Only the ground runs to the edges.
 
+   The line in the picture says what this is. What one does here (Explore. Live. Simulate.) is said by the words beside it,
+   og:description in index.html: the two are always seen together, so they must not say the same.
+
    Run by hand, only when the picture changes (Chrome and tests/node_modules are needed):  node brand/make-preview.mjs */
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.join(HERE, '..'), puppeteer = createRequire(path.join(ROOT, 'tests', 'package.json'))('puppeteer-core');
@@ -20,7 +23,7 @@ h1 { font: 400 186px/.92 N; letter-spacing: -.022em; white-space: nowrap; text-a
 .line { font-size: 33px; line-height: 1.25; margin-top: 44px; font-weight: 500; }
 .thanks { font-size: 14px; line-height: 1.4; margin-top: 34px; opacity: .85; }
 </style><img src="${data('brand/preview-ground.jpg', 'image/jpeg')}"><i></i>
-<main><h1><span>Open</span><span>World</span></h1><p class="line">The real Earth, to walk and fly over</p>
+<main><h1><span>Open</span><span>World</span></h1><p class="line">The real Earth, from open data</p>
 <p class="thanks">© OpenStreetMap contributors, OpenMapTiles, OpenFreeMap,<br>terrain © Mapterhorn, aerial photo © ČÚZK</p></main>`;
 const b = await puppeteer.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome', headless: 'new', args: ['--no-sandbox'] }), p = await b.newPage();
 await p.setViewport({ width: 1200, height: 630 }); await p.setContent(html, { waitUntil: 'load' }); await p.evaluate(() => document.fonts.ready);

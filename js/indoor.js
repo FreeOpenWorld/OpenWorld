@@ -73,6 +73,9 @@
     OW.osm.rooms(q).then(els => { cell.data = read(els); cell.state = 'here'; }).catch(() => { cell.state = 'failed'; cell.retry = performance.now() + 60000; }); // forgotten then, and asked for again when you are still near
   }
 
+  /* is it known by now whether the houses round this spot have mapped rooms, and are those laid out? (js/avatar.js waits for it) */
+  I.known = (lat, lon) => { ensure(lat, lon); const q = OW.osm && OW.osm.square(lat, lon), c = q && I.cells.get(q.k), b = W.cityAt(lat, lon); return !q || !c || c.state === 'failed' || (c.state === 'here' && !!b && b.ready && c.done.has(b.k) && !I.dirty); };
+
   /* Rooms that do not come from the map: the home of an avatar (js/home.js). data is what read() gives. Gives the means to
      take them out again: the houses round there are then laid out afresh without them */
   I.put = (k, data, lat, lon) => { I.cells.set(k, { k, lat, lon, state: 'here', data, done: new Set(), retry: 0, kept: true }); return () => { if (!I.cells.delete(k)) return; for (const p of [...I.plans.values()]) if (p.polys.some(r => r.home && 'home:' + r.home.id === k)) forget(p.c); }; };
@@ -310,6 +313,7 @@
   I.plan = (c, b) => { const a = c.plans; if (!a) return null; const p = a[b]; return p && p.ready ? p : null; };
   /* what to call the part of a house you stand in or before: its own name if it has one, else that of the whole house */
   I.nameOf = p => (p ? p.name || (p.X && p.X.name) || '' : '');
+  I.called = p => I.nameOf(p) || (l => (l.length ? 'Home of ' + l[0].name + (l.length > 1 ? ' and others' : '') : ''))(p && p.X && OW.homes && OW.homes.living ? OW.homes.living(p.X) : []); /* a house without a name, in whose mapped rooms an avatar lives */
 
   /* ---- drawing ---- */
   /* Inside it is lamp light, the same at noon and at midnight: no sun comes through a roof. Walls are a little darker where they meet the floor, and long halls fall off into the distance */
@@ -376,7 +380,7 @@
     const group = new T.Group(), mesh = new T.Mesh(g, matIn()); mesh.renderOrder = -4; group.add(mesh); group.visible = false;
     if (L.P.length) { const h = new T.BufferGeometry(); h.setAttribute('position', new T.BufferAttribute(new Float32Array(L.P), 3)); h.setAttribute('normal', new T.BufferAttribute(new Float32Array(L.N), 3)); h.setAttribute('uv', new T.BufferAttribute(new Float32Array(L.Q), 2)); h.setIndex(L.ix); h.computeBoundingSphere(); const m = new T.Mesh(h, matBeam()); m.renderOrder = 1; group.add(m); } OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0);
     const items = [], plate = nameplates(F, y); if (plate) group.add(plate); const card = r => ({ title: r.name || r.what, sub: [r.name && r.what ? r.what : '', 'floor ' + l, I.nameOf(p)].filter(Boolean).join(', '), credit: '© OpenStreetMap contributors' }), over = new Set(F.plates.map(q => q.r)); for (const q of F.plates) items.push({ ...geoAt(p, q.x + q.nx * 0.12, q.z + q.nz * 0.12, F.y + DOOR_H + 0.42), icon: 'dot', size: 0.3, card: card(q.r) }); for (const r of F.rooms) if ((r.name || r.what) && !over.has(r)) { const c = mid(r.xz); items.push({ ...geoAt(p, c[0], c[1], F.y + 2.1), icon: 'dot', size: 0.45, title: r.name || r.what, card: card(r) }); }
-    for (const f of F.flights) for (const [end, q, to] of [[f.a, f.pts[0], f.b], [f.b, f.pts[f.pts.length - 1], f.a]]) if (end === l) items.push({ ...geoAt(p, q[0], q[1], F.y + 1.25), icon: 'dot', size: 0.4, title: `Stairs ${to > l ? 'up' : 'down'} to floor ${to}`, card: { title: `Stairs ${to > l ? 'up' : 'down'} to floor ${to}`, sub: I.nameOf(p), text: f.own ? 'That there is a staircase here is on the map. How it runs is not: these flights were fitted into the room. Walk up them, or use the floor buttons.' : 'Drawn as somebody has mapped them. Walk up them, or use the floor buttons.', credit: '© OpenStreetMap contributors' } });
+    for (const f of F.flights) for (const [end, q, to] of [[f.a, f.pts[0], f.b], [f.b, f.pts[f.pts.length - 1], f.a]]) if (end === l) items.push({ ...geoAt(p, q[0], q[1], F.y + 1.25), icon: 'dot', size: 0.4, title: `Stairs ${to > l ? 'up' : 'down'} to floor ${to}`, card: { title: `Stairs ${to > l ? 'up' : 'down'} to floor ${to}`, sub: I.nameOf(p), text: f.own ? 'The staircase is on the map; how it runs is a guess.' : 'Drawn as mapped.', credit: '© OpenStreetMap contributors' } });
     const pins = items.length ? OW.pins.make({ color: '#f6cea0', noGhost: true, noStem: true, labelRange: 15 }).set(items) : null; if (pins) pins.group.visible = false;
     return { group, l, pins, plate, stale: false };
   }
@@ -394,16 +398,17 @@
     drop(p.gate); p.gate = null; if (p.signs) { p.signs.off(); p.signs = null; } if (!p.ready) return; const x = p.X, ways = x.ways.filter(w => w.p === p); if (!ways.length) return; const far = (p.out = outs(p));
     const P = [], Nn = [], C = [], ix = [], y = x.y0 - p.drop, items = [];
     const plate = (w, out, half, lo, hi, col) => { const tx = -w.nz, tz = w.nx, ox = w.x + w.nx * out, oz = w.z + w.nz * out, i = P.length / 3; P.push(ox - tx * half, lo, oz - tz * half, ox + tx * half, lo, oz + tz * half, ox + tx * half, hi, oz + tz * half, ox - tx * half, hi, oz - tz * half); for (let k = 0; k < 4; k++) { Nn.push(w.nx, 0, w.nz); C.push(col[0], col[1], col[2]); } ix.push(i, i + 2, i + 1, i, i + 3, i + 2); };
-    const homes = [...new Set(x.parts.flatMap(q => q.polys.map(r => r.home)).filter(Boolean))];
+    const homes = [...new Set(x.parts.flatMap(q => q.polys.map(r => r.home)).filter(Boolean))], in1 = OW.homes && OW.homes.living ? OW.homes.living(x) : [], who = in1.length ? OW.help.short(in1.map(q => q.name).join(', '), 60) : ''; /* avatars that live in its mapped rooms */
     for (const [i, w] of ways.entries()) {
       const h = w.h ?? x.y0, out = far[i], lo = Math.min(x.y0, h) - p.drop - 0.2, hi = Math.max(x.y0, h + 0.12) - p.drop + DOOR_H; plate(w, out + 0.05, w.w / 2 + 0.13, lo, hi + 0.13, [0.035, 0.032, 0.03]); plate(w, out + 0.08, w.w / 2, lo, hi, [1, 0.8, 0.56]);
-      const kind = x.guessed ? 'No entrance is mapped for this house yet, so this way in was placed at the outer wall nearest to its rooms. ' : '';
-      items.push({ ...geoAt(p, w.x + w.nx * (0.6 + out), w.z + w.nz * (0.6 + out), Math.max(x.y0, h) + DOOR_H + 1.5, Math.max(x.y0, h) + DOOR_H), icon: 'door', size: 0.8, title: homes.length ? (homes.length > 1 ? `Way in: ${homes.length} homes` : 'Way in: Home of ' + homes[0].name) : I.nameOf(p) ? 'Way in: ' + I.nameOf(p) : 'Way in', card: homes.length ? { title: homes.length > 1 ? 'Homes of ' + homes.slice(0, 6).map(q => q.name).join(', ') : 'Home of ' + homes[0].name, text: `The house is real. What is behind its door is not: ${homes.length > 1 ? 'flats were' : 'a flat was'} laid out there for ${homes.length > 1 ? 'avatars' : 'an avatar'}. Walk in through the lit doorway.${x.levels.length > 1 ? ' The floor buttons take you up and down.' : ''}` } : { title: I.nameOf(p) || 'A house you can walk into', text: `${kind}${x.rooms} rooms and corridors on ${x.levels.length} ${x.levels.length === 1 ? 'floor' : 'floors'} are mapped here. Walk in through the lit doorway. ${x.parts.some(q => q.flights.length) ? 'Its stairs can be climbed, and the floor buttons take you up and down as well.' : 'Inside, the floor buttons take you up and down.'}`, credit: '© OpenStreetMap contributors' } });
+      const kind = x.guessed ? 'Its door is a guess. ' : '';
+      items.push({ ...geoAt(p, w.x + w.nx * (0.6 + out), w.z + w.nz * (0.6 + out), Math.max(x.y0, h) + DOOR_H + 1.5, Math.max(x.y0, h) + DOOR_H), icon: 'door', size: 0.8, title: homes.length ? (homes.length > 1 ? `Way in: ${homes.length} homes` : 'Way in: Home of ' + homes[0].name) : 'Way in' + (I.nameOf(p) ? ': ' + I.nameOf(p) : who ? ': Home of ' + who : ''), card: homes.length ? { title: homes.length > 1 ? 'Homes of ' + homes.slice(0, 6).map(q => q.name).join(', ') : 'Home of ' + homes[0].name, text: `The house is real, the ${homes.length > 1 ? 'flats' : 'flat'} behind this door ${homes.length > 1 ? 'are' : 'is'} made up. Walk in.` } : { title: I.nameOf(p) || (who ? 'Home of ' + who : 'A house you can walk into'), sub: who && I.nameOf(p) ? 'Home of ' + who : '', text: `${kind}${x.rooms} mapped rooms on ${x.levels.length} ${x.levels.length === 1 ? 'floor' : 'floors'}. Walk in.`, credit: '© OpenStreetMap contributors' } });
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); g.setAttribute('normal', new T.BufferAttribute(new Float32Array(Nn), 3)); g.setAttribute('aTint', new T.BufferAttribute(new Float32Array(C), 3)); g.setIndex(ix); g.computeBoundingSphere();
     const group = new T.Group(), mesh = new T.Mesh(g, matGate()); mesh.renderOrder = -1; group.add(mesh); OW.view.scene.add(group); OW.place(group, p.c.lat, p.c.lon, 0); p.gate = { group };
     p.signs = OW.pins.make({ color: '#f6cea0', labelRange: 150 }).set(items);
   }
+  I.remark = X => { for (const p of X.parts) if (p.ready) marks(p); }; /* somebody has moved in, or out */
   /* Where the parts of a house join, the outer walls of the parts next to the one you are in are not drawn meanwhile: they
      would stand across the rooms (how: 1). All their other walls and their roofs stay, for they are seen through the
      windows. Only a lower part that lies under the one you are in (a tower on its podium) is left out altogether, because
@@ -458,7 +463,7 @@
       if (p.gate && up && d < 120 && !felt && OW.mesh && OW.mesh.live && !(now < p.felt)) { felt = true; const same = outs(p).join() === p.out.join(); p.calm = same ? Math.min(10, (p.calm || 0) + 1) : 0; p.felt = now + (d < 40 ? 1500 : 3000) * (1 + p.calm); if (!same) marks(p); } /* the photo comes in pieces, finer and finer; one house at a time, and more rarely once nothing changes any more */
       if (p.gate) p.gate.group.visible = up && d < 900; if (p.signs) p.signs.group.visible = up && d < 420 && !on; // indoors no signs show through the walls
       shell(p, !here || p === on ? 0 : under(p, on) ? 2 : 1);
-      const want = !up ? [] : here ? (p.levels.includes(I.level) ? [I.level, ...beyond(p)] : []) : d < 90 && low && p.levels.includes(p.X.g) ? [p.X.g] : [], miss = want.find(l => !p.drawn.has(l) || p.drawn.get(l).stale);
+      const want = !up ? [] : here ? (p.levels.includes(I.level) ? [I.level, ...beyond(p)] : []) : d < 90 && low && p.levels.includes(p.X.g) ? [p.X.g, ...(p.soon !== undefined && p.soon !== p.X.g && p.levels.includes(p.soon) ? [p.soon] : [])] : [], miss = want.find(l => !p.drawn.has(l) || p.drawn.get(l).stale);
       if (miss !== undefined) { if (!p.making && !(p.rest > now)) { p.making = true; build(p, miss).then(m => { p.making = false; if (!m) return; if (I.plans.get(p.k) !== p) return drop(m); drop(p.drawn.get(m.l)); p.drawn.set(m.l, m); clock = 1; }, e => { p.making = false; p.rest = now + 5000; console.error(e); }); } }
       else for (const [l, m] of p.drawn) if (!want.includes(l)) { drop(m); p.drawn.delete(l); } // a floor you have left stays until the one you came to is there
       for (const [l, m] of p.drawn) { m.group.visible = !!here; if (m.pins) m.pins.group.visible = !!here && l === I.level; } // from outside the walls hide it all anyway
@@ -478,7 +483,7 @@
   I.way = () => {
     const p = I.on || I.near; if (!p) return null; let best = null, bd = 1e9; for (const w of p.X.ways) { const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d < bd) { bd = d; best = w; } }
     if (I.on && I.came) { const mine = p.X.ways.find(w => G.distance(w.lat, w.lon, I.came.lat, I.came.lon) < 1.5); if (mine) { best = mine; bd = G.distance(cam.lat, cam.lon, mine.lat, mine.lon); } } // inside, the way out is the way you came in, however far you have walked since
-    return best && { w: best, d: bd, name: I.nameOf(best.p), guessed: p.X.guessed };
+    return best && { w: best, d: bd, name: I.called(best.p), guessed: p.X.guessed };
   };
   /* step through it: in if you are outside, out if you are inside */
   I.step = () => {

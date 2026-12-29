@@ -5,7 +5,7 @@
   "description": "Security regression tests for Open World. They run on a copy of the site with stand-in services and made-up people; none of them talks to the live site, the real database or any map service.",
   "scripts": {
     "test": "npm run test:static",
-    "test:static": "node --test static/pages.test.mjs static/code.test.mjs static/dev-loader.test.mjs static/things.test.mjs static/skylines.test.mjs static/store.test.mjs static/parcels.test.mjs static/stairs.test.mjs static/rooms.test.mjs static/poles.test.mjs static/runoff.test.mjs static/sim.test.mjs static/tiles.test.mjs static/workshop.test.mjs static/path.test.mjs static/bridges.test.mjs static/street.test.mjs static/houses.test.mjs static/ai.test.mjs static/archive.test.mjs static/webp.test.mjs static/visit.test.mjs static/avatar.test.mjs",
+    "test:static": "node --test static/pages.test.mjs static/code.test.mjs static/dev-loader.test.mjs static/things.test.mjs static/skylines.test.mjs static/store.test.mjs static/parcels.test.mjs static/stairs.test.mjs static/rooms.test.mjs static/poles.test.mjs static/runoff.test.mjs static/sim.test.mjs static/tiles.test.mjs static/workshop.test.mjs static/path.test.mjs static/bridges.test.mjs static/street.test.mjs static/houses.test.mjs static/ai.test.mjs static/archive.test.mjs static/webp.test.mjs static/visit.test.mjs static/avatar.test.mjs static/life.test.mjs",
     "test:rules": "sh rules/run.sh",
     "test:sealed": "node --test --test-concurrency=1 sealed/regression.test.mjs sealed/places.test.mjs"
   },

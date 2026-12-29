@@ -12,7 +12,7 @@
      counted as it comes, and the fetch is dropped the moment it is over, so no page is made to swallow a file without end.
      big: what to tell whoever asked, in words that say what it was, how large it may be and what to do about it. Without
      it the message names the limit. The error carries status 413, so nothing asks for the same file again by itself. */
-  class Big extends Error { constructor(max, big) { super('say:' + (big || `That file is larger than ${Math.round(max / 1e6)} MB, which is the most this page reads from an address`)); this.status = 413; } }
+  class Big extends Error { constructor(max, big) { super('say:' + (big || `That file is larger than ${Math.round(max / 1e6)} MB`)); this.status = 413; } }
   const within = async (r, max, ac, big) => { if (+r.headers.get('content-length') > max) { ac.abort(); throw new Big(max, big); } if (!r.body || !r.body.getReader) return r; const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.byteLength; if (n > max) { ac.abort(); throw new Big(max, big); } parts.push(value); } return new Response(new Blob(parts, { type: r.headers.get('content-type') || '' })); };
 
   async function load(url, o) {

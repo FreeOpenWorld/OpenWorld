@@ -205,12 +205,12 @@
 
   OW.layer({
     id: 'mesh', group: 'ground', name: 'The city in 3D, as photographed', quiet: true,
-    about: 'Some cities have had themselves photographed from all sides and built into one surface: every roof, wall and tree as it stood that summer. Where such a model is open, it takes the place of the drawn houses. On from the start, together with the aerial photo. Open today: Prague, Helsinki, Hamburg, Lyon, Potsdam and some twenty towns round it, Melbourne and a part of Riga, and the houses of Rotterdam and of some three hundred cities and wards of Japan, all of Tokyo among them. It steps aside while another map is laid on the ground.',
+    about: 'Every roof, wall and tree as photographed. Open for Prague, Helsinki, Hamburg, Lyon, Potsdam and towns round it, Melbourne, part of Riga, Rotterdam, and some three hundred cities and wards of Japan.',
     source: ['Cities that have opened their 3D models', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each city',
     go: [{ name: 'Vítězné náměstí, Prague', lat: 50.0972, lon: 14.3925, agl: 260, heading: 40, pitch: -32 }, { name: 'Prague Castle', lat: 50.0868, lon: 14.4062, agl: 330, heading: 330, pitch: -30 }, { name: 'Old Town Square, Prague', lat: 50.0853, lon: 14.4228, agl: 220, heading: 30, pitch: -35 }, { name: 'Senate Square, Helsinki', lat: 60.1672, lon: 24.9524, agl: 230, heading: 10, pitch: -32 }, { name: 'The harbour of Hamburg', lat: 53.5395, lon: 9.984, agl: 320, heading: 350, pitch: -28 }, { name: 'Presqu’île, Lyon', lat: 45.754, lon: 4.829, agl: 330, heading: 20, pitch: -30 }, { name: 'Potsdam', lat: 52.3905, lon: 13.0605, agl: 320, heading: 0, pitch: -32 }, { name: 'Rotterdam', lat: 51.9055, lon: 4.4865, agl: 300, heading: 0, pitch: -25 }, { name: 'Melbourne', lat: -37.8245, lon: 144.965, agl: 380, heading: 350, pitch: -28 }, { name: 'Marunouchi, Tokyo', lat: 35.6775, lon: 139.7625, agl: 380, heading: 60, pitch: -28 }, { name: 'Gion, Kyoto', lat: 34.9995, lon: 135.7722, agl: 260, heading: 60, pitch: -32 }, { name: 'Namba, Osaka', lat: 34.6655, lon: 135.4985, agl: 320, heading: 30, pitch: -30 }],
     start(on) {
       let city = null, def = null, t = 0, state = '';
-      const say = (s, tone) => { if (s !== state) { state = s; on.say(s, tone); } }, NONE = 'No city has opened such a model here yet. Its panel names some that have';
+      const say = (s, tone) => { if (s !== state) { state = s; on.say(s, tone); } }, NONE = 'No such model is open here yet';
       const leave = () => { if (city) { city.off(); city = null; } def = null; OW.mesh.city = null; OW.mesh.live = false; on.by(null); };
       on.off(() => { leave(); judge(null); land(null); part.w = 0; });
       /* The plan of the houses round you (white where one stands, a little wider than its outline), painted afresh as you

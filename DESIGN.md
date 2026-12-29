@@ -57,7 +57,7 @@ Both are open (SIL Open Font Licence) and served from `fonts/`; the page fetches
 | Thing | 20 to 27px / 1.15, serif | a card, a tile, an entry of the menu, a row in a list |
 | Text | 14.5 to 16px / 1.4 to 1.5, sans 500 | everything that is read |
 | Fine | 12.5 to 13px / 1.4, sans, `--haze` | what may be skipped |
-| Label | 10.5 to 12px / 1.2, sans 700, capitals, tracked 0.2em | a small line over a title, a group in a list, Free and Soon on a tile |
+| Label | 10.5 to 12px / 1.2, sans 700, capitals, tracked 0.2em | a small line over a title, a group in a list, Soon on a tile |
 
 **Rules.**
 
@@ -98,6 +98,8 @@ nobody is signed in. `brand/mark.svg` is the drawing.
 behind it. Apps cut this picture to squares and other shapes, so everything written in it stands in the middle square;
 only the ground runs to the edges. It carries the credit of the photograph. `brand/make-preview.mjs` draws it and refuses
 to if something leaves the middle. `index.html` names it for Open Graph and Twitter, with words of at most 40 letters.
+Picture and words are seen together, so they say different things: the picture what this is (*The real Earth, from open
+data*), the words what one does here (*Explore. Live. Simulate.*). The way in shows both, one above the name and one below.
 
 ## Colour
 
@@ -125,7 +127,8 @@ on the world itself carries a soft shadow (`--lit`) and sits on a shade in its c
   the right, a card stands on the right, whom to thank opens upward from the bottom line.
 - **Page** (`#profile`): paper. Who it is about down the left, tabs across the top, the part you chose beside them.
 - **Tab** (`.tab`): sans 600, underlined in sun when it is the one you are on, a count in a pill.
-- **Tile** (`.tile`): a small label, a name in serif, a fold mark. One opens at a time, across the whole row.
+- **Tile** (`.tile`): a name in serif and a fold mark. One opens at a time, across the whole row. Whoever is not signed in
+  sees only the tiles that work without an account, and one line that says what an account adds.
 - **Steps** (`.steps`): the order you take them in, each number in a ring, a hairline from one to the next.
 - **What goes back and forth** (`.goes`, `.thread`): your words to the right in a ring of sun, the world's answer to
   the left. Use it wherever a thing takes more than one exchange, and show an example of the exchange before it

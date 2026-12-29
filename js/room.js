@@ -17,7 +17,7 @@
 (function () {
   'use strict';
   const OW = window.OW, T = THREE, G = OW.geo, H = OW.help, cam = OW.cam, R = (OW.room = {}), say = m => { throw new Error('say:' + m); };
-  R.HANGS = [['boards', 'on boards in a ring'], ['room', 'in a gallery built round them'], ['wall', 'on the wall of a house I am looking at'], ['walls', 'inside the house I am standing in']];
+  R.HANGS = [['boards', 'on boards in a ring'], ['room', 'in a gallery built round them'], ['wall', 'on the wall I am looking at'], ['walls', 'inside the house I am in']];
   R.is = f => f === 'room' || f === 'wall' || f === 'walls'; const ONWALL = (R.ONWALL = 12);
 
   /* ---- the plan of a hall for n pictures. x runs across, z towards the door, y up from the floor ---- */
@@ -57,11 +57,11 @@
   const bare = (lat, lon, q, head) => { const M = OW.mesh; if (!M || !M.live) return true; for (const a of [-0.5, -0.17, 0.17, 0.5]) for (const b of [-0.5, -0.25, 0, 0.25, 0.5]) { const p = G.dest(...G.dest(lat, lon, head + 90, a * q.W), head, b * q.D), t = M.top(p[0], p[1]), g = OW.world.heightAt(p[0], p[1]); if (t !== null && g !== null && t - g > 0.9) return false; } return true; };
   R.site = (form, n) => {
     const name = OW.here.city || OW.here.country || '', r6 = v => +v.toFixed(6);
-    if (form === 'room') { const q = plan(n), r = Math.hypot(q.W, q.D) / 2 + 0.6, head = cam.heading; if (cam.agl > 2500) say('Come closer to the ground first, to the place where the gallery should stand');
+    if (form === 'room') { const q = plan(n), r = Math.hypot(q.W, q.D) / 2 + 0.6, head = cam.heading; if (cam.agl > 2500) say('Come closer to the ground first');
       for (const strict of [true, false]) for (let k = 0; k < (strict ? 110 : 160); k++) { const a = k * 137.5, d = k ? 5 * Math.sqrt(k) : 0, c = G.dest(cam.lat, cam.lon, head, r + 3), p = G.dest(c[0], c[1], a, d); if (!clear(p[0], p[1], r) || (strict && !bare(p[0], p[1], q, G.bearing(cam.lat, cam.lon, p[0], p[1])))) continue; return { lat: r6(p[0]), lon: r6(p[1]), name, turn: Math.round(G.distance(cam.lat, cam.lon, p[0], p[1]) > 2 ? G.bearing(cam.lat, cam.lon, p[0], p[1]) : head), lift: 0 }; }
-      say(`There is no open ground of ${Math.ceil(q.W)} by ${Math.ceil(q.D)} m near here for a gallery. Go to a square, a park or a field and try again`); }
-    if (form === 'wall') { const p = OW.phys.wallAt(OW.view.pick(innerWidth / 2, innerHeight / 2)); if (!p) say('Look straight at the wall of a house first, from less than 400 m away, so that the wall is in the middle of the picture'); return { lat: r6(p.lat), lon: r6(p.lon), name, turn: Math.round(p.azimuth), lift: +p.up.toFixed(1), size: Math.max(1.5, Math.min(6, +(p.tall * 0.28).toFixed(1))) }; }
-    if (form === 'walls') { const I = OW.indoor; if (!I || !I.on) say('Go into a house first: one whose rooms are mapped, marked by a lit doorway. Go to a place lists the nearest'); return { lat: r6(cam.lat), lon: r6(cam.lon), name: H.short(I.nameOf(I.on) || name, 40), level: I.level, lift: 0 }; }
+      say(`There is no open ground of ${Math.ceil(q.W)} by ${Math.ceil(q.D)} m near here for a gallery. Try a square, a park or a field`); }
+    if (form === 'wall') { const p = OW.phys.wallAt(OW.view.pick(innerWidth / 2, innerHeight / 2)); if (!p) say('Look straight at the wall of a house first'); return { lat: r6(p.lat), lon: r6(p.lon), name, turn: Math.round(p.azimuth), lift: +p.up.toFixed(1), size: Math.max(1.5, Math.min(6, +(p.tall * 0.28).toFixed(1))) }; }
+    if (form === 'walls') { const I = OW.indoor; if (!I || !I.on) say('Go into a house first, through a lit doorway'); return { lat: r6(cam.lat), lon: r6(cam.lon), name: H.short(I.nameOf(I.on) || name, 40), level: I.level, lift: 0 }; }
     return { lat: +cam.lat.toFixed(5), lon: +cam.lon.toFixed(5), name };
   };
 
@@ -71,7 +71,7 @@
   R.hang = (on, o) => {
     const h = o.home, form = o.form, done = [], bills = [], turn = +h.turn || 0; let base = null;
     if (form === 'walls') { const I = OW.indoor, id = o.id; I.shows.set(id, { id, lat: h.lat, lon: h.lon, level: Math.round(+h.level || 0), works: o.items.map(i => ({ id: i.id, img: i.url, title: i.title, card: i.card, key: i.key })) }); done.push(() => I.shows.delete(id));
-      return { bills, off: () => done.forEach(f => f()), stand: { alt: 6, sub: 'Inside this house. Go in and look at the walls', text: `${o.items.length} ${o.items.length === 1 ? 'picture hangs' : 'pictures hang'} on the walls inside, on floor ${Math.round(+h.level || 0)}. Go in through a lit doorway; the floor buttons take you up and down.` } }; }
+      return { bills, off: () => done.forEach(f => f()), stand: { alt: 6, sub: 'Inside this house', text: `${o.items.length} ${o.items.length === 1 ? 'picture hangs' : 'pictures hang'} inside, on floor ${Math.round(+h.level || 0)}. Go in through a lit doorway.` } }; }
     if (form === 'wall') { const w = Math.max(0.5, Math.min(20, +h.size || 3)), l = o.items.slice(0, ONWALL), cols = Math.min(l.length, l.length <= 4 ? l.length : Math.ceil(Math.sqrt(l.length * 1.6))), rows = Math.ceil(l.length / cols), gap = w * 0.16, off = () => (OW.mesh && OW.mesh.live ? 0.5 : 0.09), foot = G.dest(h.lat, h.lon, turn, 4);
       l.forEach((i, k) => { const c = k % cols, r = Math.floor(k / cols), inRow = r === rows - 1 ? l.length - r * cols : cols, side = (c - (inRow - 1) / 2) * (w + gap), up = (+h.lift || 3) + ((rows - 1) / 2 - r) * w * 0.82, at = G.dest(...G.dest(h.lat, h.lon, turn - 90, side), turn, off()); bills.push({ ...i, lat: at[0], lon: at[1], azimuth: turn, width: w, flat: true, up, mid: () => { const g = OW.world.heightAt(foot[0], foot[1]); return g === null ? null : g + up; } }); });
       return { bills, off: () => {}, stand: null }; }

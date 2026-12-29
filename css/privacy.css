@@ -19,3 +19,4 @@ th { font-weight: 700; color: var(--haze); font-size: .8rem; letter-spacing: .08
 .wide { overflow-x: auto; }
 .fine { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .88rem; color: var(--haze); }
 code { font: inherit; color: var(--haze); }
+details { margin: .8rem 0; } summary { cursor: pointer; color: var(--chalk); }

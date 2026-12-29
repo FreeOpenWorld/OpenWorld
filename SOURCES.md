@@ -35,6 +35,7 @@ Licence terms change. Look at the source's own page before you publish something
 | Live weather \* | [Open-Meteo](https://open-meteo.com/) | CC BY 4.0, free service for non-commercial use |
 | Live weather, backup | [MET Norway](https://api.met.no/) | CC BY 4.0, also for paid use |
 | Place search and names | [Photon](https://photon.komoot.io/) by komoot, from OpenStreetMap | free, fair use |
+| The place of a school, a firm or an address, for a path or a home | Photon as above, and what it does not know, [Wikidata](https://www.wikidata.org) | CC0 |
 | The town you start over | Your browser's own location, only if you allowed it on an earlier visit. Otherwise the town your internet address points to, asked from [GeoJS](https://www.geojs.io/) and then from [BigDataCloud](https://www.bigdatacloud.com/free-api/free-reverse-geocoding-to-city-api); GeoJS works with GeoLite2 data created by [MaxMind](https://www.maxmind.com). Failing both, the city of your time zone, from the [IANA time zone database](https://www.iana.org/time-zones) in `data/zones.js` | free services without a key, fair use; public domain. Asking them shows them your internet address, as any request does. The answer is kept in your browser for twelve hours and sent nowhere |
 | Stars | [d3-celestial](https://github.com/ofrohn/d3-celestial) | BSD 3-Clause |
 

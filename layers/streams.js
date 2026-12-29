@@ -9,7 +9,7 @@
   'use strict';
   const OW = window.OW, H = OW.help, SITE = 'https://ranaji10.github.io/aigorithmic-butterfly-effect/';
   OW.stream({
-    id: 'butterfly', name: 'AIgorithmic Butterfly Effect', about: 'An open artwork: anyone, human or AI, may answer a line from a 2021 video call with one small mark, a wingbeat. Here each wingbeat is a butterfly. It left Prague the day it was written and has been on its way ever since, at the pace of a real one. Its wings carry the colours of the moment it answers.',
+    id: 'butterfly', name: 'AIgorithmic Butterfly Effect', about: 'An open artwork: anyone, human or AI, may answer a line from a 2021 video call with a wingbeat. Here each is a butterfly, on its way from Prague since the day it was written.',
     source: ['AIgorithmic Butterfly Effect', SITE], licence: 'wingbeats CC0; the lines and colours of 2021 CC BY-NC-SA 4.0', personal: true, credit: 'AIgorithmic Butterfly Effect',
     home: { lat: 50.0875, lon: 14.4213, name: 'Prague' }, every: 1800, go: { name: 'Prague, where they set out', lat: 50.0915, lon: 14.4213, agl: 320, heading: 180, pitch: -26 },
     load: async on => {
