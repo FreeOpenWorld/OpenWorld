@@ -19,7 +19,7 @@
    OW.folk.others(ask)     the layer of everybody else's avatars, asked for by neighbourhood; stranger(o) and gone(id)
    OW.folk.follow(q)       walk along with it
    OW.folk.visit(q)        to its front door
-   OW.folk.view(q)         from where one sees it best: its front door while it is at home, else itself                  */
+   OW.folk.view(q)         from where one sees it best: a few steps before it while it is out and about, else its front door */
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, L = OW.life, H = OW.help, cam = OW.cam, all = new Map(), F = (OW.folk = { all });
@@ -189,16 +189,15 @@
     cam.lat = lat; cam.lon = lon; cam.h = h; cam.heading = (look + 720) % 360; cam.pitch = pitch; R.last = [cam.heading, cam.pitch]; cam.ground = OW.world.heightAt(lat, lon) ?? cam.ground; cam.floor = k === 'room' ? h - 1.62 : cam.ground; cam.agl = Math.max(0.5, h - cam.ground); cam.clear = 1; cam.speed = G.distance(was[0], was[1], lat, lon) / Math.max(dt, 1e-3); cam.v = [0, 0, 0]; return true;
   }
   F.visit = q => { const o = q.o, k = o.fig.house, t = k && isFinite(k.turn) ? k.turn : G.bearing(o.lat, o.lon, cam.lat, cam.lon), p = OW.homes ? OW.homes.before(o, t, { foot: true }) : { lat: o.lat, lon: o.lon, agl: 1.7 }; if (OW.ui) OW.ui.card(null); OW.controls.flyTo({ lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: 2, look: { lat: o.lat, lon: o.lon, up: 1.5 }, exact: true, then: 'walk' }); };
-  F.view = q => { if (!q.now) rough(q); const o = q.o, k = o.fig.house, turn = k && isFinite(k.turn) ? k.turn : G.bearing(o.lat, o.lon, cam.lat, cam.lon); if (OW.homes && homely(q)) { const p = OW.homes.before(o, turn); return { lat: p.lat, lon: p.lon, agl: p.agl, heading: p.head, pitch: p.pitch, look: { lat: o.lat, lon: o.lon, up: 1.5 }, exact: true }; }
-    const time = OW.controls.takes(G.distance(cam.lat, cam.lon, q.spot.lat, q.spot.lon), Math.max(1.5, cam.agl), 1.9), p = soon(q, time) || exact(q); if (p) return { ...facing(q, p, 4.2, 1.9), time, exact: true };
-    /* nothing of it is to be seen just now. On a tram, or on a way the map does not show: its mark from above. In a theatre: that house, from the street */
-    const s = q.spot; if (q.now.it.go) { const b = G.dest(s.lat, s.lon, 200, 60); return { lat: b[0], lon: b[1], agl: 75, heading: 20, pitch: -45, look: { lat: s.lat, lon: s.lon, up: 5 }, exact: true }; } const v = outside(s); return { ...v, heading: G.bearing(v.lat, v.lon, s.lat, s.lon), pitch: 0, look: { lat: s.lat, lon: s.lon, up: 3 }, exact: true }; };
+  F.view = q => { if (!q.now) rough(q); const o = q.o, k = o.fig.house, time = OW.controls.takes(G.distance(cam.lat, cam.lon, q.spot.lat, q.spot.lon), Math.max(1.5, cam.agl), 1.9), p = homely(q) ? null : soon(q, time) || exact(q); if (p) return { ...facing(q, p, 4.2, 1.9), time, exact: true };
+    /* at home, or nowhere to be seen just now (in a theatre, on a tram, on a way the map does not show): its front door, where there is something to look at */
+    const turn = k && isFinite(k.turn) ? k.turn : G.bearing(o.lat, o.lon, cam.lat, cam.lon), look = { lat: o.lat, lon: o.lon, up: 1.5 }; if (!OW.homes) return { ...outside(o), look, exact: true }; const d = OW.homes.before(o, turn); return { lat: d.lat, lon: d.lon, agl: d.agl, heading: d.head, pitch: d.pitch, look, exact: true }; };
   /* where it will be in so many seconds: it goes on while one flies there */
   const soon = (q, s) => { const { lag, now } = q; q.lag = lag - s * 1000; const p = exact(q); q.lag = lag; q.now = now; return p; };
   /* A few steps from it, where one sees it. Of one who walks ahead and to the left, if there is room: so it comes towards one, stops and says a word, and does not run into one. The eyes go with it */
   const facing = (q, p, far, agl) => { const v = OW.phys.before({ lat: p.lat, lon: p.lon, g: p.h ?? OW.world.heightAt(p.lat, p.lon) ?? cam.ground, up: 1.3, s: far, agl, foot: true }, (p.head ?? 0) + (p.go ? 160 : 180)); return { lat: v.lat, lon: v.lon, agl, heading: v.head, pitch: -3, look: { lat: p.lat, lon: p.lon, up: 1.3, at: () => (q.at && q.at.z !== null ? { lat: q.at.lat, lon: q.at.lon, abs: q.at.z + 1.3 } : null) } }; };
-  /* does one stand near it, with nothing in between? */
-  F.seen = q => { const p = q.at; if (!p || p.z === null || homely(q) || G.distance(cam.lat, cam.lon, p.lat, p.lon) > 10) return false; const o = { lat: p.lat, lon: p.lon, g: p.z, up: 1.3 }; return OW.phys.sight(cam.lat, cam.lon, cam.h, o) && !OW.phys.hidden({ lat: cam.lat, lon: cam.lon, eye: cam.h }, o); };
+  /* does one stand near it, with nothing in between, and has it not gone past already? */
+  F.seen = q => { const p = q.at; if (!p || p.z === null || homely(q) || G.distance(cam.lat, cam.lon, p.lat, p.lon) > 10 || (p.go > 0.05 && !(q.hold > 0) && Math.abs(wrap(G.bearing(p.lat, p.lon, cam.lat, cam.lon) - q.head)) > 90)) return false; const o = { lat: p.lat, lon: p.lon, g: p.z, up: 1.3 }; return OW.phys.sight(cam.lat, cam.lon, cam.h, o) && !OW.phys.hidden({ lat: cam.lat, lon: cam.lon, eye: cam.h }, o); };
   /* Where it is on its way is only known once the way is found, and that takes a moment. sure: is it known by now? found: when it is */
   const leg = q => { if (!q.now) rough(q); const it = q.now.it, l = it.go ? (it.by === 'foot' ? it : null) : !it.stay.home && outdoors(it, it.stay) ? came(q, it) : null; return l && way(l.go[0], l.go[1]).w; };
   F.sure = q => { const w = leg(q); return !w || !!w.p || w.none; }; F.found = async q => { const w = leg(q); if (w) await w.found; };
