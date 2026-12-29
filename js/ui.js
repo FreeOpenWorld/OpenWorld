@@ -151,11 +151,12 @@
   let titled = '', titledAt = -1e9, flew = false, due = false, hold = 0;
   function announce(name) { const pl = $('#place'); titled = name; titledAt = performance.now(); due = false; if (still.matches || !name) return; $('#title').textContent = name; pl.classList.add('arrive'); clearTimeout(hold); hold = setTimeout(() => pl.classList.remove('arrive'), 3400); }
   UI.place = () => {
-    const t = $('#name'), s = $('#where'), h = OW.here, p = h.p, pl = $('#place'), now = performance.now(); let a, b, water = false;
+    const t = $('#name'), s = $('#where'), h = OW.here, lost = h.told && h.at !== h.told && G.distance(h.told[0], h.told[1], h.at[0], h.at[1]) > Math.max(5000, cam.agl * 3), p = lost ? null : h.p, pl = $('#place'), now = performance.now(); let a, b, water = false;
     if (cam.flight) flew = true; else if (flew) { flew = false; due = true; } // a flight has just ended: say where it brought you
     if (cam.agl > 2.5e6) { a = 'Earth'; b = metres(cam.agl) + ' up'; }
     else if (!h.at) return;
-    else if (!p) { a = h.sea || 'Open water'; b = `${deg(h.at[0], 'N', 'S')}, ${deg(h.at[1], 'E', 'W')}`; water = true; }
+    else if (!p && (lost || !h.sea)) { a = `${deg(cam.lat, 'N', 'S')}, ${deg(cam.lon, 'E', 'W')}`; b = ''; } // nobody has answered yet: then it has no name, and is not called the sea
+    else if (!p) { a = h.sea; b = `${deg(h.at[0], 'N', 'S')}, ${deg(h.at[1], 'E', 'W')}`; water = true; }
     else { a = (cam.agl > 60000 ? p.country : cam.agl > 4000 ? p.city || p.county || p.state || p.name : p.district || p.locality || p.city || p.name || p.county) || p.country || ''; b = [p.city, p.state && !p.city ? p.state : '', p.country].filter(v => v && v !== a).join(', '); }
     if (t.textContent !== a) t.textContent = a; if (s.textContent !== b) s.textContent = b; pl.classList.toggle('water', water);
     if (!UI.entered || cam.flight || !a) return; const fresh = cam.agl > 2.5e6 || (h.at && G.distance(h.at[0], h.at[1], cam.lat, cam.lon) < Math.max(900, cam.agl * 0.6)); // is the name on file the name of this spot?

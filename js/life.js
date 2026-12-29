@@ -64,7 +64,9 @@
     learn: K('courses and lectures', 90, 9, 20.5, false, /^(?:college|university|language_school|music_school|community_centre)$/, 'At a course', 'mind'),
     other: K('places of its own', 60, 8, 22, false, null, 'There for a while', 'mind'),
   });
-  L.kindOf = p => { for (const k in KINDS) if (KINDS[k].map && (KINDS[k].map.test(p.s || '') || KINDS[k].map.test(p.c || ''))) return k; return ''; };
+  /* where nobody's avatar goes by itself, whatever the map calls it: its owner can still show it any place */
+  L.NOT = /\bweed\b|cannab|marihuan|marijuan|\bhemp|konop[ií]|\b(?:cbd|thc|hhc)\b|kratom|head ?shop|grow ?shop|vap(?:e|ing|or)\b|tobacco|tab[aá]k|erotic|\bsex\b|sex ?shop|\bstrip ?(?:club|bar)|striptease|escort|casino|kasino|\bbet(?:s|ting)?\b|gambl|\bguns?\b|weapon|zbran[eě]|pawn ?shop/i;
+  L.kindOf = p => { if (L.NOT.test(`${p.n || ''} ${p.s || ''} ${p.c || ''}`)) return ''; for (const k in KINDS) if (KINDS[k].map && (KINDS[k].map.test(p.s || '') || KINDS[k].map.test(p.c || ''))) return k; return ''; };
   L.isStop = p => /^(?:tram_stop|bus_stop|station|subway|halt|subway_entrance|bus_station)$/.test(p.s || '') || /^(?:railway|bus)$/.test(p.c || '');
   /* how far from home it goes by itself, for each step of "goes far" */
   const REACH = (L.REACH = [450, 900, 1600, 3200, 9000]);

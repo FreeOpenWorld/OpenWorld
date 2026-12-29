@@ -37,7 +37,7 @@
     const show = async () => {
       if (map) map.off(); map = null; cancelAnimationFrame(timer); timer = 0; const mark = ++show.n, still = () => here() && mark === show.n, today = D === now.D, until = today ? L.at(a, ms(), off).m : Infinity, list = L.day(a, D), said = L.tell(a, D, { until, off });
       /* the date, and the way to the pages before and after it */
-      const nav = el('div', 'leaf'), back = btn('‹', () => { D--; show(); }, 'ring round'), on = btn('›', () => { D++; show(); }, 'ring round'), when = el('div'); back.setAttribute('aria-label', 'The day before'); on.setAttribute('aria-label', 'The day after'); back.disabled = D <= first; on.disabled = today; when.append(el('h3', '', day(D)), el('p', 'fine', `${today ? 'Today. ' : ''}Day ${D - first + 1}${a.born ? ' here' : ''}`)); nav.append(back, when, on); if (!today) nav.append(btn('Today', () => { D = now.D; show(); }, 'quiet'));
+      const nav = el('div', 'leaf'), back = btn('‹', () => { D--; show(); }, 'ring round'), on = btn('›', () => { D++; show(); }, 'ring round'), when = el('div'); back.setAttribute('aria-label', 'The day before'); on.setAttribute('aria-label', 'The day after'); back.disabled = D <= first; on.disabled = today; when.append(el('h3', '', day(D)), el('p', 'fine', `${!today ? '' : Math.floor((ms() / 1000 + off) / 86400) > D ? 'Not over yet. ' : 'Today. '}Day ${D - first + 1}${a.born ? ' here' : ''}`)); nav.append(back, when, on); if (!today) nav.append(btn('Today', () => { D = now.D; show(); }, 'quiet'));
       const words = el('ol', 'words'), side = el('div', 'went'); sheet.replaceChildren(nav, words, side); if (!said.length) words.append(el('li', 'fine', 'Still asleep.'));
 
       /* ---- where it was: each place once, in the order it came there ---- */
