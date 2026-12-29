@@ -5,7 +5,8 @@
    map does not know Wikidata may. Nothing is taken in silence: whoever asked sees what was found, can choose another
    answer, or put the pin where it belongs by hand.
 
-   Asked are Photon, a search in OpenStreetMap run by komoot, and Wikidata. Both get the words that were typed and nothing else.
+   Asked are Photon (a search in OpenStreetMap, run by komoot), Wikidata, and while Photon is silent Nominatim (P.ask in
+   js/path.js). They get the words that were typed and round which place to look, nothing else.
 
    OW.seek.look(text, o)      the places that could be meant, the likeliest first: [{ lat, lon, name, where, sure, box, src }]
                               o: { town (words: look round it only), near: { lat, lon } (rather here), kind: 'school' | 'job' | 'home' ... }
