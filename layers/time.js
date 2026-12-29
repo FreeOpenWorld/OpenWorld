@@ -6,7 +6,7 @@
   'use strict';
   const OW = window.OW, G = OW.geo, H = OW.help, cam = OW.cam, U = OW.U, W = OW.world;
   OW.group({ id: 'time', name: 'Through time', color: '#b9a5ee', mark: 'local' });
-  const inside = (la, lo, b) => lo > b[0] && lo < b[2] && la > b[1] && la < b[3], PRAGUE = [14.22, 49.94, 14.71, 50.18], CZ = [12.09, 48.55, 18.86, 51.06];
+  const inside = (la, lo, b) => lo > b[0] && lo < b[2] && la > b[1] && la < b[3], PRAGUE = [14.22, 49.94, 14.71, 50.18], CZ = [12.09, 48.55, 18.86, 51.06], NYC = [-74.2755, 40.4895, -73.69, 40.9275];
   const IPR = { source: ['IPR Praha', 'https://geoportalpraha.cz/en'], licence: 'CC BY 4.0', credit: '© IPR Praha' };
   const FS = n => `https://mp.iprpraha.cz/arcgis/rest/services/Hosted/${n}/FeatureServer/0`;
   const xyz = (url, o) => ({ url, solid: true, glow: 0.34, ...o });
@@ -44,6 +44,7 @@
     if (c.ages) return c.ages; const b = H.box(c.lat, c.lon, c.S / 2000 + 0.03), prague = inside(c.lat, c.lon, PRAGUE); let a = null;
     if (prague) a = { ...fromShapes(c, await H.arcgis(on, FS('URK_CUR_URK_STARIZASTAVBY_P'), b, 'obdobi,rok', '', 604800), p => (p.rok ? [p.rok, p.rok] : PERIOD[p.obdobi])), source: 'IPR Praha, CC BY 4.0' };
     else if (inside(c.lat, c.lon, CZ)) { try { a = { ...fromShapes(c, await H.arcgis(on, 'https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer/3', b, 'dokonceni', '', 604800), p => { const y = p.dokonceni && new Date(p.dokonceni).getUTCFullYear(); return y ? [y, y] : null; }), source: 'RÚIAN, ČÚZK, CC BY 4.0' }; } catch (e) { if (on.signal.aborted) throw e; } }
+    else if (inside(c.lat, c.lon, NYC)) { try { a = { ...fromShapes(c, (await on.json('https://data.cityofnewyork.us/resource/5zhs-2jue.geojson?' + new URLSearchParams({ $select: 'the_geom,construction_year', $where: `within_box(the_geom, ${b.n.toFixed(4)}, ${b.w.toFixed(4)}, ${b.s.toFixed(4)}, ${b.e.toFixed(4)})`, $limit: 20000 }), { keep: 604800, timeout: 45000 })).features || [], p => { const y = Math.round(+p.construction_year); return y > 1600 && y <= NOW ? [y, y] : null; }), source: 'City of New York, NYC Open Data' }; } catch (e) { if (on.signal.aborted) throw e; } }
     if (!a || !a.known) { // the rest of the world: whatever year volunteers have written on a building
       const rows = await H.osm(on, `nwr[building][start_date](${b.s.toFixed(4)},${b.w.toFixed(4)},${b.n.toFixed(4)},${b.e.toFixed(4)});out center 30000;`, '::lat,::lon,start_date');
       a = { ...fromPoints(c, rows.map(r => [+r[0], +r[1], yearOf(r[2] || '')]).filter(r => r[0] && r[2] > 800 && r[2] <= NOW)), source: 'OpenStreetMap contributors, ODbL' };
@@ -86,7 +87,7 @@
 
   OW.layer({
     id: 'ages', group: 'time', name: 'How old is each house?', about: 'Deep red before 1850, orange around 1900, yellow 1930, green 1960s, blue today. Grey has no date.',
-    source: ['IPR Praha, ČÚZK, OpenStreetMap', 'https://www.openstreetmap.org/copyright'], licence: 'CC BY 4.0 and ODbL', go: [{ name: 'Dejvice from above', lat: 50.0962, lon: 14.3858, agl: 480, heading: 45, pitch: -30 }, { name: 'Amsterdam canal ring', lat: 52.366, lon: 4.886, agl: 520, heading: 40, pitch: -34 }],
+    source: ['IPR Praha, ČÚZK, City of New York, OpenStreetMap', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'CC BY 4.0, ODbL, and New York’s law on open data', go: [{ name: 'Dejvice from above', lat: 50.0962, lon: 14.3858, agl: 480, heading: 45, pitch: -30 }, { name: 'Lower Manhattan', lat: 40.7005, lon: -74.0145, agl: 520, heading: 25, pitch: -30 }, { name: 'Amsterdam canal ring', lat: 52.366, lon: 4.886, agl: 520, heading: 40, pitch: -34 }],
     start(on) { U.uAge.value = 1; on.off(() => (U.uAge.value = 0)); withAges(on, 'ages', () => { const [, n, all] = tally(9999); on.say(n ? `${n.toLocaleString('en')} of ${all.toLocaleString('en')} houses nearby have a date, from ${whose()}` : all ? 'Nobody has recorded house dates here yet' : 'Come close to a town to see its houses', n ? '' : 'none'); }); on.tap = askHouse; },
   });
 

@@ -232,7 +232,16 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Germany: Bremen and Bremerhaven | [Landesamt GeoInformation Bremen](https://www.geo.bremen.de), orthophoto of 2023 | CC BY, credit "Landesamt GeoInformation Bremen" |
 | Italy: South Tyrol | [Autonomous Province of Bolzano](https://geoportal.buergernetz.bz.it), orthophoto of 2023 | CC BY 4.0 |
 | Sweden: Gothenburg | [City of Gothenburg](https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data) | CC0 |
-| United States | [USGS](https://www.usgs.gov/programs/national-geospatial-program/national-map), NAIP | Public domain. Map services and data available from U.S. Geological Survey, National Geospatial Program |
+| United States | [USGS](https://www.usgs.gov/programs/national-geospatial-program/national-map), its photo of the whole country and NAIP near the ground | Public domain. Map services and data available from U.S. Geological Survey, National Geospatial Program |
+| United States: New York City | [City of New York, Office of Technology and Innovation](https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_AerialImagery.md), flight of 2024 | CC BY 4.0 |
+| United States: New York State | [NYS ITS Geospatial Services](https://gis.ny.gov/orthoimagery) | Given out as it is, without a limit on its use; credit |
+| United States: New Jersey | [NJ Office of GIS](https://njogis-newjersey.opendata.arcgis.com), flight of 2020 | Free to use and to pass on, also in products that are sold; credit |
+| United States: Massachusetts, Vermont, Oregon, Delaware | [MassGIS](https://www.mass.gov/info-details/massgis-data-2025-aerial-imagery) (2025), [VCGI](https://vcgi.vermont.gov), [Oregon Statewide Imagery Program](https://www.oregon.gov/geo) (2022), [State of Delaware, Sanborn](https://firstmap.delaware.gov) (2024) | No restrictions, as each service says |
+| United States: Connecticut | [CT ECO, University of Connecticut](https://cteco.uconn.edu), flight of 2023 | CC0 |
+| United States: Rhode Island | [University of Rhode Island Environmental Data Center, RIGIS](https://www.rigis.org), flight of 2026 | CC BY 4.0 |
+| United States: Maryland | [State of Maryland, MD iMAP](https://imap.maryland.gov) | Free to use and to pass on; the State of Maryland is to be named |
+| United States: Washington, D.C. | [DC GIS](https://opendata.dc.gov/datasets/DCGIS::aerial-photography-orthophoto-2025), flight of 2025 | CC BY 4.0 |
+| United States: Kentucky, Arkansas | [KyFromAbove](https://kyfromabove.ky.gov), [Arkansas GIS Office](https://gis.arkansas.gov) (2023) | Public domain |
 | Japan | [GSI](https://maps.gsi.go.jp/development/ichiran.html), seamless photo | GSI terms: free with credit |
 | Uruguay | [IDE Uruguay](https://www.gub.uy/infraestructura-datos-espaciales), flight of 2017 and 2018 | Licence for open data of Uruguay (Licencia de DAG), credit required |
 | Taiwan | [NLSC](https://maps.nlsc.gov.tw) | Open Government Data License, credit required |
@@ -242,6 +251,12 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Australia: Canberra | [Australian Capital Territory](https://www.actmapi.act.gov.au) and MetroMap, February 2024 | CC BY, as the service itself says |
 | Argentina, where the survey's planes flew | [Instituto Geográfico Nacional](https://www.ign.gob.ar) | Open data of Argentina, credit required |
 | Canada: Toronto | [City of Toronto](https://open.toronto.ca) | Open Government Licence – Toronto. Contains information licensed under that licence |
+| Canada: the rest of Ontario that was photographed | [Geospatial Ontario](https://data.ontario.ca/en/dataset/open-ontario-imagery), flights of 2018 to 2022, © King's Printer for Ontario | Open Government Licence – Ontario. Contains information licensed under that licence |
+| Canada: Québec | [Gouvernement du Québec](https://www.donneesquebec.ca/recherche/dataset/imagerie-orthorectifiee-du-quebec) | CC BY 4.0 |
+| Slovakia | [GKÚ Bratislava, NLC](https://www.skgeodesy.sk/geoportal-en/zbgis/orthophotomosaic), Ortofotomozaika SR | CC BY 4.0, credit "GKÚ Bratislava, NLC" |
+| Brazil: the city of Rio de Janeiro | [Instituto Pereira Passos](https://www.data.rio), mosaic of 2024 | CC BY 4.0 |
+| Italy: Bologna | [Comune di Bologna](https://opendata.comune.bologna.it/explore/dataset/tile-server-ortofoto-comune-di-bologna/), flight of 2026 | ODbL |
+| Wherever none of these is open and somebody gave a photo away | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence. Only those under CC BY, CC BY-SA and CC0 are shown |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
 
 Tasmania, South Australia and the City of Buenos Aires also hand out sharp aerial photos, but not under an open licence (Tasmania's is CC BY-NC-ND), so the world does not use them.
@@ -271,9 +286,10 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | France | Cassini’s map (1750s to 1780s), staff map (1820 to 1866), aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) and BnF | Licence Ouverte 2.0 |
 | Spain | The first national map (sheets of 1875 to 1968), aerial photos of 1956 and 1957, the first map at 1:25,000 (1975 to 2003) | [IGN España](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign) | CC BY 4.0 |
 | Japan | Aerial photos from 1945 to 1990 | [GSI](https://maps.gsi.go.jp/development/ichiran.html) | GSI terms: free with credit |
+| New York City | Aerial photos of 1924, 1951, 1996, 2001, 2004 and every second year from 2006 to 2022 | [City of New York, Office of Technology and Innovation](https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_AerialImagery.md) | CC BY 4.0 |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
-House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
+House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), in New York from the [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city (NYC Open Data, by law free of any restriction on their use), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
 
 ### Property boundaries
 
