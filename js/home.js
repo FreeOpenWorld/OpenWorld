@@ -301,7 +301,8 @@
 
   /* Where one sits, lies or stands to do something. A piece of furniture says it: [piece, metres before its middle, metres to its side, height of the seat, the way one looks: 1 as the
      piece does, -1 at it]. The front of a piece looks south at 0 and turns with the sun */
-  const SEATS = { sofa: [['sofa', -0.08, -0.43, 0.56, 1], ['sofa', -0.08, 0.43, 0.56, 1], ['corner', -0.48, -0.4, 0.48, 1], ['corner', -0.48, 0.3, 0.48, 1], ['armchair', -0.05, 0, 0.45, 1]], desk: [['desk', 0.6, 0, 0.47, -1]], piano: [['piano', 0.68, 0, 0.47, -1]], kitchen: [['cupboards', 0.62, -0.62, 0, -1], ['kitchen', 0.62, -0.62, 0, -1], ['island', 0.75, 0, 0, -1]], sink: [['cupboards', 0.6, 0.6, 0, -1], ['kitchen', 0.6, 0.6, 0, -1]], shelf: [['shelf', 0.56, 0, 0, -1]], plant: [['plant', 0.62, 0, 0, -1]], bath: [['basin', 0.56, 0, 0, -1], ['shower', 0.8, 0, 0, -1]] };
+  const SEATS = { sofa: [['sofa', 0, -0.43, 0.44, 1], ['sofa', 0, 0.43, 0.44, 1], ['corner', -0.42, -0.4, 0.44, 1], ['corner', -0.42, 0.26, 0.44, 1], ['armchair', 0, 0, 0.44, 1]], desk: [['desk', 0.6, 0, 0.47, -1]], piano: [['piano', 0.68, 0, 0.47, -1]], kitchen: [['cupboards', 0.62, -0.62, 0, -1], ['kitchen', 0.62, -0.62, 0, -1], ['island', 0.75, 0, 0, -1]], sink: [['cupboards', 0.6, 0.6, 0, -1], ['kitchen', 0.6, 0.6, 0, -1]], shelf: [['shelf', 0.56, 0, 0, -1]], plant: [['plant', 0.62, 0, 0, -1]], bath: [['basin', 0.56, 0, 0, -1], ['shower', 0.8, 0, 0, -1]] };
+  S.SEATS = SEATS;
   const seats = m => {
     if (m.spots) return m.spots; const N = S.nav(m), h = m.h, set = pieces(m), o = {}; if (!N) return null;
     const at = (p, side, d) => { const a = p[4] * G.D2R, c = Math.cos(a), s1 = Math.sin(a); return [p[1] + side * c - d * s1, p[2] + side * s1 + d * c]; }, front = p => { const a = p[4] * G.D2R; return [-Math.sin(a), Math.cos(a)]; };

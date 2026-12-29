@@ -22,13 +22,14 @@
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), r2 = v => Math.round(v * 100) / 100, MOST = 120, SETS = 6;
   const wood = '#8a6846', pale = '#c8ab84', dark = '#34302c', steel = '#aeb4b8', white = '#e9e5dc', cloth = '#7d8a94';
 
-  /* ---- the pieces: [name, width, depth, height, its colour, parts]. The front looks towards +z ---- */
+  /* ---- the pieces: [name, width, depth, height, its colour, parts]. The front looks towards +z ----
+     What one sits on is 44 to 47 centimetres high and no deeper than a thigh is long: the knees have to come over its edge (SEATS in js/home.js says where one sits) */
   const B = (w, h, d, x, y, z, color, more) => ({ shape: 'box', at: [x, y, z], size: [w, h, d], color, ...more }), C = (w, h, x, y, z, color, more) => ({ shape: 'cylinder', at: [x, y, z], size: [w, h, w], color, ...more });
   const legs = (w, d, h, t, c) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => B(t, h, t, a * (w / 2 - t), 0, b * (d / 2 - t), c));
   const KINDS = {
-    sofa: ['Sofa', 2.1, 0.92, 0.82, cloth, c => [B(2.1, 0.3, 0.9, 0, 0.12, 0, c), B(2.1, 0.5, 0.22, 0, 0.32, -0.34, c), B(0.18, 0.5, 0.9, -0.96, 0.12, 0, c), B(0.18, 0.5, 0.9, 0.96, 0.12, 0, c), B(0.84, 0.14, 0.64, -0.43, 0.42, 0.1, c), B(0.84, 0.14, 0.64, 0.43, 0.42, 0.1, c), ...legs(2, 0.8, 0.12, 0.05, dark)]],
-    corner: ['Corner sofa', 2.6, 1.7, 0.82, cloth, c => [B(2.6, 0.42, 0.9, 0, 0.06, -0.4, c), B(2.6, 0.4, 0.22, 0, 0.42, -0.74, c), B(0.9, 0.42, 0.8, 0.85, 0.06, 0.45, c), B(0.18, 0.5, 0.9, -1.21, 0.06, -0.4, c), B(0.2, 0.4, 1.6, 1.2, 0.42, 0.05, c)]],
-    armchair: ['Armchair', 0.85, 0.85, 0.85, cloth, c => [B(0.85, 0.3, 0.8, 0, 0.14, 0, c), B(0.85, 0.5, 0.2, 0, 0.35, -0.32, c), B(0.15, 0.46, 0.8, -0.35, 0.14, 0, c), B(0.15, 0.46, 0.8, 0.35, 0.14, 0, c), ...legs(0.8, 0.75, 0.14, 0.05, dark)]],
+    sofa: ['Sofa', 2.1, 0.92, 0.82, cloth, c => [B(2.1, 0.22, 0.8, 0, 0.08, -0.05, c), B(2.1, 0.52, 0.22, 0, 0.3, -0.34, c), B(0.18, 0.5, 0.8, -0.96, 0.08, -0.05, c), B(0.18, 0.5, 0.8, 0.96, 0.08, -0.05, c), B(0.84, 0.14, 0.58, -0.43, 0.3, 0.07, c), B(0.84, 0.14, 0.58, 0.43, 0.3, 0.07, c), ...legs(2, 0.7, 0.08, 0.05, dark)]],
+    corner: ['Corner sofa', 2.6, 1.7, 0.82, cloth, c => [B(2.6, 0.38, 0.8, 0, 0.06, -0.45, c), B(2.6, 0.4, 0.22, 0, 0.42, -0.74, c), B(0.9, 0.38, 0.9, 0.85, 0.06, 0.4, c), B(0.18, 0.5, 0.8, -1.21, 0.06, -0.45, c), B(0.2, 0.4, 1.6, 1.2, 0.42, 0.05, c)]],
+    armchair: ['Armchair', 0.85, 0.85, 0.85, cloth, c => [B(0.85, 0.3, 0.72, 0, 0.14, -0.04, c), B(0.85, 0.5, 0.2, 0, 0.35, -0.32, c), B(0.15, 0.46, 0.72, -0.35, 0.14, -0.04, c), B(0.15, 0.46, 0.72, 0.35, 0.14, -0.04, c), ...legs(0.8, 0.64, 0.14, 0.05, dark)]],
     coffee: ['Low table', 1.1, 0.6, 0.42, wood, c => [B(1.1, 0.05, 0.6, 0, 0.37, 0, c), ...legs(1.1, 0.6, 0.37, 0.05, c)]],
     tv: ['Television on a stand', 1.6, 0.42, 1.25, dark, c => [B(1.6, 0.42, 0.42, 0, 0, 0, wood), B(1.3, 0.75, 0.05, 0, 0.5, 0, c), B(0.4, 0.09, 0.2, 0, 0.42, 0, c)]],
     rug: ['Rug', 2.0, 3.0, 0.02, '#8f4a3c', c => [B(2, 0.018, 3, 0, 0, 0, c), B(1.7, 0.02, 2.7, 0, 0.002, 0, pale), B(1.55, 0.022, 2.55, 0, 0.003, 0, c)]],
