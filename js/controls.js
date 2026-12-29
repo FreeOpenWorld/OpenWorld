@@ -60,19 +60,21 @@
 
   /* Looking at a thing. A flight that is for a thing (look: { lat, lon, up or abs }) turns to it over its last part, and
      the camera goes on facing it after setting down, while the ground under both is still coming into focus and the
-     camera is still being moved (onto open ground, onto a roof, to its height). It lets go at the first touch. */
-  const aimAt = k => { const d = G.distance(cam.lat, cam.lon, k.lat, k.lon); if (!(d > 0.5)) return null; const h = k.abs ?? (OW.world.heightAt(k.lat, k.lon) ?? cam.ground) + (k.up || 0); return [G.bearing(cam.lat, cam.lon, k.lat, k.lon), clamp(Math.atan2(h - cam.h, d) * G.R2D - (k.low || 0), -89, maxPitch(cam.h))]; }; /* low: so many degrees below it, so that it stands above the middle: over a card that fills the lower half of a phone (js/ui.js) */
+     camera is still being moved (onto open ground, onto a roof, to its height). It lets go at the first touch.
+     Somebody who walks says himself where he is now (at: () => { lat, lon, abs }, or null): the eyes go with him for a while. */
+  const aimAt = k => { const p = k.at ? k.at() : k; if (!p) return null; const d = G.distance(cam.lat, cam.lon, p.lat, p.lon); if (!(d > 0.5)) return null; const h = p.abs ?? (OW.world.heightAt(p.lat, p.lon) ?? cam.ground) + (p.up || 0); return [G.bearing(cam.lat, cam.lon, p.lat, p.lon), clamp(Math.atan2(h - cam.h, d) * G.R2D - (k.low || 0), -89, maxPitch(cam.h))]; }; /* low: so many degrees below it, so that it stands above the middle: over a card that fills the lower half of a phone (js/ui.js) */
   const turnAim = (k, w) => { const a = aimAt(k); if (!a) return; cam.heading = (cam.heading + (((a[0] - cam.heading + 540) % 360) - 180) * w + 360) % 360; cam.pitch += (a[1] - cam.pitch) * w; };
   C.aim = k => { if (cam.flight) return; cam.turnTo = null; cam.aim = k && isFinite(k.lat) && isFinite(k.lon) ? { ...k, t: 0 } : null; };
+  /* how long a flight takes: so far, from this height to that one */
+  C.takes = (d, h0, h1) => clamp(1.3 + Math.log(1 + d / 400) * 0.52 + Math.abs(Math.log(h1 / h0)) * 0.28, 1.4, 8.5);
   C.flyTo = o => {
     if (!isFinite(o.lat) || !isFinite(o.lon)) return; C.ride = null; o = { ...o, lat: clamp(o.lat, -END, END), lon: G.wrapLon(o.lon) }; spot = null;
     const d = G.distance(cam.lat, cam.lon, o.lat, o.lon), h0 = Math.max(1.5, cam.agl), h1 = Math.max(EYE, o.agl ?? 200);
     const top = Math.max(h0, h1, Math.min(d * 0.42, 5200000)), lift = Math.log(top / Math.max(h0, h1));
-    const climb = Math.abs(Math.log(h1 / h0));
     if (o.look && G.distance(o.lat, o.lon, o.look.lat, o.look.lon) > 1) o.heading = G.bearing(o.lat, o.lon, o.look.lat, o.look.lon); // the way the thing lies from where the flight ends, not from where it begins: over a long way the two differ
     let turn = ((o.heading ?? cam.heading) - cam.heading) % 360; if (turn > 180) turn -= 360; if (turn < -180) turn += 360;
     cam.mode = 'fly'; cam.v = [0, 0, 0]; zoom = 0; cam.aim = null;
-    cam.flight = { t: 0, time: o.time || clamp(1.3 + Math.log(1 + d / 400) * 0.52 + climb * 0.28, 1.4, 8.5), a: [cam.lat, cam.lon], b: [o.lat, o.lon], h0, h1, lift, head: cam.heading, turn, p0: cam.pitch, p1: o.pitch ?? cam.pitch, then: o.then, done: o.done, land: o.land, look: o.look, stray: o.exact ? 0 : o.look ? 5 : 40, g0: cam.ground }; /* stray: how far from the spot open ground may be looked for. Whoever flies to see something is not set down round the corner of it */
+    cam.flight = { t: 0, time: o.time || C.takes(d, h0, h1), a: [cam.lat, cam.lon], b: [o.lat, o.lon], h0, h1, lift, head: cam.heading, turn, p0: cam.pitch, p1: o.pitch ?? cam.pitch, then: o.then, done: o.done, land: o.land, look: o.look, stray: o.exact ? 0 : o.look ? 5 : 40, g0: cam.ground }; /* stray: how far from the spot open ground may be looked for. Whoever flies to see something is not set down round the corner of it */
     if (OW.ui) OW.ui.mode();
   };
   C.stop = () => { cam.hold = null; cam.aim = null; if (cam.flight) { const f = cam.flight; cam.flight = null; if (f.then === 'walk' && cam.agl < 40) cam.mode = 'walk'; if (OW.ui) OW.ui.mode(); } };
@@ -174,7 +176,7 @@
       /* At the far end of a flight the ground is often still a coarse stand-in and can be hundreds of metres out. Until it has
          come into focus, or you touch anything, you are kept at the height above the ground that the flight was for. */
       if (cam.hold) { if (keys.size || touch.x || touch.y || touch.up || Math.abs(zoom) > 0.0004 || cam.mode !== 'fly') cam.hold = null; else if (g !== null) { const want = g + cam.hold; if (Ph.within(cam.lat, cam.lon, want - Ph.flyR, want + Ph.flyR) !== null) cam.hold = null; else { cam.h = Math.max(cam.h + (want - cam.h) * Math.min(1, dt * 6), g + EYE); if (fine && Math.abs(want - cam.h) < 0.3 && !(cam.fresh && cam.fresh.link)) cam.hold = null; } } } // not into a house that stands there: its roof decides then
-      if (cam.aim) { const a = cam.aim; a.t += dt; if (keys.size || touch.x || touch.y || touch.up || Math.abs(zoom) > 0.0004 || C.held || (a.t > 1.2 && !cam.hold && fine) || a.t > 8) cam.aim = null; else turnAim(a, Math.min(1, dt * 8)); }
+      if (cam.aim) { const a = cam.aim; a.t += dt; if (keys.size || touch.x || touch.y || touch.up || Math.abs(zoom) > 0.0004 || C.held || (a.at ? a.t > 25 : (a.t > 1.2 && !cam.hold && fine) || a.t > 8)) cam.aim = null; else turnAim(a, Math.min(1, dt * 8)); }
       if (cam.turnTo != null) { const d = ((cam.turnTo - cam.heading + 540) % 360) - 180; if (Math.abs(d) < 0.4 || C.held) cam.turnTo = null; else cam.heading = (cam.heading + d * Math.min(1, dt * 7) + 360) % 360; }
       const fast = keys.has('ShiftLeft') || keys.has('ShiftRight') || touch.fast;
       const fwd = clamp(k('KeyW') + k('ArrowUp') - k('KeyS') - k('ArrowDown') + touch.y, -1, 1), side = clamp(k('KeyD') - k('KeyA') + touch.x, -1, 1), up = clamp(k('KeyE') + k('Space') - k('KeyQ') - k('KeyC') + touch.up, -1, 1), turn = k('ArrowRight') - k('ArrowLeft');
