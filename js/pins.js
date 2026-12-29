@@ -91,7 +91,7 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
        pole), width, and mid(): how high its middle is above the sea, or null while that is not known */
     set(photos) {
       const keep = new Set(photos.map(p => p.id)); for (const [k, b] of this.list) if (!keep.has(k)) this.remove(k, b);
-      const now = performance.now(); for (const p of photos) if (!this.list.has(p.id) && !((this.bad.get(p.id) || [0, 0])[1] > now)) { this.list.set(p.id, { p }); this.queue.push(p.id); } this.pump();
+      const now = performance.now(); for (const p of photos) if (this.list.has(p.id)) { if (p.lift !== undefined) this.list.get(p.id).p.lift = p.lift; /* it may have to stand higher than when it was hung */ } else if (!((this.bad.get(p.id) || [0, 0])[1] > now)) { this.list.set(p.id, { p }); this.queue.push(p.id); } this.pump();
     }
     pump() { while (this.busy < 4 && this.queue.length) { const id = this.queue.shift(), b = this.list.get(id); if (!b) continue; this.busy++; this.load(b).then(() => this.bad.delete(id), () => { this.list.delete(id); const n = (this.bad.get(id) || [0])[0] + 1; this.bad.set(id, [n, performance.now() + Math.min(1200000, 5000 * 4 ** n)]); /* a picture that does not come is asked for again after 20 seconds, then 80, then five minutes and longer: it used to be every second, for as long as you stood there */ }).finally(() => { this.busy--; this.pump(); }); } }
     async load(b) {
