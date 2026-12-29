@@ -25,10 +25,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #151311; col
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 /* a finger that rests on a button a moment too long must not mark its words (Safari listens to its own spelling only) */
-button, summary, #world, #top, #dock, #rail, #stick, #lift, #tags, #foot, #tips { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } input, textarea { -webkit-user-select: text; user-select: text; }
+button, summary, #world, #top, #dock, #rail, #stick, #lift, #tags, #foot, #tips, #index, #pageBar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } input, textarea { -webkit-user-select: text; user-select: text; }
 a { color: inherit; text-decoration-color: rgba(244, 239, 230, .45); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 a:hover { color: var(--sun); text-decoration-color: currentColor; }
-:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; } .byhand :is(button, a, summary, [tabindex]):focus-visible, #index:focus, #profIn:focus { outline: none; } /* rings are for the keys (js/ui.js); a list or a page that has the focus needs none */
 ::selection { background: var(--sun); color: var(--umber); }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
@@ -227,7 +227,7 @@ body.in #top, body.in #dock, body.in #rail, body.in #tips, body.in #stick, body.
 #boot::before { content: ""; position: absolute; inset: 0; background: #151311; transition: opacity 2.2s; pointer-events: none; } /* until the world is there; then it shows through */
 #boot.ready::before { opacity: 0; }
 #boot.asked { background: linear-gradient(78deg, rgba(21, 19, 17, .92) 0, rgba(21, 19, 17, .74) 50%, rgba(21, 19, 17, .42) 100%); }
-#boot.gone { opacity: 0; pointer-events: none; }
+#boot.gone { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 1.3s, visibility 0s 1.3s; } #boot.gone #bootSay::before { animation: none; } /* whoever came by an address never saw the ring: it must not go on turning behind the world */
 .brand { position: absolute; left: 50%; top: 15px; margin: 0; transform: translateX(-50%); font-size: 19px; transition: opacity .8s; pointer-events: none; }
 #boot:not(.asked) .brand { opacity: 0; }
 .corner { position: absolute; top: 18px; height: 36px; padding: 0 4px; border: 0; background: none; color: var(--haze); font: 700 12px/1 var(--sans); letter-spacing: .22em; text-transform: uppercase; transition: color .2s; } .corner:hover { color: var(--sun); }

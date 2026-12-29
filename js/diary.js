@@ -253,12 +253,15 @@
     grey: ['The sun did not show itself once. It must have had its reasons.', 'A grey lid on the day, from edge to edge.', 'Not a ray of sun today. I switched on a lamp instead.'],
   };
 
+  /* what nobody says who moved in a few days ago */
+  Y.LONG = /home” now without|where one comes from|people by their coats|greeting for weeks|my steps by heart|every time I pass|since I moved in|nod to each other/;
+
   /* ---- the page ---- */
   Y.page = (a, D, o = {}) => {
     const p = L.page(a, D), l = p.list, until = o.until ?? Infinity, off = o.off ?? null, nature = a.nature || [], is = n => nature.includes(n), exact = is('orderly'), day = (D + 4) % 7, r = k => L.h01(`${a.id}|${D}|pen|${k}`), over = l[l.length - 1].from <= until, refs = [];
     /* Of the ways to say a thing it takes one after the other, day by day, in an order of its own: a sentence comes back only when all the others have had
        their turn. The first number is that order, the second how often the same heap was drawn from on this page */
-    const heaps = {}, said1 = new Set(), one = (k, list) => { const l1 = list.filter(x => x !== undefined); if (!l1.length) return ''; const s = l1.map((x, i) => [L.h01(`${a.id}|${k}|${i}|${l1.length}`), x]).sort((x, y) => x[0] - y[0]); let step = 3; const gcd = (x, y) => (y ? gcd(y, x % y) : x); while (gcd(step, s.length) > 1) step++; let n = (heaps[k] = (heaps[k] ?? -1) + 1), x = s[(D * step + n) % s.length][1]; for (let i = 0; i < s.length && said1.has(x); i++) x = s[(D * step + ++n) % s.length][1]; said1.add(x); return x; };
+    const heaps = {}, said1 = new Set(), young = a.born > 0 && D - a.born < 14, one = (k, list) => { const l0 = list.filter(x => x !== undefined), l2 = young ? l0.filter(x => !Y.LONG.test(x)) : l0, l1 = l2.length ? l2 : l0; if (!l1.length) return ''; const s = l1.map((x, i) => [L.h01(`${a.id}|${k}|${i}|${l1.length}`), x]).sort((x, y) => x[0] - y[0]); let step = 3; const gcd = (x, y) => (y ? gcd(y, x % y) : x); while (gcd(step, s.length) > 1) step++; let n = (heaps[k] = (heaps[k] ?? -1) + 1), x = s[(D * step + n) % s.length][1]; for (let i = 0; i < s.length && said1.has(x); i++) x = s[(D * step + ++n) % s.length][1]; said1.add(x); return x; };
     const mix = (k, any, own) => { if (own.length < 2) return [...any, ...own]; const n = Math.max(2, Math.round(own.length * 0.6)); return [...own, ...any.map((x, i) => [L.h01(`${a.id}|mix|${k}|${i}`), x]).sort((x, y) => x[0] - y[0]).slice(0, n).map(x => x[1])]; };
     const voice = k => one('v|' + k, mix(k, V.any[k] || [], nature.flatMap(n => (V[n] || {})[k] || [])));
     const link = (n, x, m) => { refs.push({ t: n, lat: x.lat, lon: x.lon, m }); return `\u0001${refs.length - 1}\u0001`; };

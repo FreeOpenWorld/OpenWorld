@@ -54,7 +54,7 @@
   /* the lines under the entries say what is so at this moment, for as long as the list is open */
   setInterval(() => { if (!dlg() || !dlg().open || document.hidden) return; for (const b of list().querySelectorAll('.entry')) { const t = b.live(), i = b.lastChild; if (i.textContent !== t) i.textContent = t; } }, 4000);
   const told = () => { const d = dlg(), on = d.open && (!paged() || !phone.matches || d.dataset.index === 'open'); $('#who').setAttribute('aria-expanded', d.open); $('#pageMenu').setAttribute('aria-expanded', on); };
-  const first = () => { const b = list().querySelector('[aria-current]') || list().querySelector('.entry'); if (b) b.focus({ preventScroll: true }); };
+  const first = () => { const b = OW.ui && OW.ui.keys && !OW.ui.keys() ? list() : list().querySelector('[aria-current]') || list().querySelector('.entry'); if (b) b.focus({ preventScroll: true }); }; /* with the keys one begins on an entry, by hand on none */
   M.open = () => { const d = dlg(); if (!d.open) { for (const q of document.querySelectorAll('dialog[open]')) q.close(); d.dataset.at = 'menu'; d.setAttribute('aria-label', 'Menu'); delete d.dataset.index; M.draw(); if (OW.ui) OW.ui.sheet(false); d.showModal(); } else if (paged()) { d.dataset.index = 'open'; M.draw(); } told(); first(); };
   /* On a phone the list that lies over a page goes back to that page; everywhere else closing it means: back to the world */
   M.shut = () => { const d = dlg(); if (!d.open) return; if (paged() && phone.matches && d.dataset.index === 'open') { delete d.dataset.index; told(); $('#pageMenu').focus({ preventScroll: true }); return; } P().close(); };
@@ -66,7 +66,7 @@
       let down = null, eat = 0; d.addEventListener('click', e => { if (eat && performance.now() - eat < 700) { e.preventDefault(); e.stopPropagation(); } eat = 0; }, true); /* the finger that put the sheet away must not press what lay under it as well */
       d.addEventListener('click', e => { if (e.target === d && down === d) M.shut(); }); d.addEventListener('pointerdown', e => { down = e.target; if (paged() && phone.matches && d.dataset.index === 'open' && !e.target.closest('#index')) { eat = performance.now(); e.preventDefault(); e.stopPropagation(); M.shut(); } }, true);
       $('#pageMenu').onclick = () => M.toggle();
-      list().addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const l = [...list().querySelectorAll('button, a')], i = l.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); }); } }
+      list().addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const l = [...list().querySelectorAll('button, a')], i = l.indexOf(document.activeElement); if (!l.length) return; e.preventDefault(); l[i < 0 ? (e.key === 'ArrowDown' ? 0 : l.length - 1) : (i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); }); } }
   addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !(OW.ui && OW.ui.entered) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return; const d = dlg(); if (!d.open && document.querySelector('dialog[open]')) return; e.preventDefault(); if (d.open) P().close(); else M.open(); });
   if (me) me.watch(() => { if (dlg() && dlg().open) M.draw(); });
 
