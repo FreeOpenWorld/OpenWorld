@@ -121,7 +121,7 @@
       else { q.at = null; q.size = 0; q.head = undefined; } q.lost = !p && q.now.it.go ? (q.lost || 0) + dt : 0; /* a way that the map does not show */
     }
     if (list.length && !crowd) crowd = OW.figure.crowd(MOST); if (crowd) crowd.put(list); if (fast > 0.1) { fast = 0; lifted(); }
-    for (const [q, t] of talkers) { const p = q.at; if (T > t.until || !p) { hush(q); continue; } OW.frame.toWorld(p.lat, p.lon, p.z + (SITS.test(p.pose) ? 1.5 : 1.98) * q.f.look.tall, w); const s = OW.pins.project(w[0], w[1], w[2]); if (!s || q.d > 40) { t.e.hidden = true; continue; } t.e.hidden = false; t.e.style.transform = `translate(${clamp(s[0], 130, innerWidth - 130)}px,${clamp(s[1], 90, innerHeight - 60)}px) translate(-50%, -100%)`; }
+    for (const [q, t] of talkers) { const p = q.at; if (T > t.until || !p) { hush(q); continue; } OW.frame.toWorld(p.lat, p.lon, p.z + (SITS.test(p.pose) ? 1.5 : 1.98) * q.f.look.tall, w); const s = OW.pins.project(w[0], w[1], w[2]); if (!s || q.d > 40) { t.e.hidden = true; continue; } t.e.hidden = false; const slim = innerWidth <= 820, top = slim ? 250 : 160; t.e.style.transform = `translate(${clamp(s[0], 130, innerWidth - 130)}px,${clamp(s[1], top, Math.max(top, innerHeight - (slim ? 170 : 190)))}px) translate(-50%, -100%)`; /* never over the name of the place nor over the bars */ }
   };
   const lifted = () => { for (const s of sets) if (s && s.items.length) { for (const k of s.items) lift(k.q); s.lift(); } };
 

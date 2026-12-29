@@ -62,7 +62,7 @@
      Height counts as distance: from thirty metres up no door is "right here". Until the evening of 29 December 2026 only the ground counted and every door within sixty metres
      was offered, also behind one's back: whoever left an avatar's house and flew off went on being asked in, and on a phone the bar lay where New stands */
   const same = (a, b) => !!a && !!b && (a.of === b.of || (a.lat !== undefined && b.lat !== undefined && G.distance(a.lat, a.lon, b.lat, b.lon) < 3)); /* the same house, or the same door of a house that was put together afresh meanwhile */
-  const worth = (d, up, s, k) => { const far = Math.hypot(d, up); if (same(left, k)) { if (far > 0.8 && s < 42 && far < FAR) left = null; else return false; } return cam.mode === 'walk' ? far < 4 || (far < FAR && s < 80) : far < CLOSE && s < 60 && cam.speed < 8; };
+  const worth = (d, up, s, k) => { const far = Math.hypot(d, up); if (same(left, k)) { if (s < 42 && far < FAR) left = null; else return false; } return cam.mode === 'walk' ? far < 4 || (far < FAR && s < 80) : far < CLOSE && s < 60 && cam.speed < 8; };
 
   /* ---- a house, from the street ---- */
   const step = (p, w) => 1.7 + ((p.out && p.out[p.X.ways.filter(q => q.p === p).indexOf(w)]) || 0); // how far before the door one stands: in a photographed city its wall may stand out
