@@ -2,7 +2,7 @@
 
    Some things are easier to see from above than from the street: the way somebody took today, or the spot a station of a path
    belongs to. This is that map. It is drawn from the same tiles the world is built from (the worker does it, in the
-   colours of the page), can be dragged and zoomed, and carries marks that can be touched and lines between them.
+   colours of the page), can be dragged and zoomed without holding up the page it lies on, and carries marks that can be touched and lines between them.
 
    OW.atlas.make(o)      o: { label, pick(lat, lon) (a touch on the map itself), mark(id) (a touch on a mark) } gives
      { el                the element, which fills what it is put into
@@ -34,12 +34,16 @@
     const moved = () => { c.lat = clamp(c.lat, -84, 84); c.lon = G.wrapLon(c.lon); side = clamp(side, 90, 2.4e7); draw(); ask(); };
     const zoom = (k, x = w / 2, y = h / 2) => { const p = back(x, y); side = clamp(side * k, 90, 2.4e7); const q = back(x, y); c.lat += p[0] - q[0]; c.lon += G.wrapLon(p[1] - q[1]); moved(); };
     for (const [t, k, say] of [['+', 0.55, 'Closer'], ['−', 1.8, 'Further off']]) { const b = el('button', ''); b.type = 'button'; b.textContent = t; b.title = say; b.setAttribute('aria-label', say); b.onclick = () => zoom(k); tools.append(b); }
-    /* the hand: one finger moves it, two stretch it, the wheel zooms, a touch without a move picks a spot */
+    /* The hand. The map lies on a page that scrolls, and must never hold on to a finger that wants to go on: one that starts up or down belongs to the
+       page (touch-action in css/style.css). One that starts sideways moves the map, two stretch it, and a touch without a move picks a spot.
+       The wheel, too, goes on with the page; with Ctrl held, or as two fingers drawn apart on a trackpad, it zooms. Where nothing scrolls it always does */
+    const two = e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }; box.addEventListener('touchstart', two, { passive: false }); box.addEventListener('touchmove', two, { passive: false });
+    const paged = () => { for (let p = box.parentElement; p; p = p.parentElement) if (p.scrollHeight > p.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return true; return false; };
     const ptr = new Map(); let far = 0, was = null; const at = e => { const r = box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     box.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; try { box.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } ptr.set(e.pointerId, at(e)); if (ptr.size === 1) far = 0; was = null; });
     box.addEventListener('pointermove', e => { if (!ptr.has(e.pointerId)) return; const p = ptr.get(e.pointerId), q = at(e); ptr.set(e.pointerId, q); far += Math.hypot(q[0] - p[0], q[1] - p[1]); if (ptr.size === 1) { if (far < 4) return; const g = back(w / 2 - (q[0] - p[0]), h / 2 - (q[1] - p[1])); c = { lat: g[0], lon: g[1] }; moved(); } else { const l = [...ptr.values()], d = Math.hypot(l[0][0] - l[1][0], l[0][1] - l[1][1]), m = [(l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2]; if (was) zoom(was / Math.max(10, d), m[0], m[1]); was = d; } });
     const up = e => { if (!ptr.delete(e.pointerId)) return; if (!ptr.size && far < 6 && e.type === 'pointerup' && o.pick) { const p = at(e), g = back(p[0], p[1]); o.pick(g[0], g[1]); } was = null; }; for (const t of ['pointerup', 'pointercancel']) box.addEventListener(t, up);
-    box.addEventListener('wheel', e => { e.preventDefault(); const p = at(e); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * 0.0022), p[0], p[1]); }, { passive: false });
+    box.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey && paged()) return; e.preventDefault(); const p = at(e); zoom(Math.exp(clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * 0.0022), p[0], p[1]); }, { passive: false });
     const size = new ResizeObserver(() => { const r = box.getBoundingClientRect(), nw = Math.round(r.width), nh = Math.round(r.height); if (!nw || !nh || (nw === w && nh === h)) return; w = nw; h = nh; if (wish) { const f = wish; wish = null; f(); } else { draw(); ask(); } }); size.observe(box);
     const m = { el: box,
       set(s) { if (s.marks) { for (const q of marks) q.e.remove(); marks = s.marks.map(q => { const e = el(o.mark ? 'button' : 'span', 'peg'); if (o.mark) { e.type = 'button'; e.onclick = () => o.mark(q.id); } e.dataset.tone = q.tone || ''; e.textContent = q.n ?? ''; if (q.t) { e.title = q.t; e.setAttribute('aria-label', q.t); } pins.append(e); return { ...q, e }; }); pins.append(spotE); }

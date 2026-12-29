@@ -98,7 +98,7 @@ void main() {
     const g = OW.world.heightAt(cam.lat, cam.lon);
     if (!landed && g !== null) { if (OW.controls.used()) landed = true; else { cam.h += g - cam.ground; cam.ground = g; if (OW.world.heightZ >= 11 || OW.world.settled) { landed = true; cam.h = g + agl0; if (agl0 < 3) cam.mode = 'walk'; else if (m) OW.controls.arrive(agl0); if (OW.ui) OW.ui.mode(); } } }
     if (g !== null) { if (OW.intro && OW.intro.on) OW.intro.frame(dt); else OW.controls.update(dt); }
-    aim(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); if (OW.bridges) OW.bridges.update(dt); if (OW.folk) OW.folk.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
+    aim(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); if (OW.enter) OW.enter.update(dt); if (OW.bridges) OW.bridges.update(dt); if (OW.folk) OW.folk.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
     OW.gfx.shadows(renderer, scene, camera.position, look, cam.agl, view.shadows);
     renderer.setRenderTarget(stage); renderer.render(scene, camera); view.calls = renderer.info.render.calls; view.triangles = renderer.info.render.triangles;
     const L = view.look, u = soft.u, glow = view.bloom && L.bloom > 0;

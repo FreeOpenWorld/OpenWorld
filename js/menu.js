@@ -1,21 +1,28 @@
 /* Open World: the menu, and the pages behind it that belong to nobody in particular.
 
-   The menu opens from the top right corner, where people look for it: a face when you are signed in, the word Menu when
-   you are not. It is a short panel down the right edge, in three groups with plain names: what is yours, what you can
-   do here, and what this world is. The things used all the time (a place to go, the layers, how you move, the hour)
-   are not in it; they stay in sight on the picture. A click anywhere else, Escape or its own × closes it.
+   There is one menu, and it is the same thing over the map and inside every page: the list of entries (#index). On a large
+   screen it opens from the top right corner and stands at the right edge; the page one chooses comes out beside it, to the left, and
+   the list stays where it is, with the entry one is on marked. So every page is one step from every other, and a strip of the
+   world stays in sight. On a phone the button is at the lower right, under the thumb. The list comes up from the bottom edge, and in a page
+   the same button stands at the same spot and brings up the same list. It closes at the spot where it was opened.
 
-   Every entry opens one page over the world, the same page your profile is (js/profile.js): who or what it is about
-   down the left, its parts as tabs across the top.
+   It has two ranks and no third. What one comes for stands large, each entry with a line that says what is going on there just now: what
+   your avatar is doing at this minute, what you added last. What is needed now and then stands small below it. The things used all the time (a
+   place to go, the layers, how you move, the hour) are not in it; they stay on the picture.
+
+   What this follows, and which sites it was held against, is in DESIGN.md.
 
    What you can do      tiles. One opens at a time and says how the thing goes: in steps, or as the exchange it is. Without an
-                        account only what works without one is there, and one line says what an account adds
+                        account all of them are there; what works without one can be started, the rest is grey and can be read
    Make it with words   a conversation. Describe an installation and it is built and set down (js/make.js); say what
                         to change and it changes; ask how something is done. Nothing can be written there until
                         the visitor's own OpenRouter account is connected (js/guide.js). Should that AI fail in the
                         middle, the page builds from the words itself and says so
    How to move          what the round ? in the lower right corner shows on a large screen
-   About and sources    whom to thank, how to mend the map, what is kept about you, where the code lives        */
+   About and sources    whom to thank, how to mend the map, what is kept about you, where the code lives
+
+   OW.menu.open()  shut()  toggle()     the list; over a page on a phone it lies above that page
+   OW.menu.draw()                       writes it afresh                                                                    */
 (function () {
   'use strict';
   const OW = window.OW, me = OW.me, H = OW.help, esc = H.esc, L = OW.layers, $ = s => document.querySelector(s);
@@ -23,50 +30,71 @@
   const btn = (text, fn, cls = 'act') => { const b = el('button', cls); b.type = 'button'; b.textContent = text; b.onclick = fn; return b; };
   const W = () => OW.weave, T = () => OW.talk, P = () => OW.profile, K = () => OW.make, signed = () => !!(me && me.user), M = (OW.menu = {});
 
-  /* ---------------------------------------------------------------- the panel at the right edge */
-  const side = () => $('#side'), opener = () => $('#who');
-  M.items = () => { const u = signed() ? me.user : null, n = u ? W().own().length : 0, k = u && T() ? T().unread : 0;
-    return [...(u ? [['Yours', [['things', 'What you wove in', n ? String(n) : ''], ['journal', 'Journals', OW.journal && OW.journal.count() ? String(OW.journal.count()) : ''], ['letters', 'Letters', k ? k + ' new' : '', k > 0], ['account', 'Account', ''], ...(T() && T().keeper ? [['desk', 'The keeper’s desk', '']] : [])]]] : []),
-      ['Here', [['can', 'What you can do', ''], ...(u ? [['say', 'Make it with words', '']] : []), ['move', 'How to move', '']]], ['Open World', [['about', 'About and sources', ''], ['save', 'Save as a file', ''], ['support', 'Support this', ''], ['privacy', 'What is kept about you', '']]]]; };
-  function draw() {
-    const s = side(), u = signed() ? me.user : null, top = el('div', 'sideTop'), nav = el('nav'); nav.setAttribute('aria-label', 'Menu');
-    top.innerHTML = (u ? (u.pic ? `<img alt="" src="${esc(u.pic)}" referrerpolicy="no-referrer">` : '<i class="logo"></i>') + `<p><b>${esc(u.name)}</b><span>${T() && T().keeper ? 'The keeper of Open World' : 'Signed in with Google'}</span></p>` : '<i class="logo"></i><p><b>Open World</b><span>The real Earth, from open data</span></p>') + '<button type="button" class="ring round" aria-label="Close the menu" title="Close the menu">×</button>';
-    { const im = top.querySelector('img'); if (im) im.onerror = () => im.replaceWith(el('i', 'logo')); } top.querySelector('button').onclick = () => M.shut(true);
-    for (const [name, list] of M.items()) { const g = el('section'); g.append(el('h3', '', esc(name))); for (const [id, label, cnt, hot] of list) { const b = el(id === 'privacy' ? 'a' : 'button', 'item', `<span>${esc(label)}</span>${cnt ? `<em${hot ? ' class="new"' : ''}>${esc(cnt)}</em>` : ''}`); if (id === 'privacy') { b.href = H.privacy(); b.target = '_blank'; b.rel = 'noopener noreferrer'; } else { b.type = 'button'; b.onclick = () => { M.shut(); P().open(id); }; } g.append(b); } nav.append(g); }
-    const foot = el('div', 'sideFoot'); if (u) foot.append(btn('Sign out', () => me.signOut().then(() => M.shut(), () => {}), 'quiet')); else if (me && me.can) foot.append(btn('Sign in', () => { M.shut(); W().enter(() => P().open('things')); }, 'ring next'), el('p', 'fine', 'To add something of your own. Looking around needs no account.'));
-    s.replaceChildren(top, nav, foot);
-  }
-  M.open = () => { const s = side(); if (!s) return; draw(); s.hidden = false; requestAnimationFrame(() => document.body.classList.add('side')); opener().setAttribute('aria-expanded', 'true'); const f = s.querySelector('.item'); if (f) f.focus({ preventScroll: true }); };
-  M.shut = back => { const s = side(); if (!s || !document.body.classList.contains('side')) return; document.body.classList.remove('side'); opener().setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!document.body.classList.contains('side')) s.hidden = true; }, 420); if (back) opener().focus({ preventScroll: true }); };
-  M.toggle = () => (document.body.classList.contains('side') ? M.shut(true) : M.open());
-  document.addEventListener('pointerdown', e => { if (document.body.classList.contains('side') && !e.target.closest('#side, #who')) M.shut(); }, true);
-  addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('side')) M.shut(true); });
-  if (me) me.watch(() => { if (document.body.classList.contains('side')) draw(); });
+  /* ---------------------------------------------------------------- the list */
+  const dlg = () => $('#profile'), list = () => $('#index'), phone = matchMedia('(max-width: 820px)'), paged = () => dlg().dataset.at === 'page';
+  M.items = () => { const u = signed(), own = u ? W().own() : [], k = u && T() ? T().unread : 0, J = OW.journal, last = own[own.length - 1], fingers = matchMedia('(pointer: coarse)').matches;
+    return { main: [{ id: 'can', name: 'What you can do', live: () => (u ? 'Leave a note, hang pictures, make an avatar' : 'Four things now, the rest with an account') },
+      ...(u ? [{ id: 'things', name: 'What you wove in', count: own.length ? String(own.length) : '', live: () => (last ? 'The latest: ' + H.short(last.s.name, 34) : W().reading() === 'read' ? 'Nothing yet' : 'Reading what is yours') }] : []),
+      { id: 'journal', name: 'Journals', count: J && J.count() ? String(J.count()) : '', live: () => (J ? J.live() : '') },
+      ...(u ? [{ id: 'letters', name: 'Letters', count: k ? k + ' new' : '', hot: k > 0, live: () => (k ? (k === 1 ? 'One waits for you' : 'They wait for you') : 'Nothing new') }] : []), ...(u && T() && T().keeper ? [{ id: 'desk', name: 'The keeper’s desk', live: () => 'What visitors reported' }] : []),
+      ...(u ? [] : [{ id: 'move', name: 'How to move', live: () => (fingers ? 'One finger to look, the round stick to walk' : 'Drag to look round, W A S D to walk') }, { id: 'about', name: 'About and sources', live: () => { const n = OW.ui && OW.ui.sourced ? OW.ui.sourced() : 0; return n > 1 ? `${n} open sources are in this picture` : 'Whom to thank, and how to mend the map'; } }])],
+      rest: [...(u ? [['say', 'Make it with words'], ['move', 'How to move'], ['about', 'About and sources']] : []), ['save', 'Save as a file'], ['support', 'Support this'], ['privacy', 'What is kept about you']] }; };
+  const go = id => P().open(id);
+  M.draw = () => {
+    const box = list(), u = signed() ? me.user : null, at = paged() ? P().tab : '', had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.id || '' : '', { main, rest } = M.items(), mark = (b, id) => { b.dataset.id = id; if (id === at) b.setAttribute('aria-current', 'page'); return b; };
+    /* who is here. Signed in this is the way to the account */
+    const top = el('header'), self = u ? el('button', 'self', (u.pic ? `<img alt="" src="${esc(u.pic)}" referrerpolicy="no-referrer">` : '<i class="logo"></i>') + `<span><b>${esc(u.name)}</b><i>${T() && T().keeper ? 'The keeper’s account' : 'Your account'}</i></span>`) : el('p', 'wordmark', '<span>Open</span><span>World</span>'); { const im = self.querySelector('img'); if (im) im.onerror = () => im.replaceWith(el('i', 'logo')); } if (u) { self.type = 'button'; mark(self, 'account'); self.onclick = () => go('account'); } top.append(self);
+    const all = el('div', 'entries'), big = el('ul', 'main'), small = el('ul', 'rest'), put = (ul, b) => { const li = el('li'); li.append(b); ul.append(li); };
+    for (const x of main) { const b = mark(el('button', 'entry', `<b>${esc(x.name)}</b>${x.count ? `<em${x.hot ? ' class="new"' : ''}>${esc(x.count)}</em>` : ''}<i></i>`), x.id); b.type = 'button'; b.onclick = () => go(x.id); b.lastChild.textContent = x.live(); b.live = x.live; put(big, b); }
+    for (const [id, name] of rest) { let b; if (id === 'privacy') { b = el('a', 'lesser', esc(name)); b.href = H.privacy(); b.target = '_blank'; b.rel = 'noopener noreferrer'; } else { b = mark(el('button', 'lesser', esc(name)), id); b.type = 'button'; b.onclick = () => go(id); } put(small, b); }
+    all.append(big, small); const foot = el('footer'); if (u) foot.append(btn('Sign out', () => me.signOut().then(() => { if (dlg().open && !paged()) M.shut(); }, () => {}), 'quiet')); else if (me && me.can) foot.append(btn('Sign in', () => { const to = paged() ? P().tab : 'can'; P().close(); W().enter(() => P().open(to)); }, 'ring next'));
+    const shut = btn('Close', () => M.shut(true), 'ring shut'); shut.prepend(el('i', 'cross')); shut.setAttribute('aria-label', paged() && !phone.matches ? 'Close, back to the world' : 'Close the menu');
+    box.replaceChildren(top, all, foot, shut); if (had !== '') { const b = box.querySelector(`[data-id="${had}"]`); if (b) b.focus({ preventScroll: true }); }
+  };
+  /* the lines under the entries say what is so at this moment, for as long as the list is open */
+  setInterval(() => { if (!dlg() || !dlg().open || document.hidden) return; for (const b of list().querySelectorAll('.entry')) { const t = b.live(), i = b.lastChild; if (i.textContent !== t) i.textContent = t; } }, 4000);
+  const told = () => { const d = dlg(), on = d.open && (!paged() || !phone.matches || d.dataset.index === 'open'); $('#who').setAttribute('aria-expanded', d.open); $('#pageMenu').setAttribute('aria-expanded', on); };
+  const first = () => { const b = list().querySelector('[aria-current]') || list().querySelector('.entry'); if (b) b.focus({ preventScroll: true }); };
+  M.open = () => { const d = dlg(); if (!d.open) { for (const q of document.querySelectorAll('dialog[open]')) q.close(); d.dataset.at = 'menu'; delete d.dataset.index; M.draw(); if (OW.ui) OW.ui.sheet(false); d.showModal(); } else if (paged()) { d.dataset.index = 'open'; M.draw(); } told(); first(); };
+  /* On a phone the list that lies over a page goes back to that page; everywhere else closing it means: back to the world */
+  M.shut = () => { const d = dlg(); if (!d.open) return; if (paged() && phone.matches && d.dataset.index === 'open') { delete d.dataset.index; told(); $('#pageMenu').focus({ preventScroll: true }); return; } P().close(); };
+  M.toggle = () => (dlg().open && (!paged() || dlg().dataset.index === 'open') ? M.shut() : M.open());
+  M.told = told;
+  { const d = dlg(); if (d) { d.addEventListener('cancel', e => { if (paged() && phone.matches && d.dataset.index === 'open') { e.preventDefault(); M.shut(); } }); d.addEventListener('close', () => { delete d.dataset.index; told(); });
+      /* a touch beside the list and the page is a touch on the world: back to it */
+      d.addEventListener('click', e => { if (e.target === d) M.shut(); }); d.addEventListener('pointerdown', e => { if (paged() && phone.matches && d.dataset.index === 'open' && !e.target.closest('#index')) { e.preventDefault(); e.stopPropagation(); M.shut(); } }, true);
+      $('#pageMenu').onclick = () => M.toggle();
+      list().addEventListener('keydown', e => { if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return; const l = [...list().querySelectorAll('button, a')], i = l.indexOf(document.activeElement); if (i < 0) return; e.preventDefault(); l[(i + (e.key === 'ArrowDown' ? 1 : l.length - 1)) % l.length].focus(); }); } }
+  addEventListener('keydown', e => { if (e.code !== 'KeyM' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !(OW.ui && OW.ui.entered) || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return; const d = dlg(); if (!d.open && document.querySelector('dialog[open]')) return; e.preventDefault(); if (d.open) P().close(); else M.open(); });
+  if (me) me.watch(() => { if (dlg() && dlg().open) M.draw(); });
 
   /* ---------------------------------------------------------------- what you can do: tiles */
   /* The same from a tile and from an answer to a question: this page steps aside first, or the thing would begin behind it */
   const begin = t => { if (t.id === 'make' || t.id === 'say') return t.go(); P().close(); setTimeout(t.go, 80); };
-  M.can = box => {
-    const G = OW.guide, u = signed(), l = G.things().filter(t => u || t.open), plan = OW.plan, wrap = el('div', 'can'), grid = el('div', 'tiles' + (l.length < 6 ? ' few' : ''));
-    wrap.innerHTML = `<h2>What you can do</h2>${u ? '<p class="lead">What you add is private until you open it to others.</p>' : ''}`;
-    const shut = () => { for (const a of grid.children) { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded', 'false'); } };
-    for (const t of l) {
-      const a = el('article', 'tile' + (t.soon ? ' soon' : '')), head = el('button', 'tileHead', `${t.soon ? '<small>Soon</small>' : ''}<b>${esc(t.short || t.name)}</b><i class="fold"></i>`), body = el('div', 'tileBody'); head.type = 'button'; head.setAttribute('aria-expanded', 'false');
+  /* Every tile is there for everybody: whoever has no account sees what one would add. What can be done at once begins at a touch, and says
+     so at its foot; what takes several steps unfolds and shows them. Without an account the tiles that need one are grey: they unfold as
+     well, for reading, and end in the way to sign in, which leads back to that very tile. o.tile: the one to open */
+  M.can = (box, o) => {
+    const G = OW.guide, u = signed(), all = G.things(), plan = OW.plan, wrap = el('div', 'can'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+    const shut = () => { for (const a of wrap.querySelectorAll('.tile.open')) { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded', 'false'); } };
+    const tile = (t, locked) => {
+      const at1 = !locked && !t.soon && !t.steps && !t.talk, a = el('article', 'tile' + (locked ? ' locked' : '') + (at1 ? ' atonce' : '') + (t.soon ? ' soon' : '')), head = el('button', 'tileHead', `<b>${esc(t.short || t.name)}</b><span>${esc(t.line)}</span>${at1 ? `<em>${esc(t.start || 'Start')}</em>` : '<i class="fold"></i>'}`); head.type = 'button'; a.dataset.tile = t.id; a.append(head);
+      if (at1) { head.onclick = () => begin(t); return a; }
+      const body = el('div', 'tileBody'); head.setAttribute('aria-expanded', 'false'); if (locked) head.setAttribute('aria-describedby', 'withAccount'); a.append(body);
       const fill = () => {
-        body.append(el('p', 'says', esc(t.line)));
         if (t.steps) { const ol = el('ol', 'steps'); for (const s of t.steps) ol.append(el('li', '', esc(s))); body.append(ol); }
         if (t.talk) { const d = el('div', 'goes'); d.setAttribute('aria-label', 'How it goes back and forth'); for (const [who, text] of t.talk) d.append(el('p', who === 'you' ? 'you' : 'it', `<small>${who === 'you' ? 'You' : 'The world'}</small>${esc(text)}`)); body.append(d); }
-        if (t.soon) body.append(el('p', 'fine', 'Not built yet.')); else if (typeof t.plus === 'string' && !plan.preview) body.append(el('p', 'fine', `${esc(plan.name)}: ${esc(t.plus)}.`));
-        if (!t.soon && t.go) { const acts = el('div', 'pair'); acts.append(btn(t.start || 'Start', () => begin(t), 'ring next')); body.append(acts); }
+        if (t.soon) return void body.append(el('p', 'fine', 'Not built yet.')); if (typeof t.plus === 'string' && !plan.preview) body.append(el('p', 'fine', `${esc(plan.name)}: ${esc(t.plus)}.`));
+        const acts = el('div', 'pair'); if (!locked) acts.append(btn(t.start || 'Start', () => begin(t), 'ring next')); else if (me && me.can) acts.append(btn('Sign in to do this', () => W().enter(() => P().open('can', { tile: t.id })), 'ring next')); if (acts.firstChild) body.append(acts);
       };
-      head.onclick = () => { const v = !a.classList.contains('open'); shut(); a.classList.toggle('open', v); head.setAttribute('aria-expanded', v); if (v && !body.childElementCount) fill(); if (v) requestAnimationFrame(() => a.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); };
-      a.append(head, body); grid.append(a);
-    }
-    wrap.append(grid);
-    /* what an account adds is said once, in one line, instead of a dozen tiles that would only ask for one */
-    if (!u) { const more = el('div', 'moreIn', '<p>Sign in to add things of your own: notes, pictures, avatars, the path of a life, models, simulations.</p>'); if (me && me.can) more.append(btn('Sign in', () => W().enter(() => P().open('can')), 'ring next')); wrap.append(more); }
+      a.unfold = v => { shut(); a.classList.toggle('open', v); head.setAttribute('aria-expanded', v); if (v && !body.childElementCount) fill(); if (v) requestAnimationFrame(() => a.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' })); }; head.onclick = () => a.unfold(!a.classList.contains('open')); return a;
+    };
+    const grid = (l, locked) => { const g = el('div', 'tiles' + (l.length < 6 ? ' few' : '')); g.append(...l.map(t => tile(t, locked))); return g; };
+    if (u) wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'What you add is private until you open it to others.'), grid(all, false));
+    else { const more = el('div', 'withIn', '<div><h3 id="withAccount">With an account</h3><p>Everything here is free. Touch a tile to read how it goes.</p></div>'); if (me && me.can) more.append(btn('Sign in', () => W().enter(() => P().open('can')), 'ring next'));
+      wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'These four need no account.'), grid(all.filter(t => t.open), false), more, grid(all.filter(t => !t.open), true)); }
     if (!plan.preview) wrap.append(el('p', 'fine foot', `Open World is free. <em>${esc(plan.name)}</em>, ${esc(plan.price)}, pays for storage.`));
-    box.replaceChildren(wrap);
+    box.replaceChildren(wrap); const want = o && o.tile && wrap.querySelector(`[data-tile="${CSS.escape(o.tile)}"]`); if (want) { if (want.unfold) want.unfold(true); else { want.firstChild.focus({ preventScroll: true }); want.scrollIntoView({ block: 'center' }); } }
   };
 
   /* ---------------------------------------------------------------- make it with words: a conversation */

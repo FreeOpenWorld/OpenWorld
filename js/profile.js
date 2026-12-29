@@ -12,7 +12,8 @@
    asks "are you sure" in a box of its own: what cannot be undone asks a second time on the button itself.
 
    The same page also holds what belongs to nobody in particular (js/menu.js): what you can do here, making things
-   with words, how to move, about this world. Those are open to anybody; the four above need you to be signed in.
+   with words, how to move, about this world. Those are open to anybody; the four above need you to be signed in. The way
+   from page to page is the menu, which stands beside the page (js/menu.js).
 
    OW.profile.open(tab, { id, item })   tab: 'things' | 'letters' | 'account' | 'desk', or one of the world's own:
                                         'can' | 'say' | 'move' | 'about'; id: the switch of a thing of yours, to open
@@ -130,7 +131,7 @@
     for (const c of l) box.append(thing(c, o)); main().replaceChildren(box);
   }
   /* the shelf has answered, or will not: the page of your things is written afresh. If you have one of them open, only what is missing is added */
-  P.arrived = () => { if (!dlg().open) return; P.counts(); if (P.tab === 'say' && OW.menu && OW.menu.paint) OW.menu.paint(); const box = main().querySelector('.things'); if (P.tab !== 'things' || !signed() || !box) return; if (!box.querySelector('.thing.open')) return things(wanted);
+  P.arrived = () => { if (!dlg().open) return; P.counts(); if (!P.up()) return; if (P.tab === 'say' && OW.menu && OW.menu.paint) OW.menu.paint(); const box = main().querySelector('.things'); if (P.tab !== 'things' || !signed() || !box) return; if (!box.querySelector('.thing.open')) return things(wanted);
     const n = box.firstElementChild.querySelector('.note'); if (n && W().reading() === 'read') n.remove(); for (const c of W().own()) if (!box.querySelector(`.thing[data-id="${CSS.escape(c.id)}"]`)) box.append(thing(c)); }; /* what came in meanwhile stands below it, and nothing you are writing is lost */
 
   /* ---------------------------------------------------------------- your account */
@@ -150,28 +151,20 @@
   }
 
   /* ---------------------------------------------------------------- the page itself
-     One page over the world for everything that is not the world. It is laid out the way a profile is on GitHub: who
-     or what the page is about stands down the left (a face, a name, a few figures), its parts are tabs across the top
-     with a count where a count says something, and the part you chose fills the rest. The pages of your own need you
-     to be signed in; the pages about this world (js/menu.js) are open to anybody. */
+     One page for everything that is not the world. It has no way of its own to the other pages: that is the menu (js/menu.js), which stands
+     beside it on a large screen and comes up over it on a phone, the same list at the same spot as over the map. The pages of
+     your own need you to be signed in; the pages about this world are open to anybody. */
   const OWN = ['things', 'letters', 'account', 'desk'], WORLD = ['journal', 'can', 'say', 'move', 'about', 'save', 'support'], signed = () => !!(me && me.user);
-  /* The way through these pages is the menu itself: the same groups and the same entries, in the same order, as the menu
-     that opens over the world (OW.menu.items). It stands down the left of every page, so that any entry is one step
-     from any other and nothing has to be reached by going back to the world first. On a narrow screen the same
-     entries run across the top as tabs. */
-  const ENTRIES = () => (OW.menu && OW.menu.items ? OW.menu.items() : []);
-  P.counts = () => { const n = $('#profNav'), bar = $('#profTabs'); if (!n || !bar || !dlg().open) return; const u = signed() ? me.user : null;
-    n.innerHTML = u ? `<div class="me">${u.pic ? `<img alt="" src="${esc(u.pic)}" referrerpolicy="no-referrer">` : '<i class="logo"></i>'}<div><h2>${esc(u.name)}</h2><p>${T() && T().keeper ? 'The keeper of Open World' : 'Signed in with Google'}</p></div></div>` : '<div class="me"><i class="logo"></i><div><h2>Open World</h2><p>The real Earth, from open data</p></div></div>';
-    const im = n.querySelector('img'); if (im) im.onerror = () => { const i = el('i', 'logo'); im.replaceWith(i); };
-    const nav = el('nav', 'pnav'); nav.setAttribute('aria-label', 'The pages of Open World'); bar.replaceChildren(); bar.setAttribute('role', 'tablist');
-    const entry = (id, name, cnt, hot, cls) => { const link = id === 'privacy', b = el(link ? 'a' : 'button', cls, `<span>${esc(name)}</span>${cnt ? `<em${hot ? ' class="new"' : ''}>${esc(cnt)}</em>` : ''}`); if (link) { b.href = H.privacy(); b.target = '_blank'; b.rel = 'noopener noreferrer'; } else { b.type = 'button'; b.onclick = () => show(id); if (cls === 'tab') { b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === P.tab); } else if (id === P.tab) b.setAttribute('aria-current', 'page'); } return b; };
-    for (const [group, list] of ENTRIES()) { const g = el('section'); g.append(el('h3', '', esc(group))); for (const [id, name, cnt, hot] of list) { g.append(entry(id, name, cnt, hot, 'item')); bar.append(entry(id, name, cnt, hot, 'tab')); } nav.append(g); } n.append(nav);
-    const more = el('div', 'more'); if (!u && me && me.can) more.append(btn('Sign in', () => W().enter(() => P.open('things')), 'ring'), el('p', 'fine', 'To add something of your own.')); if (more.firstChild) n.append(more);
-    const on = bar.querySelector('[aria-selected=true]'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+  /* is a page open? (the menu alone is not one) */
+  P.up = () => { const d = dlg(); return !!d && d.open && d.dataset.at === 'page'; };
+  /* the figures beside the entries have changed, or somebody has come or gone */
+  P.counts = () => { if (dlg().open && OW.menu && OW.menu.draw) OW.menu.draw(); };
   function show(tab, o) { let t = tab || P.tab; if (OWN.includes(t) && !signed()) t = 'can'; if (t === 'desk' && !(T() && T().keeper)) t = 'things'; if (!OWN.includes(t) && !WORLD.includes(t)) t = signed() ? 'things' : 'can'; P.tab = t; P.counts(); const m = main(), far = OW.menu || {}; m.scrollTop = 0; m.dataset.tab = t;
     if (t === 'letters') T().lettersIn(m); else if (t === 'desk') T().deskIn(m); else if (t === 'account') account(); else if (t === 'things') things(o); else if (far[t]) far[t](m, o); }
-  P.open = (tab, o) => { if (OWN.includes(tab) && !signed()) return W().enter(() => P.open(tab, o)); const d = dlg(); for (const q of document.querySelectorAll('dialog[open]')) if (q !== d) q.close(); if (OW.menu && OW.menu.shut) OW.menu.shut(); if (!d.open) d.showModal(); show(tab || P.tab, o); };
+  P.open = (tab, o) => { if (OWN.includes(tab) && !signed()) return W().enter(() => P.open(tab, o)); const d = dlg(), M = OW.menu; for (const q of document.querySelectorAll('dialog[open]')) if (q !== d) q.close(); if (OW.ui) OW.ui.sheet(false); const was = P.up(); d.dataset.at = 'page'; delete d.dataset.index; if (!d.open) d.showModal(); show(tab || P.tab, o); if (M && M.told) M.told();
+    /* whoever chose from the list with the keyboard goes on in the list where it still stands; else the page is what is read next */
+    if (matchMedia('(max-width: 820px)').matches || !was) main().focus({ preventScroll: true }); };
   P.close = () => { const d = dlg(); if (d.open) d.close(); if (OW.view) OW.view.canvas.focus({ preventScroll: true }); };
   { const b = $('#profBack'); if (b) b.onclick = P.close; }
-  let last = null; if (me) me.watch(u => { const now = u ? u.uid : null, changed = last !== now; if (last && changed) { main().replaceChildren(); const n = $('#profNav'); if (n) n.replaceChildren(); } last = now; if (!dlg().open) return; if (!u && OWN.includes(P.tab)) P.close(); else if (changed) show(P.tab); else P.counts(); }); /* whoever signs out leaves the pages that were theirs, and nothing of theirs stays written in them for the next */
+  let last = null; if (me) me.watch(u => { const now = u ? u.uid : null, changed = last !== now; if (last && changed) { main().replaceChildren(); const n = $('#index'); if (n) n.replaceChildren(); } last = now; if (!dlg().open) return; if (!P.up()) P.counts(); else if (!u && OWN.includes(P.tab)) P.close(); else if (changed) show(P.tab); else P.counts(); }); /* whoever signs out leaves the pages that were theirs, and nothing of theirs stays written in them for the next */
 })();

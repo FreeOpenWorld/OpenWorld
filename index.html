@@ -63,6 +63,7 @@
 <link rel="preload" href="js/phys.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/stairs.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/indoor.js?v=2026-12-29d" as="script">
+<link rel="preload" href="js/enter.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/bridges.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/pins.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/crowd.js?v=2026-12-29d" as="script">
@@ -80,6 +81,7 @@
 <link rel="preload" href="js/bedrock.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/skylines.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/life.js?v=2026-12-29d" as="script">
+<link rel="preload" href="js/diary.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/figure.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/folk.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/within.js?v=2026-12-29d" as="script">
@@ -97,6 +99,7 @@
 <link rel="preload" href="js/guide.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/profile.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/menu.js?v=2026-12-29d" as="script">
+<link rel="preload" href="js/back.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/atlas.js?v=2026-12-29d" as="script">
 <link rel="preload" href="js/journal.js?v=2026-12-29d" as="script">
 <link rel="preload" href="layers/streams.js?v=2026-12-29d" as="script">
@@ -125,12 +128,12 @@
     <input id="goto" type="search" placeholder="Go to a place" aria-label="Go to a place or address" autocomplete="off">
     <div id="places" hidden></div>
   </div>
+  <button id="cando" type="button" class="ring" aria-haspopup="dialog">What you can do</button>
   <button id="menu" type="button" class="ring" aria-expanded="false" aria-controls="post"><span>Layers</span><output id="count"></output></button>
   <button id="north" type="button" class="ring round" aria-label="North up" title="North up (N)"><i></i></button>
-  <button id="who" type="button" class="ring" aria-haspopup="true" aria-expanded="false" aria-controls="side" aria-label="Menu"><i class="bars"></i><span>Menu</span></button>
+  <!-- the menu: top right on a large screen, under the thumb on a phone (css/style.css). It opens #profile, below -->
+  <button id="who" type="button" class="ring" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile" aria-label="Menu"><i class="bars"></i><span>Menu</span></button>
 </header>
-<!-- the menu: a panel down the right edge, filled in by js/menu.js when it opens -->
-<aside id="side" aria-label="Menu" hidden></aside>
 <!-- how to move: on a large screen the ? stands in the lower right corner; on a phone it is an entry of the menu -->
 <button id="help" type="button" class="ring round" aria-label="How to move" title="How to move" aria-controls="tips">?</button>
 
@@ -150,14 +153,14 @@
     <h1 id="name">Dejvice</h1>
     <p id="where">Prague, Czechia</p>
     <p id="sky"></p>
+    <p id="room"></p>
     <p id="tuned" hidden></p>
   </section>
   <div id="bar">
     <div id="mode"><button type="button" class="ring" data-m="walk">Walk</button><button type="button" class="ring" data-m="fly">Fly</button><button type="button" class="ring" data-m="drive">Drive</button><output id="speed" hidden></output></div>
     <div id="when"><span id="clock">12:00</span><div id="day"><input id="hour" type="range" min="0" max="23.98" step="0.05" aria-label="Time of day"></div><button id="live" type="button" class="ring">Now</button></div>
     <button id="fresh" type="button" class="ring" hidden title="Go to something others left here that you have not seen yet"><span>Something new</span><output id="freshN"></output></button>
-    <div id="house" hidden><p><b id="houseName"></b><span id="houseFloor"></span></p><button id="floorUp" type="button" class="ring round" aria-label="One floor up" title="One floor up">↑</button><button id="floorDown" type="button" class="ring round" aria-label="One floor down" title="One floor down">↓</button><button id="leave" type="button" class="ring" title="Out by the door you came in">Leave</button></div>
-    <button id="enter" type="button" class="ring" hidden></button>
+    <div id="house" hidden><p><b id="houseName"></b><span id="houseFloor"></span></p><button id="enter" type="button" class="ring" title="Go in (Enter)" hidden>Enter</button><button id="rooms" type="button" class="ring" title="All rooms of this house" hidden>Rooms</button><button id="floorUp" type="button" class="ring round" aria-label="One floor up" title="One floor up">↑</button><button id="floorDown" type="button" class="ring round" aria-label="One floor down" title="One floor down">↓</button><button id="leave" type="button" class="ring" title="Out by the door you came in">Leave</button></div>
   </div>
 </div>
 
@@ -181,7 +184,8 @@
   <dt>N</dt><dd>north up</dd>
   <dt>F</dt><dd>walk or fly</dd>
   <dt>G</dt><dd>into the car, or out of it</dd>
-</dl><p>A lit doorway is a way in.</p></div>
+  <dt>Enter</dt><dd>into the house or the room before you</dd>
+</dl><p>A lit doorway is a way in. Touch it, or press Enter in the bar below.</p></div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div id="lift"><button type="button" class="ring round" data-v="1" aria-label="Rise" title="Rise">↑</button><button type="button" class="ring round" data-v="-1" aria-label="Sink" title="Sink">↓</button></div>
 
@@ -194,7 +198,8 @@
 <p id="perf" hidden></p>
 <dialog id="book"><form method="dialog"><button class="ring">Close</button></form><h2>Sources and licences</h2><p>Everything here comes from an open source. What is marked is free for personal use only.</p><p id="mend"></p><div id="booklist"></div></dialog>
 <dialog id="guide" class="stage" aria-label="Welcome, and what you can do here"><p class="brand wordmark" aria-hidden="true"><span>Open</span><span>World</span></p><button id="guideBack" type="button" class="corner back" hidden>Back</button><button id="guideSkip" type="button" class="corner skip">Skip</button><div id="guideIn" class="scene"></div></dialog>
-<dialog id="profile" aria-label="The pages of Open World: your profile, what you can do here, how to move, about this world"><header id="profTop"><button id="profBack" type="button" class="corner back">Back to the world</button><p class="brand wordmark" aria-hidden="true"><span>Open</span><span>World</span></p></header><aside id="profNav" aria-label="Who this page is about"></aside><nav id="profTabs" aria-label="The parts of this page"></nav><main id="profIn"></main></dialog>
+<!-- the menu and the pages behind it, one thing: the list of entries (js/menu.js) stays where it is while the page beside it changes (js/profile.js) -->
+<dialog id="profile" aria-label="Menu" data-at="menu"><nav id="index" aria-label="Menu"></nav><main id="profIn" tabindex="-1"></main><footer id="pageBar"><button id="profBack" type="button">Back to the world</button><button id="pageMenu" type="button" class="ring" aria-expanded="false" aria-controls="index"><i class="bars"></i><span>Menu</span></button></footer></dialog>
 <dialog id="talk" aria-label="Write to somebody"><form method="dialog"><button class="ring">Close</button></form><div id="talkIn"></div></dialog>
 <dialog id="loom" aria-labelledby="loomT"><form method="dialog"><button class="ring">Close</button></form><h2 id="loomT">Weave something in</h2><div id="loomIn"></div></dialog>
 <div id="boot" class="stage">
@@ -235,6 +240,7 @@
 <script src="js/phys.js?v=2026-12-29d"></script>
 <script src="js/stairs.js?v=2026-12-29d"></script>
 <script src="js/indoor.js?v=2026-12-29d"></script>
+<script src="js/enter.js?v=2026-12-29d"></script>
 <script src="js/bridges.js?v=2026-12-29d"></script>
 <script src="js/pins.js?v=2026-12-29d"></script>
 <script src="js/crowd.js?v=2026-12-29d"></script>
@@ -252,6 +258,7 @@
 <script src="js/bedrock.js?v=2026-12-29d"></script>
 <script src="js/skylines.js?v=2026-12-29d"></script>
 <script src="js/life.js?v=2026-12-29d"></script>
+<script src="js/diary.js?v=2026-12-29d"></script>
 <script src="js/figure.js?v=2026-12-29d"></script>
 <script src="js/folk.js?v=2026-12-29d"></script>
 <script src="js/within.js?v=2026-12-29d"></script>
@@ -269,6 +276,7 @@
 <script src="js/guide.js?v=2026-12-29d"></script>
 <script src="js/profile.js?v=2026-12-29d"></script>
 <script src="js/menu.js?v=2026-12-29d"></script>
+<script src="js/back.js?v=2026-12-29d"></script>
 <script src="js/atlas.js?v=2026-12-29d"></script>
 <script src="js/journal.js?v=2026-12-29d"></script>
 <!-- layers: each block in these files is one switch -->

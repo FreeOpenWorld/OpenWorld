@@ -61,7 +61,7 @@
       for (const strict of [true, false]) for (let k = 0; k < (strict ? 110 : 160); k++) { const a = k * 137.5, d = k ? 5 * Math.sqrt(k) : 0, c = G.dest(cam.lat, cam.lon, head, r + 3), p = G.dest(c[0], c[1], a, d); if (!clear(p[0], p[1], r) || (strict && !bare(p[0], p[1], q, G.bearing(cam.lat, cam.lon, p[0], p[1])))) continue; return { lat: r6(p[0]), lon: r6(p[1]), name, turn: Math.round(G.distance(cam.lat, cam.lon, p[0], p[1]) > 2 ? G.bearing(cam.lat, cam.lon, p[0], p[1]) : head), lift: 0 }; }
       say(`There is no open ground of ${Math.ceil(q.W)} by ${Math.ceil(q.D)} m near here for a gallery. Try a square, a park or a field`); }
     if (form === 'wall') { const p = OW.phys.wallAt(OW.view.pick(innerWidth / 2, innerHeight / 2)); if (!p) say('Look straight at the wall of a house first'); return { lat: r6(p.lat), lon: r6(p.lon), name, turn: Math.round(p.azimuth), lift: +p.up.toFixed(1), size: Math.max(1.5, Math.min(6, +(p.tall * 0.28).toFixed(1))) }; }
-    if (form === 'walls') { const I = OW.indoor; if (!I || !I.on) say('Go into a house first, through a lit doorway'); return { lat: r6(cam.lat), lon: r6(cam.lon), name: H.short(I.nameOf(I.on) || name, 40), level: I.level, lift: 0 }; }
+    if (form === 'walls') { const I = OW.indoor; if (!I || !I.on) say('Enter a house first, through a lit doorway'); return { lat: r6(cam.lat), lon: r6(cam.lon), name: H.short(I.nameOf(I.on) || name, 40), level: I.level, lift: 0 }; }
     return { lat: +cam.lat.toFixed(5), lon: +cam.lon.toFixed(5), name };
   };
 
@@ -71,7 +71,7 @@
   R.hang = (on, o) => {
     const h = o.home, form = o.form, done = [], bills = [], turn = +h.turn || 0; let base = null;
     if (form === 'walls') { const I = OW.indoor, id = o.id; I.shows.set(id, { id, lat: h.lat, lon: h.lon, level: Math.round(+h.level || 0), works: o.items.map(i => ({ id: i.id, img: i.url, title: i.title, card: i.card, key: i.key })) }); done.push(() => I.shows.delete(id));
-      return { bills, off: () => done.forEach(f => f()), stand: { alt: 6, sub: 'Inside this house', text: `${o.items.length} ${o.items.length === 1 ? 'picture hangs' : 'pictures hang'} inside, on floor ${Math.round(+h.level || 0)}. Go in through a lit doorway.` } }; }
+      return { bills, off: () => done.forEach(f => f()), stand: { alt: 6, sub: 'Inside this house', text: `${o.items.length} ${o.items.length === 1 ? 'picture hangs' : 'pictures hang'} inside, on floor ${Math.round(+h.level || 0)}. Enter through a lit doorway.` } }; }
     if (form === 'wall') { const w = Math.max(0.5, Math.min(20, +h.size || 3)), l = o.items.slice(0, ONWALL), cols = Math.min(l.length, l.length <= 4 ? l.length : Math.ceil(Math.sqrt(l.length * 1.6))), rows = Math.ceil(l.length / cols), gap = w * 0.16, off = () => (OW.mesh && OW.mesh.live ? 0.5 : 0.09), foot = G.dest(h.lat, h.lon, turn, 4);
       l.forEach((i, k) => { const c = k % cols, r = Math.floor(k / cols), inRow = r === rows - 1 ? l.length - r * cols : cols, side = (c - (inRow - 1) / 2) * (w + gap), up = (+h.lift || 3) + ((rows - 1) / 2 - r) * w * 0.82, at = G.dest(...G.dest(h.lat, h.lon, turn - 90, side), turn, off()); bills.push({ ...i, lat: at[0], lon: at[1], azimuth: turn, width: w, flat: true, up, mid: () => { const g = OW.world.heightAt(foot[0], foot[1]); return g === null ? null : g + up; } }); });
       return { bills, off: () => {}, stand: null }; }
@@ -84,7 +84,9 @@
     const place = { lat: h.lat, lon: h.lon, h: null, turn, s: 1 }, body = OW.solid.add({ tris: OW.solid.trisOf([geo]), id: o.id, at: () => { place.h = base; return base === null ? null : place; } });
     done.push(() => { live = false; body.off(); OW.view.scene.remove(mesh); geo.dispose(); mat.dispose(); });
     o.items.forEach((i, k) => { const [sx, sz, nx, nz] = q.slots[k], p = world(sx, sz); bills.push({ ...i, lat: p[0], lon: p[1], azimuth: face(nx, nz), width: 1.95, flat: true, inside: true, up: EYE, mid: () => (base === null ? null : base + EYE) }); });
-    const door = world(0, z + 6), into = world(0, z - 1.1);
-    return { bills, off: () => done.forEach(f => f()), stand: { alt: HIGH + 2.6, sub: 'An exhibition in a room. Walk in', text: `${o.items.length} ${o.items.length === 1 ? 'picture hangs' : 'pictures hang'} in this hall. Its door is open.`, enter: () => { OW.controls.flyTo({ lat: into[0], lon: into[1], agl: Math.max(1.7, (base ?? 0) - (OW.world.heightAt(into[0], into[1]) ?? base ?? 0) + 1.7), heading: turn, pitch: 0, then: 'walk' }); } }, door };
+    const door = world(0, z + 6), before = world(0, z + 2.4), into = world(0, z - 1.3), say = `${o.items.length} ${o.items.length === 1 ? 'picture' : 'pictures'}`;
+    /* its door, for Enter and Leave (js/enter.js) */
+    if (OW.enter) { OW.enter.gates.set(o.id, { name: o.name || 'An exhibition', sub: say, lat: before[0], lon: before[1], into, turn, floor: () => base, inside: (la, lo, up) => { if (base === null || up < base || up > base + HIGH) return false; const n = (la - h.lat) * 111195, e = G.wrapLon(lo - h.lon) * 111195 * Math.cos(h.lat * G.D2R); return Math.abs(e * c + n * s) < x && Math.abs(e * s - n * c) < z; } }); done.push(() => OW.enter.gates.delete(o.id)); }
+    return { bills, off: () => done.forEach(f => f()), stand: { alt: HIGH + 2.6, sub: 'An exhibition in a room', text: `${say} in this hall. Its door is open.`, enter: () => { if (OW.enter) OW.enter.gate(o.id); } }, door };
   };
 })();

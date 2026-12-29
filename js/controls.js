@@ -182,9 +182,10 @@
       if (cam.mode === 'walk' && up > 0) { cam.mode = 'fly'; cam.v[2] = 0; if (OW.ui) OW.ui.mode(); }
       const walk = cam.mode === 'walk', low = cam.h - cam.ground < 450; // only near the ground is there anything to bump into
       const stairs = walk && OW.indoor && performance.now() - (OW.indoor.climb || 0) < 250; // on stairs one takes them step by step
-      const v = walk ? (stairs ? (fast ? 5 : 3) : fast ? 15 : 5.2) : (8 + cam.agl * 0.62) * (fast ? 3 : 1), r = cam.heading * G.D2R, e = 1 - Math.exp(-dt * (walk ? 11 : 5.5));
+      const slow = walk && !stairs && OW.enter ? OW.enter.pace() : 0; // in a room one walks at the pace of that room, or a door is past before it is seen
+      const v = walk ? (stairs ? (fast ? 5 : 3) : slow ? slow * (fast ? 2 : 1) : fast ? 15 : 5.2) : (8 + cam.agl * 0.62) * (fast ? 3 : 1), r = cam.heading * G.D2R, e = 1 - Math.exp(-dt * (walk ? 11 : 5.5));
       const go = [(Math.sin(r) * fwd + Math.cos(r) * side) * v, (Math.cos(r) * fwd - Math.sin(r) * side) * v, walk ? 0 : up * Math.max(5, cam.agl * 0.85) * (fast ? 2 : 1)];
-      for (let i = 0; i < 3; i++) cam.v[i] += (go[i] - cam.v[i]) * e;
+      for (let i = 0; i < 3; i++) cam.v[i] += (go[i] - cam.v[i]) * e; if (walk && low && OW.enter) OW.enter.guide(e); // towards a door: to its middle
       const rad = walk ? Ph.walkR : Ph.flyR, span = () => (walk ? [cam.h - EYE + 0.45, cam.h + 0.2] : [cam.h - rad, cam.h + rad]); // a walker steps over what is lower than the knee
       const move = (a, b) => { if (low) { const [lo, hi] = span(); if (Ph.step(cam, a, b, lo, hi, rad)) { const q = 1 - Math.min(1, dt * 6); cam.v[0] *= q; cam.v[1] *= q; } } else if (Math.abs(a) + Math.abs(b) > 1e-6) { const p = G.offset(cam.lat, cam.lon, a, b); cam.lat = clamp(p[0], -END, END); cam.lon = p[1]; } };
       if (!walk && low) { const [lo, hi] = span(), top = Ph.within(cam.lat, cam.lon, lo, hi); if (top !== null) cam.h = top + EYE; } // a house grew round you: up to its roof
