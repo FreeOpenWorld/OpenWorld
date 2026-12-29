@@ -62,7 +62,7 @@ describe('a house whose rooms are mapped', () => {
     assert.ok(r.list.filter(k => !k.moved).length > r.list.length / 2, 'most hang on their own wall'); await sound(p, 'the museum'); await v.close(); });
 });
 
-/* for two days in December 2026 none of these three hung anything: one file called what another had dropped */
+/* for two days in December 2026 galleries and facades stayed empty: one file called what another had dropped */
 describe('pictures of one\'s own', () => {
   test('hang in a gallery built round them, on the wall one looks at, and inside a mapped house', T, async () => { const H = [12.301, 23.401], spot = (x, z) => [H[0] - z / M, H[1] + x / (M * Math.cos((H[0] * Math.PI) / 180))], ring = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1], [x0, z0]]; let id = 0; const way = (line, tags) => ({ type: 'way', id: ++id, tags, geometry: line.map(q => { const g = spot(...q); return { lat: g[0], lon: g[1] }; }) });
     L.world.state.houses = [{ ring: ring(-14, -8, 14, 8).slice(0, 4).map(q => spot(...q)), height: 11 }]; L.world.state.osm = [way(ring(-13.7, -1.4, 13.7, 1.4), { indoor: 'corridor', level: '0-2' }), way(ring(-13.7, 1.4, 0, 7.7), { indoor: 'room', level: '0-2' }), way(ring(0, 1.4, 13.7, 7.7), { indoor: 'room', level: '0-2' }), { type: 'node', id: ++id, ...(g => ({ lat: g[0], lon: g[1] }))(spot(14, 0)), tags: { entrance: 'main', door: 'hinged', level: '0' } }];
