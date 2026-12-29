@@ -803,7 +803,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
   /* Take me to something I have not seen: first among what is switched on (other people's before your own, the nearest
      first), then by switching on a stream nobody here has opened yet. Stops a little short of it and opens it. */
   const tried = new Set(), stream = id => { const d = L.byId.get(id); return d && d.group === 'streams' ? d : null; };
-  const things = only => { const l = []; for (const [id, on] of L.running) { const d = stream(id); if (d && on.things && (!only || id === only)) for (const t of on.things()) l.push({ ...t, own: d.own }); } return l; };
+  const things = only => { const l = []; for (const [id, on] of L.running) { const d = stream(id); if (d && on.things && (!only || id === only)) for (const t of on.things()) l.push({ ...t, own: d.own, src: t }); } return l; };
   const pick = l => { const f = OW.crowd.fresh(l); return f.find(t => !t.own) || f[0] || null; };
   const news = () => OW.crowd.fresh(things()).length;
   async function discover(say = () => {}) {
@@ -816,9 +816,9 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
        come it is looked at again, unless one has moved on by oneself */
     const low = OW.ui ? OW.ui.low() : 0, view = v => (v.look && low ? { ...v, look: { ...v.look, low } } : v), at = () => view(t.from ? t.from() : t.view || { lat: q[0], lon: q[1], agl: t.flies ? 30 + (t.up || 0) : 3.2, heading: (back + 180) % 360, pitch: (t.flies ? -17 : -3) - low });
     const again = () => { const t0 = performance.now(), was = [cam.lat, cam.lon, cam.heading], look = () => { if (cam.flight || OW.controls.ride || cam.mode !== 'fly' || G.distance(cam.lat, cam.lon, was[0], was[1]) > 1.5 || Math.abs(((cam.heading - was[2] + 540) % 360) - 180) > 30) return; const c = OW.world.cityAt(t.lat, t.lon), M = OW.mesh && OW.mesh.city, here = c && c.ready && !(M && (!OW.mesh.live || M.waiting > 0)); if (!here && performance.now() - t0 < 14000) return void setTimeout(look, 500); const v = at(); if (G.distance(cam.lat, cam.lon, v.lat, v.lon) > 2 || Math.abs(v.agl - cam.agl) > 1.2) OW.controls.flyTo({ ...v, time: 1.5 }); }; setTimeout(look, 900); };
-    const show = () => { OW.seen.add(t.key); const c = t.card && t.card(); if (c && OW.ui) OW.ui.card(c); };
+    const show = () => { OW.seen.add(t.key); const c = t.card && t.card(); if (c && OW.ui) OW.ui.card(c, null, t); };
     if (t.from || t.flies || !OW.ui) OW.controls.flyTo({ ...at(), done: () => { show(); if (t.from) again(); } });
-    else if (!OW.ui.visit(t, false, false, show)) show(); /* everything that stands still is gone to as Take me there does: before it, however large it is, and round whatever stands in the way */
+    else if (!OW.ui.visit(t.src && t.alt !== undefined ? Object.defineProperty(t, 'alt', { get: () => t.src.alt }) /* it may yet be lifted out of the leaves */ : t, false, false, show)) show(); /* everything that stands still is gone to as Take me there does: before it, however large it is, and round whatever stands in the way */
     return true;
   }
 
