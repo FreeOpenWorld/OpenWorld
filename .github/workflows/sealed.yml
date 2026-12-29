@@ -2,7 +2,9 @@
 # every service, with made-up people. Every address that Chrome asks for is answered on that machine; nothing leaves it.
 #
 # - It runs by hand, from the Actions tab or with  gh workflow run sealed.yml --ref <branch>, and when something is pushed
-#   to the branch called sealed. The three parts run side by side and take some twenty to forty minutes.
+#   to the branch called sealed. Its two parts run side by side and take ten and thirty-five minutes. The third,
+#   places.test.mjs, is not among them: a world is drawn there without a graphics card, two and a half times as slowly as
+#   on a good computer, and the walks in it do not wait that long. Run it at home: npm run test:sealed.
 # - A part that finds something does not turn the run red, because GitHub would mail that: read the last lines of its log.
 # - No action from the marketplace is used, and what npm installs is pinned by tests/package-lock.json. The token can read
 #   the repository and nothing else, and there are no secrets here to leak.
@@ -20,11 +22,11 @@ jobs:
   sealed:
     name: ${{ matrix.part }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        part: [menu, places, regression]
+        part: [menu, regression]
     steps:
       - name: Fetch this commit
         env:

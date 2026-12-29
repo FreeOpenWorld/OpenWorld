@@ -8,7 +8,7 @@ import { town } from '../tools/town.mjs'; import { lodging } from '../tools/lodg
 
 const ALICE = { uid: 'synthetic-alice', name: 'Alice Example' }, T = { timeout: 600000 }, SMALL = [360, 640], PHONE = [390, 780], SIDE = [740, 360], WIDE = [844, 390], LARGE = [1280, 800]; let L, t, q0, B;
 before(async () => { L = await lab({ port: +(process.env.OW_PORT || 8561) }); t = town(50.2, 15.3); q0 = t.at(-68, -92); B = lodging(...t.at(45, -45), 0); }, { timeout: 120000 }); after(async () => { if (L) await L.close(); });
-beforeEach(() => { L.world.clean(); L.world.db.clear(); const s = L.world.state; s.fail = null; s.capped = true; s.countTime.clear(); s.station = null; s.houses = [...t.houses, B.house]; s.land = t.land; s.osm = B.osm; s.down.clear(); s.feeds.clear(); s.github = { branches: {}, elsewhere: [] }; });
+beforeEach(async () => { await L.tidy(); L.world.clean(); L.world.db.clear(); const s = L.world.state; s.fail = null; s.capped = true; s.countTime.clear(); s.station = null; s.houses = [...t.houses, B.house]; s.land = t.land; s.osm = B.osm; s.down.clear(); s.feeds.clear(); s.github = { branches: {}, elsewhere: [] }; });
 
 const HERE = () => `${ORIGIN}/#${q0[0].toFixed(6)},${q0[1].toFixed(6)},1.8,200,-3`;
 const visit = async ([width, height], { user, url = HERE() } = {}) => { const v = await L.visitor(), p = await v.open('about:blank'), touch = width !== 1280; await p.setViewport({ width, height, ...(touch ? { isMobile: true, hasTouch: true, isLandscape: width > height } : {}) }); await p.goto(url, { waitUntil: 'domcontentloaded' }); await enter(p); await sleep(2500); if (user) { await signIn(p, user); await closeGuide(p); await sleep(2500); } return { v, p }; };
