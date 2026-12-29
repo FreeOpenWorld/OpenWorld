@@ -29,7 +29,7 @@
   Tr.fresh = fresh;
 
   /* ---- noting what was found ---- */
-  const like = (F, word, n, from) => { word = line(word, 28).replace(/^#/, ''); if (word.length < 3 || DELICATE.test(word) || /^\d+$/.test(word) || /https?:|@|\.com\b/.test(word)) return; const k = word.toLowerCase(), x = F.likes.get(k); if (x) { x.n += n; if (!x.from.includes(from)) x.from.push(from); } else F.likes.set(k, { w: word, n, from: [from] }); };
+  const like = (F, word, n, from) => { if (/\S,\S/.test(word)) { /* a list in one field */ for (const w of String(word).split(',')) like(F, w, n, from); return; } word = line(word, 28).replace(/^#/, ''); if (word.length < 3 || DELICATE.test(word) || /^\d+$/.test(word) || /https?:|@|\.com\b/.test(word)) return; const k = word.toLowerCase(), x = F.likes.get(k); if (x) { x.n += n; if (!x.from.includes(from)) x.from.push(from); } else F.likes.set(k, { w: word, n, from: [from] }); };
   const when = (F, t, w = 1) => { const d = t instanceof Date ? t : new Date(t), ms = +d; if (!isFinite(ms) || ms < 9e11 || ms > Date.now() + 9e7) return; F.hours[d.getHours()] += w; F.week[d.getDay()] += w; F.dated++; if (ms < F.first) F.first = ms; if (ms > F.last) F.last = ms; };
   const more = (m, k, n = 1) => { k = line(k, 80); if (k) m.set(k, (m.get(k) || 0) + n); }, top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n);
   const poster = (F, t, n) => { if (String(t || '').replace(/[^\p{L}\p{N}]/gu, '').length > 2 && !DELICATE.test(t)) more(F.posters, t, n); }, sharing = (F, at) => { F.shared++; const ms = +new Date(at); if (ms > 9e11) { F.span[0] = Math.min(F.span[0], ms); F.span[1] = Math.max(F.span[1], ms); } };

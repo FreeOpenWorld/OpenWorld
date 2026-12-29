@@ -114,6 +114,9 @@
   const patience = (a, w) => SPAN[w] * (w === 'new' ? (is(a, 'curious') ? 0.5 : is(a, 'homely') ? 2 : 1) : w === 'folk' ? (is(a, 'sociable') ? 0.5 : is(a, 'shy') ? 2.2 : 1) : w === 'air' ? (is(a, 'restless') ? 0.6 : 1) : w === 'mind' ? (is(a, 'curious') || is(a, 'dreamy') ? 0.7 : 1) : 1);
   const lack = (a, M, D, w) => clamp((D - (M.last[w] ?? D - 2)) / patience(a, w), 0, 1.4);
 
+  /* of a line that holds several things, or was cut short, the first is enough: one reads about one thing */
+  const topic = w => { const t = String(w).split(/\s*(?:[,;|]|…|\.{3})\s*/)[0].trim(); return t.length > 2 ? t : String(w); };
+
   /* ---- one day. M0 is what it remembers that morning; the day hands on what it remembers in the evening. swift: only that is
      wanted, and what it did at home between two outings is passed over ---- */
   function live(a, D, M0, swift = false) {
@@ -127,7 +130,7 @@
     const takes = to => (far(at, to) < 12 ? 0 : route(at, to).time);
 
     /* at home. What it does with an hour of its own is its choice, among what its home has: no film without a television */
-    const ate = {}, done = new Map(), about = likes.length ? likes[Math.floor(h01(`${a.id}|about|${Math.floor((D + h01(a.id) * 9) / 9)}`) * likes.length)] : ''; /* what it is busy with changes every nine days */
+    const ate = {}, done = new Map(), about = likes.length ? topic(likes[Math.floor(h01(`${a.id}|about|${Math.floor((D + h01(a.id) * 9) / 9)}`) * likes.length)]) : ''; /* what it is busy with changes every nine days */
     const PLEASURES = [['read', 1 + (/book|read|liter|poet|novel|histor/.test(liking) ? 1 : 0) + (is(a, 'calm') ? 0.5 : 0)], ['film', has('tv') === false ? 0 : has('tv') || /film|cinema|movie|serie|netflix/.test(liking) ? 1.1 + (/film|cinema|movie|serie|netflix/.test(liking) ? 0.6 : 0) : 0], ['music', 0.8 + (/music|song|jazz|guitar|spotify|concert|vinyl/.test(liking) ? 1.2 : 0)], ['piano', has('piano') ? 1.6 : 0], ['study', about ? 0.7 + (is(a, 'curious') ? 0.4 : 0) : 0], ['window', 0.25 + (is(a, 'dreamy') ? 0.8 : 0)], ['tidy', 0.25 + (is(a, 'orderly') ? 0.8 : 0)], ['plants', has('plant') === false ? 0 : 0.35 + (/plant|garden|flower|botan/.test(liking) ? 0.8 : 0)], ['dance', feel > 0.7 ? 0.5 + (is(a, 'restless') ? 0.5 : 0) : 0]];
     const LONG = { read: 75, film: 105, music: 60, piano: 45, study: 70, window: 12, tidy: 22, plants: 12, dance: 9 };
     const wants = (k, room) => { let best = 'read', most = -1; for (const [d, v] of PLEASURES) { if (!v || (d === 'film' && (t < 1020 || room < 60))) continue; const s = v * (0.35 + r(`w${k}${d}`)) * (1 - 0.7 * Math.min(1, done.get(d) || 0)) * ((d === 'film' || d === 'study' || d === 'dance') && r('fancy' + d) < 0.55 ? 0.4 : 1) * (LONG[d] > room + 25 ? 0.5 : 1); if (s > most) { most = s; best = d; } } done.set(best, (done.get(best) || 0) + 1); return best; };
