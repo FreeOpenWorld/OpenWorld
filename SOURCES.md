@@ -256,7 +256,7 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Slovakia | [GKÚ Bratislava, NLC](https://www.skgeodesy.sk/geoportal-en/zbgis/orthophotomosaic), Ortofotomozaika SR | CC BY 4.0, credit "GKÚ Bratislava, NLC" |
 | Brazil: the city of Rio de Janeiro | [Instituto Pereira Passos](https://www.data.rio), mosaic of 2024 | CC BY 4.0 |
 | Italy: Bologna | [Comune di Bologna](https://opendata.comune.bologna.it/explore/dataset/tile-server-ortofoto-comune-di-bologna/), flight of 2026 | ODbL |
-| Wherever none of these is open and somebody gave a photo away | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence. Only those under CC BY, CC BY-SA and CC0 are shown |
+| Wherever none of these is open and somebody gave a photo away \* | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence, named with its giver at the bottom of the screen: CC BY, CC BY-SA or CC0, and CC BY-NC, which a site that earns money leaves out |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
 
 Tasmania, South Australia and the City of Buenos Aires also hand out sharp aerial photos, but not under an open licence (Tasmania's is CC BY-NC-ND), so the world does not use them.
