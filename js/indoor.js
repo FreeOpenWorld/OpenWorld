@@ -18,6 +18,9 @@
    A room without a mapped door gets one on the side that looks onto a corridor. A house without a mapped entrance
    gets one way in at the wall nearest to its doors, and its sign says so.
 
+   The ground floor lies level with the street at the main door. In a photographed city, where steps lead up to that door,
+   it lies as high as they lead (stoop, tread), and whoever goes in goes up them (tier).
+
    A large house is often drawn as several parts (wings of different height, or halves cut by the edge of a map
    tile). Parts that touch are joined into one house here: they share floor heights, and the walls between them go. */
 (function () {
