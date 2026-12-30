@@ -201,6 +201,10 @@ and eight sights out of fifty at random.
 - **What is near is near.** Three famous sights at most, by lot, so that another click shows others. A house without a name is not offered.
 - **Nothing moves under the finger.** The answers are drawn once; what the database adds comes below. The way to the page with the filters
   stays at the foot of the list.
+- **A kind can be asked for**, alone or with a place: *castles near Vienna*, *playgrounds near me*, *people in Kraków*. The best known of
+  our own list stand there at once, the nearest on the map below them, and last whatever is merely called like that. Where nothing
+  of the kind is near, the best known of the world take its place, and the heading says so.
+- **On its way is not the same as nothing.** Until an answer is there the list says *Looking*, and only then *Nothing found*.
 - A layer and a page of the menu lie nowhere: they have a ring instead of the arrow, and no distance.
 
 What it rests on. Nielsen Norman Group has seen for twenty years that hardly anybody opens an advanced search, that those who do
