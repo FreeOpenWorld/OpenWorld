@@ -16,7 +16,7 @@
   'use strict';
   const OW = window.OW, me = OW.me, H = OW.help, esc = H.esc, $ = s => document.querySelector(s);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
-  const PLAN = (OW.plan = { preview: !OW.selling, name: 'Plus', price: '€4 a month', mine: 'free', has: () => PLAN.preview || PLAN.mine === 'plus', limits: { free: { pictures: 24, models: 2, versions: 3, made: 3, sims: 3, paths: 2, avatars: 3 }, plus: { pictures: 120, models: 40, versions: 12, made: 40, sims: 40, paths: 40, avatars: 40 } } });
+  const PLAN = (OW.plan = { preview: !OW.selling, name: 'Plus', price: '€10 once', mine: 'free', has: () => PLAN.preview || PLAN.mine === 'plus', limits: { free: { pictures: 24, models: 2, versions: 3, made: 3, sims: 3, paths: 2, avatars: 3 }, plus: { pictures: 120, models: 40, versions: 12, made: 40, sims: 40, paths: 40, avatars: 40 } } });
   PLAN.limit = k => PLAN.limits[PLAN.has() ? 'plus' : 'free'][k];
   /* what is said when there is no room for another one */ PLAN.full = (n, what) => `You have ${n} ${what}, and ${PLAN.has() ? 'there is room for no more. Take one out first' : `that is all the free room. Take one out first, or see ${PLAN.name} in the menu`}`;
   PLAN.holds = (what, n) => `${what} holds ${n}${PLAN.has() ? '' : `. With ${PLAN.name} it holds more`}`;

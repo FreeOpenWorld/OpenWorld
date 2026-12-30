@@ -24,25 +24,25 @@ More room in Open World, from the moment your payment has gone through:
 
 One account keeps 150 things in all, and about 20 MB of files. Everything else in Open World is free and stays so.
 
-## What it costs
+## What it costs, and how long you have it
 
-€4 a month, with all taxes in it. Stripe takes the payment. It goes on from month to month until you cancel.
+€10 once, with all taxes in it. Stripe takes the payment. It is no subscription: nothing renews, and there is nothing to cancel.
 
-If the price ever goes up, you hear of it by e-mail at least thirty days before. You can cancel before it counts.
+You have it for as long as Open World exists. Open World is made and run by one person, and nobody can promise that it is there for ever. If it
+closes within a year after you bought Plus, you get your money back. If it closes later, you hear of it by e-mail at least sixty days before, so
+that you can save what you made.
 
-## How to end it
+Plus belongs to the account you bought it with. If you delete that account, Plus is gone with it.
 
-In the menu, under *Plus*, press *Receipts, another card, or cancel*. You can do that on any day. Plus then runs to the end of the month you
-have paid for and ends by itself. What you made stays yours and stays where it is. Only when you have more than the free room holds, you
-cannot add to it.
-
-We can end Plus as well, with thirty days' notice by e-mail. You then get back what you paid for the days that are left.
+If the price changes, that changes nothing for whoever has bought it already.
 
 ## If you change your mind
 
-You can take the contract back within 14 days from the day you bought it, and need not say why. Write to [e-mail address], for example:
-*I take back my contract for Open World Plus of [date]. [Your name]*. You get all your money back within 14 days, the way you paid it, also
-when you have used Plus meanwhile.
+You can take the contract back within 14 days from the day you bought it, and need not say why. In the menu, under *Plus*, press *Withdraw from
+the contract here* and confirm it. Or write to [e-mail address], for example: *I take back my contract for Open World Plus of [date]. [Your
+name]*. You get all your money back within 14 days, the way you paid it, also when you have used Plus meanwhile.
+
+What you made stays yours and stays where it is. Only when you have more than the free room holds, you cannot add to it.
 
 ## If something does not work
 
