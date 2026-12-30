@@ -401,7 +401,8 @@
   /* Steps before a door. In a photographed city a door may lie half a storey above the street, at the head of a flight of steps. A floor laid at the height of the land then had its lit doorway
      behind them (found on 30 December 2026 at the Old Provost's house in the castle of Prague), so the whole house is lifted to its threshold. The photo is felt from the wall outwards: what
      begins higher than a sill and comes down to the street by no more than a step at a time, as wide as the door, is a flight of steps. A hedge, a car or a porch ends all at once.
-     It leads straight down, or to one side along the wall.
+     It leads straight down, or to one side along the wall. Or there are none, and the whole ground before the door lies higher in the photo than the land does: a terrace, if one can walk up to it
+     from the street (joined, js/mesh.js) and it lies lower than a canopy would.
      up: how high the threshold lies above the land there, 0 where there are no steps. way: from their foot to their head, each spot as [metres before the wall, metres to the side,
      metres above the land at the door]. Null as long as the photo is too coarse to tell */
   const stoop = (p, w) => {
@@ -412,7 +413,8 @@
     const open = high(out + 8, 0), oq = geo(out + 8, 0), og = W.heightAt(oq.lat, oq.lon), lies = open === null || og === null ? 0 : clamp(open + land - og, 0, 0.6), street = (v, k, s) => { const q = geo(k, s), g = W.heightAt(q.lat, q.lon); return g !== null && v + land - g < lies + 0.3; }; /* lies: so much the photographed street lies above the land here */
     const down = side => { const k0 = out + (side ? 0.75 : 0.3), at = d => (side ? [k0, side * d] : [k0 + d, 0]); let h = side ? row(k0, 0, true) : top, foot = 0, low = 0; if (h === null || Math.abs(h - top) > 0.35) return null;
       for (let d = 0.3; d < 9; d += 0.3) { const v = row(...at(d), !!side); if (v === null || v > h + 0.15 || h - v > 0.42) return null; if (h - v > 0.05) { foot = d; low = 0; } else low += 0.3; h = v; if (low >= 0.6 && top - h > 0.25 && street(h, ...at(d))) return [[...at(foot + 0.8), h], ...(side ? [[k0, 0, top]] : [[out + 0.6, 0, top]])]; } return null; };
-    const way = down(0) || down(1) || down(-1); if (!way) return NO; let wide = half + 0.4; for (const e of [1, -1]) for (let d = 0.6; d <= 5; d += 0.4) { const v = high(out + 0.6, e * d); if (v === null || v < 0.2 || v > top + 0.4) break; wide = Math.max(wide, d + 0.3); }
+    const terrace = () => { for (let d = 0.6; d < 4.3; d += 0.4) { const v = row(out + 0.3 + d, 0); if (v === null || Math.abs(v - top) > 0.2) return null; } const q = geo(out + 2.5, 0); return top < 2.2 && M.joined && M.joined(q.lat, q.lon, land + top) ? [[out + 1.7, 0, top]] : null; };
+    const way = down(0) || down(1) || down(-1) || terrace(); if (!way) return NO; let wide = half + 0.4; for (const e of [1, -1]) for (let d = 0.6; d <= 5; d += 0.4) { const v = high(out + 0.6, e * d); if (v === null || v < 0.2 || v > top + 0.4) break; wide = Math.max(wide, d + 0.3); }
     const cos = Math.cos(w.lat * G.D2R); return { up, way, wide, lat: w.lat, lon: w.lon, most: land + top + 0.35, line: [...way.map(([k, s]) => geo(k, s)), w].map(q => [(q.lon - w.lon) * 111195 * cos, (w.lat - q.lat) * 111195]) }; };
   const stoops = (I.stoops = new Map()), sill = w => w.lat.toFixed(5) + '/' + w.lon.toFixed(5); I.lives = false; /* lives: the photographed city is in the picture. As long as somebody is inside nothing of that changes under his feet */
   /* feel for the steps before the doors of this part; yes if something was found that was not known, so that the house has to be put together afresh */
