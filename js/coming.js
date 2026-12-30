@@ -23,7 +23,7 @@
   const start = now => { C.on = true; C.part = shown = 0; got = 0; news = now; none = 0; doneAt = 0; };
   function look() {
     if (D.hidden) return; const now = performance.now(), W = OW.world, cam = OW.cam, M = OW.mesh && OW.mesh.city, there = !!(W && W.started), s = there ? W.stats : null;
-    const houses = there ? s.homes || 0 : 0, ground = there ? Math.max(0, W.busy() - houses) : 0, city = there && M && OW.mesh.live !== false ? M.waiting || 0 : 0, left = houses + ground + city; C.left = left;
+    const houses = there ? s.homes || 0 : 0, ground = there ? Math.max(0, W.busy() - houses) : 0, city = there && M && !M.failed ? (M.n === undefined ? 3 /* the list of its pieces is still to come */ : M.waiting || 0) : 0, left = houses + ground + city; C.left = left;
     if (left < last) { got += last - left; news = now; } else if (left > last) news = Math.max(news, now - QUIET / 2); last = left; if (cam && cam.flight) flew = now;
     if (opening && !C.on && !doneAt) start(now);
     if (!opening && !C.on) { /* in the world: much is missing, for a while already, and nobody is flying */
