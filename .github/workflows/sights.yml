@@ -1,0 +1,43 @@
+# Gathers the sights of the world, the houses one can walk into, and how much each is read about (tests/tools/make-sights.mjs says from where).
+#
+# By hand, once a year or so: Actions, "Sights", Run workflow. The answer goes onto the branch `sights` as one commit, for somebody to
+# look at: `git fetch origin sights`, `git show FETCH_HEAD:raw.json > raw.json`, `node tests/tools/make-sights.mjs write raw.json`. Nothing of it reaches the
+# site by itself. No secret, and nothing from the marketplace.
+name: Sights
+on:
+  workflow_dispatch:
+  push:
+    branches: [sights-job]
+permissions:
+  contents: write
+concurrency:
+  group: sights
+jobs:
+  gather:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Fetch this commit, and the files of the rooms
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q .
+          git remote add origin "https://x-access-token:$TOKEN@github.com/$REPO.git"
+          git fetch -q --depth 1 origin "$SHA"
+          git checkout -q FETCH_HEAD
+          git clone -q --depth 1 -b files https://github.com/FreeOpenWorld/rooms ../rooms
+          node --version
+      - name: How much everything is read about
+        run: |
+          curl -fsSL -A 'OpenWorld-sights/1 (+https://github.com/FreeOpenWorld/OpenWorld)' -o ../qrank.csv.gz https://qrank.toolforge.org/download/qrank.csv.gz
+          ls -l ../qrank.csv.gz
+          curl -fsSL -A 'OpenWorld-sights/1' https://qrank.toolforge.org/ | sed 's/<[^>]*>//g' | grep -v '^\s*$' | head -40 || true
+      - name: Ask Wikidata, one kind after the other
+        run: node tests/tools/make-sights.mjs gather ../rooms ../qrank.csv.gz raw.json
+      - name: Lay it down for somebody to look at
+        run: |
+          mkdir ../out && cp raw.json ../out/ && cd ../out && git init -q -b sights . && git add -A
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -q -m "Sights as gathered on $(date -u +%F)"
+          git push -q --force "$(git -C "$GITHUB_WORKSPACE" remote get-url origin)" sights
