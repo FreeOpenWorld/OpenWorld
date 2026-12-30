@@ -8,6 +8,10 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../', import.meta.url)), read = f => fs.readFileSync(root + f, 'utf8');
 const OWN = [...fs.readdirSync(root + 'js').filter(f => f.endsWith('.js') && !f.startsWith('vendor-')).map(f => 'js/' + f), ...fs.readdirSync(root + 'layers').filter(f => f.endsWith('.js')).map(f => 'layers/' + f)];
 
+describe('the tests themselves', () => {
+  test('every file of tests is on the list of what is run (tests/package.json)', () => { const { scripts } = JSON.parse(read('tests/package.json')); for (const [dir, what] of [['static', scripts['test:static']], ['sealed', scripts['test:sealed']]]) for (const f of fs.readdirSync(root + 'tests/' + dir)) if (f.endsWith('.test.mjs')) assert.ok(what.includes(`${dir}/${f}`), `${dir}/${f} is run by nobody`); });
+});
+
 describe('links that leave the page', () => {
   test('every link that opens a new tab tells it nothing about this one', () => { for (const f of [...OWN, 'index.html', 'privacy.html']) for (const m of read(f).matchAll(/<a\b[^>]*target=\\?["']_blank\\?["'][^>]*>/g)) assert.match(m[0], /rel=\\?["']noopener noreferrer\\?["']/, `${f}: ${m[0].slice(0, 90)}`); });
   test('no window is opened by script', () => { for (const f of OWN) assert.ok(!/window\.open\(/.test(read(f)), f); });
