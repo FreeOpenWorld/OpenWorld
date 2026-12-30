@@ -288,4 +288,6 @@
   W.rest = all => { tell({ type: 'rest' }); if (!all) return; for (const t of [...W.tiles.values()]) if (t.pick !== W.tick && t.openTick !== W.tick && t.state === 0 && t.z > 1) drop(t); for (const c of [...W.cities.values()]) if (!c.busy && c.group && !c.group.visible) dropCity(c); };
   /* the graphics card was reset: forget everything it held and stream it again, a little lighter */
   W.restart = () => { for (const t of [...W.tiles.values()]) drop(t); for (const c of [...W.cities.values()]) if (c.group) dropCity(c); arrived.length = 0; W.version++; W.settled = false; W.quality = Math.max(0.55, W.quality - 0.15); };
+  /* some fifty more files run after this one. Meanwhile the workers can read their part, and the address of the newest map can be on its way */
+  if (typeof Worker === 'function' && document.getElementById('world')) W.prepare();
 })();
