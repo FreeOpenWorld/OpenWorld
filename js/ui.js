@@ -88,7 +88,7 @@
   /* how many layers are on: a number on the button that opens them, and in words at the head of the sheet */
   function tally() { const k = L.running.size, n = L.list.length - away; $('#count').textContent = k || ''; $('#tally').textContent = (k ? `${k} of ${n} on` : `${n} to switch on`) + (away ? ' for this place' : ''); $('#alloff').hidden = !k; }
   function control(d, c) {
-    if (c.type === 'button') { const b = el('button', 'act', esc(c.on ? c.stop : c.label)); b.type = 'button'; b.dataset.c = c.id; b.onclick = () => L.set(d.id, c.id, Date.now()); return b; }
+    if (c.type === 'button') { const b = el('button', 'act', esc(c.on ? c.stop : c.label)); b.type = 'button'; b.dataset.c = c.id; b.onclick = () => { if (small() && d.strip && d.strip.play === c.id) UI.card(null); /* on a phone the panel stands before what now begins to move; the strip goes on without it */ L.set(d.id, c.id, Date.now()); }; return b; }
     const w = el('label', 'ctl'); w.dataset.c = c.id;
     if (c.type === 'choice') { w.innerHTML = `<span>${esc(c.label)}</span>`; const s = el('select'); for (const [v, t] of c.options) { const o = el('option'); o.value = v; o.textContent = t; o.selected = String(v) === String(c.value); s.append(o); } s.onchange = () => L.set(d.id, c.id, s.value); w.append(s); return w; }
     const show = v => (c.show ? c.show(+v) : v); w.innerHTML = `<span>${esc(c.label)} <b>${esc(show(c.value))}</b></span>`; const i = el('input'); i.type = 'range'; i.min = c.min; i.max = c.max; i.step = c.step || 1; i.value = c.value; let t; i.oninput = () => { w.querySelector('b').textContent = show(i.value); clearTimeout(t); t = setTimeout(() => L.set(d.id, c.id, +i.value), c.lag ?? 120); }; w.append(i); return w;
@@ -102,10 +102,10 @@
     const x = rows.get(id); if (!x) return; const { r, b, d, wrap, head } = x, on = L.running.has(id), p = r.querySelector('.note'); b.setAttribute('aria-checked', on); r.classList.toggle('on', on);
     const tag = b.querySelector('em'); if (tag) tag.textContent = d.tag();
     p.hidden = !on; if (on) { const run = L.running.get(id); UI.note(id, run.note, run.tone); } else { p.textContent = ''; for (const c of d.controls) delete c.on; }
-    const n = [...wrap.querySelectorAll('.row.on')].length; head.querySelector('em').textContent = n ? n + ' on' : ''; wrap.classList.toggle('lit', n > 0); tally(); UI.credits(); UI.here(); tuned(); if (UI.panelId === id) UI.panel(id, true);
+    const n = [...wrap.querySelectorAll('.row.on')].length; head.querySelector('em').textContent = n ? n + ' on' : ''; wrap.classList.toggle('lit', n > 0); tally(); UI.credits(); UI.here(); UI.dial(); tuned(); if (UI.panelId === id) UI.panel(id, true);
   };
-  UI.setControl = (id, k, v) => { const d = L.byId.get(id), c = d && d.controls.find(q => q.id === k); if (!c) return; if (c.type === 'button') c.on = !!v; const w = UI.panelId === id ? $(`#card [data-c="${k}"]`) : null; if (!w) return; if (c.type === 'button') { w.textContent = v ? c.stop : c.label; return; } const i = w.querySelector('input,select'); i.value = v; const o = w.querySelector('b'); if (o) o.textContent = c.show ? c.show(+v) : v; };
-  UI.note = (id, text, tone) => { const x = rows.get(id), p = x && x.r.querySelector('.note'); if (p) { p.textContent = text; p.title = text; p.dataset.tone = tone || ''; } if (UI.panelId === id) { const q = $('#card .state'); if (q) { q.textContent = text; q.dataset.tone = tone || ''; q.hidden = !text; } } };
+  UI.setControl = (id, k, v) => { const d = L.byId.get(id), c = d && d.controls.find(q => q.id === k); if (!c) return; if (c.type === 'button') c.on = !!v; UI.dial(id); const w = UI.panelId === id ? $(`#card [data-c="${k}"]`) : null; if (!w) return; if (c.type === 'button') { w.textContent = v ? c.stop : c.label; return; } const i = w.querySelector('input,select'); i.value = v; const o = w.querySelector('b'); if (o) o.textContent = c.show ? c.show(+v) : v; };
+  UI.note = (id, text, tone) => { const x = rows.get(id), p = x && x.r.querySelector('.note'); if (p) { p.textContent = text; p.title = text; p.dataset.tone = tone || ''; } if (dial && dial.id === id) UI.dial(id); if (UI.panelId === id) { const q = $('#card .state'); if (q) { q.textContent = text; q.dataset.tone = tone || ''; q.hidden = !text; } } };
   /* ---- the panel of one layer: what it is, what it says right now, its settings, where to see it, whom to thank ----
      It stands where a thing in the world explains itself (the card), on the far side of the picture from the list, and
      it stays while you fly to a place it names. For a stream of your own it leads on to your profile, where its name
@@ -123,7 +123,34 @@
   };
   /* the layers that are on and have settings are named in the caption, under the weather: a click on one opens its panel
      without a trip through the list */
-  function tuned() { const box = $('#tuned'); if (!box) return; const l = [...L.running.keys()].map(id => L.byId.get(id)).filter(d => d && tunable(d)), more = l.length - 3; box.replaceChildren(...l.slice(-3).map(d => { const b = el('button', 'quiet', esc(OW.help.short(d.name, 34))); b.type = 'button'; b.title = 'The settings of ' + d.name; b.setAttribute('aria-pressed', UI.panelId === d.id); b.onclick = () => UI.panel(d.id); return b; })); if (more > 0) { const b = el('button', 'quiet', `and ${more} more`); b.type = 'button'; b.onclick = () => UI.sheet(true); box.append(b); } box.hidden = !l.length; }
+  function tuned() { const box = $('#tuned'); if (!box) return; const l = [...L.running.keys()].map(id => L.byId.get(id)).filter(d => d && tunable(d) && d !== dial /* it has the strip, and the strip leads to its panel */), more = l.length - 3; box.replaceChildren(...l.slice(-3).map(d => { const b = el('button', 'quiet', esc(OW.help.short(d.name, 34))); b.type = 'button'; b.title = 'The settings of ' + d.name; b.setAttribute('aria-pressed', UI.panelId === d.id); b.onclick = () => UI.panel(d.id); return b; })); if (more > 0) { const b = el('button', 'quiet', `and ${more} more`); b.type = 'button'; b.onclick = () => UI.sheet(true); box.append(b); } box.hidden = !l.length; }
+
+  /* ---- the strip: what one moves again and again ----
+     A layer may name one of its settings for it (strip: { range, play }): the year of the time machine, how high the water stands. On a phone the
+     panel of a layer covers the very picture one wants to see change, and whoever had closed it was five touches away from the slider. So this one
+     setting has a place of its own in the bar, under the thumb. It comes with the layer and stays, walking, flying and while the years run by
+     themselves, until its × switches the layer off. Beside it stands what the layer has to say, and the way to the rest of it. Of two such layers
+     the one that came on last has the strip. */
+  let dial = null, dialT = 0; const low = () => cam.mode !== 'fly' || cam.agl < 40;
+  UI.dial = id => {
+    const box = $('#dial'); if (!box || (id && dial && id !== dial.id)) return; const d = [...L.running.keys()].map(k => L.byId.get(k)).filter(q => q && q.strip).pop() || null, was = dial; dial = d; if (box.hidden !== !d) { box.hidden = !d; document.body.classList.toggle('dialled', !!d); } if (!d) return;
+    const run = L.running.get(d.id), c = d.controls.find(q => q.id === d.strip.range), p = d.controls.find(q => q.id === d.strip.play), r = $('#dialRange'), b = $('#dialPlay'), put = (e, k, v) => { if (e.getAttribute(k) !== String(v)) e.setAttribute(k, v); }, text = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+    if (was !== d) { box.setAttribute('aria-label', d.name); for (const k of ['min', 'max', 'step']) r[k] = c[k] || 1; if (c.min === 0) r.min = 0; r.setAttribute('aria-label', c.label); const x = 'Switch off: ' + d.name; $('#dialOff').title = x; $('#dialOff').setAttribute('aria-label', x); b.hidden = !p; }
+    const v = run.get(c.id); if (!dialT) { if (+r.value !== +v) r.value = v; text($('#dialVal'), String(c.show ? c.show(+v) : v)); r.setAttribute('aria-valuetext', $('#dialVal').textContent); } /* while a finger moves it, it follows the finger */
+    if (p) { const on = !!p.on && p.stop !== p.label; put(b, 'aria-pressed', on); put(b, 'aria-label', on ? p.stop : p.label); b.title = on ? p.stop : p.label; }
+    const s = $('#dialSay'), up = d.strip.above && low() && !cam.flight; text(s, run.note || ''); s.dataset.tone = run.tone || ''; text($('#dialMore'), up ? 'From above' : 'More'); $('#dialMore').dataset.up = up ? '1' : '';
+  };
+  /* out of the house and up, until the land below can be read like a map. Whoever is up there already stays where he is */
+  UI.above = (agl = 420) => { UI.outside(); if (cam.mode === 'fly' && cam.agl > 150) return; const shy = OW.shy; OW.see({ lat: cam.lat, lon: cam.lon, agl, heading: cam.heading, pitch: -52 }); OW.shy = shy; /* where somebody really is stays out of the address */ };
+  UI.outside = () => !!(OW.enter && ((OW.indoor && OW.indoor.on) || OW.enter.in) && OW.enter.out()) && (UI.inside(), true); /* out of the house one is in, if one is in one */
+  function buildDial() {
+    const r = $('#dialRange'), back = () => OW.view.canvas.focus({ preventScroll: true }), of = k => dial && dial.controls.find(q => q.id === dial.strip[k]);
+    r.oninput = () => { const d = dial, c = of('range'); if (!c) return; UI.touched = true; const v = +r.value; $('#dialVal').textContent = c.show ? c.show(v) : v; clearTimeout(dialT); dialT = setTimeout(() => { dialT = 0; L.set(d.id, c.id, v); UI.setControl(d.id, c.id, v); }, c.lag ?? 120); };
+    $('#dialPlay').onclick = () => { const c = of('play'); if (!c) return; UI.touched = true; if (small()) UI.card(null); L.set(dial.id, c.id, Date.now()); back(); };
+    $('#dialOff').onclick = () => { if (!dial) return; const id = dial.id; UI.touched = true; if (UI.panelId === id) UI.card(null); L.turnOff(id); back(); };
+    $('#dialMore').onclick = () => { if (!dial) return; if ($('#dialMore').dataset.up) { UI.above(); return back(); } if (UI.panelId === dial.id) UI.card(null); else UI.panel(dial.id); };
+  }
+  const small = () => innerWidth < 820 || innerHeight < 520;
 
   /* ---- places ---- */
   const KINDS = { administrative: 'municipality', city: 'city', town: 'town', village: 'village', district: 'district', locality: 'place', street: 'street', house: 'address', country: 'country', state: 'region', county: 'region', stop: 'stop', tram_stop: 'tram stop', bus_stop: 'bus stop', station: 'station' }; let hunt = 0;
@@ -181,8 +208,9 @@
   function buildRail() { const r = $('#rail'); for (const [n, h] of STOPS) { const b = el('button', 'stop', `<span>${n}</span>`); b.type = 'button'; b.style.top = posOf(h) + '%'; b.title = h < 3 ? 'Walk here' : 'Rise to ' + metres(h); b.setAttribute('aria-label', n + ', ' + metres(h)); b.onclick = () => { OW.controls.rise(h); OW.view.canvas.focus({ preventScroll: true }); }; r.append(b); stops.push([b, posOf(h)]); } r.append(el('output', 'mark', '')); }
 
   /* ---- bottom bar ---- */
-  UI.mode = () => { for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.m === cam.mode); };
+  UI.mode = () => { for (const b of document.querySelectorAll('#mode button')) b.setAttribute('aria-pressed', b.dataset.m === cam.mode); if (dial) UI.dial(); };
   function buildBar() {
+    buildDial();
     for (const b of document.querySelectorAll('#mode button')) b.onclick = () => { OW.controls.setMode(b.dataset.m); OW.view.canvas.focus({ preventScroll: true }); };
     const h = $('#hour'); h.oninput = () => { OW.time.set(+h.value); clockFace(); }; $('#live').onclick = () => { OW.time.goLive(); clockFace(); }; $('#help').onclick = () => { const t = $('#tips'); t.toggleAttribute('hidden'); $('#help').setAttribute('aria-pressed', !t.hidden); }; $('#sources').onclick = sources;
     const pad = $('#stick'), k = pad.firstElementChild; let id = null; const move = e => { const r = pad.getBoundingClientRect(), x = OW.sky.clamp((e.clientX - r.left - r.width / 2) / (r.width / 2), -1, 1), y = OW.sky.clamp((e.clientY - r.top - r.height / 2) / (r.height / 2), -1, 1); OW.controls.touch.x = x; OW.controls.touch.y = -y; k.style.transform = `translate(${x * 30}px,${y * 30}px)`; }, end = () => { id = null; OW.controls.touch.x = OW.controls.touch.y = 0; k.style.transform = ''; };
@@ -295,7 +323,7 @@
   UI.sources = () => sources();
   function sources() { const d = $('#book'); $('#mend').innerHTML = `A street or a house is wrong? Anyone may correct the map: <a href="https://www.openstreetmap.org/#map=${cam.agl > 3000 ? 14 : 18}/${cam.lat.toFixed(5)}/${cam.lon.toFixed(5)}" target="_blank" rel="noopener noreferrer">open this spot there</a>. This page itself? <a href="https://github.com/FreeOpenWorld/OpenWorld/issues" target="_blank" rel="noopener noreferrer">Tell us</a>.`; $('#booklist').innerHTML = L.groups.map(g => { const l = L.list.filter(x => x.group === g.id); return l.length ? `<h3>${esc(g.name)}</h3><ul>${l.map(x => `<li><b>${esc(x.name)}</b> ${OW.help.out(x.source[1], x.source[0])}, ${esc(x.licence)}${x.personal ? ' <mark>personal use only</mark>' : ''}</li>`).join('')}</ul>` : ''; }).join(''); d.showModal(); }
 
-  UI.second = () => { clockFace(); OW.here.update(); UI.place(); UI.inside(); share(); UI.here(); for (const s of document.querySelectorAll('.sign')) if (s.spot && s.offsetParent) point(s); { const b = $('#fresh'), any = L.list.some(d => d.group === 'streams' && !d.own); b.hidden = !any; const k = any && OW.weave.news ? OW.weave.news() : 0; $('#freshN').textContent = k ? (k > 99 ? '99+' : k) : ''; } if (OW.controls.used() && !UI.learned) { UI.learned = true; setTimeout(() => { $('#tips').setAttribute('hidden', ''); $('#help').setAttribute('aria-pressed', 'false'); }, 9000); } const f = $('#perf'); if (!f.hidden) f.textContent = `${OW.view.fps} fps, ${OW.view.calls} draw calls, ${(OW.view.triangles / 1e6).toFixed(2)} M triangles, ${OW.world.stats.buildings.toLocaleString('en')} buildings, ${OW.world.stats.waiting} waiting`; };
+  UI.second = () => { clockFace(); OW.here.update(); UI.place(); UI.inside(); UI.dial(); share(); UI.here(); for (const s of document.querySelectorAll('.sign')) if (s.spot && s.offsetParent) point(s); { const b = $('#fresh'), any = L.list.some(d => d.group === 'streams' && !d.own); b.hidden = !any; const k = any && OW.weave.news ? OW.weave.news() : 0; $('#freshN').textContent = k ? (k > 99 ? '99+' : k) : ''; } if (OW.controls.used() && !UI.learned) { UI.learned = true; setTimeout(() => { $('#tips').setAttribute('hidden', ''); $('#help').setAttribute('aria-pressed', 'false'); }, 9000); } const f = $('#perf'); if (!f.hidden) f.textContent = `${OW.view.fps} fps, ${OW.view.calls} draw calls, ${(OW.view.triangles / 1e6).toFixed(2)} M triangles, ${OW.world.stats.buildings.toLocaleString('en')} buildings, ${OW.world.stats.waiting} waiting`; };
   let mark = null;
   let needle = null, turned = 999;
   UI.frame = () => { leaving(); { const n = needle || (needle = $('#north')), a = Math.round(cam.heading * 2) / 2; if (n && a !== turned) { turned = a; n.style.setProperty('--n', -a + 'deg'); n.classList.toggle('off', a > 3 && a < 357); } } { const s = $('#speed'), on = cam.mode === 'drive' && !cam.flight; if (s.hidden === on) s.hidden = !on; if (on) { const t = Math.round(cam.kmh || 0) + ' km/h'; if (s.textContent !== t) s.textContent = t; } } const m = mark || (mark = $('#rail .mark')); if (!m) return; const at = posOf(cam.agl), t = metres(cam.agl); m.style.top = at + '%'; if (m.textContent !== t) m.textContent = t; for (const [b, p] of stops) b.classList.toggle('near', Math.abs(p - at) < 3.4); }; // a stop steps aside while the reading stands on it

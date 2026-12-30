@@ -440,7 +440,8 @@ OW.workerMain = function () {
   /* Some photos end in plain white where others end in nothing: a WMS that knows no transparency but in files five times as
      large. Such a picture says so (ends: 'white'). A photo from a drone ends in black, and the black is not quite black along
      the edge (ends: 'black'). Where a corner of a piece has that colour, or nothing at all, it is what lies beyond the edge,
-     and it is taken out; a white roof or a dark pool in the middle of a photo stays. */
+     and it is taken out; a white roof or a dark pool in the middle of a photo stays. A flight that comes with holes of its own
+     (ends: 'clear') is left as it is, and a piece of it that is nothing but hole counts as nothing. */
   const trimmed = async (im, white) => {
     const s = new OffscreenCanvas(32, 32), h = s.getContext('2d', CPU); h.drawImage(im, 0, 0, 32, 32); const q = h.getImageData(0, 0, 32, 32).data, plain = i => q[i * 4 + 3] < 200 || (white ? Math.min(q[i * 4], q[i * 4 + 1], q[i * 4 + 2]) > 252 : Math.max(q[i * 4], q[i * 4 + 1], q[i * 4 + 2]) < 9); if (![0, 31, 992, 1023].some(plain)) return im;
     let n = 0; for (let i = 0; i < 1024; i++) if (plain(i)) n++; if (n > 1016) { im.close(); return null; }
@@ -451,7 +452,7 @@ OW.workerMain = function () {
     return memo(imgCache, u, () => gate(u, o.parallel || 6, async () => {
       const r = await get(u, 2, o.timeout || 25000); if (!r) return null;
       const b = await r.blob(); if (b.size < 60 || !/image|octet-stream/.test(b.type || 'image')) return null;
-      const im = await createImageBitmap(b).catch(() => null); return im && o.ends ? trimmed(im, o.ends === 'white') : im;
+      const im = await createImageBitmap(b).catch(() => null); if (im && o.ends === 'clear') { if (!blank(im)) return im; im.close(); return null; } return im && o.ends ? trimmed(im, o.ends === 'white') : im;
     })).catch(() => null);
   };
   /* a map of black lines on nothing (many scans come like that) gets its paper back, wherever anything of the sheet is there */

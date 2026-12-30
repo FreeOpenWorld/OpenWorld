@@ -109,6 +109,7 @@
 <link rel="preload" href="layers/nature.js?v=2026-12-29k" as="script">
 <link rel="preload" href="layers/time.js?v=2026-12-29k" as="script">
 <link rel="preload" href="layers/archive.js?v=2026-12-29k" as="script">
+<link rel="preload" href="layers/flights.js?v=2026-12-29k" as="script">
 <link rel="preload" href="layers/city.js?v=2026-12-29k" as="script">
 <link rel="preload" href="layers/ground.js?v=2026-12-29k" as="script">
 <link rel="preload" href="js/runoff.js?v=2026-12-29k" as="script">
@@ -159,6 +160,8 @@
   <div id="bar">
     <div id="mode"><button type="button" class="ring" data-m="walk">Walk</button><button type="button" class="ring" data-m="fly">Fly</button><button type="button" class="ring" data-m="drive">Drive</button><output id="speed" hidden></output></div>
     <div id="when"><span id="clock">12:00</span><div id="day"><input id="hour" type="range" min="0" max="23.98" step="0.05" aria-label="Time of day"></div><button id="live" type="button" class="ring">Now</button></div>
+    <!-- the one setting of a layer that is moved again and again: the year of the time machine, how high the water stands (UI.dial in js/ui.js) -->
+    <div id="dial" role="group" hidden><button id="dialPlay" type="button" class="ring round"><i></i></button><output id="dialVal"></output><input id="dialRange" type="range"><button id="dialOff" type="button" class="ring round">×</button><p id="dialSay"></p><button id="dialMore" type="button" class="quiet">More</button></div>
     <button id="fresh" type="button" class="ring" hidden title="Go to something others left here that you have not seen yet"><span>Something new</span><output id="freshN"></output></button>
     <div id="house" hidden><p><b id="houseName"></b><span id="houseFloor"></span></p><button id="enter" type="button" class="ring" title="Go in (Enter)" hidden>Enter</button><button id="rooms" type="button" class="ring" title="All rooms of this house" hidden>Rooms</button><button id="floorUp" type="button" class="ring round" aria-label="One floor up" title="One floor up">↑</button><button id="floorDown" type="button" class="ring round" aria-label="One floor down" title="One floor down">↓</button><button id="leave" type="button" class="ring" title="Out by the door you came in">Leave</button></div>
   </div>
@@ -287,6 +290,7 @@
 <script src="layers/nature.js?v=2026-12-29k"></script>
 <script src="layers/time.js?v=2026-12-29k"></script>
 <script src="layers/archive.js?v=2026-12-29k"></script>
+<script src="layers/flights.js?v=2026-12-29k"></script>
 <script src="layers/city.js?v=2026-12-29k"></script>
 <script src="layers/ground.js?v=2026-12-29k"></script>
 <script src="js/runoff.js?v=2026-12-29k"></script>

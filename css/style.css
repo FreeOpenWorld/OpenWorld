@@ -165,6 +165,14 @@ select { width: 100%; height: 34px; margin-top: 4px; padding: 0 10px; border: 1p
 #day::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 9px; margin-top: -4px; background: linear-gradient(rgba(0, 0, 0, .28), rgba(0, 0, 0, .28)); filter: blur(5px); pointer-events: none; }
 #hour { position: relative; display: block; }
 #live { height: 30px; padding: 0 13px; font-size: 13px; }
+/* the strip: the one setting of a layer that is moved again and again, such as the year of the time machine (UI.dial in js/ui.js). First row: let it run,
+   where it stands, the slider, away with it. Second row: what the layer says, and the way to the rest of it */
+#dial { order: -1; flex: 1 1 100%; max-width: 600px; margin-right: max(0px, calc(100% - 600px)); /* a row of its own */ display: flex; flex-wrap: wrap; align-items: center; gap: 1px 12px; padding: 5px 7px 8px; background: var(--glass); border: 1px solid var(--line); border-radius: 24px; }
+#dial .round { flex: none; width: 36px; height: 36px; padding: 0; } #dialOff { background: none; font-size: 17px; } #dialVal { flex: none; min-width: 1.9em; font: 400 25px/1 var(--serif); font-variant-numeric: tabular-nums; color: var(--sun); white-space: nowrap; }
+#dialPlay i { display: block; width: 0; height: 0; margin-left: 3px; border: solid transparent; border-width: 6px 0 6px 10px; border-left-color: currentColor; } #dialPlay[aria-pressed=true] i { width: 10px; height: 12px; margin: 0; border: solid currentColor; border-width: 0 3px; }
+#dialRange { flex: 1 1 110px; width: auto; min-width: 0; height: 36px; }
+#dialSay { flex: 1 1 calc(100% - 118px); min-width: 0; margin: 0; padding-left: 9px; font-size: 13px; line-height: 1.3; color: rgba(244, 239, 230, .86); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; } #dialSay[data-tone=load]::after { content: "…"; }
+#dialMore { flex: none; margin-right: 9px; padding: 3px 0; font-size: 13px; }
 #foot { position: fixed; left: var(--edge); right: calc(var(--edge) + 96px); bottom: 9px; font-size: 11.5px; line-height: 1.4; color: rgba(244, 239, 230, .78); text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 1px rgba(0, 0, 0, .7); pointer-events: none; transition: transform .6s var(--ease); z-index: 10; } /* above the title too: whoever sees the map sees whom to thank */
 body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--foot, 22px) + 54px); background: linear-gradient(to top, rgba(18, 16, 14, .66), rgba(18, 16, 14, .34) 42%, rgba(18, 16, 14, 0)); pointer-events: none; z-index: 1; } /* a shade along the bottom edge: whom to thank must be readable over haze, snow and sand as well */
 #foot a, #foot button { pointer-events: auto; } #foot a { text-decoration: none; } #foot a:hover { text-decoration: underline; }
@@ -185,6 +193,7 @@ body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height
 #house .ring { flex: none; height: 32px; font-size: 13px; padding: 0 14px; } #house .ring.round { width: 32px; padding: 0; font-size: 15px; }
 #house #enter { flex: 0 1 auto; display: block; max-width: 230px; overflow: hidden; text-overflow: ellipsis; background: var(--sun); color: var(--umber); } #house #leave { background: none; }
 #house b, #house span { transition: color .2s; } #house.within { border-color: rgba(244, 239, 230, .3); }
+.indoors :is(#mode, #lift) { display: none; } /* in a room one is on foot, and Leave is the way out: what flies and drives comes back outside */
 .roomlist { margin: 10px -20px 0; } #card .roomlist h3 { margin: 16px 20px 4px; } .roomlist .way { padding: 9px 20px 10px; } .roomlist .way b { font-size: 18px; } .roomlist .way:disabled { opacity: .55; cursor: default; } .roomlist .fine { margin: 10px 20px 0; } #cardin > input[type=search] { margin-top: 12px; }
 
 /* ---- how to move ---- */
@@ -290,10 +299,13 @@ body.in #top, body.in #dock, body.in #rail, body.in #tips, body.in #stick, body.
   /* inside, the room one is in stands with the place, and the bar has room for its buttons */
   .indoors #sky { display: none; } .indoors #room { display: block; font-size: 14px; } #house.within { flex: 0 1 auto; padding-left: 5px; gap: 6px; } #house.within p { display: none; } #house.within .ring:not(.round) { padding: 0 12px; } #house.within #enter { flex: 1; max-width: none; }
   @media (max-width: 379px) { #house.within .ring.round { display: none; } } /* the narrowest phones: what one can enter is told in full, and the other floors stand in the list of rooms */
+  /* the strip of a layer takes the place of the hour, and what is steered with the thumbs moves up by as much as it is higher. The row of how one moves stays free indoors: the menu stands in it */
+  #dial { order: 2; max-width: none; margin: 0; } #dial .round { width: 40px; height: 40px; } #dialRange { height: 40px; } .dialled #when { display: none; } .indoors #mode { display: flex; visibility: hidden; }
   #when { order: 2; flex: 1 1 100%; gap: 12px; } #day { flex: 1; width: auto; } #hour { height: 36px; } #live { height: 36px; padding: 0 15px; } #mode { order: 3; flex: 1 1 100%; gap: 6px; } #mode .ring { height: 44px; padding: 0 16px; }
   #who { position: fixed; right: var(--edge); bottom: calc(var(--foot, 22px) + 16px); }
   #speed { position: fixed; left: 18px; bottom: calc(var(--foot, 22px) + 284px); width: 104px; text-align: center; text-shadow: var(--lit); } .lefty #speed { left: auto; right: 18px; }
   #stick, #lift { bottom: calc(var(--foot, 22px) + 174px); } #rail { top: 156px; bottom: calc(var(--foot, 22px) + 312px); right: 22px; } .stop span { display: none; } .stop { padding-left: 26px; }
+  .dialled :is(#stick, #lift) { bottom: calc(var(--foot, 22px) + 226px); } .dialled #rail { bottom: calc(var(--foot, 22px) + 364px); } .dialled #speed { bottom: calc(var(--foot, 22px) + 336px); }
   #tips { left: var(--edge); right: var(--edge); top: 66px; bottom: auto; width: auto; max-width: none; z-index: 5; } #tuned { display: none; }
   #card { left: var(--edge); right: var(--edge); top: auto; bottom: calc(var(--foot, 22px) + 16px); width: auto; max-height: 56vh; z-index: 5; }
   #player { top: 62px; max-width: calc(100vw - 2 * var(--edge)); } #foot { right: var(--edge); font-size: 10.5px; }
@@ -312,6 +324,8 @@ body.in #top, body.in #dock, body.in #rail, body.in #tips, body.in #stick, body.
   :root { --edge: 16px; } #top { top: 10px; left: auto; gap: 8px; } #mark, #rail, #cando, #help { display: none; } #seek { flex: none; width: 170px; } #seek:focus-within { width: 300px; } #places { left: auto; right: 0; width: 300px; max-height: calc(var(--vh) - 70px); }
   #place { position: fixed; left: var(--edge); right: auto; top: 10px; max-width: calc(100vw - 440px); } #place::before { right: auto; top: -10px; width: 100vw; height: 110px; } #name { font-size: 24px; } #where, #sky { margin: 0; font-size: 12.5px; min-height: 0; } #title { top: 0; bottom: auto; font-size: 44px; width: 60vw; } #where, #sky { transition: opacity .6s .3s; } #place.arrive :is(#where, #sky) { opacity: 0; transition: opacity .2s; }
   #dock { right: var(--edge); max-width: none; bottom: calc(var(--foot, 22px) + 12px); } #dock::before { height: 130px; } #bar { width: 100%; flex-wrap: nowrap; gap: 8px; } #mode, #when, #fresh, #house { order: 0; } #mode { flex: none; gap: 6px; } #mode .ring { height: 44px; padding: 0 14px; } #when { flex: 0 1 250px; gap: 10px; } #day { flex: 1; width: auto; min-width: 60px; } #fresh { flex: none; height: 44px; } #house { flex: 0 1 auto; min-width: 0; min-height: 44px; margin-left: auto; } #house p { flex: 0 1 auto; } #house .ring { height: 34px; } #house .ring.round { width: 34px; }
+  #dial { order: 0; flex: 1 1 250px; min-width: 0; max-width: none; margin: 0; flex-wrap: nowrap; gap: 0 8px; padding: 3px 4px; border-radius: 99px; } #dialSay { display: none; } #dialVal { font-size: 21px; } .dialled :is(#when, #fresh) { display: none; } .dialled #house:not(.within) p { display: none; }
+  .dialled :is(#stick, #lift) { bottom: calc(var(--foot, 22px) + 70px); } .indoors #mode { display: none; }
   .indoors #sky { display: none; } .indoors #room { display: block; font-size: 13px; } #house.within { padding-left: 5px; } #house.within p { display: none; } #hint { top: 62px; }
   #stick, #lift { bottom: calc(var(--foot, 22px) + 70px); } #speed { position: fixed; left: 132px; right: auto; bottom: calc(var(--foot, 22px) + 76px); width: auto; text-shadow: var(--lit); } .lefty #speed { left: auto; right: 132px; }
   #card, #furnish { top: 62px; right: var(--edge); left: auto; bottom: auto; width: 344px; max-height: calc(var(--vh) - 62px - var(--foot, 22px) - 14px); z-index: 5; } #tips { top: 62px; left: auto; right: var(--edge); bottom: auto; max-width: 380px; max-height: calc(var(--vh) - 90px); overflow: auto; }
