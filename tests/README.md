@@ -89,7 +89,7 @@ Skylines II was only ever given the made-up city: no real export was at hand.
 `real.mjs` serves this commit from the Mac it runs on, leads the browser through its own door for tests (WebDriver, with plain
 requests), and visits some fifteen places: the start as a stranger from far away, Dejvice from above and on foot, Helsinki,
 the Louvre, Amsterdam on an old map, Prague from the air in 1953, a bridge over the Seine, the South Pole, a simulation,
-files from the device, the menus. It fails if an error is written, the safety line is crossed, the walker does not stand on
+files from the device, somebody at work who comes out, the menus, the page to report a problem. It fails if an error is written, the safety line is crossed, the walker does not stand on
 the ground or on the bridge, or something stands outside the screen. Pictures go into the log as text; `pictures.mjs` makes files
 of them again: `gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<number>/logs > log.txt; node browsers/pictures.mjs log.txt out`.
 
