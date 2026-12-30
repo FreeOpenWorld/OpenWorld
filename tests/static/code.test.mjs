@@ -70,6 +70,15 @@ describe('what is too large is refused in words that help (js/net.js and those w
   test('a visitor who switches on somebody else\'s stream is told the same words, and the page does not fetch it over and over', () => { assert.match(l, /if \(m\.startsWith\('say:'\)\) return m\.slice\(4\);/); assert.match(l, /next = e && e\.status === 413 \? 0 :/); });
 });
 
+describe('a typed question does not wait for the browser’s own store (js/net.js)', () => {
+  /* a store that takes its time, as it does while a city is being written into it */
+  const world = slow => { let asked = 0; const later = (o, v, ms) => { setTimeout(() => { o.result = v; if (o.onsuccess) o.onsuccess(); }, ms); return o; }, base = { transaction: () => { const t = {}; setTimeout(() => t.oncomplete && t.oncomplete(), slow); return { objectStore: () => ({ get: () => ({ result: { t: Date.now(), v: 'old' } }), put: () => ({}), openCursor: () => ({}) }), set oncomplete(f) { t.oncomplete = f; }, set onerror(f) {}, set onabort(f) {} }; } };
+    const ctx = { window: {}, setTimeout, clearTimeout, AbortController, DOMException, Response, Blob, console, indexedDB: { open: () => later({}, base, 0) }, fetch: async () => { asked++; return new Response('new'); } }; vm.createContext(ctx); vm.runInContext(read('js/net.js'), ctx); return { net: ctx.window.OW.net, asked: () => asked }; };
+  test('with hurry it is asked anew after that time, without it the older answer is waited for; and what is found in time is taken', async () => {
+    const a = world(900), t0 = performance.now(); assert.equal(await a.net.text('https://x.test/1', { keep: 86400, hurry: 60 }), 'new'); assert.ok(performance.now() - t0 < 700); assert.equal(await a.net.text('https://x.test/2', { keep: 86400 }), 'old'); assert.equal(a.asked(), 1); const b = world(5); assert.equal(await b.net.text('https://x.test/3', { keep: 86400, hurry: 300 }), 'old'); assert.equal(b.asked(), 0); });
+  test('the search asks like that', () => { assert.match(read('js/path.js'), /photon\.komoot\.io\/api\/[^\n]+hurry: o\.typing \? 150 : 0/); assert.match(read('js/path.js'), /photon\.komoot\.io\/reverse\?[^\n]+osm_tag[^\n]+hurry: 150/); });
+});
+
 describe('the map of what may be fetched', () => {
   test('nothing in the code asks for a plain-http address', () => { for (const f of OWN) for (const m of read(f).matchAll(/["'`]http:\/\/[^"'`\s]+/g)) assert.ok(/^.http:\/\/www\.(w3\.org|wikidata\.org\/(entity|prop))/.test(m[0]) || /replace\(\s*$/.test(read(f).slice(Math.max(0, m.index - 9), m.index)), `${f}: ${m[0]}`); });
 });

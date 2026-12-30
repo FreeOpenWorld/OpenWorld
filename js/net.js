@@ -33,13 +33,14 @@
       }
     } finally { free(); }
   }
-  /* keep: seconds an answer stays good */
+  /* keep: seconds an answer stays good. hurry: how many milliseconds the store of the browser may take to find an older answer. While a photographed city is being
+     written into it a look inside waits for its turn, seconds long; whoever has typed a question is not made to wait for that, and it goes out at once */
   function get(url, o = {}) {
     const keep = (o.keep ?? 0) * 1000, k = (o.as || '') + url, hit = mem.get(k);
     if (hit && (hit.busy || Date.now() - hit.t < Math.max(keep, 0))) return hit.p;
     const e = { t: Date.now(), busy: true };
     e.p = (async () => {
-      let old = null; if (keep >= 600000) { old = await store('readonly', s => s.get(k)); if (old && Date.now() - old.t < keep) { e.t = old.t; return old.v; } }
+      let old = null; if (keep >= 600000) { const look = store('readonly', s => s.get(k)); old = await (o.hurry ? Promise.race([look, wait(o.hurry).then(() => null)]) : look); if (old && Date.now() - old.t < keep) { e.t = old.t; return old.v; } }
       let v; try { v = await load(url, o); } catch (x) { if (!old || (o.signal && o.signal.aborted)) throw x; e.t = Date.now() - keep + Math.min(keep, 600000); return old.v; /* an older answer beats none */ } e.t = Date.now(); if (keep >= 600000) store('readwrite', s => s.put({ t: e.t, v }, k)); return v;
     })();
     e.p.then(() => { e.busy = false; if (!keep) mem.delete(k); }, () => mem.delete(k)); mem.set(k, e); return e.p;
