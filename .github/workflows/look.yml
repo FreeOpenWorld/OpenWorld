@@ -1,4 +1,4 @@
-# Opens the live site in a real Chrome with the real map, does what it is told, and brings back pictures and every error
+# Opens the live site in a real Chrome (or Firefox: -f browser=firefox) with the real map, does what it is told, and brings back pictures and every error
 # (tests/browsers/look.mjs): to try out what somebody has reported, from wherever one works.
 #
 #   gh workflow run look.yml -f at='50.10020,14.39540,2.5,185,2&on=aerial,mesh' -f screen=390x844 -f do="await press('New'); await wait(10); await shot('there')"
@@ -30,6 +30,10 @@ on:
         description: A commit, to look at its test build instead of the live site
         required: false
         default: ''
+      browser:
+        description: chrome or firefox
+        required: false
+        default: chrome
 permissions:
   contents: read
 concurrency:
@@ -61,4 +65,5 @@ jobs:
           SCREEN: ${{ inputs.screen }}
           DO: ${{ inputs.do }}
           BUILD: ${{ inputs.build }}
+          BROWSER: ${{ inputs.browser }}
         run: node browsers/look.mjs

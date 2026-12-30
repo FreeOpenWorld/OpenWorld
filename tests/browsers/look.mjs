@@ -1,4 +1,4 @@
-/* Looks at the site as it stands on the web, in a real Chrome with the real map: to try out what somebody has reported.
+/* Looks at the site as it stands on the web, in a real Chrome or Firefox with the real map: to try out what somebody has reported.
 
    Runs on GitHub's machine (.github/workflows/look.yml), because neither the sealed tests nor whoever tries a report out in the cloud can reach the
    live site. It opens it at a spot, does what DO says, and writes down what it saw: when the world stood, how it went on, every error, and
@@ -7,24 +7,25 @@
    AT      the spot as it stands in the address, after the #:  50.10020,14.39540,2.5,185,2&on=aerial,mesh   Empty: as a stranger opens it
    SCREEN  390x844 (narrower than 768: a phone with fingers) or 1280x800, the default
    BUILD   a commit of this repository: its test build instead of the live site
+   BROWSER firefox, or nothing for Chrome. Firefox knows no phone here: it looks at the size alone
    DO      what to do there, a few lines of JavaScript with these at hand (never copy any out of a report: write them yourself):
              await press('Something new')    a button, by the words on it or by its CSS selector
              await wait(8)                   seconds
              await shot('there')             a picture
              await js(() => OW.cam.agl)      something asked of the page, or done in it; the answer is written down
              page                            puppeteer's page, for everything else
-   There is no graphics card in that machine: Chrome reckons the picture itself, a few of them a second. So it shows what is wrong, never how
+   There is no graphics card in that machine: the browser reckons the picture itself, a few of them a second. So it shows what is wrong, never how
    fast it is. It signs in as nobody, and nothing it does is kept. */
 import puppeteer from 'puppeteer-core';
 import fs from 'node:fs';
 
-const E = process.env, LIVE = 'https://freeopenworld.github.io/OpenWorld/', TRY = 'https://ranaji10.github.io/openworld-test/', at = (E.AT || '').replace(/^#/, ''), build = /^[0-9a-f]{7,40}$/.test(E.BUILD || '') ? E.BUILD : '', [w, h] = (/^\d{3,4}x\d{3,4}$/.test(E.SCREEN || '') ? E.SCREEN : '1280x800').split('x').map(Number), phone = Math.min(w, h) < 768;
+const E = process.env, LIVE = 'https://freeopenworld.github.io/OpenWorld/', TRY = 'https://ranaji10.github.io/openworld-test/', at = (E.AT || '').replace(/^#/, ''), build = /^[0-9a-f]{7,40}$/.test(E.BUILD || '') ? E.BUILD : '', [w, h] = (/^\d{3,4}x\d{3,4}$/.test(E.SCREEN || '') ? E.SCREEN : '1280x800').split('x').map(Number), phone = Math.min(w, h) < 768 && E.BROWSER !== 'firefox', FOX = E.BROWSER === 'firefox';
 const CHROME = E.CHROME || ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
 const sleep = s => new Promise(r => setTimeout(r, s * 1000)), t0 = Date.now(), say = (what, v) => console.log(`${((Date.now() - t0) / 1000).toFixed(1).padStart(6)} s  ${what}${v === undefined ? '' : ': ' + (typeof v === 'string' ? v : JSON.stringify(v))}`), plain = s => String(s).replace(/\s+/g, ' ').slice(0, 400);
-const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', protocolTimeout: 240000, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', `--window-size=${w},${h}`, '--autoplay-policy=no-user-gesture-required', ...(E.CHROME_FLAGS || '').split('|').filter(Boolean)] });
+const browser = await puppeteer.launch(FOX ? { browser: 'firefox', executablePath: E.FIREFOX || '/usr/bin/firefox', headless: true, protocolTimeout: 240000, extraPrefsFirefox: { 'webgl.force-enabled': true }, args: [`--width=${w}`, `--height=${h}`] } : { executablePath: CHROME, headless: 'new', protocolTimeout: 240000, args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', `--window-size=${w},${h}`, '--autoplay-policy=no-user-gesture-required', ...(E.CHROME_FLAGS || '').split('|').filter(Boolean)] });
 let failed = false, end = async () => {};
 try {
-  const page = await browser.newPage(); await page.setViewport({ width: w, height: h, ...(phone ? { isMobile: true, hasTouch: true, isLandscape: w > h } : {}) });
+  say('the browser', await browser.version()); const page = await browser.newPage(); await page.setViewport({ width: w, height: h, ...(phone ? { isMobile: true, hasTouch: true, isLandscape: w > h } : {}) });
   page.on('pageerror', e => say('AN ERROR', plain(e.stack || e.message))); page.on('console', m => { if (/^(?:error|warn)/.test(m.type()) && !/GL Driver Message|extension not supported|^Failed to load resource/.test(m.text()) /* the machine without a graphics card; and what did not come is counted at the end */) say(m.type() === 'error' ? 'an error written down' : 'a warning', plain(m.text())); });
   const silent = new Map(); page.on('requestfailed', r => { try { const k = new URL(r.url()).host + ' ' + ((r.failure() || {}).errorText || ''); silent.set(k, (silent.get(k) || 0) + 1); } catch (e) { /* no address */ } }); page.on('response', r => { if (r.status() >= 400) { const k = new URL(r.url()).host + ' ' + r.status(); silent.set(k, (silent.get(k) || 0) + 1); } });
   await page.evaluateOnNewDocument(() => { document.addEventListener('securitypolicyviolation', e => console.warn('held back by the safety line: ' + e.violatedDirective + ' ' + String(e.blockedURI).slice(0, 120))); });

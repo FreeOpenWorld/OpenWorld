@@ -93,7 +93,7 @@ files from the device, somebody at work who comes out, the menus, the page to re
 the ground or on the bridge, or something stands outside the screen. Pictures go into the log as text; `pictures.mjs` makes files
 of them again: `gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<number>/logs > log.txt; node browsers/pictures.mjs log.txt out`.
 
-`look.mjs` looks at the live site instead, in a Chrome on GitHub's machine with the real map: it opens a spot, does there what it is told
+`look.mjs` looks at the live site instead, in a Chrome or a Firefox on GitHub's Linux machine, of which there are always enough, with the real map: it opens a spot, does there what it is told
 (press this, wait, take a picture) and writes down every error. It is for trying out what somebody has reported, from wherever one
 works: `gh workflow run look.yml -f at='…' -f do="…"`; how is said at the top of `.github/workflows/look.yml`.
 
