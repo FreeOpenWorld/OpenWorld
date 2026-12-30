@@ -32,9 +32,9 @@ export async function lab({ port = +(process.env.OW_PORT || 8443), root = ROOT }
   const sealed = async () => { const v = await visitor(), p = await v.open(ORIGIN + '/licences/earcut-ISC.txt'); const r = await p.evaluate(async () => { const out = {}; for (const h of ['firestore.googleapis.com', 'identitytoolkit.googleapis.com', 'ranaji10.github.io', 'example.com']) { try { const x = await fetch('https://' + h + '/seal-check'); out[h] = x.status + ' ' + (await x.text()).slice(0, 40); } catch (e) { out[h] = 'failed: ' + e.message; } } return out; }); await v.close(); return r; };
   return { world, browser, visitor, tidy, sealed, close: async () => { await browser.close(); await world.close(); } };
 }
-/* wait until the world has started and the title offers Enter, then enter it */
+/* wait until the world stands, then enter it. The title offers the way in much sooner (js/ui.js), but what the tests do inside needs ground under it */
 export async function enter(page, { timeout = 90000, how } = {}) {
-  await page.waitForFunction(() => window.OW && OW.ui && (OW.ui.entered || (document.querySelector('#go') && !document.querySelector('#go').hidden)), { timeout, polling: 500 });
+  await page.waitForFunction(() => window.OW && OW.ui && OW.view && OW.view.settled && (OW.ui.entered || (document.querySelector('#go') && !document.querySelector('#go').hidden)), { timeout, polling: 500 });
   await page.evaluate(() => { if (!OW.ui.entered) { try { localStorage.setItem('openworld.met', '1'); } catch (e) { /* fine */ } const g = document.querySelector('#go'); g.click(); if (!OW.ui.entered) { const s = document.querySelector('#bootSkip'); if (s) s.click(); } } });
   await page.waitForFunction(() => OW.ui.entered, { timeout: 20000, polling: 300 });
 }

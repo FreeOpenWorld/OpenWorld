@@ -27,7 +27,7 @@
   let said = false;
   const subs = new Set(), me = (OW.me = { user: null, can: !!cfg && location.protocol === 'https:', watch: fn => { subs.add(fn); if (said) Promise.resolve().then(() => { if (subs.has(fn)) try { fn(me.user); } catch (e) { console.warn(e); } }); return () => subs.delete(fn); } }); // can: not from a page opened from disk, which Google will not sign anybody in to
   let sdk = null, got = null, known; me.ready = new Promise(r => (known = r));
-  const tell = u => { me.user = u ? { uid: u.uid, name: (u.displayName || '').trim() || 'A weaver', pic: u.photoURL || '' } : null; try { if (u) localStorage.setItem(KEY, '1'); else localStorage.removeItem(KEY); } catch (e) { /* private windows may refuse */ } said = true; known(); for (const f of [...subs]) { try { f(me.user); } catch (e) { console.warn(e); } } };
+  const tell = (u, unsure) => { me.user = u ? { uid: u.uid, name: (u.displayName || '').trim() || 'A weaver', pic: u.photoURL || '' } : null; try { if (u) localStorage.setItem(KEY, '1'); else if (!unsure) localStorage.removeItem(KEY); } catch (e) { /* private windows may refuse */ } said = true; known(); for (const f of [...subs]) { try { f(me.user); } catch (e) { console.warn(e); } } };
   me.load = () => sdk || (sdk = (async () => {
     const [{ initializeApp }, A] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js')]), auth = A.getAuth(initializeApp(cfg));
     await new Promise(r => { let first = true; A.onAuthStateChanged(auth, u => { tell(u); if (first) { first = false; r(); } }); });
@@ -48,7 +48,14 @@
   const DB = cfg ? `https://firestore.googleapis.com/v1/projects/${cfg.projectId}/databases/(default)/documents` : '';
   const enc = v => (v === null || v === undefined ? { nullValue: null } : typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? (Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }) : typeof v === 'string' ? { stringValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } } : { mapValue: { fields: Object.fromEntries(Object.entries(v).filter(([, x]) => x !== undefined).map(([k, x]) => [k, enc(x)])) } });
   const dec = v => ('stringValue' in v ? v.stringValue : 'booleanValue' in v ? v.booleanValue : 'integerValue' in v ? +v.integerValue : 'doubleValue' in v ? v.doubleValue : 'arrayValue' in v ? (v.arrayValue.values || []).map(dec) : 'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields || {}).map(([k, x]) => [k, dec(x)])) : 'timestampValue' in v ? v.timestampValue : null);
-  const ask = async (path, { method = 'GET', body, signed = true, more = '' } = {}) => { const t = signed ? await me.token() : null; if (signed && !t) throw new Error('signed-out'); const r = await fetch(`${DB}${path}?key=${cfg.apiKey}${more ? '&' + more : ''}`, { method, headers: { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); };
+  /* Whatever is not answered within twenty seconds is given up. A question that was under way when the page went out of sight is asked anew as soon as somebody is back
+     (js/awake.js), for its answer may never come. What writes is never sent twice by itself */
+  const ask = async (path, { method = 'GET', body, signed = true, more = '' } = {}, again = 0) => {
+    const t = signed ? await me.token() : null; if (signed && !t) throw new Error('signed-out');
+    const reads = method === 'GET' || path === ':runQuery', ac = new AbortController(), end = setTimeout(() => ac.abort(), reads ? 20000 : 45000); let woken = false; const off = reads && OW.awake ? OW.awake.onBack(() => { woken = true; ac.abort(); }) : () => {};
+    try { const r = await fetch(`${DB}${path}?key=${cfg.apiKey}${more ? '&' + more : ''}`, { method, signal: ac.signal, headers: { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
+    catch (e) { if (woken && again < 3) return ask(path, { method, body, signed, more }, again + 1); throw ac.signal.aborted ? new Error('no answer in time') : e; } finally { clearTimeout(end); off(); }
+  };
   const find = async (field, value, signed) => (await ask(':runQuery', { method: 'POST', signed, body: { structuredQuery: { from: [{ collectionId: 'weaves' }], where: { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: enc(value) } }, limit: 300 } } })).filter(x => x.document).map(x => ({ id: x.document.name.split('/').pop(), ...dec({ mapValue: { fields: x.document.fields } }) }));
   /* the same door for the other collections (js/talk.js): every entry of one that matches all of a few values; a new entry
      that must not exist yet; a few fields of an entry that must exist; and taking one out */
@@ -107,5 +114,8 @@
   me.newId = () => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(20)); return [...r].map(b => a[b % 62]).join(''); };
 
   let was = false; try { was = !!localStorage.getItem(KEY); } catch (e) { /* then nobody is remembered */ }
-  if (me.can && was) me.load().catch(() => tell(null)); else known();
+  /* Google's part did not arrive (a phone without a line): for now nobody is signed in, but it is not forgotten that somebody was, and it is asked for again. Until
+     30 December 2026 one such failure made the page take its owner for a stranger, also on the next visit */
+  const start = a => me.load().catch(e => { console.info('[sign-in]', (e && e.message) || e); if (!said) tell(null, true); if (a < 7) OW.awake.line(4000 * 2 ** a).then(() => { if (!me.user) start(a + 1); }); });
+  if (me.can && was) start(0); else known();
 })();

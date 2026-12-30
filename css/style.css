@@ -265,10 +265,14 @@ body.in #top, body.in #dock, body.in #rail, body.in #tips, body.in #stick, body.
 .stage .quiet { font: 700 12px/1 var(--sans); letter-spacing: .2em; text-transform: uppercase; text-decoration: none; }
 .stage .fine { margin: 26px 0 0; max-width: 72ch; font-size: 13px; line-height: 1.5; color: var(--haze); } .stage .fine em { font-style: normal; color: var(--chalk); }
 .stage .note { min-height: 1.4em; margin: 14px 0 0; } .stage .answer + .note { margin-top: 10px; } .stage p.answer { max-width: 60ch; color: var(--chalk); font-size: clamp(19px, 1.7vw, 24px); line-height: 1.4; white-space: pre-line; }
-#bootSay { display: flex; align-items: center; gap: 12px; height: 52px; margin: clamp(22px, 3.6vh, 34px) 0 0; font-size: 14px; color: var(--haze); }
+/* the way in, and beside it what is still going on: the button does not wait for the map (js/ui.js) */
+#way { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 28px; min-height: 52px; margin: clamp(22px, 3.6vh, 34px) 0 0; } #way .acts { margin: 0; } #boot:not(.open) #way .acts { display: none; }
+#bootSay { display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 0; font-size: 14px; color: var(--haze); }
+#boot.hasty #go { opacity: .82; cursor: progress; } #boot.hasty #go::after { content: none; }
+/* the last picture of a page that was loaded anew: it stands before the world until the world is there again (js/awake.js) */
+#last { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; transition: opacity .8s; } #last.gone { opacity: 0; } .again #boot { display: none; }
 #bootSay::before { content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(244, 239, 230, .3); border-top-color: var(--sun); animation: turn 1.1s linear infinite; }
 #boot.stuck #bootSay { color: var(--chalk); height: auto; max-width: 46ch; } #boot.stuck #bootSay::before, #boot.ready #bootSay { display: none; }
-#bootSay + .acts { margin-top: clamp(22px, 3.6vh, 34px); } #boot:not(.ready) #bootSay + .acts { display: none; }
 #hint { position: fixed; left: 50%; top: 74px; transform: translateX(-50%); margin: 0; padding: 10px 20px 11px; max-width: calc(100vw - 32px); border: 1px solid var(--line); border-radius: 99px; background: var(--glass); font-size: 14px; text-align: center; pointer-events: none; z-index: 3; }
 @keyframes turn { to { transform: rotate(1turn); } }
 

@@ -6,7 +6,15 @@
    2. the chosen set covers the ground all round you, also behind your back (there in coarser quarters, which cost no
       loading), and the graphics card skips what is off screen for each picture, so turning fast never shows a hole;
    3. a tile leaves memory only after it has gone unused for a while, and never in the middle of a picture.
-   And one keeps feet on the ground: the tiles one stands on, or will stand on when a flight ends, are asked for first. */
+   And one keeps feet on the ground: the tiles one stands on, or will stand on when a flight ends, are asked for first.
+
+   While the page opens there is nothing coarser to fall back on: the tiles of whole continents, the roots of the tree, are
+   many and their pictures come from slow servers. So whatever has arrived is drawn at once, also while the tiles above it
+   are still missing (bare), and the roots come after what one looks at. Until 30 December 2026 it was the other way round:
+   nothing showed before all of them were there, and Enter came after a quarter of a minute.
+
+   None of this waits for pictures to be drawn: W.update may be called without one, and js/main.js does so while the page
+   is out of sight (js/awake.js). */
 (function () {
   'use strict';
   const OW = window.OW, T = THREE, G = OW.geo, U = OW.U, { merc } = G, N = 32, V = N + 1;
@@ -68,23 +76,29 @@
   }
   let show = [], wish = [];
   const kid = Array.from({ length: 24 }, () => [null, null, null, null]);
-  const kids = (t, cam) => { const l = kid[t.z]; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const c = tile(t.z + 1, t.x * 2 + i, t.y * 2 + j); c.d = gap(c, cam); l[j * 2 + i] = c; } return l; };
-  /* ask for a missing tile, and straight away for the finer ones that will be wanted under it */
-  function want(c, p, cam, K, top) {
-    c.used = W.tick; wish.push([p, c]);
-    if (c.z >= top || c.d >= c.S * K) return;
-    for (const g of kids(c, cam)) if (!g.mesh && seen(g, cam)) want(g, c.d / c.S + g.z * 0.2, cam, K, top);
+  /* how high the land of a tile lies is guessed from the ground that is known there, until the tile itself has come: looked at anew whenever a piece has arrived */
+  const guess = t => { if (t.mesh || t.z < 11 || t.asOf === W.painted) return; t.asOf = W.painted; const g = W.heightAt(t.lat, t.lon); if (g !== null) { t.lo = g - 150; t.hi = g + 200; } };
+  const kids = (t, cam) => { const l = kid[t.z]; for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const c = tile(t.z + 1, t.x * 2 + i, t.y * 2 + j); guess(c); c.d = gap(c, cam); l[j * 2 + i] = c; } return l; };
+  /* Ask for a missing tile, and straight away for the finer ones that will be wanted under it. from: how fine the one is that is drawn in its place meanwhile,
+     or -1 if there is none (bare: the page is just opening). Then the finer ones that are here already are drawn as they are. Of the coarse ones above
+     them, which are of use only once one turns round, the nearest in size come first and the continents last.
+     blurs counts what in the picture is still a hole, or drawn more than four times as coarsely as it should be: the curtain stays down until there is nothing of the kind */
+  let blurs = 0;
+  function want(c, p, cam, K, top, from) {
+    const bare = from < 0, leaf = c.z >= top || c.d >= c.S * K; c.used = W.tick; wish.push([bare && !leaf && c.z < 9 ? 2.6 + (8 - c.z) * 0.1 : p, c]);
+    if (leaf) { if (bare || c.z - from > 2) blurs++; return; } if (bare) c.openTick = W.tick;
+    for (const g of kids(c, cam)) { const on = seen(g, cam); if (!g.mesh) { if (on) want(g, c.d / c.S + g.z * 0.2, cam, K, top, from); } else if (bare) { if (on) visit(g, cam, K, top); else { g.open = false; draw(g, 15); } } }
   }
   const draw = (t, mask) => { t.pick = W.tick; t.mask = mask; show.push(t); if (t.painted !== W.version) wish.push([9 + t.d / t.S, t]); };
   /* t has arrived and is in sight. Each quarter of it is drawn by its finer tile if that one is wanted and here, and by t itself otherwise */
   function visit(t, cam, K, top) {
     t.used = W.tick; const z = t.z;
     if (z >= top || (z > 2 && t.d >= t.S * K * (t.open ? 1.12 : 1))) { t.open = false; draw(t, 15); return; }
-    const l = kids(t, cam), a = l[0], b = l[1], c = l[2], d = l[3]; let mask = 0; t.open = true; t.openTick = W.tick; // (the list is copied: the tiles below use it again)
+    t.open = true; t.openTick = W.tick; const l = kids(t, cam), a = l[0], b = l[1], c = l[2], d = l[3]; let mask = 0; // (the list is copied: the tiles below use it again)
     for (let q = 0; q < 4; q++) {
       const k = q === 0 ? a : q === 1 ? b : q === 2 ? c : d, on = seen(k, cam);
       if (k.mesh) { if (on) visit(k, cam, K, top); else { k.open = false; draw(k, 15); } } // out of sight but still in memory: drawn as it is, and free to be forgotten
-      else { mask |= 1 << q; if (on) want(k, t.d / t.S + k.z * 0.2, cam, K, top); }
+      else { mask |= 1 << q; if (on) want(k, t.d / t.S + k.z * 0.2, cam, K, top, z); }
     }
     if (mask) draw(t, mask);
   }
@@ -101,8 +115,8 @@
   function drop(t) { if (t.mesh) { OW.unplace(t.mesh); scene().remove(t.mesh); t.mesh.geometry.deleteAttribute('uv'); t.mesh.geometry.setIndex(null); t.mesh.geometry.dispose(); t.mesh.material.uniforms.uMap.value.dispose(); t.mesh.material.uniforms.uMask.value.dispose(); t.mesh.material.dispose(); } W.tiles.delete(t.k); }
   const arrived = [];
   function fetchGround(t) {
-    const p = owner(t.z, t.x, t.y); if (p.busy >= 5) return false; t.state = 1; const ver = W.version, repaint = !!t.mesh;
-    ask(p, { type: 'ground', z: t.z, x: t.x, y: t.y, paintOnly: repaint, size: 512 }).then(o => arrived.push([t, o, ver, repaint]), e => { t.state = 0; t.fails++; t.retry = performance.now() + 2500 * t.fails; W.lastError = e.message; });
+    const p = owner(t.z, t.x, t.y); if (p.busy >= (W.settled ? 5 : 14)) return false; /* most of the time a worker only waits for servers: while the page opens it may wait for more of them at once */ t.state = 1; const ver = W.version, repaint = !!t.mesh, hurry = !W.settled && !repaint;
+    ask(p, { type: 'ground', z: t.z, x: t.x, y: t.y, paintOnly: repaint, hurry, size: 512 }).then(o => arrived.push([t, o, ver, repaint]), e => { t.state = 0; t.fails++; t.retry = performance.now() + 2500 * t.fails; W.lastError = e.message; });
     return true;
   }
 
@@ -110,8 +124,7 @@
   W.heightAt = (lat, lon) => {
     if (lat > 85.0505 || lat < -85.0505) { const p = OW.poles && OW.poles.heightAt(lat, lon); if (p !== null && p !== undefined) { W.heightZ = 14; return p; } } // beyond the last map tile: js/poles.js
     const mx = merc.x(lon), my = merc.y(lat), at = z => { const s = 2 ** z; return W.tiles.get(key(z, Math.min(s - 1, Math.max(0, Math.floor(mx * s))), Math.min(s - 1, Math.max(0, Math.floor(my * s))))); };
-    let t = at(1), best = null;
-    while (t && t.hgt) { best = t; if (t.openTick !== W.tick) break; const k = at(t.z + 1); if (!k || !k.hgt || (k.pick !== W.tick && k.openTick !== W.tick)) break; t = k; } // down the tree as far as the tiles are drawn
+    let best = null; for (let z = 1, t; z < 20 && (t = at(z)); z++) { const on = t.pick === W.tick || t.openTick === W.tick; if (t.hgt && (on || z === 1)) best = t; if (t.openTick !== W.tick) break; } // down the tree as far as the tiles are drawn. One that has not come yet is passed over (see bare)
     if (!best) return null; W.heightZ = best.z;
     const s = 2 ** best.z, u = (mx * s - best.x) * N, v = (my * s - best.y) * N, i = Math.max(0, Math.min(N - 1, u | 0)), j = Math.max(0, Math.min(N - 1, v | 0)), a = u - i, b = v - j, h = best.hgt, q = j * V + i; return (h[q] * (1 - a) + h[q + 1] * a) * (1 - b) + (h[q + V] * (1 - a) + h[q + V + 1] * a) * b;
   };
@@ -178,11 +191,16 @@
   W.features = q => ask(pool[Math.abs(q.x * 7 + q.y * 13) % pool.length], { type: 'features', ...q });
 
   /* ---- keep up with the camera ---- */
-  W.init = async () => {
-    startWorkers(); cityMaterials(); W.tick = 0;
-    const tj = await OW.net.json('https://tiles.openfreemap.org/planet', { keep: 43200 }); W.source = tj.tiles[0];
+  /* what does not depend on the place: the workers, and where the newest map lies. Under way before it is known where the page opens */
+  const planet = () => OW.net.json('https://tiles.openfreemap.org/planet', { keep: 43200, tries: 1, timeout: 12000 });
+  W.prepare = () => { if (!pool.length) startWorkers(); planet().catch(() => {}); };
+  /* silent: called when the map server gives no answer. It is asked again, for as long as it takes: at once when the line is there again or somebody
+     comes back to the page, else after two, four, eight seconds and so on. Until 30 December 2026 the page gave up after two tries and wanted to be loaded anew */
+  W.init = async (silent = () => {}) => {
+    W.prepare(); cityMaterials(); W.tick = 0;
+    let tj = null; for (let a = 0; !tj; a++) { try { tj = await planet(); if (!tj || !Array.isArray(tj.tiles) || !tj.tiles[0]) { tj = null; throw new Error('no map named'); } } catch (e) { console.info('[map]', e.message || e); silent(e); await OW.awake.line(Math.min(30000, 2000 * 2 ** a)); } } W.source = tj.tiles[0];
     const font = (f, range) => [new URL('fonts/' + f, document.baseURI).href, range]; // the workers paint street names and need the lettering themselves
-    tell({ type: 'config', cfg: { raw: OW.gfx.raw, vector: W.source, page: /^http/.test(location.protocol) ? location.origin + '/' : '', winter: OW.sky.winter(OW.cam.lat, OW.time.ms()), fonts: [font('sofiasans-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+2000-206F'), font('sofiasans-latin-ext.woff2', 'U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF')] } }); W.started = true;
+    tell({ type: 'config', cfg: { raw: OW.gfx.raw, small: matchMedia('(pointer: coarse)').matches, /* a phone or a tablet: less is kept at hand */ vector: W.source, page: /^http/.test(location.protocol) ? location.origin + '/' : '', winter: OW.sky.winter(OW.cam.lat, OW.time.ms()), fonts: [font('sofiasans-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+2000-206F'), font('sofiasans-latin-ext.woff2', 'U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF')] } }); W.started = true;
   };
   /* a block of houses: straight away with the roof shapes this browser already knows, later once more if OpenStreetMap has better ones */
   function askCity(c, tags, extra = c.extra) {
@@ -215,29 +233,32 @@
   W.update = (dt, cam) => {
     if (!W.started) return; const c3 = OW.view.camera, now = performance.now(); clock += dt;
     // textures go to the graphics card a few at a time, so arriving tiles never cause a stutter
-    for (let n = 0; n < (cam.flight || !W.settled ? 3 : 2) && arrived.length; n++) { const [t, o, ver, re] = arrived.shift(); let photo = false, over = -1e9, late = false; for (const [id, ok] of o.sheets) { if (ok < 0) { late = true; continue; } const d = drapes.get(id); if (d && d.seen) d.seen[ok ? 'hit' : 'miss']++; if (d && ok && d.solid && (d.order || 0) >= over) { over = d.order || 0; photo = !!d.roofs; } } /* photo: the picture that lies on top here is an aerial photo, so the roofs may wear it; an old map laid over it is no roof */ t.state = 0; t.fails = 0; W.paint.push(o.ms); if (W.paint.length > 60) W.paint.shift(); if (W.tiles.get(t.k) !== t) { if (o.image.close) o.image.close(); n--; continue; } const got = o.sheets.map(q => q.join(':')).join(); if (re && late && t.got === got) { if (o.image.close) o.image.close(); n--; } /* nothing new has come for it */ else finish(t, o, re, photo); t.got = got; t.painted = ver; t.lates = late ? (t.lates || 0) + 1 : 0; if (late && t.lates < 40) { t.painted = -1; t.retry = now + Math.min(5000, 700 + 600 * t.lates); } /* a server that is slow to answer: the ground is here already, and is painted again when that picture may have come */ }
+    for (let n = 0, most = Math.max(cam.flight ? 3 : 2, Math.round(dt * (W.settled ? 130 : 420))); n < most && arrived.length; n++) { /* reckoned by the time that has passed: where few pictures are drawn, on a slow phone or behind another window, as many arrive in a second as elsewhere */ const [t, o, ver, re] = arrived.shift(); let photo = false, over = -1e9, late = false; for (const [id, ok] of o.sheets) { if (ok < 0) { late = true; continue; } const d = drapes.get(id); if (d && d.seen) d.seen[ok ? 'hit' : 'miss']++; if (d && ok && d.solid && (d.order || 0) >= over) { over = d.order || 0; photo = !!d.roofs; } } /* photo: the picture that lies on top here is an aerial photo, so the roofs may wear it; an old map laid over it is no roof */ t.state = 0; t.fails = 0; W.paint.push(o.ms); if (W.paint.length > 60) W.paint.shift(); if (W.tiles.get(t.k) !== t) { if (o.image.close) o.image.close(); n--; continue; } const got = o.sheets.map(q => q.join(':')).join(); if (re && late && t.got === got) { if (o.image.close) o.image.close(); n--; } /* nothing new has come for it */ else finish(t, o, re, photo); t.got = got; t.painted = ver; t.lates = late ? (t.lates || 0) + 1 : 0; if (late && t.lates < 40) { t.painted = -1; t.retry = now + Math.min(5000, 700 + 600 * t.lates); } /* a server that is slow to answer: the ground is here already, and is painted again when that picture may have come */ }
     if (clock < 0.09) return; clock = 0; W.tick++;
     pm.multiplyMatrices(c3.projectionMatrix, c3.matrixWorldInverse); frustum.setFromProjectionMatrix(pm);
-    const px = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)), rush = cam.flight && cam.flight.t < 0.7 ? 0.5 : 1, K = Math.min(2.1, (px / 620) * W.quality * rush), top = 18; // coarser while rushing past
+    const px = (innerHeight * OW.view.lod) / (2 * Math.tan((cam.fov * G.D2R) / 2)), rush = cam.flight && cam.flight.t < 0.7 ? 0.5 : W.settled ? 1 : 0.62, K = Math.min(2.1, (px / 620) * W.quality * rush), top = 18; // coarser while rushing past, and for the first picture
     // forgetting comes first, so that no tile is dropped between being chosen and being drawn
     if (W.tick % 12 === 0) { const all = [...W.tiles.values()]; let held = 0; for (const t of all) if (t.mesh) held++; if (held > 200 || all.length > 1200) { all.sort((a, b) => a.used - b.used); for (const t of all) { if (held <= 170 && W.tiles.size <= 800) break; if (t.used < W.tick - 20 && t.state === 0 && t.z > 1) { if (t.mesh) held--; drop(t); } } } W.stats.held = held; for (const c of W.cities.values()) if (c.used < W.tick - 120 && !c.busy) dropCity(c); }
-    show = []; wish = []; let roots = 0;
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { const t = tile(1, x, y); t.used = W.tick; t.d = gap(t, cam); if (t.mesh) { roots++; visit(t, cam, K, top); } else wish.push([-9, t]); }
+    show = []; wish = []; blurs = 0; let roots = 0;
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) { const t = tile(1, x, y); t.used = W.tick; t.d = gap(t, cam); if (t.mesh) { roots++; visit(t, cam, K, top); } else if (seen(t, cam)) want(t, 0.2, cam, K, top, -1); else wish.push([3.4, t]); }
     /* The ground one stands on, or will stand on when a flight ends, comes before all other ground, at every level at once: how high the eye is and what is
        set down hang on it. In its turn it would come after some fifty coarser pieces, and one would stand tens of metres too high or too low for ten seconds and more */
     { const f = cam.flight, la = f ? f.b[0] : cam.lat, up = f ? f.h1 : cam.agl; if (Math.abs(la) < 85 && up < 9000) { const mx = merc.x(f ? f.b[1] : cam.lon), my = merc.y(la); for (let z = 2; z <= (up < 2500 ? 15 : up < 5000 ? 14 : 13); z++) { const s = 2 ** z, t = tile(z, Math.min(s - 1, Math.max(0, Math.floor(mx * s))), Math.floor(my * s)); t.used = W.tick; if (!t.mesh) wish.push([z * 0.01 - 5, t]); } } }
-    let deep = 0; for (const t of W.tiles.values()) { if (!t.mesh) continue; if ((t.mesh.visible = t.pick === W.tick && !beyond(t, cam))) { const i = indexFor(t.mask, !(t.z < 6 || t.d < t.S * 0.4)); if (t.mesh.geometry.index !== i) t.mesh.geometry.setIndex(i); if (t.d < 1 && t.z > deep) deep = t.z; } }
+    let deep = 0; for (const t of W.tiles.values()) { if (!t.mesh) continue; if ((t.mesh.visible = t.pick === W.tick && !beyond(t, cam))) { const i = indexFor(t.mask, !(t.z < 6 || t.d < t.S * 0.4)); if (t.mesh.geometry.index !== i) t.mesh.geometry.setIndex(i); } }
+    if (W.heightAt(cam.lat, cam.lon) !== null) deep = W.heightZ; /* how fine the ground is that lies under one, also under one who hovers high above it: until 30 December 2026 that counted only for whoever stood on it, and for all others the curtain stayed down for the full quarter of a minute */
     const [near, R1] = cityList(cam); let built = 0;
     for (const [d, x, y, S] of near) { const k = x + '/' + y; let c = W.cities.get(k); if (!c) { const s = 2 ** 14, lat = merc.lat((y + 0.5) / s), lon = merc.lon((x + 0.5) / s); c = { k, x, y, S, lat, lon, frame: new G.Frame(lat, lon), roofs: 0 }; W.cities.set(k, c); } c.used = W.tick; c.d = d; if (!c.busy && !c.ready && now > (c.retry || 0)) wish.push([0.9 + d / 900, c, 1]); }
     wish.sort((a, b) => a[0] - b[0]); let started = 0, missing = 0, close = 0;
-    for (const [p, t, isCity] of wish) {
-      if (p < 9) missing++; if (p < 3 && !isCity) close++; if (started > 10) continue;
-      if (isCity) { if (owner(14, t.x, t.y).busy >= 5) continue; started++; startCity(t); }
+    const most = W.settled ? 10 : 24; for (const [p, t, isCity] of wish) {
+      if (p < 9) missing++; if (p < 3 && !isCity) close++; if (started > most) continue;
+      if (isCity) { if (owner(14, t.x, t.y).busy >= (W.settled ? 5 : 14)) continue; started++; startCity(t); }
       else if (t.state === 0 && now > (t.retry || 0) && fetchGround(t)) started++;
     }
     W.stats.waiting = wish.length; W.stats.missing = missing; W.stats.ground = show.length; W.stats.depth = deep;
     { let h = 0; for (const t of show) h = (Math.imul(h, 31) + t.z * 7 + t.x * 13 + t.y * 17 + t.mask) | 0; W.sig = W.painted + ':' + h; } // changes whenever the ground looks different: other tiles drawn, or a new picture on one
-    if (!W.settled && roots === 4 && (missing === 0 || (deep >= Math.min(top, 15) && close < 4))) W.settled = true; // enough of the ground stands to lift the curtain: what is under one, and the coarser pieces round it
+    /* enough of the ground stands to lift the curtain: what is under one is nearly as fine as it will get, and nothing in the picture is a hole or a mere blur. The rest comes while one looks */
+    if (!W.settled && show.length && !blurs && deep >= Math.min(13, Math.ceil(Math.log2((40075017 * K * Math.max(0.05, Math.cos(cam.lat * G.D2R))) / Math.max(1, cam.agl))))) W.settled = true;
+    W.stats.blurs = blurs; W.stats.close = close; W.stats.roots = roots;
     // houses thin out with distance, in steps that do not flip back and forth; trees thin out one by one
     U.uStand.value = 1 - OW.sky.smooth(4300, 5500, cam.agl);
     let nt = 0; const qa = 800 * W.quality, qb = 1700 * W.quality;
@@ -251,6 +272,10 @@
     if (W.tick % 4 === 0) roofs(cam, now); else if (W.tick % 4 === 2) fill(cam, now);
   };
   W.busy = () => W.stats.missing || 0;
+  /* somebody is back after a while, or the line is: whatever was asked for is asked for anew, and whatever failed is tried again now */
+  W.wake = () => { tell({ type: 'wake' }); for (const t of W.tiles.values()) { t.fails = 0; t.retry = 0; } for (const c of W.cities.values()) { c.retry = c.roofRetry = 0; } roofAt = fillAt = 0; };
+  /* nobody has looked for a while: the workers let go of what they only keep at hand. all: a phone, which also gives back the ground and the houses that are not in the picture */
+  W.rest = all => { tell({ type: 'rest' }); if (!all) return; for (const t of [...W.tiles.values()]) if (t.pick !== W.tick && t.openTick !== W.tick && t.state === 0 && t.z > 1) drop(t); for (const c of [...W.cities.values()]) if (!c.busy && c.group && !c.group.visible) dropCity(c); };
   /* the graphics card was reset: forget everything it held and stream it again, a little lighter */
   W.restart = () => { for (const t of [...W.tiles.values()]) drop(t); for (const c of [...W.cities.values()]) if (c.group) dropCity(c); arrived.length = 0; W.version++; W.settled = false; W.quality = Math.max(0.55, W.quality - 0.15); };
 })();

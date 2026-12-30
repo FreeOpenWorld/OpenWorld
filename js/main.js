@@ -2,22 +2,22 @@
 (function () {
   'use strict';
   const OW = window.OW, T = THREE, G = OW.geo, U = OW.U, cam = OW.cam;
-  const canvas = document.getElementById('world'), boot = document.getElementById('boot'), bootSay = t => { const p = document.getElementById('bootSay'); if (p) p.textContent = t; };
+  const canvas = document.getElementById('world'), boot = document.getElementById('boot'), bootSay = t => { const p = document.getElementById('bootSay'); if (p) p.textContent = t; }; let told = 'Unfolding the map';
   let renderer; try { renderer = new T.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false }); } catch (e) { bootSay('This needs WebGL 2. Turn on graphics acceleration in the browser settings and reload.'); boot.classList.add('stuck'); return; }
   OW.gfx.ready(renderer); renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(cam.fov, 1, 0.3, 1e5); scene.matrixWorldAutoUpdate = true;
-  let lost = false;
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; boot.classList.remove('gone', 'ready'); boot.inert = false; { const g = document.getElementById('go'); if (g) g.hidden = true; } if (OW.ui && OW.ui.entered && !document.getElementById('bootSay')) { /* the last question of the way in still stands there: whoever is inside has answered it */ const say = document.createElement('p'); say.id = 'bootSay'; say.setAttribute('role', 'status'); document.getElementById('bootIn').replaceChildren(say); boot.classList.remove('asked'); for (const q of ['bootBack', 'bootSkip']) document.getElementById(q).hidden = true; } bootSay('The graphics card stopped. Picking up where you were'); });
-  canvas.addEventListener('webglcontextrestored', () => { lost = false; if (cam.mode === 'fly' && cam.agl < 60000) cam.hold = cam.agl; /* the ground comes back coarse first and can stand far too high: keep the height above it, or you are lifted and left there */ OW.world.restart(); OW.gfx.ready(renderer); OW.pins.redraw(); setTimeout(() => { if (lost) return; if (!OW.ui || OW.ui.entered) { boot.classList.add('gone'); boot.inert = true; return; } /* whoever had not come in yet finds the title again, and the way in */ if (settled) { boot.classList.add('ready'); const g = document.getElementById('go'); if (g) g.hidden = false; } else bootSay('Unfolding the map'); }, 2500); });
+  const A = OW.awake; let lost = false, lostAt = 0;
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; lostAt = Date.now(); boot.classList.remove('gone', 'ready', 'open'); boot.inert = false; { const g = document.getElementById('go'); if (g) g.hidden = true; } if (OW.ui && OW.ui.entered && !document.getElementById('bootSay')) { /* the last question of the way in still stands there: whoever is inside has answered it */ const say = document.createElement('p'); say.id = 'bootSay'; say.setAttribute('role', 'status'); document.getElementById('bootIn').replaceChildren(say); boot.classList.remove('asked'); for (const q of ['bootBack', 'bootSkip']) document.getElementById(q).hidden = true; } bootSay('The graphics card stopped. Picking up where you were'); });
+  canvas.addEventListener('webglcontextrestored', () => { lost = false; if (cam.mode === 'fly' && cam.agl < 60000) cam.hold = cam.agl; /* the ground comes back coarse first and can stand far too high: keep the height above it, or you are lifted and left there */ OW.world.restart(); OW.gfx.ready(renderer); OW.pins.redraw(); setTimeout(() => { if (lost) return; if (!OW.ui || OW.ui.entered) { boot.classList.add('gone'); boot.inert = true; return; } /* whoever had not come in yet finds the title again, and the way in */ { boot.classList.add('open'); const g = document.getElementById('go'); if (g) g.hidden = false; } if (settled) boot.classList.add('ready'); else bootSay('Unfolding the map'); }, 2500); });
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const view = (OW.view = { scene, camera, renderer, canvas, ratio: 1, lod: 1, fps: 60, shadows: true, bloom: true, scale: 1, look: { grain: 0.012, vignette: 0.3, grade: 1, bloom: 0.55 } }); /* grain: only as much as keeps the sky from showing bands. At 0.05 it read as noise over the whole picture, most of all in the dark and while moving */
 
   /* #lat,lon,height above ground,heading,pitch opens the world at that spot */
-  const m = /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); let agl0 = cam.agl; if (m && Math.abs(+m[1]) <= 90) { cam.lat = Math.max(-89.99999, Math.min(89.99999, +m[1])); cam.lon = G.wrapLon(+m[2]); agl0 = +(m[3] || 200); cam.heading = +(m[4] || 0); cam.pitch = +(m[5] || -15); cam.ground = 0; cam.h = agl0; cam.agl = agl0; bootSay('Unfolding the map'); }
+  const was = A.was, m = was ? [''].concat(was.at) : /^#(-?[\d.]+),(-?[\d.]+)(?:,([\d.]+))?(?:,(-?[\d.]+))?(?:,(-?[\d.]+))?/.exec(location.hash); /* was: loaded anew after the page had been thrown away, or by hand (js/awake.js): then exactly there again */ let agl0 = cam.agl; if (m && Math.abs(+m[1]) <= 90) { cam.lat = Math.max(-89.99999, Math.min(89.99999, +m[1])); cam.lon = G.wrapLon(+m[2]); agl0 = +(m[3] || 200); cam.heading = +(m[4] || 0); cam.pitch = +(m[5] || -15); cam.ground = 0; cam.h = agl0; cam.agl = agl0; bootSay('Unfolding the map'); }
   view.linked = !!m; if (OW.intro) OW.intro.on = !view.linked && !(OW.ai && OW.ai.back); // opened from a shared address, or back from connecting an AI (js/guide.js): go straight there, without the title
   /* No address to go by: the world opens over the visitor's own town, if anything says which that is (js/near.js). A
      visitor in or near Prague, and one about whom nothing can be told, gets the view the world has always opened with. */
-  const hover = p => { if (!p || G.distance(p.lat, p.lon, cam.lat, cam.lon) < 15000) return bootSay('Unfolding the map of Dejvice'); if (p.by === 'browser') OW.shy = { lat: p.lat, lon: p.lon }; /* the visitor's own spot, which the address does not tell exactly (js/ui.js) */ cam.lat = p.lat; cam.lon = G.wrapLon(p.lon); agl0 = 420; cam.heading = 20; cam.pitch = -22; cam.ground = 0; cam.h = agl0; cam.agl = agl0; view.near = p; bootSay(p.name ? 'Unfolding the map of ' + p.name : 'Unfolding the map of where you are'); const n = document.getElementById('name'), w = document.getElementById('where'); if (n) n.textContent = p.name || ''; if (w) w.textContent = ''; };
+  const hover = p => { if (!p || G.distance(p.lat, p.lon, cam.lat, cam.lon) < 15000) return bootSay(told = 'Unfolding the map of Dejvice'); if (p.by === 'browser') OW.shy = { lat: p.lat, lon: p.lon }; /* the visitor's own spot, which the address does not tell exactly (js/ui.js) */ cam.lat = p.lat; cam.lon = G.wrapLon(p.lon); agl0 = 420; cam.heading = 20; cam.pitch = -22; cam.ground = 0; cam.h = agl0; cam.agl = agl0; view.near = p; bootSay(told = p.name ? 'Unfolding the map of ' + p.name : 'Unfolding the map of where you are'); const n = document.getElementById('name'), w = document.getElementById('where'); if (n) n.textContent = p.name || ''; if (w) w.textContent = ''; };
   /* The aerial photo is on from the start, and with it the photographed 3D model of a city that has opened one (js/mesh.js) and what visitors have left in the world: their notes, and the avatars they opened to everybody (js/folk.js). An address that names its layers (&on=..., which may be empty) gets exactly those instead. */
   const START = (OW.start = ['aerial', 'mesh', 'left', 'folk']), named = /[#&]on=([\w,-]*)/.exec(location.hash), wanted = (named ? named[1].split(',') : START).filter(Boolean).slice(0, 12), early = wanted.filter(id => START.includes(id)); // other layers named in the address are switched on once the ground is there
 
@@ -90,15 +90,30 @@ void main() {
     let t = 0, d = above(0), last = 0; for (let i = 0; i < 260; i++) { last = t; t += Math.max(1.2, Math.min(d * 0.6, 1e6)); d = above(t); if (d <= 0) { let a = last, b = t; for (let k = 0; k < 18; k++) { const m2 = (a + b) / 2; if (above(m2) > 0) a = m2; else b = m2; } return { ...geoAt(b), dist: b }; } if (t > 9e7 || (d > cam.h * 1.5 && ray.y > 0)) return null; } return null;
   };
 
-  let prev = performance.now(), frames = 0, since = prev, settled = false, landed = false, began = 0, seed = 0, seedT = 0, laid = false, covered = false, idle = 0;
-  function frame(now) {
-    requestAnimationFrame(frame); if (OW.paused || lost || renderer.getContext().isContextLost()) { prev = now; return; } covered = !!OW.menu && OW.menu.covers(); if (covered && ++idle % 6) return; /* a page fills the whole screen of a phone: the world behind it goes on with one picture in six, and the page scrolls without a jerk */ const dt = Math.min(0.25, (now - prev) / 1000); prev = now;
-    if (grow) { grow = false; size(); } // a larger canvas comes up empty: it is filled within this same picture, so nothing blinks
+  let prev = performance.now(), drew = prev, frames = 0, since = prev, settled = false, landed = false, began = 0, seed = 0, seedT = 0, laid = false, covered = false, idle = 0, warmed = false, saidAt = 0;
+  /* One step of the world: everything but the drawing. A browser draws no pictures of a tab that is hidden or of a window behind another, and until 30 December 2026
+     the page then stopped opening as well: whoever minimised it found it where he had left it. Now it goes on by these steps alone (see beat) */
+  function step(now) {
+    const dt = Math.min(0.25, (now - prev) / 1000); prev = now;
     // until a fine enough piece of ground has arrived, keep the height you came for above whatever ground is known
     const g = OW.world.heightAt(cam.lat, cam.lon);
-    if (!landed && g !== null) { if (OW.controls.used()) landed = true; else { cam.h += g - cam.ground; cam.ground = g; if (OW.world.heightZ >= 11 || OW.world.settled) { landed = true; cam.h = g + agl0; if (agl0 < 3) cam.mode = 'walk'; else if (m) OW.controls.arrive(agl0); if (OW.ui) OW.ui.mode(); } } }
+    if (!landed && g !== null) { if (OW.controls.used() || cam.flight) landed = true; else { cam.h += g - cam.ground; cam.ground = g; if (OW.world.heightZ >= 11 || OW.world.settled) { landed = true; cam.h = g + agl0; if (agl0 < 3) cam.mode = 'walk'; else if (m) OW.controls.arrive(agl0); if (OW.ui) OW.ui.mode(); } } }
     if (g !== null) { if (OW.intro && OW.intro.on) OW.intro.frame(dt); else OW.controls.update(dt); }
-    aim(); OW.solid.lay(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); if (OW.enter) OW.enter.update(dt); if (OW.bridges) OW.bridges.update(dt); if (OW.folk) OW.folk.update(dt); OW.layers.update(dt); OW.pins.update(dt); OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
+    aim(); OW.solid.lay(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); if (OW.enter) OW.enter.update(dt); if (OW.bridges) OW.bridges.update(dt); if (OW.folk) OW.folk.update(dt); OW.layers.update(dt); OW.pins.update(dt);
+    if (now - saidAt > 1000) { saidAt = now; if (OW.ui) OW.ui.second(); watching(); }
+    if (!laid && OW.world.started && (OW.here.at || now - began > 2500)) { laid = true; for (const id of early) OW.layers.turnOn(id); } // the photo goes down as soon as the world knows which country it is over, so the ground is painted once and not twice
+    if (!settled && OW.world.started && ((OW.world.settled && (warmed || now - began > 6000)) || now - began > 12000) && OW.world.stats.ground > 3) { settled = true; view.settled = true; A.lift(); setTimeout(A.files, 9000); if (OW.ui && OW.ui.ready) OW.ui.ready(); else boot.classList.add('gone'); for (const id of wanted) OW.layers.turnOn(id); } // the title stays up until you say you want in (js/ui.js)
+  }
+  /* the steps where no pictures are drawn: only while the page opens, and while what it asked for then is still coming in */
+  let halt = null; const beat = () => { const now = performance.now(); if (now - drew < 240 || OW.paused || lost || !OW.world.started) return; if (settled && (OW.world.busy() < 8 || now - began > 90000)) { if (halt) halt(); halt = null; return; } step(now); };
+  /* the screen of a phone stays on while something moves by itself and one only looks */
+  const watching = () => { const runs = [...OW.layers.running.keys()].some(id => { const d = OW.layers.byId.get(id); return d && d.controls.some(c => c.type === 'button' && c.on && c.stop !== c.label); }); if (cam.flight || OW.controls.ride || runs || (cam.mode === 'drive' && cam.speed > 1)) A.hold('watching', 25); if (!settled) A.hold('opening', 60); else A.free('opening'); };
+
+  function frame(now) {
+    requestAnimationFrame(frame); drew = now; if (OW.paused || lost || renderer.getContext().isContextLost()) { prev = now; return; } covered = !!OW.menu && OW.menu.covers(); if (covered && ++idle % 6) return; /* a page fills the whole screen of a phone: the world behind it goes on with one picture in six, and the page scrolls without a jerk */
+    if (grow) { grow = false; size(); } // a larger canvas comes up empty: it is filled within this same picture, so nothing blinks
+    step(now); if (!warmed && !settled) return; /* nothing can be seen yet, and the programs of the graphics card are still being prepared: a picture now would only wait for them */
+    OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
     OW.gfx.shadows(renderer, scene, camera.position, look, cam.agl, view.shadows);
     renderer.setRenderTarget(stage); renderer.render(scene, camera); view.calls = renderer.info.render.calls; view.triangles = renderer.info.render.triangles;
     const L = view.look, u = soft.u, glow = view.bloom && L.bloom > 0;
@@ -106,9 +121,7 @@ void main() {
     if (!still.matches && now - seedT > 41) { seedT = now; seed = (seed + 17.13) % 289; } // the grain changes 24 times a second, like film; it holds still if you asked for less motion
     u.uGlow.value = glow ? L.bloom : 0; u.uGrain.value = L.grain; u.uVig.value = L.vignette; u.uGrade.value = L.grade; u.uSeed.value = seed;
     renderer.setRenderTarget(null); renderer.render(soft.scene, flat);
-    frames++; if (now - since > 1000) { view.fps = Math.round((frames * 1000) / (now - since)); frames = 0; since = now; tune(now); if (OW.ui) OW.ui.second(); }
-    if (!laid && OW.world.started && (OW.here.at || now - began > 4000)) { laid = true; for (const id of early) OW.layers.turnOn(id); } // the photo goes down as soon as the world knows which country it is over, so the ground is painted once and not twice
-    if (!settled && OW.world.started && (OW.world.settled || now - began > 14000) && OW.world.stats.ground > 3) { settled = true; view.settled = true; if (OW.ui && OW.ui.ready) OW.ui.ready(); else boot.classList.add('gone'); for (const id of wanted) OW.layers.turnOn(id); } // the title stays up until you say you want in (js/ui.js)
+    frames++; if (now - since > 1000) { view.fps = Math.round((frames * 1000) / (now - since)); frames = 0; since = now; tune(now); }
   }
 
   /* Keep it smooth, but only by steps that help. Each step down is checked a few seconds later: if the pictures did not
@@ -151,9 +164,23 @@ void main() {
     } catch (e) { console.info('warm-up skipped', e && e.message); }
     scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   }
-  const begin = () => { OW.frame = new G.Frame(cam.lat, cam.lon); view.aim = aim; OW.sky.init(scene); OW.controls.init(canvas); OW.ui.init(); aim();
-    OW.world.init().then(async () => { began = performance.now(); cam.h = cam.ground + agl0; OW.here.update(); const w = warm(); requestAnimationFrame(frame); await w; }, e => { bootSay('The map server did not answer. Check your connection and reload the page.'); boot.classList.add('stuck'); console.error(e); }); };
+  const begin = () => { OW.frame = new G.Frame(cam.lat, cam.lon); view.aim = aim; OW.sky.init(scene); OW.controls.init(canvas); OW.ui.init(); aim(); if (was) OW.ui.back(was); else OW.ui.offer(); /* the way in is offered at once: whoever takes it is let in as soon as there is ground to stand on */
+    OW.world.init(() => bootSay(navigator.onLine === false ? 'There is no connection. The map comes as soon as there is one' : 'The map server does not answer. Asking again')).then(() => { bootSay(told); began = prev = performance.now(); cam.h = cam.ground + agl0; OW.here.update(); warm().finally(() => { warmed = true; }); requestAnimationFrame(frame); halt = A.clock(beat); }, e => { bootSay('This page could not start. Reload it, please.'); boot.classList.add('stuck'); console.error(e); }); };
+  OW.world.prepare(); A.hold('opening', 60); /* what does not depend on the place is under way while the place is still being found out */
   if (m || !OW.near) begin(); else OW.near.then(hover, () => hover(null)).then(begin); // the answer is waited for a moment at most, and usually is there before this file has loaded
+
+  /* ---- away, and back (js/awake.js) ---- */
+  A.onBack(ms => {
+    OW.world.wake(); OW.net.wake(); if (OW.mesh && OW.mesh.wake) OW.mesh.wake();
+    /* a phone may take the graphics card away meanwhile and not give it back: then the page begins anew, at this very spot */
+    if (lost || renderer.getContext().isContextLost()) { const t = Date.now(); setTimeout(() => { if ((lost || renderer.getContext().isContextLost()) && !document.hidden && lostAt <= t) { A.keep(); location.reload(); } }, 9000); }
+  });
+  A.onAway(() => { if (!settled) return; /* still opening: that goes on */ OW.world.rest(coarse); OW.net.rest(); if (coarse && OW.mesh && OW.mesh.rest) OW.mesh.rest(); });
+  /* where one is, for this tab alone: the exact spot, the address, and a small picture of what one sees */
+  let small = null; const shot = () => { if (lost || !settled || renderer.getContext().isContextLost()) return ''; try { const k = Math.min(1, 960 / Math.max(canvas.width, canvas.height)), w = Math.round(canvas.width * k), h = Math.round(canvas.height * k); renderer.setRenderTarget(stage); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(soft.scene, flat); small = small || document.createElement('canvas'); small.width = w; small.height = h; small.getContext('2d').drawImage(canvas, 0, 0, w, h); const u = small.toDataURL('image/jpeg', 0.55); return u.length < 900000 ? u : ''; } catch (e) { return ''; } };
+  A.state = () => { if (!OW.ui || !OW.ui.entered) return null; if (!landed) return A.was; const f = cam.flight; /* on the way somewhere: then there. Indoors: on the ground floor of that house */
+    return { at: f ? [f.b[0], f.b[1], Math.max(1.7, f.h1), (f.head + f.turn + 360) % 360, f.p1] : [cam.lat, cam.lon, OW.indoor && OW.indoor.on ? 1.7 : Math.max(0.5, cam.agl), cam.heading, cam.pitch], mode: f ? f.then || 'fly' : cam.mode, hash: location.hash, pic: shot() }; };
+  if (OW.me) OW.me.watch(u => { if (!u) A.forget(); }); /* whoever signs out leaves no picture of what was his behind */
   /* markers are painted on a sheet with the same lettering as the page: paint them again once it has arrived */
   Promise.all([document.fonts.load('700 30px "Sofia Sans"'), document.fonts.ready]).then(() => OW.pins.redraw()).catch(() => {});
 })();

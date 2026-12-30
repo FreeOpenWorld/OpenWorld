@@ -27,18 +27,25 @@ OW.workerMain = function () {
     return p;
   };
 
-  async function get(url, tries = 3, ms = 25000) {
-    for (let a = 0; ; a++) {
-      const ac = new AbortController(), to = setTimeout(() => ac.abort(), ms);
+  /* A phone that sleeps, or a browser that is put away, can leave a request hanging: the line it was asked over is dead, and
+     nobody is told. So when the page is looked at again it says so (wake), and whatever is still under way is asked for anew at once.
+     The whole answer is read in here, under the same limit of time. Until 30 December 2026 only its beginning was: an answer that broke
+     off half way was waited for for ever, five of them kept a worker busy for good, and the page stood still at Unfolding the map */
+  const flying = new Set(), wake = () => { for (const f of flying) { f.woken = true; f.ac.abort(); } };
+  async function get(url, tries = 3, ms = 25000, headers) {
+    for (let a = 0, again = 0; ; a++) {
+      const f = { ac: new AbortController(), woken: false }, to = setTimeout(() => f.ac.abort(), ms); flying.add(f);
       try {
-        const r = await fetch(url, cfg.page ? { signal: ac.signal, referrer: cfg.page } : { signal: ac.signal });
-        if (r.ok) return r;
+        const r = await fetch(url, { signal: f.ac.signal, ...(cfg.page ? { referrer: cfg.page } : {}), ...(headers ? { headers } : {}) });
+        if (r.ok && headers && r.status !== 206) { f.ac.abort(); return { status: r.status }; } /* a part was asked for and the whole is on its way, which may be a hundred gigabytes */
+        if (r.ok) { const ab = await r.arrayBuffer(), type = r.headers.get('content-type') || ''; return { status: r.status, arrayBuffer: async () => ab, blob: async () => new Blob([ab], { type }) }; }
         if (r.status !== 429 && r.status < 500) return null;
         throw new Error('HTTP ' + r.status);
       } catch (e) {
+        if (f.woken && again++ < 5) { a--; continue; }
         if (a >= tries - 1) throw e;
         await sleep(500 * (a + 1) * (a + 1));
-      } finally { clearTimeout(to); }
+      } finally { clearTimeout(to); flying.delete(f); }
     }
   }
 
@@ -547,11 +554,12 @@ OW.workerMain = function () {
   /* a layer may fade out towards the ground (fade: [last level in full, first level without]): a satellite picture is fine from high up and a blur at your feet */
   const part = (o, z) => (!o.fade ? 1 : z <= o.fade[0] ? 1 : z >= o.fade[1] ? 0 : (o.fade[1] - z) / (o.fade[1] - o.fade[0]));
   const owed = new Map(); /* what slow servers still owe: a layer and a piece, and the sheet to come. It is kept for when the piece is asked for again */
+  /* so long at most, and undefined if it has not come by then */
+  const soon = (work, ms) => { let t; return Promise.race([work, new Promise(r => { t = setTimeout(r, ms, undefined); })]).finally(() => clearTimeout(t)); };
   async function ground(j) {
-    if (j.z >= 15) await lettered;
-    const { z, x, y, paintOnly } = j, C = j.size || 512, sz = Math.min(z, 14), k = 2 ** (z - sz);
+    const { z, x, y, paintOnly, hurry } = j, C = j.size || 512, sz = Math.min(z, 14), k = 2 ** (z - sz); /* hurry: the page is just opening. Better the drawn map at once and the photo a moment later than nothing until the slowest server has answered */
     const s1 = 2 ** z, active = overlays.filter(o => z >= (o.from || 0) && z <= (o.to ?? 99) && (part(o, z) > 0 || o.tint) && (!o.box || hit(o.box, [x / s1, y / s1, (x + 1) / s1, (y + 1) / s1])));
-    const [T, D] = await Promise.all([vector(sz, Math.floor(x / k), Math.floor(y / k)).catch(() => EMPTY), dem(z, x, y)]);
+    const [T, D] = await Promise.all([vector(sz, Math.floor(x / k), Math.floor(y / k)).catch(() => EMPTY), dem(z, x, y), z >= 15 && active.some(o => o.kind === 'names') ? lettered : null]);
     /* Layers that need the network load into their own canvases first, so painting itself never waits. Nor does the ground wait
        for a slow server: lines laid over it (parcels, power lines) may come a second later, and a photo or an old map has a few
        seconds, longer if there is a picture here already that it takes the place of. Whatever is late goes on loading; the page
@@ -563,10 +571,12 @@ OW.workerMain = function () {
         const ok = o.kind === 'vector' ? await drawVector(g, C, o, z, x, y) : o.kind === 'shapes' ? drawShapes(g, C, o, z, x, y) : o.kind === 'relief' ? drawRelief(g, C, o, z, x, y, D) : await drawRaster(g, C, o, z, x, y);
         return ok ? c : null;
       })(); if (o.kind === 'shapes' || o.kind === 'relief') return work;
-      return Promise.race([work, new Promise(r => setTimeout(r, o.solid ? (paintOnly ? 15000 : 4000) : 1500, late))]).then(c => { owed.delete(name); if (c !== late) return c; late.add(o.id); owed.set(name, work); if (owed.size > 48) owed.delete(owed.keys().next().value); return null; });
+      return Promise.race([work, new Promise(r => setTimeout(r, hurry ? 260 : o.solid ? (paintOnly ? 15000 : 4000) : 1500, late))]).then(c => { owed.delete(name); if (c !== late) return c; late.add(o.id); owed.set(name, work); if (owed.size > 48) owed.delete(owed.keys().next().value); return null; });
     }));
+    /* the Earth as NASA's satellites see it, for the pieces that are looked at from high up. Until 30 December 2026 every such piece waited for it as
+       long as it took, up to six seconds each, and with them the opening of the page: they are the roots all other ground hangs on */
     let blue = null;
-    if (z <= 11) { const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high'; if (await drawRaster(g, C, BLUE, z, x, y)) blue = c; }
+    if (z <= 11) { const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high'; const ok = await soon(drawRaster(g, C, BLUE, z, x, y), hurry ? 200 : paintOnly ? 15000 : 1200); if (ok) blue = c; else if (ok === undefined) late.add('blue'); }
 
     const clock = performance.now(), col = canvas(C, 'col'), aux = canvas(256, 'aux'), g = col.x;
     const ti = active.findIndex(o => o.tint), tk = ti < 0 ? 1 : part(active[ti], z), under = ti >= 0 && sheets[ti] && tk < 1 ? { c: sheets[ti], a: active[ti].tint * (1 - tk) } : null; // a picture too coarse to stand on (see part) still knows the colours of the land
@@ -599,7 +609,7 @@ OW.workerMain = function () {
       }
     }
     const image = cfg.raw ? { width: C, height: C, data: g.getImageData(0, 0, C, C).data } : col.c.transferToImageBitmap(); // plain pixels for Safari on a Mac: see raw in js/gfx.js
-    const out = { sheets: active.map((o, i) => [o.id, late.has(o.id) ? -1 : o.kind === 'names' || sheets[i] ? 1 : 0]), image, mask, ms: performance.now() - clock };
+    const out = { sheets: [...active.map((o, i) => [o.id, late.has(o.id) ? -1 : o.kind === 'names' || sheets[i] ? 1 : 0]), ...(late.has('blue') ? [['blue', -1]] : [])], image, mask, ms: performance.now() - clock };
     const move = [image.data ? image.data.buffer : image, mask.buffer];
     if (!paintOnly) {
       const V = N + 1, n = V * V + V * 4, pos = new Float32Array(n * 3), hgt = new Float32Array(n), put = local(z, x, y);
@@ -720,7 +730,7 @@ OW.workerMain = function () {
      of houses are read: a first list, usually one more list, and the block itself. What is in OpenStreetMap already is
      passed over; a traced outline that stands where a drawn house stands is passed over too. */
   const more = { url: null, head: null, lists: new LRU(24), pieces: new LRU(3) }; // pieces: a block is often wanted twice, for its roofs and for its traced houses
-  const piece = async (url, from, n) => { const ac = new AbortController(), to = setTimeout(() => ac.abort(), 30000); try { const r = await fetch(url, { headers: { Range: `bytes=${from}-${from + n - 1}` }, signal: ac.signal }); if (r.status !== 206) throw new Error('HTTP ' + r.status); return new Uint8Array(await r.arrayBuffer()); } finally { clearTimeout(to); } };
+  const piece = async (url, from, n) => { const r = await get(url, 1, 30000, { Range: `bytes=${from}-${from + n - 1}` }); if (!r || r.status !== 206) throw new Error('HTTP ' + (r ? r.status : 404)); return new Uint8Array(await r.arrayBuffer()); };
   const wide = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   function listOf(b) { let p = 0; const v = () => { let r = 0, m = 1, c; do { c = b[p++]; r += (c & 127) * m; m *= 128; } while (c & 128); return r; }, n = v(), id = new Float64Array(n), run = new Float64Array(n), len = new Float64Array(n), off = new Float64Array(n); let q = 0; for (let i = 0; i < n; i++) id[i] = q += v(); for (let i = 0; i < n; i++) run[i] = v(); for (let i = 0; i < n; i++) len[i] = v(); for (let i = 0; i < n; i++) { const o = v(); off[i] = o === 0 && i ? off[i - 1] + len[i - 1] : o - 1; } return { n, id, run, len, off }; }
   const lookup = (l, k) => { let a = 0, b = l.n - 1; if (b < 0 || l.id[0] > k) return -1; while (a < b) { const m = (a + b + 1) >> 1; if (l.id[m] <= k) a = m; else b = m - 1; } return a; };
@@ -1094,7 +1104,9 @@ OW.workerMain = function () {
   const JOBS = { ground, city, roofs, spans, pois, features, tri, waters, relief, plot, walk, chart };
   self.onmessage = async e => {
     const m = e.data;
-    if (m.type === 'config') { Object.assign(cfg, m.cfg); letters(m.cfg.fonts); return; }
+    if (m.type === 'config') { Object.assign(cfg, m.cfg); if (m.cfg.fonts) letters(m.cfg.fonts); if (m.cfg.small) { vecCache.n = 16; xvecCache.n = 10; demCache.n = 18; imgCache.n = 64; } return; }
+    if (m.type === 'wake') return wake();
+    if (m.type === 'rest') { for (const c of [vecCache, xvecCache, demCache, imgCache]) c.m.clear(); owed.clear(); return; } /* the page is out of sight: what is only kept at hand is let go. A phone throws the pages away first that take the most memory */
     if (m.type === 'overlays') { overlays = m.list; return; }
     if (m.type === 'shapes') { if (m.data) overlayData.set(m.id, m.data); else overlayData.delete(m.id); return; }
     try { const [out, move] = await JOBS[m.type](m); self.postMessage({ id: m.id, ok: true, out }, move); }

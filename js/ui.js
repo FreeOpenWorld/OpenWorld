@@ -358,12 +358,21 @@
   const hm = h => { const m = Math.round(h * 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
   /* how to move, said once in one line when you come in, and gone as soon as you have moved */
   let hintT = 0; UI.toast = (t, ms = 4600) => { const p = $('#hint'); if (!p || !t) return; p.textContent = t; p.hidden = false; clearTimeout(hintT); hintT = setTimeout(() => { p.hidden = true; }, ms); }; /* one line at the top that goes away by itself: what became of something you just did */ const hint = how => { const touch = matchMedia('(pointer: coarse)').matches, p = $('#hint'); p.textContent = how === 'walk' ? (touch ? 'One finger looks around. The round stick walks.' : 'Drag to look around. W A S D to walk, Shift to run. F to fly.') : how === 'drive' ? (touch ? 'The stick is pedals and wheel.' : 'W and S are the pedals, A and D steer. G to get out.') : touch ? 'One finger looks around, the stick moves, two fingers zoom.' : 'Drag to look around. W A S D to move, E and Q to rise and sink, scroll to zoom.'; p.hidden = false; clearTimeout(hintT); const gone = () => { p.hidden = true; }, t0 = performance.now(); hintT = setTimeout(function w() { if (performance.now() - t0 > 14000 || (OW.controls.used() && performance.now() - t0 > 5000)) gone(); else hintT = setTimeout(w, 500); }, 500); };
-  UI.ready = () => {
+  /* The way in is offered as soon as the page can answer (UI.offer), while the map is still unfolding behind the title. Whoever comes for the first time chooses
+     meanwhile where to begin. Whoever has been here before and takes it at once is let in the moment there is ground to stand on (UI.ready). Until 30 December
+     2026 both were one, and the button came only when everything stood */
+  let door = null;
+  UI.ready = () => { $('#boot').classList.add('ready'); if (!door) UI.offer(); if (!OW.intro.on) door.enter(); else if (door.hasty) door.enter(door.hasty.how); const w = OW.awake.was; if (w && w.mode === 'drive') OW.controls.setMode('drive'); };
+  /* the page was loaded anew while somebody was in the world (js/awake.js): straight in again, with the page open that stood open. The last picture stands before the world until it is there */
+  UI.back = w => { UI.offer(); if (w.pic) { door.enter(); due = false; } if (w.page && OW.profile) OW.profile.again(w.page); };
+  UI.offer = () => {
     const b = $('#boot'), box = $('#bootIn'), go = $('#go'), back = $('#bootBack'), skip = $('#bootSkip'); let poll = 0, step = 0, last = null;
     const enter = how => { if (UI.entered) return; UI.entered = true; clearInterval(poll); OW.intro.on = false; b.classList.add('gone'); b.inert = true; wait(false); document.body.classList.add('in'); removeEventListener('keydown', key, true); OW.view.canvas.focus({ preventScroll: true }); due = true; UI.place();
       if (how === 'walk') OW.controls.rise(1.7); else if (how === 'drive') OW.controls.setMode('drive'); if (typeof how === 'string') hint(how); };
-    const key = e => { const typing = /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || ''); if (e.key === 'Escape') { e.preventDefault(); enter(); } else if ((e.key === 'Enter' || e.key === ' ') && step === 0 && !typing) { e.preventDefault(); e.stopPropagation(); go.click(); } };
-    if (!OW.intro.on) return enter();
+    /* in, or as soon as there is something to see; after eight seconds in any case */
+    const come = how => { if (OW.view.settled) return enter(how); if (door.hasty) return; door.hasty = { how }; b.classList.add('hasty'); if (go.isConnected) { go.textContent = 'One moment'; go.setAttribute('aria-busy', 'true'); } setTimeout(() => enter(how), 8000); };
+    const key = e => { const typing = /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || ''); if (e.key === 'Escape') { e.preventDefault(); come(); } else if ((e.key === 'Enter' || e.key === ' ') && step === 0 && !typing) { e.preventDefault(); e.stopPropagation(); go.click(); } };
+    door = { enter, hasty: null }; if (!OW.intro.on) return; /* an address that names a spot, or back from somewhere: nobody is asked anything */
     let fresh = true; try { fresh = !localStorage.getItem('openworld.met'); localStorage.setItem('openworld.met', '1'); } catch (e) { /* a private window: then every visit is a first one */ } if (/[?&]first\b/.test(location.search)) fresh = true; /* ?first in the address shows the way in again, as on a first visit */
     const corners = n => { step = n; back.hidden = n < 2; skip.hidden = n < 1; b.classList.toggle('asked', n > 0); };
     const town = (OW.view.near && OW.view.near.name) || '', spot = () => $('#name').textContent || town || 'Right here';
@@ -378,9 +387,9 @@
           api.reads(far ? [[metres(cam.agl), 'above the ground'], [$('#clock').textContent, 'your time'], [String(L.list.length), 'layers of open data'], [String(left), 'things people left']] : [[cam.flight || w.temp === null || w.temp === undefined ? '…' : Math.round(w.temp) + ' °C', cam.flight ? 'now' : w.text || 'now'], [UI.sun && UI.sun.set !== null && !cam.flight ? hm(UI.sun.set) : UI.sun && !cam.flight ? (UI.sun.any ? 'none' : 'dark') : '…', UI.sun && UI.sun.set === null && !cam.flight ? (UI.sun.any ? 'the sun stays up today' : 'the sun stays down today') : 'sunset today'], [String(L.list.length - away), 'layers of open data here'], [String(left), 'things people left nearby']]); };
         fill(); poll = setInterval(fill, 800); }); };
     const how = () => { corners(3); clearInterval(poll); const touch = matchMedia('(pointer: coarse)').matches;
-      OW.scene(box, { head: 'How would you like to go about?', cap: 'You can change it at any time.', answers: [{ name: 'On foot', cap: touch ? 'The round stick walks, one finger looks around.' : 'W A S D to walk, Shift to run, drag to look around.', go: () => enter('walk') }, { name: 'Flying', cap: touch ? 'The stick moves you, the two arrows rise and sink, two fingers zoom.' : 'W A S D to move, E and Q to rise and sink, scroll to zoom.', go: () => enter('fly') }, { name: 'By car', cap: touch ? 'The stick is pedals and wheel.' : 'W and S are the pedals, A and D steer, Shift goes faster.', go: () => enter('drive') }] }); };
-    back.onclick = () => (step === 3 ? arrive(last) : where()); skip.onclick = () => enter();
-    b.classList.add('ready'); go.hidden = false; go.textContent = fresh ? 'Begin' : 'Enter'; go.onclick = fresh ? where : () => enter(); go.focus({ preventScroll: true }); addEventListener('keydown', key, true);
+      OW.scene(box, { head: 'How would you like to go about?', cap: 'You can change it at any time.', answers: [{ name: 'On foot', cap: touch ? 'The round stick walks, one finger looks around.' : 'W A S D to walk, Shift to run, drag to look around.', go: () => come('walk') }, { name: 'Flying', cap: touch ? 'The stick moves you, the two arrows rise and sink, two fingers zoom.' : 'W A S D to move, E and Q to rise and sink, scroll to zoom.', go: () => come('fly') }, { name: 'By car', cap: touch ? 'The stick is pedals and wheel.' : 'W and S are the pedals, A and D steer, Shift goes faster.', go: () => come('drive') }] }); };
+    back.onclick = () => (step === 3 ? arrive(last) : where()); skip.onclick = () => come();
+    b.classList.add('open'); go.hidden = false; go.textContent = fresh ? 'Begin' : 'Enter'; go.onclick = fresh ? where : () => come(); go.focus({ preventScroll: true }); addEventListener('keydown', key, true);
   };
 
   UI.init = () => {

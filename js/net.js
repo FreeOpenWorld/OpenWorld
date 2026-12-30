@@ -15,18 +15,21 @@
   class Big extends Error { constructor(max, big) { super('say:' + (big || `That file is larger than ${Math.round(max / 1e6)} MB`)); this.status = 413; } }
   const within = async (r, max, ac, big) => { if (+r.headers.get('content-length') > max) { ac.abort(); throw new Big(max, big); } if (!r.body || !r.body.getReader) return r; const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.byteLength; if (n > max) { ac.abort(); throw new Big(max, big); } parts.push(value); } return new Response(new Blob(parts, { type: r.headers.get('content-type') || '' })); };
 
+  /* what is under way just now. When somebody comes back to a page that was out of sight (js/awake.js), it is asked for anew: the old question may have
+     been cut off without anybody being told */
+  const flying = new Set(), wake = () => { for (const f of flying) { f.woken = true; f.ac.abort(); } };
   async function load(url, o) {
     if (url.startsWith('store:')) { if (!OW.net.stored) throw new Busy(404); return OW.net.stored(url, o.as); } /* a file somebody shows to others: js/files.js knows where it lies */
     const free = await slot(url, o.parallel || 4);
     try {
-      for (let a = 0; ; a++) {
-        const ac = new AbortController(), to = setTimeout(() => ac.abort(), o.timeout || 25000), stop = () => ac.abort();
-        if (o.signal) { if (o.signal.aborted) throw new DOMException('stopped', 'AbortError'); o.signal.addEventListener('abort', stop); }
-        try {
+      for (let a = 0, again = 0; ; a++) {
+        const ac = new AbortController(), to = setTimeout(() => ac.abort(), o.timeout || 25000), stop = () => ac.abort(), f = { ac, woken: false };
+        if (o.signal) { if (o.signal.aborted) { clearTimeout(to); throw new DOMException('stopped', 'AbortError'); } o.signal.addEventListener('abort', stop); }
+        flying.add(f); try {
           let r = await fetch(url, { signal: ac.signal, headers: o.headers }); if (!r.ok) throw new Busy(r.status); if (o.max) r = await within(r, o.max, ac, o.big);
           return o.as === 'text' ? await r.text() : o.as === 'blob' ? await r.blob() : o.as === 'buffer' ? await r.arrayBuffer() : await r.json();
-        } catch (e) { if ((o.signal && o.signal.aborted) || a >= (o.tries ?? 2) - 1 || (e.status && e.status < 500 && e.status !== 429)) throw e; await wait(900 * (a + 1) ** 2); }
-        finally { clearTimeout(to); if (o.signal) o.signal.removeEventListener('abort', stop); }
+        } catch (e) { if (f.woken && !(o.signal && o.signal.aborted) && again++ < 5) { a--; continue; } if ((o.signal && o.signal.aborted) || a >= (o.tries ?? 2) - 1 || (e.status && e.status < 500 && e.status !== 429)) throw e; await wait(900 * (a + 1) ** 2); }
+        finally { clearTimeout(to); flying.delete(f); if (o.signal) o.signal.removeEventListener('abort', stop); }
       }
     } finally { free(); }
   }
@@ -46,5 +49,6 @@
   const notes = new Map();
   async function recall(key, keep) { const m = notes.get(key); if (m && Date.now() - m.t < keep * 1000) return m.v; const old = await store('readonly', s => s.get('note:' + key)); if (old && Date.now() - old.t < keep * 1000) { notes.set(key, old); return old.v; } return null; }
   function remember(key, v) { const e = { t: Date.now(), v }; notes.set(key, e); if (notes.size > 400) notes.delete(notes.keys().next().value); store('readwrite', s => s.put(e, 'note:' + key)); }
-  OW.net = { json: (u, o) => get(u, { ...o, as: 'json' }), text: (u, o) => get(u, { ...o, as: 'text' }), blob: (u, o) => get(u, { ...o, as: 'blob' }), buffer: (u, o) => get(u, { ...o, as: 'buffer' }), wait, recall, remember };
+  OW.net = { json: (u, o) => get(u, { ...o, as: 'json' }), text: (u, o) => get(u, { ...o, as: 'text' }), blob: (u, o) => get(u, { ...o, as: 'blob' }), buffer: (u, o) => get(u, { ...o, as: 'buffer' }), wait, recall, remember, wake,
+    rest: () => { for (const [k, e] of mem) if (!e.busy && /^(?:blob|buffer)/.test(k)) mem.delete(k); /* pictures and files that are kept at hand: they lie in the store of the browser as well, or can be asked for again */ } };
 })();
