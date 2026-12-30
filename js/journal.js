@@ -8,9 +8,11 @@
    Nothing of a journal is kept anywhere: it follows from the avatar and the date, so it reads the same for everybody. While a day is
    not over its page is not either; until the evening the book therefore opens at the day before.
 
-   Whoever has no avatar reads those of the avatars that live near by. Where nobody lives, a page is written that could be from there,
-   out of the real places around, and it says so. From every journal the way leads to the shelf on which all of them stand, however many
-   there are (js/journals.js), and at its foot to those of the next neighbours.
+   Whoever has no avatar reads those of the avatars that live near by. Where nobody lives, the shelf on which all of them stand opens
+   instead (js/journals.js): it asks who lives a little further off, and shows the newest of the whole world if nobody does. Until the evening of
+   30 December 2026 such a place got a made-up page, or, from high up and in the mountains, nothing but the button to make an avatar, as if there
+   were no journals at all. The made-up page is left for a world in which nobody has an avatar yet; it is written out of the real places around, and
+   says so. From every journal the way leads to the shelf, however many there are, and at its foot to those of the next neighbours.
 
    OW.journal.open(id)       the journal of that avatar (as OW.folk.all names it), or of the first of yours
    OW.journal.live()         one line for the menu: what is going on in it at this moment
@@ -39,8 +41,9 @@
   let turn = 0, close = null;
 
   async function page(box, o) {
-    const me = ++turn, here = () => me === turn && box.isConnected; if (close) close(); close = null; const A = OW.journals, shelf = back => { turn++; if (close) close(); close = null; at = { how: 'shelf' }; J.where = () => ({ ...A.last() }); box.scrollTop = 0; A.page(box, { back }); }; if (A && o && (o.how || o.text)) { turn++; J.where = () => ({ ...A.last() }); return A.page(box, o); } J.where = () => at;
-    const wrap = el('div', 'journal'), l = mine(), first0 = l[0] ? l[0].id : (near()[0] || {}).id, top = el('header'), sheet = el('div', 'open'); let id = (o && o.id) || first0, who = id && some(id); at = { id: id || '' }; box.replaceChildren(wrap); wrap.append(top, sheet); box.scrollTop = 0;
+    const me = ++turn, here = () => me === turn && box.isConnected; if (close) close(); close = null; const A = OW.journals, shelf = back => { turn++; if (close) close(); close = null; at = { how: 'shelf' }; J.where = () => ({ ...A.last() }); box.scrollTop = 0; A.page(box, { back }); }; const onShelf = q => { turn++; box.scrollTop = 0; J.where = () => ({ ...A.last() }); return A.page(box, q); }; if (A && o && (o.how || o.text)) return onShelf(o);
+    const l = mine(), first0 = l[0] ? l[0].id : (near()[0] || {}).id; if (A && !(o && (o.id || o.made)) && !first0) return onShelf({ how: 'near', none: () => page(box, { made: true }) }); /* nobody is at hand: whoever there is, near or far */ J.where = () => at;
+    const wrap = el('div', 'journal'), top = el('header'), sheet = el('div', 'open'); let id = (o && o.id) || first0, who = id && some(id); at = { id: id || '' }; box.replaceChildren(wrap); wrap.append(top, sheet); box.scrollTop = 0;
     /* one that lives somewhere else in the world, or that is not known yet because the page has only just opened */
     if (!who && id && A) { const wait = el('p', 'fine', 'Finding the journal'); sheet.append(wait); who = await A.one(id); if (!here()) return; wait.remove(); } if (!who && first0 && first0 !== id) { id = first0; who = some(id); at = { id }; }
     /* a name takes an s only if it is one: some are whole sentences */
