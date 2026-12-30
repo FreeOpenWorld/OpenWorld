@@ -239,7 +239,8 @@
         if (!mAt || mKey !== W.stats.buildings || G.distance(mAt[0], mAt[1], lat, lon) > 14) plan(lat, lon);
         OW.frame.toWorld(mAt[0], mAt[1], 0, tw); sbox.set(tw[0], tw[2], 1 / MS);
       });
-      on.frame(dt => {
+      let patient = 0; on.frame(dt => {
+        if (!city && !OW.world.settled && (patient += dt) < 9) return; /* the page is just opening: first the ground, and then the city that stands on it. Both at once took the longer */
         t += dt; if (city && city.failed) { const T = performance.now(); if (!failedAt) failedAt = T; else if (T - failedAt > 30000 || OW.mesh.woken > failedAt) leave(); /* its list did not come: tried afresh after a while, and at once when somebody comes back to the page */ } if (!city || !city.failed) failedAt = 0;
         const near = CITIES.find(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3) || null;
         if (near !== def) { leave(); def = near; if (def) { city = new City(def, on); city.ready.catch(() => {}); if (city.whole) on.by(def.by[0], def.by[1]); } OW.mesh.city = city; }

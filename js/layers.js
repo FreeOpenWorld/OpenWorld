@@ -138,7 +138,7 @@
   };
   H.polyline = (s, p = 5) => { const f = 10 ** p, o = []; let i = 0, a = 0, b = 0; while (i < s.length) { for (const k of [0, 1]) { let r = 0, h = 0, c; do { c = s.charCodeAt(i++) - 63; r |= (c & 31) << h; h += 5; } while (c >= 32); const d = r & 1 ? ~(r >> 1) : r >> 1; if (k) b += d; else a += d; } o.push([a / f, b / f]); } return o; };
   /* a layer that is only a picture laid on the ground */
-  H.picture = o => ({ quiet: true, ...o, start(on) { const d = on.drape(typeof o.tiles === 'function' ? o.tiles(on) : o.tiles); on.say('Loading', 'load'); let t = 0; on.frame(dt => { t += dt; if (t < 0.5) return; t = 0; const { hit, miss } = d.seen; if (hit) on.note !== (o.note || 'On the ground now') && on.say(o.note || 'On the ground now'); else if (miss > 6) on.say('Nothing to show at this spot and height', 'none'); }); } });
+  H.picture = o => ({ quiet: true, ...o, start(on) { const d = on.drape(typeof o.tiles === 'function' ? o.tiles(on) : o.tiles); on.say('Loading', 'load'); let t = 0; on.frame(dt => { t += dt; if (t < 0.5) return; t = 0; const { hit, miss, under } = d.seen; if (hit) on.note !== (o.note || 'On the ground now') && on.say(o.note || 'On the ground now'); else if (miss > 6) on.say('Nothing to show at this spot and height', 'none'); else if (under > 6) on.say('Another picture lies over it here', 'none'); }); } });
   /* points of interest that already came with the map */
   H.poiLayer = o => ({ source: ['OpenStreetMap', 'https://www.openstreetmap.org/copyright'], licence: 'ODbL', ...o, start(on) {
     const pins = on.pins({ icon: o.icon, alt: o.alt || 6, labelRange: o.labelRange || 260 }), got = new Map();

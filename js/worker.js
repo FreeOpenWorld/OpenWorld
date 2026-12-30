@@ -90,15 +90,12 @@ OW.workerMain = function () {
       for (const q of parts) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const a of f.type === 3 ? [q[0]] : q) for (let i = 0; i < a.length; i += 2) { const u = a[i], v = a[i + 1]; if (u < x0) x0 = u; if (u > x1) x1 = u; if (v < y0) y0 = v; if (v > y1) y1 = v; } q.box = [x0, y0, x1, y1]; }
       return (f.g = parts);
     };
-    const layers = {};
-    while (p < b.length) {
-      const t = vi();
-      if (t >> 3 !== 3) { skip(t & 7); continue; }
-      const end = vi() + p, keys = [], vals = [], raw = [];
-      let name = '', extent = 4096;
+    /* A tile has some fifteen layers: house numbers, shops, borders and so on. Each is unpacked when it is asked for the first time, and most never are */
+    const layers = {}, unpack = (from, end) => {
+      const keys = [], vals = [], raw = []; let extent = 4096; p = from;
       while (p < end) {
         const k = vi(), f = k >> 3;
-        if (f === 1) name = str(); else if (f === 2) { const n = vi(); raw.push(p, p + n); p += n; } else if (f === 3) keys.push(str());
+        if (f === 2) { const n = vi(); raw.push(p, p + n); p += n; } else if (f === 3) keys.push(str());
         else if (f === 4) { const n = vi(); vals.push(value(p + n)); } else if (f === 5) extent = vi(); else skip(k & 7);
       }
       const feats = [];
@@ -112,8 +109,12 @@ OW.workerMain = function () {
         }
         feats.push(f);
       }
-      layers[name] = { extent, feats };
-      p = end;
+      return { extent, feats };
+    };
+    while (p < b.length) {
+      const t = vi(); if (t >> 3 !== 3) { skip(t & 7); continue; }
+      const end = vi() + p, from = p; let name = ''; while (p < end) { const k = vi(); if (k >> 3 === 1) { name = str(); break; } skip(k & 7); } p = end;
+      Object.defineProperty(layers, name, { configurable: true, enumerable: true, get() { const value = unpack(from, end); Object.defineProperty(layers, name, { value, enumerable: true }); return value; } });
     }
     return { layers, geom };
   }
@@ -210,6 +211,15 @@ OW.workerMain = function () {
     }
     return { d: out, stride: st, off: 0, r: 0, w, h, bpp };
   }
+  /* what each dot says in metres: red * 256 + green + blue / 256 - 32768. Four bytes at a time where they lie that way */
+  function metres(px) {
+    const n = px.w, h = new Float32Array(n * n), d = px.d, bpp = px.bpp || 4, ri = px.r, bi = 2 - px.r, st = px.stride, o0 = px.off;
+    if (bpp === 4 && !((d.byteOffset + o0) & 3) && !(st & 3)) {
+      const q = new Uint32Array(d.buffer, d.byteOffset + o0, (st >> 2) * (n - 1) + n), sr = ri * 8, sb = bi * 8;
+      for (let j = 0, k = 0; j < n; j++) for (let i = j * (st >> 2), e = i + n; i < e; i++, k++) { const c = q[i], v = ((c >>> sr) & 255) * 256 + ((c >>> 8) & 255) + ((c >>> sb) & 255) / 256 - 32768; h[k] = v < -430 ? -430 : v; }
+    } else for (let j = 0, k = 0; j < n; j++) for (let i = 0, q = o0 + j * st; i < n; i++, q += bpp, k++) { const v = d[q + ri] * 256 + d[q + 1] + d[q + bi] / 256 - 32768; h[k] = v < -430 ? -430 : v; }
+    return h;
+  }
   const demCache = new LRU(48);
   /* canFrame: this browser hands out the dots of a picture as they are. The first picture shows whether it does: it is unpacked
      by hand as well, and the two must be the same */
@@ -226,13 +236,12 @@ OW.workerMain = function () {
       if (!r) return null;
       px = await unpackPng(await r.arrayBuffer());
     }
-    const n = px.w, h = new Float32Array(n * n), bpp = px.bpp || 4, ri = px.r, bi = 2 - px.r;
-    for (let j = 0, k = 0; j < n; j++) for (let i = 0, q = px.off + j * px.stride; i < n; i++, q += bpp, k++) h[k] = Math.max(-430, px.d[q + ri] * 256 + px.d[q + 1] + px.d[q + bi] / 256 - 32768);
-    return { z, x, y, n, h };
+    return { z, x, y, n: px.w, h: metres(px) };
   });
   const FLAT = { z: 0, x: 0, y: 0, n: 2, h: new Float32Array(4) };
-  async function dem(z, x, y) {
-    let dz = Math.min(14, Math.max(0, z - 1));
+  /* rough: for the first picture of a page that is just opening. A quarter as fine each way will do for ground some way off, and one file then serves many pieces */
+  async function dem(z, x, y, rough) {
+    let dz = Math.min(14, Math.max(0, z - (rough && z < 14 ? 3 : 1)));
     for (; dz >= 0; dz = dz > 12 ? dz - 1 : dz - 2) {
       const k = 2 ** (z - dz), t = await demTile(dz, Math.floor(x / k), Math.floor(y / k));
       if (t) return t;
@@ -246,6 +255,16 @@ OW.workerMain = function () {
     fx = fx < 0 ? 0 : fx > n - 1.001 ? n - 1.001 : fx; fy = fy < 0 ? 0 : fy > n - 1.001 ? n - 1.001 : fy;
     const x = fx | 0, y = fy | 0, u = fx - x, v = fy - y, i = y * n + x, h = D.h;
     return (h[i] * (1 - u) + h[i + 1] * u) * (1 - v) + (h[i + n] * (1 - u) + h[i + n + 1] * u) * v;
+  }
+
+  /* The height under each of the 256 * 256 dots of a tile, and for st dots beyond its edge, as far as the slope at the edge looks. Where a row or a column lies among the
+     known heights is worked out once and not for every dot, and each dot is read once and not by each of its neighbours (as hAt did until 30 December 2026: on a slow
+     laptop the slopes of one tile then took seventy thousandths of a second, more than everything else) */
+  function heights(D, z, x, y) {
+    const n = D.n, h = D.h, st = Math.max(1, (256 * 2 ** (z - D.z)) / n), w = 256 + 2 * st, f = 2 ** (D.z - z), ax = new Int32Array(w), ay = new Int32Array(w), au = new Float64Array(w), av = new Float64Array(w), g = new Float32Array(w * w);
+    for (let i = 0; i < w; i++) { const o = (i - st + 0.5) / 256; let t = ((x + o) * f - D.x) * n - 0.5; t = t < 0 ? 0 : t > n - 1.001 ? n - 1.001 : t; ax[i] = t | 0; au[i] = t - ax[i]; t = ((y + o) * f - D.y) * n - 0.5; t = t < 0 ? 0 : t > n - 1.001 ? n - 1.001 : t; ay[i] = t | 0; av[i] = t - ay[i]; }
+    for (let j = 0, k = 0; j < w; j++) { const a = ay[j] * n, b = a + n, v = av[j], v1 = 1 - v; for (let i = 0; i < w; i++, k++) { const q = ax[i], u = au[i], u1 = 1 - u; g[k] = (h[a + q] * u1 + h[a + q + 1] * u) * v1 + (h[b + q] * u1 + h[b + q + 1] * u) * v; } }
+    return { g, w, st };
   }
 
   /* ------------------------------------------------------------------ small geometry helpers */
@@ -322,23 +341,27 @@ OW.workerMain = function () {
     ctx.fillStyle = T.sea ? '#27434e' : c.land; ctx.fillRect(0, 0, C, C);
     if (under && !T.sea) { ctx.globalAlpha = under.a; ctx.drawImage(under.c, 0, 0, C, C); ctx.globalAlpha = 1; } // bare land takes the colours a satellite saw: sand, rock, red earth. Whatever the map knows of is drawn over it
     ctx.lineJoin = ctx.lineCap = 'round';
-    const each = (name, fn) => { const l = L[name]; if (!l) return; const a = aim(ctx, C, z, x, y, sz, l.extent); for (const f of l.feats) for (const g of T.geom(f)) if (hit(g.box, a.view)) fn(f, g, a, l); };
-    const fill = (g, col) => { ctx.fillStyle = col; ctx.beginPath(); pathOf(ctx, g, true); ctx.fill(); };
+    /* Neighbours of one look are painted in one go: a city has thousands of streets and houses in a tile, and what costs time is how often one begins, not how much one
+       paints. The colour, how much shows through, the width and the ends make up the look; when one of them changes, what was gathered is painted, so the order stays */
+    let look = '', put = null; const flush = () => { if (put) { const p = put; put = null; look = ''; p(); } }, gather = (k, p) => { if (k !== look) { flush(); look = k; put = p; ctx.beginPath(); } };
+    const each = (name, fn) => { const l = L[name]; if (!l) return; const a = aim(ctx, C, z, x, y, sz, l.extent); for (const f of l.feats) for (const g of T.geom(f)) if (hit(g.box, a.view)) fn(f, g, a, l); flush(); };
+    const fill = (g, col, al = 1) => { gather('f' + col + al, () => { ctx.globalAlpha = al; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1; }); pathOf(ctx, g, true); };
+    const line = (g, w, col, cap = 'round', dash) => { gather(cap + w + col + dash, () => { ctx.lineCap = cap; ctx.strokeStyle = col; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.stroke(); if (dash) ctx.setLineDash([]); ctx.lineCap = 'round'; }); pathOf(ctx, g); };
 
     if (sz === 14 && L.building) { // warmer ground between houses
       aim(ctx, C, z, x, y, sz, 32); ctx.imageSmoothingEnabled = true; ctx.drawImage(urbanWash(T, c.urban), 0, 0, 32, 32);
     }
-    each('landcover', (f, g) => { const k = f.p.class, s = f.p.subclass; if (under && (k === 'rock' || k === 'sand')) ctx.globalAlpha = 0.3; // the map only knows that it is rock or sand; the satellite knows which colour
-      fill(g, s === 'garden' || s === 'park' || s === 'village_green' || s === 'flowerbed' ? c.garden : s === 'scrub' || s === 'heath' || s === 'shrubbery' ? c.scrub : c[k] || c.grass); ctx.globalAlpha = 1; });
-    each('landuse', (f, g) => { const col = LANDUSE[f.p.class]; if (col && f.type === 3) { ctx.globalAlpha = /residential|commercial|retail|industrial|military|railway/.test(f.p.class) ? 0.55 : 0.92; fill(g, col); ctx.globalAlpha = 1; } });
+    each('landcover', (f, g) => { const k = f.p.class, s = f.p.subclass; // the map only knows that it is rock or sand; the satellite knows which colour
+      fill(g, s === 'garden' || s === 'park' || s === 'village_green' || s === 'flowerbed' ? c.garden : s === 'scrub' || s === 'heath' || s === 'shrubbery' ? c.scrub : c[k] || c.grass, under && (k === 'rock' || k === 'sand') ? 0.3 : 1); });
+    each('landuse', (f, g) => { const col = LANDUSE[f.p.class]; if (col && f.type === 3) fill(g, col, /residential|commercial|retail|industrial|military|railway/.test(f.p.class) ? 0.55 : 0.92); });
     if (z >= 15) { // soft contact shadow under buildings
       const s = C / (((2 * PI * R * Math.cos(latOf((y + 0.5) / 2 ** z))) / 2 ** z));
       ctx.beginPath(); each('building', (f, g) => { if (!f.p.hide_3d) pathOf(ctx, g, true); });
       ctx.shadowColor = 'rgba(20,18,14,.6)'; ctx.shadowBlur = 5 * s; ctx.fillStyle = '#6b665d'; ctx.fill(); ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-    } else if (z >= 13) each('building', (f, g) => { ctx.globalAlpha = 0.8; fill(g, '#a08f7f'); ctx.globalAlpha = 1; });
+    } else if (z >= 13) each('building', (f, g) => fill(g, '#a08f7f', 0.8));
     each('water', (f, g) => { if (f.p.brunnel !== 'tunnel') fill(g, '#27434e'); });
-    each('waterway', (f, g, a) => { if (f.p.brunnel === 'tunnel') return; ctx.strokeStyle = '#2f4f59'; ctx.lineWidth = Math.max(({ river: 14, canal: 8, stream: 2.2, drain: 1.5, ditch: 1.2 }[f.p.class] || 2) * a.m, 0.9 * a.px); ctx.beginPath(); pathOf(ctx, g); ctx.stroke(); });
-    each('aeroway', (f, g, a) => { if (f.type === 3) fill(g, '#8b8a86'); else if (f.type === 2) { ctx.strokeStyle = '#6f6e6c'; ctx.lineWidth = (f.p.class === 'runway' ? 45 : 18) * a.m; ctx.lineCap = 'butt'; ctx.beginPath(); pathOf(ctx, g); ctx.stroke(); ctx.lineCap = 'round'; } });
+    each('waterway', (f, g, a) => { if (f.p.brunnel !== 'tunnel') line(g, Math.max(({ river: 14, canal: 8, stream: 2.2, drain: 1.5, ditch: 1.2 }[f.p.class] || 2) * a.m, 0.9 * a.px), '#2f4f59'); });
+    each('aeroway', (f, g, a) => { if (f.type === 3) fill(g, '#8b8a86'); else if (f.type === 2) line(g, (f.p.class === 'runway' ? 45 : 18) * a.m, '#6f6e6c', 'butt'); });
 
     const roads = [];
     each('transportation', (f, g, a, l) => {
@@ -350,26 +373,24 @@ OW.workerMain = function () {
       const r = ROAD[k]; if (!r || z < r[4]) return;
       roads.push([(f.p.brunnel === 'bridge' ? 50 : 0) + (f.p.layer || 0) * 12 + 14 + r[0] / 2, f, g, a, k, r, l]);
     });
-    roads.sort((p, q) => p[0] - q[0]);
-    const line = (g, w, col, a, dash) => { ctx.strokeStyle = col; ctx.lineWidth = w; if (dash) ctx.setLineDash(dash); ctx.beginPath(); pathOf(ctx, g); ctx.stroke(); if (dash) ctx.setLineDash([]); };
     const wide = (k, sub, r) => k === 'path' ? (sub === 'pedestrian' ? 4.6 : sub === 'cycleway' ? 2.4 : sub === 'platform' ? 3 : r[0]) : r[0];
-    if (z >= 14) for (const [, f, g, a, k, r, l] of roads) { // pavements
+    /* what is painted of a street or a track, one stroke after the other: width, colour, ends, dashes */
+    const strokes = (f, a, k, r) => {
+      if (!r) return k === 'rail' ? [[Math.max(3.4 * a.m, 0.9 * a.px), '#7c7368'], ...(z >= 16 ? [[2.5 * a.m, '#564e45', 'butt', [0.28 * a.m, 0.42 * a.m]], [1.62 * a.m, '#a7a49d', 'butt'], [1.44 * a.m, '#6b6257', 'butt']] : [])] : z >= 15 && f.p.subclass !== 'subway' ? [[1.62 * a.m, '#4f4c49'], [1.4 * a.m, '#85827d']] : [];
+      if (f.p.subclass === 'steps' && z >= 16) return [[2.4 * a.m, '#a49c8d', 'butt'], [2.4 * a.m, '#77716a', 'butt', [0.12 * a.m, 0.34 * a.m]]];
+      return [[Math.max(wide(k, f.p.subclass, r) * (f.p.ramp ? 0.62 : 1) * a.m, (r[0] > 7 ? 1.3 : 0.8) * a.px), k === 'path' && /pedestrian|footway|steps|platform/.test(f.p.subclass) ? '#b0a897' : f.p.subclass === 'cycleway' ? '#a3705c' : r[1]]];
+    };
+    /* those that lie at one height and look alike go together, stroke by stroke: so the rails of two tracks that part are not cut by each other's ballast */
+    const kinds = new Map(); for (const [h, f, g, a, k, r, l] of roads) { const st = strokes(f, a, k, r), id = h + '|' + st.join('|'); let q = kinds.get(id); if (!q) kinds.set(id, (q = { h, st, list: [] })); q.list.push([f, g, a, r, l]); }
+    const order = [...kinds.values()].sort((p, q) => p.h - q.h);
+    if (z >= 14) for (const q of order) for (const [f, g, a, r, l] of q.list) { // pavements
       if (!r || r[0] < 5) continue;
       const u = urbanAt(T, g[0] || [0, 0], l.extent), bridge = f.p.brunnel === 'bridge';
-      if (u > 0.25 || bridge) line(g, (r[0] * (f.p.ramp ? 0.6 : 1) + 4.2) * a.m, bridge ? '#aaa296' : '#a9a296', a);
+      if (u > 0.25 || bridge) line(g, (r[0] * (f.p.ramp ? 0.6 : 1) + 4.2) * a.m, bridge ? '#aaa296' : '#a9a296');
     }
-    for (const [, f, g, a, k, r] of roads) {
-      if (!r) {
-        if (k === 'rail') { line(g, Math.max(3.4 * a.m, 0.9 * a.px), '#7c7368', a); if (z >= 16) { ctx.lineCap = 'butt'; line(g, 2.5 * a.m, '#564e45', a, [0.28 * a.m, 0.42 * a.m]); line(g, 1.62 * a.m, '#a7a49d', a); line(g, 1.44 * a.m, '#6b6257', a); ctx.lineCap = 'round'; } }
-        else if (z >= 15 && f.p.subclass !== 'subway') { line(g, 1.62 * a.m, '#4f4c49', a); line(g, 1.4 * a.m, '#85827d', a); }
-        continue;
-      }
-      const w = wide(k, f.p.subclass, r) * (f.p.ramp ? 0.62 : 1);
-      if (f.p.subclass === 'steps' && z >= 16) { ctx.lineCap = 'butt'; line(g, 2.4 * a.m, '#a49c8d', a); line(g, 2.4 * a.m, '#77716a', a, [0.12 * a.m, 0.34 * a.m]); ctx.lineCap = 'round'; continue; }
-      const col = k === 'path' && /pedestrian|footway|steps|platform/.test(f.p.subclass) ? '#b0a897' : f.p.subclass === 'cycleway' ? '#a3705c' : r[1];
-      line(g, Math.max(w * a.m, (r[0] > 7 ? 1.3 : 0.8) * a.px), col, a);
-    }
-    if (z >= 16) { ctx.lineCap = 'butt'; for (const [, f, g, a, , r] of roads) if (r && r[2] && !f.p.oneway && !f.p.ramp) line(g, 0.22 * a.m, 'rgba(236,233,224,.8)', a, [3 * a.m, 5.5 * a.m]); }
+    for (const q of order) for (const [w, col, cap, dash] of q.st) for (const [, g] of q.list) line(g, w, col, cap, dash);
+    if (z >= 16) for (const q of order) for (const [f, g, a, r] of q.list) if (r && r[2] && !f.p.oneway && !f.p.ramp) line(g, 0.22 * a.m, 'rgba(236,233,224,.8)', 'butt', [3 * a.m, 5.5 * a.m]);
+    flush();
   }
 
   function paintNames(ctx, C, z, x, y, sz, T) {
@@ -405,21 +426,23 @@ OW.workerMain = function () {
     const L = T.layers;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = T.sea ? '#0f0' : '#000'; ctx.fillRect(0, 0, C, C);
     ctx.lineJoin = ctx.lineCap = 'round';
-    const each = (name, fn) => { const l = L[name]; if (!l) return; const a = aim(ctx, C, z, x, y, sz, l.extent); for (const f of l.feats) for (const g of T.geom(f)) if (hit(g.box, a.view)) fn(f, g, a, l); };
+    /* those of one look in one go, as in paintGround. Here every stroke adds light or is the same green, so the order does not matter and all of a tile go together. The streets are
+       dealt out to three heaps, one after the other: where streets of different heaps meet their light adds up, and the crossings shine as they always did */
+    const looks = new Map(), of = (k, how) => { let q = looks.get(k); if (!q) looks.set(k, (q = { how, list: [] })); return q.list; }, paint = shut => { for (const { how, list } of looks.values()) { ctx.beginPath(); for (const g of list) pathOf(ctx, g, shut); how(); } looks.clear(); };
+    let nth = 0; const each = (name, fn, shut) => { const l = L[name]; if (!l) return; const a = aim(ctx, C, z, x, y, sz, l.extent); for (const f of l.feats) for (const g of T.geom(f)) if (hit(g.box, a.view)) fn(f, g, a, l); paint(shut); };
+    const fills = col => () => { ctx.fillStyle = col; ctx.fill(); }, strokes = l => () => { for (const [w, col] of l) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.stroke(); } };
     ctx.globalCompositeOperation = 'lighter';
-    if (z < 13) each('landuse', (f, g) => { if (f.p.class === 'residential') { ctx.fillStyle = z < 11 ? 'rgb(80,0,0)' : 'rgb(46,0,0)'; ctx.beginPath(); pathOf(ctx, g, true); ctx.fill(); } });
+    if (z < 13) each('landuse', (f, g) => { if (f.p.class === 'residential') of('r', fills(z < 11 ? 'rgb(80,0,0)' : 'rgb(46,0,0)')).push(g); }, true);
     each('transportation', (f, g, a, l) => {
       if (f.type !== 2 || f.p.brunnel === 'tunnel') return;
       const r = ROAD[f.p.class]; if (!r || !r[3] || z < r[4]) return;
-      const u = sz === 14 ? urbanAt(T, g[0] || [0, 0], l.extent) : 0.7, v = r[3] * Math.min(1, u * 1.5 + (r[0] > 10 ? 0.12 : 0)); if (v < 0.06) return;
-      for (const [w, k] of z >= 14 ? [[3.6, 0.16], [2, 0.26], [1, 0.42]] : [[2.4, 0.3], [1, 0.6]]) {
-        ctx.strokeStyle = `rgb(${Math.round(255 * v * k)},0,0)`; ctx.lineWidth = Math.max(r[0] * w * a.m, w * 0.55 * a.px); ctx.beginPath(); pathOf(ctx, g); ctx.stroke();
-      }
+      const u = sz === 14 ? urbanAt(T, g[0] || [0, 0], l.extent) : 0.7, v = Math.round(r[3] * Math.min(1, u * 1.5 + (r[0] > 10 ? 0.12 : 0)) * 16) / 16; if (v < 0.06) return; /* how bright, in sixteen steps */
+      of(f.p.class + v + '/' + (nth++ % 3), strokes((z >= 14 ? [[3.6, 0.16], [2, 0.26], [1, 0.42]] : [[2.4, 0.3], [1, 0.6]]).map(([w, k]) => [Math.max(r[0] * w * a.m, w * 0.55 * a.px), `rgb(${Math.round(255 * v * k)},0,0)`]))).push(g);
     });
     ctx.globalCompositeOperation = 'source-over';
-    each('water', (f, g) => { if (f.p.brunnel === 'tunnel' || f.p.class === 'swimming_pool') return; ctx.fillStyle = '#0f0'; ctx.beginPath(); pathOf(ctx, g, true); ctx.fill(); });
-    each('waterway', (f, g, a) => { if (f.p.brunnel === 'tunnel' || !/river|canal/.test(f.p.class)) return; ctx.strokeStyle = '#0f0'; ctx.lineWidth = (f.p.class === 'river' ? 12 : 7) * a.m; ctx.beginPath(); pathOf(ctx, g); ctx.stroke(); });
-    if (z >= 14) each('transportation', (f, g, a) => { if (f.type !== 2 || f.p.brunnel !== 'bridge') return; const r = ROAD[f.p.class]; if (r) { ctx.strokeStyle = `rgb(${Math.round(190 * r[3])},0,0)`; ctx.lineWidth = (r[0] + 4) * a.m; ctx.beginPath(); pathOf(ctx, g); ctx.stroke(); } });
+    each('water', (f, g) => { if (f.p.brunnel !== 'tunnel' && f.p.class !== 'swimming_pool') of('w', fills('#0f0')).push(g); }, true);
+    each('waterway', (f, g, a) => { if (f.p.brunnel !== 'tunnel' && /river|canal/.test(f.p.class)) of(f.p.class, strokes([[(f.p.class === 'river' ? 12 : 7) * a.m, '#0f0']])).push(g); });
+    if (z >= 14) each('transportation', (f, g, a) => { if (f.type !== 2 || f.p.brunnel !== 'bridge') return; const r = ROAD[f.p.class]; if (r) of(f.p.class, strokes([[(r[0] + 4) * a.m, `rgb(${Math.round(190 * r[3])},0,0)`]])).push(g); });
   }
 
   /* ------------------------------------------------------------------ layers draped on the ground */
@@ -459,9 +482,11 @@ OW.workerMain = function () {
     return memo(imgCache, u, () => gate(u, o.parallel || 6, async () => {
       const r = await get(u, 2, o.timeout || 25000); if (!r) return null;
       const b = await r.blob(); if (b.size < 60 || !/image|octet-stream/.test(b.type || 'image')) return null;
-      const im = await createImageBitmap(b).catch(() => null); if (im && o.ends === 'clear') { if (!blank(im)) return im; im.close(); return null; } return im && o.ends ? trimmed(im, o.ends === 'white') : im;
+      const im = await createImageBitmap(b).catch(() => null); if (!im) return null; if (o.solid && !o.paper) { const q = new Uint8Array(await r.arrayBuffer(), 0, 2); im.whole = (q[0] === 0xff && q[1] === 0xd8) || dense(im); } if (o.ends === 'clear') { if (!blank(im)) return im; im.close(); return null; } return o.ends ? trimmed(im, o.ends === 'white') : im;
     })).catch(() => null);
   };
+  /* nothing shows through anywhere: true of every JPEG, and looked up dot by dot for a picture of another kind */
+  const dense = im => { const c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d', CPU); g.drawImage(im, 0, 0); const d = new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer); for (let i = 0; i < d.length; i++) if (d[i] >>> 24 !== 255) return false; return true; };
   /* a map of black lines on nothing (many scans come like that) gets its paper back, wherever anything of the sheet is there */
   const blank = im => { const c = new OffscreenCanvas(24, 24), g = c.getContext('2d', CPU); g.drawImage(im, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 12) return false; return true; };
   const papered = (ctx, C, o, got) => { if (!o.paper || !got.some(im => im && !blank(im))) return; ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = o.paper; ctx.fillRect(0, 0, C, C); ctx.globalCompositeOperation = 'source-over'; };
@@ -475,17 +500,17 @@ OW.workerMain = function () {
     const jobs = []; for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) jobs.push(image(o, l, c, r).then(im => { if (im) { const k = m / im.width, e = gx + c * m - M[0], f = gy - r * m - M[1]; ctx.setTransform((by * k) / det, (-ay * k) / det, (bx * k) / det, (-ax * k) / det, C / 2 + (by * e - bx * f) / det, C / 2 + (ax * f - ay * e) / det); ctx.drawImage(im, -0.35, -0.35, im.width + 0.7, im.height + 0.7); ctx.setTransform(1, 0, 0, 1, 0, 0); } return im; }));
     const got = await Promise.all(jobs); papered(ctx, C, o, got); return got.some(Boolean) ? 1 : 0;
   }
-  async function drawRaster(ctx, C, o, z, x, y) {
+  async function drawRaster(ctx, C, o, z, x, y, rough) { /* rough: one picture for the piece instead of four */
     if (o.grid) return drawGrid(ctx, C, o, z, x, y);
-    const s = o.size || 256, want = z + Math.round(Math.log2(512 / s)), oz = Math.min(o.max, Math.max(o.min || 0, want));
+    const s = o.size || 256, want = z + Math.round(Math.log2(512 / s)) - (rough && s < 512 ? 1 : 0), oz = Math.min(o.max, Math.max(o.min || 0, want));
     if (oz - z > 2 || z < (o.from || 0)) return 0;
     if (oz <= z) {
       const k = 2 ** (z - oz), px = Math.floor(x / k), py = Math.floor(y / k), im = await image(o, oz, px, py); if (!im) return 0;
-      const w = im.width / k; ctx.drawImage(im, (x - px * k) * w, (y - py * k) * w, w, w, 0, 0, C, C); papered(ctx, C, o, [im]); return 1;
+      const w = im.width / k; ctx.drawImage(im, (x - px * k) * w, (y - py * k) * w, w, w, 0, 0, C, C); papered(ctx, C, o, [im]); return im.whole ? 2 : 1;
     }
     const k = 2 ** (oz - z), d = C / k, jobs = [];
     for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) jobs.push(image(o, oz, x * k + i, y * k + j).then(im => { if (im) ctx.drawImage(im, i * d, j * d, d, d); return im; }));
-    const got = await Promise.all(jobs); papered(ctx, C, o, got); return got.some(Boolean) ? 1 : 0;
+    const got = await Promise.all(jobs); papered(ctx, C, o, got); return got.every(im => im && im.whole) ? 2 : got.some(Boolean) ? 1 : 0; /* 2: from edge to edge, and nothing shows through */
   }
   const passes = (p, w) => !w || w.every(([k, op, v]) => { const a = p[k]; return op === '=' ? a === v : op === '!=' ? a !== v : op === 'in' ? v.includes(a) : op === '>=' ? a >= v : op === '<' ? a < v : op === 'has' ? a !== undefined : op === 'from<=' ? a === undefined || a <= v : op === 'to>' ? a === undefined || a > v : true; });
   async function drawVector(ctx, C, o, z, x, y) {
@@ -525,18 +550,13 @@ OW.workerMain = function () {
   }
 
   /* shaded relief straight from the height data, so it works anywhere on Earth: light from the north-west, flat land pale */
-  function drawRelief(ctx, C, o, z, x, y, D) {
-    const n = 256, s = 2 ** z, im = new ImageData(n, n), d = im.data, mpp = (2 * PI * R * Math.cos(latOf((y + 0.5) / s))) / s / n;
-    const st = Math.max(1, (n * 2 ** (z - D.z)) / D.n), q = 1 / (n * s), inv = (z < 10 ? 1 + (10 - z) * 0.9 : 1) / (2 * st * mpp); // seen from far away the land is exaggerated a little
-    for (let b = 0, i = 0; b < n; b++) {
-      const my = (y + (b + 0.5) / n) / s;
-      for (let a = 0; a < n; a++, i += 4) {
-        const mx = (x + (a + 0.5) / n) / s, h = hAt(D, mx, my), dx = (hAt(D, mx + st * q, my) - hAt(D, mx - st * q, my)) * inv, dy = (hAt(D, mx, my + st * q) - hAt(D, mx, my - st * q)) * inv;
-        const l = 1 / Math.sqrt(1 + dx * dx + dy * dy), v = Math.min(1.12, Math.max(0.16, (0.5 * (dx + dy) + 0.7071) * l * 1.2)) * (0.72 + 0.28 * l), sea = h <= 0.05 && Math.abs(dx) + Math.abs(dy) < 1e-4;
-        d[i] = (sea ? 196 : 240) * v; d[i + 1] = (sea ? 208 : 236) * v; d[i + 2] = (sea ? 218 : 226) * v; d[i + 3] = 255;
-      }
+  function drawRelief(ctx, C, z, x, y, D) {
+    const n = 256, im = new ImageData(n, n), d = im.data, mpp = (2 * PI * R * Math.cos(latOf((y + 0.5) / 2 ** z))) / 2 ** z / n, { g: H, w, st } = heights(D === FLAT ? { ...FLAT, z, x, y } : D, z, x, y), inv = (z < 10 ? 1 + (10 - z) * 0.9 : 1) / (2 * st * mpp), up = st * w; // seen from far away the land is exaggerated a little
+    for (let b = 0, i = 0; b < n; b++) for (let a = 0, c = (b + st) * w + st; a < n; a++, c++, i += 4) {
+      const dx = (H[c + st] - H[c - st]) * inv, dy = (H[c + up] - H[c - up]) * inv, l = 1 / Math.sqrt(1 + dx * dx + dy * dy), v = Math.min(1.12, Math.max(0.16, (0.5 * (dx + dy) + 0.7071) * l * 1.2)) * (0.72 + 0.28 * l), sea = H[c] <= 0.05 && Math.abs(dx) + Math.abs(dy) < 1e-4;
+      d[i] = (sea ? 196 : 240) * v; d[i + 1] = (sea ? 208 : 236) * v; d[i + 2] = (sea ? 218 : 226) * v; d[i + 3] = 255;
     }
-    const c = canvas(n, 'rel'); c.x.putImageData(im, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c.c, 0, 0, C, C); return 1;
+    const c = canvas(n, 'rel'); c.x.putImageData(im, 0, 0); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(c.c, 0, 0, C, C); return 2;
   }
 
   const canvas = (() => { const pool = {}; return (n, tag) => (pool[tag + n] ||= (() => { const c = new OffscreenCanvas(n, n); return { c, x: c.getContext('2d', { ...CPU, alpha: tag !== 'col' }) }; })()); })();
@@ -554,62 +574,88 @@ OW.workerMain = function () {
   /* a layer may fade out towards the ground (fade: [last level in full, first level without]): a satellite picture is fine from high up and a blur at your feet */
   const part = (o, z) => (!o.fade ? 1 : z <= o.fade[0] ? 1 : z >= o.fade[1] ? 0 : (o.fade[1] - z) / (o.fade[1] - o.fade[0]));
   const owed = new Map(); /* what slow servers still owe: a layer and a piece, and the sheet to come. It is kept for when the piece is asked for again */
-  /* so long at most, and undefined if it has not come by then */
-  const soon = (work, ms) => { let t; return Promise.race([work, new Promise(r => { t = setTimeout(r, ms, undefined); })]).finally(() => clearTimeout(t)); };
+  /* How long somebody is waited for. Only the time counts in which this worker was free to listen: what came in while it was busy painting lies there already and is not
+     late, but a plain timer that ran out meanwhile would be heard first. So one clock beats twenty times a second for all who wait, and a beat that could not be heard
+     is not made up for */
+  const waits = new Set(); let clock = 0; const tick = () => { for (const w of waits) if (--w.left <= 0) { waits.delete(w); w.end(); } if (!waits.size) { clearInterval(clock); clock = 0; } };
+  const patience = (ms, fn) => { const w = { left: Math.ceil(ms / 50), end: fn }; waits.add(w); if (!clock) clock = setInterval(tick, 50); return () => waits.delete(w); }; /* gives back what calls it off */
+  /* what work brings, or end if it has not come in so long */
+  const soon = (work, ms, end) => { let off; return Promise.race([work, new Promise(r => { off = patience(ms, () => r(end)); })]).finally(off); };
+  /* does this layer hide everything under it, wherever it has a picture? An aerial photo does; an old map with its paper left out does not */
+  const hides = (o, z) => !!o.solid && !o.emit && !o.blend && !o.grid && !o.paper && (!o.kind || o.kind === 'relief') && (o.alpha ?? 1) >= 1 && part(o, z) >= 1;
+  /* The page says when it knows which country it is over, and with it which photo there is (laid). The first pieces wait for that: painted without, each of them would be painted twice */
+  let version = 0, laidNow; const laid = new Promise(r => (laidNow = r));
   async function ground(j) {
-    const { z, x, y, paintOnly, hurry } = j, C = j.size || 512, sz = Math.min(z, 14), k = 2 ** (z - sz); /* hurry: the page is just opening. Better the drawn map at once and the photo a moment later than nothing until the slowest server has answered */
-    const s1 = 2 ** z, active = overlays.filter(o => z >= (o.from || 0) && z <= (o.to ?? 99) && (part(o, z) > 0 || o.tint) && (!o.box || hit(o.box, [x / s1, y / s1, (x + 1) / s1, (y + 1) / s1])));
-    const [T, D] = await Promise.all([vector(sz, Math.floor(x / k), Math.floor(y / k)).catch(() => EMPTY), dem(z, x, y), z >= 15 && active.some(o => o.kind === 'names') ? lettered : null]);
+    const { z, x, y, paintOnly, hurry } = j, C = j.size || 512, sz = Math.min(z, 14), k = 2 ** (z - sz), s = 2 ** z; /* hurry: the page is just opening. The piece comes rough first, and the page asks for it once more when the ground stands */
+    let T = null; const map = () => T || (T = vector(sz, Math.floor(x / k), Math.floor(y / k)).catch(() => EMPTY));
     /* Layers that need the network load into their own canvases first, so painting itself never waits. Nor does the ground wait
        for a slow server: lines laid over it (parcels, power lines) may come a second later, and a photo or an old map has a few
        seconds, longer if there is a picture here already that it takes the place of. Whatever is late goes on loading; the page
        is told (-1) and asks for this piece again. */
-    const late = new Set(), sheets = await Promise.all(active.map(o => {
-      if (o.kind === 'names') return null;
-      const name = `${o.id} ${o.url || ''} ${z}/${x}/${y}`, work = owed.get(name) || (async () => {
-        const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high';
-        const ok = o.kind === 'vector' ? await drawVector(g, C, o, z, x, y) : o.kind === 'shapes' ? drawShapes(g, C, o, z, x, y) : o.kind === 'relief' ? drawRelief(g, C, o, z, x, y, D) : await drawRaster(g, C, o, z, x, y);
-        return ok ? c : null;
-      })(); if (o.kind === 'shapes' || o.kind === 'relief') return work;
-      return Promise.race([work, new Promise(r => setTimeout(r, hurry ? 260 : o.solid ? (paintOnly ? 15000 : 4000) : 1500, late))]).then(c => { owed.delete(name); if (c !== late) return c; late.add(o.id); owed.set(name, work); if (owed.size > 48) owed.delete(owed.keys().next().value); return null; });
-    }));
+    const cover = async () => {
+      const v = version, active = overlays.filter(o => z >= (o.from || 0) && z <= (o.to ?? 99) && (part(o, z) > 0 || o.tint) && (!o.box || hit(o.box, [x / s, y / s, (x + 1) / s, (y + 1) / s]))), late = new Set(), work = new Array(active.length).fill(undefined), names = z >= 15 && active.some(o => o.kind === 'names');
+      const sheet = o => {
+        if (o.kind === 'names') return null;
+        const name = `${o.id} ${o.url || ''} ${z}/${x}/${y}${hurry ? ' rough' : ''}`, job = owed.get(name) || (async () => {
+          const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high';
+          const ok = o.kind === 'vector' ? await drawVector(g, C, o, z, x, y) : o.kind === 'shapes' ? drawShapes(g, C, o, z, x, y) : o.kind === 'relief' ? drawRelief(g, C, z, x, y, await dem(z, x, y, hurry)) : await drawRaster(g, C, o, z, x, y, hurry);
+          if (!ok) return null; c.full = ok > 1; return c;
+        })(); if (o.kind === 'shapes' || o.kind === 'relief') return job;
+        return soon(job, hurry ? (hides(o, z) ? 1500 : 250) : o.solid ? (paintOnly ? 15000 : 4000) : 1500, late).then(c => { owed.delete(name); if (c !== late) return c; late.add(o.id); owed.set(name, job); if (owed.size > (cfg.small ? 16 : 48)) owed.delete(owed.keys().next().value); return null; }).catch(() => null);
+      };
+      /* Under a photo that covers the piece from edge to edge nothing can be seen: neither the drawn map, which takes the most time of all to read and to paint, nor another
+         photo. So the topmost photo is asked for first, and what lies under it only if it has a hole here, or lets one wait. Until 30 December 2026 everything was painted
+         each time, one layer over the other, and most of the time a page took to open went into streets and houses that nobody ever saw */
+      let top = active.length - 1; while (top >= 0 && !hides(active[top], z)) top--; const under = () => { map(); for (let i = 0; i < top; i++) if (work[i] === undefined) work[i] = sheet(active[i]); }; const off = top < 0 ? () => {} : patience(hurry ? 700 : 1200, under);
+      if (top < 0 || names) map(); for (let i = Math.max(0, top); i < active.length; i++) work[i] = sheet(active[i]);
+      const own = (await Promise.all(work.slice(Math.max(0, top)))), sheets = [...new Array(Math.max(0, top)).fill(undefined), ...own]; off();
+      let base = top; if (top >= 0 && !(sheets[top] && sheets[top].full)) { under(); (await Promise.all(work.slice(0, top))).forEach((c, i) => { sheets[i] = c; }); for (base = top - 1; base >= 0 && !(hides(active[base], z) && sheets[base] && sheets[base].full); ) base--; }
+      return { v, active, sheets, late, base, names };
+    };
+    const high = dem(z, x, y, hurry); if (hurry) await laid; let got = await cover(); if (got.v !== version) got = await cover(); /* the layers have changed meanwhile: painted as they are now, and not once more in a moment */
+    const { v, active, sheets, late, base, names } = got, D = await high, L = base < 0 || names ? await map() : null; if (names) await lettered;
     /* the Earth as NASA's satellites see it, for the pieces that are looked at from high up. Until 30 December 2026 every such piece waited for it as
        long as it took, up to six seconds each, and with them the opening of the page: they are the roots all other ground hangs on */
     let blue = null;
-    if (z <= 11) { const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high'; const ok = await soon(drawRaster(g, C, BLUE, z, x, y), hurry ? 200 : paintOnly ? 15000 : 1200); if (ok) blue = c; else if (ok === undefined) late.add('blue'); }
+    if (z <= 11 && base < 0) { const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high'; const ok = await soon(drawRaster(g, C, BLUE, z, x, y, hurry), hurry ? 200 : paintOnly ? 15000 : 1200); if (ok) blue = c; else if (ok === undefined) late.add('blue'); }
 
-    const clock = performance.now(), col = canvas(C, 'col'), aux = canvas(256, 'aux'), g = col.x;
-    const ti = active.findIndex(o => o.tint), tk = ti < 0 ? 1 : part(active[ti], z), under = ti >= 0 && sheets[ti] && tk < 1 ? { c: sheets[ti], a: active[ti].tint * (1 - tk) } : null; // a picture too coarse to stand on (see part) still knows the colours of the land
-    if (z >= 8 || !blue) paintGround(g, C, z, x, y, sz, T, under);
-    if (blue) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = z <= 7 ? 1 : [0.8, 0.55, 0.3, 0.14][z - 8]; g.drawImage(blue, 0, 0); g.globalAlpha = 1; }
-    paintMask(aux.x, 256, z, x, y, sz, T);
-    g.setTransform(1, 0, 0, 1, 0, 0); aux.x.setTransform(1, 0, 0, 1, 0, 0);
-    active.forEach((o, i) => {
-      const s = sheets[i]; if (!s) return;
-      if (o.emit) { // adds light after dark instead of paint
-        const e = canvas(256, 'emit'); e.x.globalCompositeOperation = 'source-over'; e.x.fillStyle = '#000'; e.x.fillRect(0, 0, 256, 256); e.x.drawImage(s, 0, 0, 256, 256); e.x.globalCompositeOperation = 'multiply'; e.x.fillStyle = '#f00'; e.x.fillRect(0, 0, 256, 256);
-        aux.x.globalCompositeOperation = 'lighter'; aux.x.drawImage(e.c, 0, 0); aux.x.globalCompositeOperation = 'source-over'; return;
+    const clock = performance.now(), over = active.map((o, i) => (i > base && sheets[i] ? i : -1)).filter(i => i >= 0); let image, M = null;
+    if (base >= 0 && !over.length && !names && !cfg.raw) image = sheets[base].transferToImageBitmap(); /* a photo and nothing on it: it is the picture */
+    else {
+      const col = canvas(C, 'col'), g = col.x; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      if (base >= 0) g.drawImage(sheets[base], 0, 0);
+      else {
+        const ti = active.findIndex(o => o.tint), tk = ti < 0 ? 1 : part(active[ti], z), below = ti >= 0 && sheets[ti] && tk < 1 ? { c: sheets[ti], a: active[ti].tint * (1 - tk) } : null; // a picture too coarse to stand on (see part) still knows the colours of the land
+        if (z >= 8 || !blue) paintGround(g, C, z, x, y, sz, L, below);
+        if (blue) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = z <= 7 ? 1 : [0.8, 0.55, 0.3, 0.14][z - 8]; g.drawImage(blue, 0, 0); g.globalAlpha = 1; }
+        g.setTransform(1, 0, 0, 1, 0, 0);
       }
-      const k = part(o, z);
-      g.globalAlpha = (o.alpha ?? 1) * k; g.globalCompositeOperation = o.blend || 'source-over'; if (k > 0) g.drawImage(s, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-      if (o.solid) { const e = canvas(256, 'cut'); e.x.globalCompositeOperation = 'source-over'; e.x.clearRect(0, 0, 256, 256); e.x.drawImage(s, 0, 0, 256, 256); e.x.globalCompositeOperation = 'source-in'; e.x.fillStyle = '#000'; e.x.fillRect(0, 0, 256, 256); aux.x.globalAlpha = k; aux.x.drawImage(e.c, 0, 0); aux.x.globalAlpha = 1; }
-    });
-
-    if (z >= 15 && active.some(o => o.kind === 'names')) { paintNames(g, C, z, x, y, sz, T); g.setTransform(1, 0, 0, 1, 0, 0); } // street names go on last, so they can be read on a photo or an old map as well
-    // slope of the ground, for sunlight on hills
-    const s = 2 ** z, M = aux.x.getImageData(0, 0, 256, 256).data, mpp = (2 * PI * R * Math.cos(latOf((y + 0.5) / s))) / s / 256;
-    const demPx = 256 * 2 ** (z - D.z) / D.n, st = Math.max(1, demPx), q = 1 / (256 * s), inv = 1 / (2 * st * mpp);
-    const mask = new Uint8Array(256 * 256 * 4);
-    for (let b = 0, i = 0; b < 256; b++) {
-      const my = (y + (b + 0.5) / 256) / s;
-      for (let a = 0; a < 256; a++, i += 4) {
-        const mx = (x + (a + 0.5) / 256) / s;
-        const dx = (hAt(D, mx - st * q, my) - hAt(D, mx + st * q, my)) * inv, dz = (hAt(D, mx, my - st * q) - hAt(D, mx, my + st * q)) * inv, l = 1 / Math.sqrt(1 + dx * dx + dz * dz);
-        mask[i] = M[i]; mask[i + 1] = M[i + 1]; mask[i + 2] = 127.5 + 127 * dx * l; mask[i + 3] = 127.5 + 127 * dz * l;
-      }
+      for (const i of over) { const o = active[i], a = part(o, z); if (o.emit) continue; g.globalAlpha = (o.alpha ?? 1) * a; g.globalCompositeOperation = o.blend || 'source-over'; if (a > 0) g.drawImage(sheets[i], 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+      if (names) { paintNames(g, C, z, x, y, sz, L); g.setTransform(1, 0, 0, 1, 0, 0); } // street names go on last, so they can be read on a photo or an old map as well
+      image = cfg.raw ? { width: C, height: C, data: g.getImageData(0, 0, C, C).data } : col.c.transferToImageBitmap(); // plain pixels for Safari on a Mac: see raw in js/gfx.js
     }
-    const image = cfg.raw ? { width: C, height: C, data: g.getImageData(0, 0, C, C).data } : col.c.transferToImageBitmap(); // plain pixels for Safari on a Mac: see raw in js/gfx.js
-    const out = { sheets: [...active.map((o, i) => [o.id, late.has(o.id) ? -1 : o.kind === 'names' || sheets[i] ? 1 : 0]), ...(late.has('blue') ? [['blue', -1]] : [])], image, mask, ms: performance.now() - clock };
+    /* the mask: light from the streets after dark, and water. Under a photo there is neither */
+    if (base < 0 || over.some(i => active[i].emit)) {
+      const aux = canvas(256, 'aux'), a = aux.x; if (base < 0) paintMask(a, 256, z, x, y, sz, L); a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.globalCompositeOperation = 'source-over'; if (base >= 0) { a.fillStyle = '#000'; a.fillRect(0, 0, 256, 256); }
+      for (const i of over) {
+        const o = active[i];
+        if (o.emit) { // adds light after dark instead of paint
+          const e = canvas(256, 'emit'); e.x.globalCompositeOperation = 'source-over'; e.x.fillStyle = '#000'; e.x.fillRect(0, 0, 256, 256); e.x.drawImage(sheets[i], 0, 0, 256, 256); e.x.globalCompositeOperation = 'multiply'; e.x.fillStyle = '#f00'; e.x.fillRect(0, 0, 256, 256);
+          a.globalCompositeOperation = 'lighter'; a.drawImage(e.c, 0, 0); a.globalCompositeOperation = 'source-over';
+        } else if (o.solid) { const e = canvas(256, 'cut'); e.x.globalCompositeOperation = 'source-over'; e.x.clearRect(0, 0, 256, 256); e.x.drawImage(sheets[i], 0, 0, 256, 256); e.x.globalCompositeOperation = 'source-in'; e.x.fillStyle = '#000'; e.x.fillRect(0, 0, 256, 256); a.globalAlpha = part(o, z); a.drawImage(e.c, 0, 0); a.globalAlpha = 1; }
+      }
+      M = a.getImageData(0, 0, 256, 256).data;
+    }
+    // slope of the ground, for sunlight on hills
+    const mpp = (2 * PI * R * Math.cos(latOf((y + 0.5) / s))) / s / 256, mask = new Uint8Array(256 * 256 * 4);
+    { const { g: H, w, st } = D === FLAT ? { g: null } : heights(D, z, x, y), inv = H ? 1 / (2 * st * mpp) : 0, up = H ? st * w : 0;
+      for (let b = 0, i = 0; b < 256; b++) for (let a = 0, c = H ? (b + st) * w + st : 0; a < 256; a++, c++, i += 4) {
+        const dx = H ? (H[c - st] - H[c + st]) * inv : 0, dz = H ? (H[c - up] - H[c + up]) * inv : 0, l = 127 / Math.sqrt(1 + dx * dx + dz * dz);
+        mask[i + 2] = 127.5 + dx * l; mask[i + 3] = 127.5 + dz * l;
+      }
+      if (M) for (let i = 0; i < mask.length; i += 4) { mask[i] = M[i]; mask[i + 1] = M[i + 1]; } }
+    /* what became of each layer: 1 it has something here, 0 it has nothing, -1 it is late, 2 it was not asked for, because another one hides it */
+    const out = { v, rough: !!hurry, sheets: [...active.map((o, i) => [o.id, late.has(o.id) ? -1 : i < base && sheets[i] === undefined ? 2 : o.kind === 'names' || sheets[i] ? 1 : 0]), ...(late.has('blue') ? [['blue', -1]] : [])], image, mask, ms: performance.now() - clock };
     const move = [image.data ? image.data.buffer : image, mask.buffer];
     if (!paintOnly) {
       const V = N + 1, n = V * V + V * 4, pos = new Float32Array(n * 3), hgt = new Float32Array(n), put = local(z, x, y);
@@ -1107,6 +1153,7 @@ OW.workerMain = function () {
     if (m.type === 'config') { Object.assign(cfg, m.cfg); if (m.cfg.fonts) letters(m.cfg.fonts); if (m.cfg.small) { vecCache.n = 16; xvecCache.n = 10; demCache.n = 18; imgCache.n = 64; } return; }
     if (m.type === 'wake') return wake();
     if (m.type === 'rest') { for (const c of [vecCache, xvecCache, demCache, imgCache]) c.m.clear(); owed.clear(); return; } /* the page is out of sight: what is only kept at hand is let go. A phone throws the pages away first that take the most memory */
+    if (m.v) version = m.v; if (m.type === 'laid') return laidNow();
     if (m.type === 'overlays') { overlays = m.list; return; }
     if (m.type === 'shapes') { if (m.data) overlayData.set(m.id, m.data); else overlayData.delete(m.id); return; }
     try { const [out, move] = await JOBS[m.type](m); self.postMessage({ id: m.id, ok: true, out }, move); }

@@ -101,7 +101,7 @@ void main() {
     if (g !== null) { if (OW.intro && OW.intro.on) OW.intro.frame(dt); else OW.controls.update(dt); }
     aim(); OW.solid.lay(); OW.sky.update(dt, cam, camera); OW.world.update(dt, cam); if (OW.poles) OW.poles.update(); if (OW.indoor) OW.indoor.update(dt); if (OW.enter) OW.enter.update(dt); if (OW.bridges) OW.bridges.update(dt); if (OW.folk) OW.folk.update(dt); OW.layers.update(dt); OW.pins.update(dt);
     if (now - saidAt > 1000) { saidAt = now; if (OW.ui) OW.ui.second(); watching(); }
-    if (!laid && OW.world.started && (OW.here.at || now - began > 2500)) { laid = true; for (const id of early) OW.layers.turnOn(id); } // the photo goes down as soon as the world knows which country it is over, so the ground is painted once and not twice
+    if (!laid && OW.world.started && (OW.here.at || now - began > 1800)) { laid = true; for (const id of early) OW.layers.turnOn(id); OW.world.laid(); } // the photo goes down as soon as the world knows which country it is over, so the ground is painted once and not twice
     if (!settled && OW.world.started && ((OW.world.settled && (warmed || now - began > 6000)) || now - began > 12000) && OW.world.stats.ground > 3) { settled = true; view.settled = true; A.lift(); setTimeout(A.files, 9000); if (OW.ui && OW.ui.ready) OW.ui.ready(); else boot.classList.add('gone'); for (const id of wanted) OW.layers.turnOn(id); } // the title stays up until you say you want in (js/ui.js)
   }
   /* the steps where no pictures are drawn: only while the page opens, and while what it asked for then is still coming in */
@@ -109,9 +109,16 @@ void main() {
   /* the screen of a phone stays on while something moves by itself and one only looks */
   const watching = () => { const runs = [...OW.layers.running.keys()].some(id => { const d = OW.layers.byId.get(id); return d && d.controls.some(c => c.type === 'button' && c.on && c.stop !== c.label); }); if (cam.flight || OW.controls.ride || runs || (cam.mode === 'drive' && cam.speed > 1)) A.hold('watching', 25); if (!settled) A.hold('opening', 60); else A.free('opening'); };
 
+  /* While much is still coming in, fewer pictures are drawn, as long as nobody moves. In a laptop and in a phone the processor and the graphics card live off one and
+     the same budget of power: at fifty pictures a second of a view that hardly changes, the workers that bring the ground and the houses got so little of it that they took
+     three times as long (found on 30 December 2026). rest: so many milliseconds from one picture to the next at least. Behind the title thirty pictures a second will always do */
+  let inkAt = 0, eased = false, spot = '', spotAt = 0; const rest = now => {
+    if (view.steady) return 0; if (!settled) return 400; const loading = OW.world.busy() > 6 || (!!OW.mesh.city && OW.mesh.city.waiting > 4); if (OW.intro && OW.intro.on) return loading ? 60 : 30; if (!loading) return 0;
+    const s = cam.lat.toFixed(7) + cam.lon.toFixed(7) + cam.h.toFixed(2) + cam.heading.toFixed(2) + cam.pitch.toFixed(2); if (s !== spot) { spot = s; spotAt = now; } return now - spotAt > 400 && !cam.flight ? 50 : 0; };
   function frame(now) {
     requestAnimationFrame(frame); drew = now; if (OW.paused || lost || renderer.getContext().isContextLost()) { prev = now; return; } covered = !!OW.menu && OW.menu.covers(); if (covered && ++idle % 6) return; /* a page fills the whole screen of a phone: the world behind it goes on with one picture in six, and the page scrolls without a jerk */
-    if (grow) { grow = false; size(); } // a larger canvas comes up empty: it is filled within this same picture, so nothing blinks
+    const empty = grow; if (grow) { grow = false; size(); } // a larger canvas comes up empty: it is filled within this same picture, so nothing blinks
+    { const r = empty ? 0 : rest(now); if (r && now - inkAt < r - 5) { eased = true; if (now - prev > 40) step(now); return; } } inkAt = now;
     step(now); if (!warmed && !settled) return; /* nothing can be seen yet, and the programs of the graphics card are still being prepared: a picture now would only wait for them */
     OW.gfx.tops(renderer, scene, cam, OW.world.sig); renderer.info.reset();
     OW.gfx.shadows(renderer, scene, camera.position, look, cam.agl, view.shadows);
@@ -121,7 +128,7 @@ void main() {
     if (!still.matches && now - seedT > 41) { seedT = now; seed = (seed + 17.13) % 289; } // the grain changes 24 times a second, like film; it holds still if you asked for less motion
     u.uGlow.value = glow ? L.bloom : 0; u.uGrain.value = L.grain; u.uVig.value = L.vignette; u.uGrade.value = L.grade; u.uSeed.value = seed;
     renderer.setRenderTarget(null); renderer.render(soft.scene, flat);
-    frames++; if (now - since > 1000) { view.fps = Math.round((frames * 1000) / (now - since)); frames = 0; since = now; tune(now); }
+    frames++; if (now - since > 1000) { view.fps = Math.round((frames * 1000) / (now - since)); frames = 0; since = now; tune(now); eased = false; }
   }
 
   /* Keep it smooth, but only by steps that help. Each step down is checked a few seconds later: if the pictures did not
@@ -140,7 +147,7 @@ void main() {
   canvas.addEventListener('webglcontextlost', () => { if (sharp > FIRST || view.fine) { roof = FIRST; view.fine = false; set(Math.min(sharp, FIRST)); trial = null; keep({ bad: 1, at: Date.now() }); } }); // it was too much for this device: back to what every device gets, and it stays so
   const median = a => a.slice().sort((x, y) => x - y)[a.length >> 1];
   function tune(now) {
-    if (covered || view.steady || document.hidden || !settled || OW.world.busy() > 14 || (OW.intro && OW.intro.on)) { /* view.steady is for tests that must not change the picture */ slow = fast = 0; hist.length = 0; if (trial) trial.t = now; return; }
+    if (covered || eased || view.steady || document.hidden || !settled || OW.world.busy() > 14 || (OW.intro && OW.intro.on)) { /* view.steady is for tests that must not change the picture */ slow = fast = 0; hist.length = 0; if (trial) trial.t = now; return; }
     hist.push(view.fps); if (hist.length > 4) hist.shift();
     if (trial) { // did the last step help?
       if (now - trial.t < 3500 || hist.length < 3) return; const after = median(hist);
@@ -164,7 +171,7 @@ void main() {
     } catch (e) { console.info('warm-up skipped', e && e.message); }
     scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   }
-  const begin = () => { OW.frame = new G.Frame(cam.lat, cam.lon); view.aim = aim; OW.sky.init(scene); OW.controls.init(canvas); OW.ui.init(); aim(); if (was) OW.ui.back(was); else OW.ui.offer(); /* the way in is offered at once: whoever takes it is let in as soon as there is ground to stand on */
+  const begin = () => { OW.frame = new G.Frame(cam.lat, cam.lon); view.aim = aim; OW.sky.init(scene); OW.controls.init(canvas); OW.ui.init(); aim(); if (was) OW.ui.back(was); else OW.ui.offer(); /* the way in is offered at once: whoever takes it is let in as soon as there is ground to stand on */ OW.here.update();
     OW.world.init(() => bootSay(navigator.onLine === false ? 'There is no connection. The map comes as soon as there is one' : 'The map server does not answer. Asking again')).then(() => { bootSay(told); began = prev = performance.now(); cam.h = cam.ground + agl0; OW.here.update(); warm().finally(() => { warmed = true; }); requestAnimationFrame(frame); halt = A.clock(beat); }, e => { bootSay('This page could not start. Reload it, please.'); boot.classList.add('stuck'); console.error(e); }); };
   OW.world.prepare(); A.hold('opening', 60); /* what does not depend on the place is under way while the place is still being found out */
   if (m || !OW.near) begin(); else OW.near.then(hover, () => hover(null)).then(begin); // the answer is waited for a moment at most, and usually is there before this file has loaded
