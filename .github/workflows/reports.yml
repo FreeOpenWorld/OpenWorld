@@ -1,6 +1,7 @@
-# Makes issues of what visitors report on the site (server/reports/README.md). Three times an hour it asks the small server whether
-# somebody has reported something, looks each report over and opens an issue for it, or adds it to the one that says the same. It also
-# tells the server which of these issues have been closed since, so that whoever sent the report can see on the site what became of it.
+# Makes issues of what visitors report on the site (server/reports/README.md). It asks the small server whether somebody has reported
+# something, looks each report over and opens an issue for it, or adds it to the one that says the same. It also tells the server
+# which of these issues have been closed since, so that whoever sent the report can see on the site what became of it. Three times
+# an hour, says the schedule; GitHub leaves out many of the timed runs of a quiet repository.
 #
 # - There is no secret here. To the server the run shows the pass that GitHub signs for it (id-token); the issues are written with the
 #   token GitHub gives to every run, which may do nothing but read this repository and write issues.

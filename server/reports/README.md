@@ -1,7 +1,7 @@
 # Reports of faults: from anybody, without an account
 
 Whoever finds something wrong says so in the menu, under *Report a problem*. No account is needed, neither here nor at GitHub.
-An hour later at the latest it is an issue in this repository, checked, and its sender can see on the same page what becomes of it.
+A few hours later at the latest it is an issue in this repository, checked, and its sender can see on the same page what becomes of it.
 
 ## The way of a report
 
@@ -11,7 +11,7 @@ An hour later at the latest it is an issue in this repository, checked, and its 
    stands *Tell us*, which opens the same page.
 2. **The server** (`worker.js`) takes it: a Cloudflare Worker on the free plan with one small database. It covers what looks private,
    lets through what a report may contain and nothing else, and counts, so that nobody can flood it.
-3. **The job** (`take.mjs`, run by `.github/workflows/reports.yml` at 11, 31 and 51 minutes past every hour) fetches what waits and looks it
+3. **The job** (`take.mjs`, run by `.github/workflows/reports.yml` at 11, 31 and 51 minutes past every hour, though GitHub leaves out many of these in a quiet repository) fetches what waits and looks it
    over: empty words, advertising and letters without sense are set aside; what says the same as an open issue is added to that one;
    everything else becomes an issue with the labels `report` and `to try`.
 4. **Somebody tries it out.** Once a day a scheduled task of the keeper's (Claude) reads the issues labelled `to try`, tries the

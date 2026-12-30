@@ -6,7 +6,7 @@
    page, or one from his device.
 
    The way of a report. It goes to a small server of ours (server/reports/worker.js; its address is `reports` in js/config.js). A job at GitHub
-   fetches it from there several times an hour, looks it over and makes an issue of it that anybody can read; one that says the same as
+   fetches it from there several times a day, looks it over and makes an issue of it that anybody can read; one that says the same as
    an open issue is added to that one. This browser remembers which reports were sent from it, and asks what became of them when this page is
    open: waiting, on the list, mended.
 
@@ -70,7 +70,7 @@
       e.preventDefault(); const raw = q('text').value.trim(); if (raw.length < 3) return say('Write a few words first', 'warn'); if (!there) return say(other('There is no way to send it from here.'), 'warn');
       const c = H.cover ? H.cover(raw) : { text: raw, found: [] }, d = { text: c.text, website: q('website').value, ...(q('along').checked ? { ...g, steps: g.steps.map(s => (H.cover ? H.cover(s).text : s)), slips: g.slips.map(s => (H.cover ? H.cover(s).text : s)) } : { version: g.version }), ...(pic ? { pic } : {}) }; say('Sending', 'load'); f.inert = true; let r = null;
       try { r = await fetch(there + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error('HTTP ' + r.status); const a = await r.json(); write([{ id: a.id, t: Date.now(), text: H.short(c.text, 140) }, ...read()]); f.reset(); show('');
-        say(`Thank you. It is looked over and then stands on the list of things to mend, mostly within the hour.${c.found.length ? ` Left out, because everybody can read it: ${c.found.join(', ')}.` : ''}`, ''); mine(told); }
+        say(`Thank you. It is looked over and then stands on the list of things to mend, mostly within a few hours.${c.found.length ? ` Left out, because everybody can read it: ${c.found.join(', ')}.` : ''}`, ''); mine(told); }
       catch (x) { say(other(r && r.status === 429 ? 'That is more than can be taken from one place in an hour.' : 'It did not get through.'), 'warn'); }
       f.inert = false; f.querySelector('.note').scrollIntoView({ block: 'nearest' }); };
     const foot = el('p', 'fine'); foot.append('With a GitHub account you can ', (() => { const a = el('a', '', 'write it there yourself'); a.href = atGitHub('', g); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.onclick = () => { a.href = atGitHub(q('text').value.trim(), q('along').checked ? g : null); }; return a; })(), '. A hole in the safety of the site, please ', (() => { const a = el('a', '', 'in private'); a.href = 'https://github.com/FreeOpenWorld/OpenWorld/security'; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; })(), '.');

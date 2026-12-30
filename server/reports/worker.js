@@ -87,7 +87,7 @@ export default {
         return new Response(new Uint8Array(r.pic), { headers: { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox", 'Content-Disposition': 'inline; filename="report.jpg"', 'Cache-Control': 'public, max-age=3600' } }); }
       if (at === '/waiting' || at === '/done') {
         if (req.method !== (at === '/done' ? 'POST' : 'GET')) return answer({ error: 'not that way' }, 405); if (!(await job((/^Bearer (.+)$/.exec(req.headers.get('Authorization') || '') || [])[1]))) return answer({ error: 'who are you' }, 401); await table(env);
-        if (at === '/waiting') { /* the job comes by several times an hour: it also sees to it that nothing is kept too long */
+        if (at === '/waiting') { /* the job comes by many times a day: it also sees to it that nothing is kept too long */
           await env.DB.prepare("DELETE FROM reports WHERE (state = 'closed' AND moved < ?1) OR (state = 'set aside' AND moved < ?2)").bind(now - 90 * DAY, now - 30 * DAY).run();
           await env.DB.prepare('DELETE FROM words WHERE day < ?1').bind(Math.floor(now / DAY)).run(); await env.DB.prepare('DELETE FROM visits WHERE at < ?1').bind(now - DAY).run();
           const l = (await env.DB.prepare("SELECT id, mark, at, body, pic IS NOT NULL AS pic FROM reports WHERE state = 'waiting' ORDER BY at LIMIT 20").all()).results, o = (await env.DB.prepare("SELECT DISTINCT issue FROM reports WHERE state = 'open' AND issue IS NOT NULL LIMIT 400").all()).results;

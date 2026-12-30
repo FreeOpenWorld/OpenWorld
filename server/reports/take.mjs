@@ -1,6 +1,6 @@
 /* Open World: from a report to an issue.
 
-   Runs at GitHub several times an hour (.github/workflows/reports.yml). It fetches what visitors have reported from the small server beside
+   Runs at GitHub up to three times an hour (.github/workflows/reports.yml). It fetches what visitors have reported from the small server beside
    this file (worker.js), looks each report over, and makes an issue of it that anybody can read. Three things are looked at first:
 
    is it a report   mere advertising, letters without sense and single words are set aside: no issue. They stay with the server for thirty days
