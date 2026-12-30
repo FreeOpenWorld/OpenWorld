@@ -38,7 +38,7 @@
   const put = (e, k, v) => { if (e && e.getAttribute(k) !== v) e.setAttribute(k, v); };
   function draw(closed) {
     const boot = $('#boot'), b = $('#bootSay'), e = $('#coming'); shown += (C.part - shown) * (closed ? 1 : 0.35); const p = shown.toFixed(3), title = boot && !boot.classList.contains('gone');
-    if (b) { b.style.setProperty('--p', p); if (title && OW.view && OW.view.settled && C.on && !boot.classList.contains('stuck')) { if (b.textContent !== C.what) b.textContent = C.what; } } if (boot) boot.classList.toggle('more', C.on);
+    if (b) { b.style.setProperty('--p', p); if (title && OW.view && OW.view.settled && C.on && !boot.classList.contains('stuck') && !(OW.ui && OW.ui.entered) /* whoever is inside sees this line only when the graphics card has stopped, and it says so */) { if (b.textContent !== C.what) b.textContent = C.what; } } if (boot) boot.classList.toggle('more', C.on);
     if (e) { e.style.setProperty('--p', p); const t = e.lastElementChild, on = C.on && !title; if (on && t.textContent !== C.what) t.textContent = C.what; e.classList.toggle('on', on); put(e, 'aria-valuenow', String(Math.round(C.part * 100))); put(e, 'aria-hidden', String(!on)); }
   }
   setInterval(look, TICK);
