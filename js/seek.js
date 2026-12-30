@@ -57,7 +57,7 @@
     name = String(name || '').trim(); town = String(town || '').trim(); const c = SPOT.exec(town); if (c) { const l = await S.look(town); return { best: l[0] || null, all: l, town: l[0] || null }; }
     if (!town) { const l = name ? await S.look(name, { kind }) : [], full = l.filter(x => x.sure === 'exact' && (kind !== 'school' || /^(?:university|college|school|kindergarten|language_school|music_school|library|research_institute)$/.test(x.kind))); return { best: full[0] || null, all: l, town: null }; }
     if (/\d/.test(town) && /\p{L}/u.test(town)) { const p = await OW.path.find(town, 'typed'); if (p && p.sure === 'house') { const x = { lat: p.lat, lon: p.lon, name: p.name, where: '', sure: 'exact', box: null, src: 'OpenStreetMap' }; return { best: x, all: [x], town: p }; } }
-    const at = await townOf(town); if (!at) return { best: null, all: [], town: null }; const all = name ? await S.look(name, { town: at, kind }) : []; return { best: all[0] && all[0].sure !== 'maybe' ? all[0] : null, all, town: at }; };
+    const at = await townOf(town); if (!at) return { best: null, all: name ? await S.look(name, { kind }) : [], town: null }; /* a town nobody knows: what is called like the thing itself, wherever it is */ const all = name ? await S.look(name, { town: at, kind }) : []; return { best: all[0] && all[0].sure !== 'maybe' ? all[0] : null, all, town: at }; };
 
   /* ---- a field with its answers under it. The list is moved through with the arrow keys; Enter takes the first ---- */
   let ids = 0; const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };

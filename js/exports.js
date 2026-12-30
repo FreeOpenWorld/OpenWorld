@@ -67,6 +67,11 @@
     else for (const { file, path } of all) list.push({ name: path.replace(/\\/g, '/'), size: file.size, at: file.lastModified, blob: async (most = 60e6, sliced = false) => { if (file.size > most && !sliced) say('One file in that folder is too large to read here'); return file; } });
     return { name: zips.length ? zips[0].file.name.replace(/\.(zip|mcworld|mctemplate)$/i, '') : (all[0] ? all[0].path.split('/')[0].replace(/\.\w{1,5}$/, '') : ''), list };
   };
+  /* ---- the two ways to hand over a copy, the same wherever one is asked for ----
+     The .zip as it came, or the folder it was unpacked to. A touch on a .zip opens it like a folder on many phones, and so does a double click on some computers: then
+     the files inside are chosen, all of them at once, and that does as well, for H.parcel takes a .zip, a folder or a heap of files. take(files, whether it is a folder) */
+  H.HINT = 'If your device opens the .zip like a folder, choose all the files inside it. That works just as well.';
+  H.picker = (take, { zip = 'Choose the .zip or file', folder = 'Choose a folder', accept = '.zip,.json,.csv,.js' } = {}) => { const pair = document.createElement('div'); pair.className = 'pair'; for (const dir of 'webkitdirectory' in HTMLInputElement.prototype ? [false, true] : [false]) { const l = document.createElement('label'), i = document.createElement('input'); l.className = 'act'; l.textContent = dir ? folder : zip; i.type = 'file'; i.hidden = true; i.multiple = true; if (dir) { i.webkitdirectory = true; i.dataset.folder = ''; } else i.accept = accept; i.onchange = () => { const xs = [...i.files]; i.value = ''; if (xs.length) take(xs, dir); }; l.append(i); pair.append(l); } return pair; };
   /* a folder that is dropped onto the page comes as one entry that has to be walked through */
   H.dropped = async e => {
     const dt = e.dataTransfer, items = dt ? [...(dt.items || [])] : [], ents = items.map(i => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null)).filter(Boolean); if (!ents.some(x => x.isDirectory)) return { files: dt ? [...dt.files] : [], folder: false };
