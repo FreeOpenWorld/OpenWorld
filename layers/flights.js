@@ -14,7 +14,7 @@
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, KEY = 'c5cb12f0e61e44359d4f96fac063f988', Z = 12, N = 2 ** Z, S = 32, ALL = S * S;
-  const NZ = (OW.nz = { by: 'LINZ Data Service, CC BY 4.0', page: 'https://data.linz.govt.nz' });
+  const NZ = (OW.nz = { /* the short form that LINZ asks of a web map for its photos, with a link to that very page of theirs */ by: 'Sourced from LINZ. CC BY 4.0', page: 'https://www.linz.govt.nz/products-services/data/licensing-and-using-data/attributing-elevation-or-aerial-imagery-data' });
   let list = null, here = null;
 
   /* the rows of the list: number, first year, how many years more, centimetres to a dot, what it was flown for, west, south, east, north, name */

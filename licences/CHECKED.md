@@ -75,8 +75,36 @@ listed here has not been checked yet. Nothing here is legal advice.
 | Orthophoto of Bologna, 2026 | 29 Dec 2026 | opendata.comune.bologna.it, the record's licence field | Open Database License (ODbL), Comune di Bologna | Yes | Fine, with credit |
 | OpenAerialMap (Humanitarian OpenStreetMap Team) | 29 Dec 2026 | openaerialmap.org, its page *about* and its terms; docs of hotosm/openaerialmap, *Using OAM Imagery* and the questions and answers | Each photo carries its own licence: CC BY 4.0, CC BY-SA 4.0 or CC BY-NC 4.0. The addresses of the pieces are given out for web maps and answer any web page. No limit is named | Yes: the giver and the licence stand at the bottom of the screen | Photos under CC BY-NC are left out by themselves when `commercial: true`. A busy site should write to HOT first |
 | Parcels of Victoria, Tasmania and British Columbia | 29 Dec 2026 | discover.data.vic.gov.au, *Vicmap Property*; the service's own copyright text and the LIST's terms for web services; open.canada.ca and catalogue.data.gov.bc.ca, *ParcelMap BC Parcel Fabric* | Victoria: CC BY 4.0. Tasmania: CC BY 3.0 AU (its aerial photos are not open, its parcels are). British Columbia: the part of ParcelMap BC that is out under the Open Government Licence – British Columbia, with the sentence that licence asks for | Yes | Fine, with credit |
+| Aerial photos of New Zealand, flight by flight (LINZ Data Service) | 30 Dec 2026 | the licence field of each of the 314 layers in the catalogue of data.linz.govt.nz; linz.govt.nz, *Attributing elevation or aerial imagery data* | CC BY 4.0 for every one of them, any use. The photos belong to the councils that had them flown; a web map may use the short form "Sourced from LINZ. CC BY 4.0", linked to that page. The pieces want a key. It is made for this site, opens pieces of maps and nothing else, and stands in the code (`layers/flights.js`), as LINZ's own examples for web pages have it | Yes | Fine, with that credit |
+| Old maps of Britain (National Library of Scotland) | 30 Dec 2026 | maps.nls.uk/guides/georeferencing, *Re-use online*; maps.nls.uk/projects/api | Most are CC BY, some not for commercial use. The addresses of the layers are meant for one's own computer; public websites are asked to use the Historic Maps API, which runs at MapTiler Cloud (a key, and a free allowance only where nothing is earned) | Not in `SOURCES.md` | The Library was asked by letter on 30 Dec 2026 which layers may be shown here, and how |
 | Looked at and left out | 29 Dec 2026 | the services and their records | Tasmania: CC BY-NC-ND. South Australia's public mosaic, Philadelphia, Miami-Dade, North Carolina, Kansas: they answer a web page, but no open licence could be read. King County (Seattle): © EagleView. Cape Town: earlier flights were given to OpenStreetMap alone. South Africa's NGI: as on 27 Dec. Croatia, Luxembourg, Latvia's newer flights, Virginia, Indiana, Chicago, Singapore: closed to web pages or silent. Slovenia: as on 28 Dec. Scotland's National Library: its old maps of Britain and Ireland answer a web page, but its guide speaks of personal, non-commercial use, and its service for other websites wants a key (free for up to 100,000 pieces a month where nothing is earned): ask the Library | Not in `SOURCES.md` | |
 
 Read by now: every source that the world asks by itself. What stays open is not to be read anywhere and has to be asked,
-and only before something is sold: Transitous, Flanders and Wallonia (old maps, photo, parcels), New South Wales, Svalbard,
-Taiwan, Washington State's cameras, Photon, Nominatim and GeoJS.
+and only before something is sold: see below.
+
+## Before anything is sold
+
+A gift through *Support this* sells nothing: whoever gives gets nothing for it that others do not have. Plus does. `selling: true` in
+`js/config.js` therefore makes the site a commercial one (`commercial: true`), and this is how the sources stand then.
+
+**Goes by itself, for everybody:** rain radar (RainViewer), clouds from space (EUMETSAT), the air you breathe and wind you can see
+(Open-Meteo), trams, buses and trains (Transitous), aircraft (AvioADSB), radio whispers (WSPR.live); the river levels of Poland and the
+river on any spot of the Earth (Open-Meteo); the aerial photo of Queensland and the photos under CC BY-NC of OpenAerialMap.
+
+**Is replaced by itself:** the weather comes from MET Norway, without the weather of past days in the journals; the town of a visitor from BigDataCloud
+and no more from GeoJS.
+
+**Stays, by the keeper's word:** the AIgorithmic Butterfly Effect is his own artwork (30 December 2026).
+
+**Has to be asked, because nothing is written either way:**
+
+| Whom | For what | If the answer is no, or none comes |
+|---|---|---|
+| komoot (Photon) | the search | a search of one's own: Photon can be run on a rented server |
+| OpenStreetMap Foundation (Nominatim) | the second search | `nominatim: false` in `js/config.js` |
+| FOSSGIS (Overpass) | the layers that ask OpenStreetMap when they are switched on | leave those layers out, or a paid server (Geofabrik) |
+| Digitaal Vlaanderen, SPW (Wallonia) | old maps, photo, parcels | take their lines out of `layers/ground.js` and `layers/archive.js` |
+| Spatial Services (New South Wales), Norwegian Polar Institute (Svalbard), NLSC (Taiwan) | aerial photos | the same |
+| Washington State's Department of Transportation, the partners of USGS | cameras | take them out of the list of cameras |
+
+**With many visitors, sold or not:** MET Norway wants a small server in between; HOT (OpenAerialMap) and Transitous want to hear of it first.

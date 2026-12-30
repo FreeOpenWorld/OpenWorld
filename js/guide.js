@@ -4,9 +4,9 @@
    The welcome is shown once per account: the first time somebody signs in, and never again on any device (the account
    remembers it, see OW.me.self in js/me.js). It can be opened again from the account panel.
 
-   Plus: Open World is free. A few things cost the keeper storage or work, and those are marked Plus: a small monthly
-   contribution, not yet on sale. While OW.plan.preview is true everything that works is open to everybody; set it to
-   false on the day there is a way to pay, and the marked things ask for Plus.
+   Plus: Open World is free. A few things cost the keeper storage or work, and more of those is what Plus gives, for a small sum a
+   month. It is not on sale (selling in js/config.js): so long everything that works is open to everybody, with the room Plus
+   has. On the day it is sold the free room holds for whoever does not have it. js/plus.js knows who does.
 
    The AI is not ours and costs us nothing: a visitor connects their own OpenRouter account (one click, no key to
    copy), and their browser talks to a free model there directly. The key is kept in this browser, locked, for the account
@@ -16,8 +16,10 @@
   'use strict';
   const OW = window.OW, me = OW.me, H = OW.help, esc = H.esc, $ = s => document.querySelector(s);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
-  const PLAN = (OW.plan = { preview: true, name: 'Plus', price: 'about €4 a month', mine: 'free', has: () => PLAN.preview || PLAN.mine === 'plus', limits: { free: { pictures: 24, models: 2, versions: 3, made: 3, sims: 3, paths: 2, avatars: 3 }, plus: { pictures: 120, models: 40, versions: 12, made: 40, sims: 40, paths: 40, avatars: 40 } } });
+  const PLAN = (OW.plan = { preview: !OW.selling, name: 'Plus', price: '€4 a month', mine: 'free', has: () => PLAN.preview || PLAN.mine === 'plus', limits: { free: { pictures: 24, models: 2, versions: 3, made: 3, sims: 3, paths: 2, avatars: 3 }, plus: { pictures: 120, models: 40, versions: 12, made: 40, sims: 40, paths: 40, avatars: 40 } } });
   PLAN.limit = k => PLAN.limits[PLAN.has() ? 'plus' : 'free'][k];
+  /* what is said when there is no room for another one */ PLAN.full = (n, what) => `You have ${n} ${what}, and ${PLAN.has() ? 'there is room for no more. Take one out first' : `that is all the free room. Take one out first, or see ${PLAN.name} in the menu`}`;
+  PLAN.holds = (what, n) => `${what} holds ${n}${PLAN.has() ? '' : `. With ${PLAN.name} it holds more`}`;
 
   /* ---- the things you can do ----
      Each is a tile in the menu (js/menu.js, What you can do). A tile opens into one sentence and, where it takes more than a click, the steps in

@@ -4,7 +4,7 @@
    shave the top and bottom, many round the corners. So everything that must be read stands inside the middle square,
    with room to spare: at most 520 wide and 540 high round the middle. Only the ground runs to the edges.
 
-   The line in the picture says what this is. What one does here (Explore. Live. Simulate.) is said by the words beside it,
+   The line in the picture says what this is. What one does here (Live. Explore. Simulate.) is said by the words beside it,
    og:description in index.html: the two are always seen together, so they must not say the same.
 
    Run by hand, only when the picture changes (Chrome and tests/node_modules are needed):  node brand/make-preview.mjs */

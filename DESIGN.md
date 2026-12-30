@@ -102,7 +102,7 @@ behind it. Apps cut this picture to squares and other shapes, so everything writ
 only the ground runs to the edges. It carries the credit of the photograph. `brand/make-preview.mjs` draws it and refuses
 to if something leaves the middle. `index.html` names it for Open Graph and Twitter, with words of at most 40 letters.
 Picture and words are seen together, so they say different things: the picture what this is (*The real Earth, from open
-data*), the words what one does here (*Explore. Live. Simulate.*). The way in shows both, one above the name and one below.
+data*), the words what one does here (*Live. Explore. Simulate.*). The way in shows both, one above the name and one below.
 
 ## Colour
 
@@ -178,6 +178,12 @@ Ease `cubic-bezier(.2, .8, .2, 1)`. A panel slides in 0.5 to 0.6s, a ring fills 
 
 - Upright, where you are stands at the top under the search. Everything one touches comes down to the thumb, from the bottom edge
   up: whom to thank, how you move and the menu, the hour, what you stand before with *Enter*, and over them the stick and the arrows.
+- What one turns again and again stands in a strip in that same place, above the hour: the year of the time machine, the height of
+  the water, the pace of a drop (`#dial`, a layer's `strip`). The panel of such a layer would cover the picture that it changes, so on
+  a phone it opens only for whoever presses *More*. The strip has its own way to run and to switch off, and it is there again after
+  anything that was opened over it. Until 30 December 2026 the panel was the only place, and whoever flew up or closed it needed four
+  or five presses to find the year again.
+- Indoors one walks: *Walk*, *Fly*, *Drive* and the arrows for height step aside until one is out again.
 - Held sideways, the place stands top left, and all the rest in one row along the bottom. The heights of the right edge step aside.
 - The name of the world steps aside for the search box, the ? for an entry in the menu.
 - Everything that can be tapped is at least 44px high. The few smaller ones have that much room round them.

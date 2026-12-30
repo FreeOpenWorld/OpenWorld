@@ -38,7 +38,7 @@
       { id: 'journal', name: 'Journals', count: J && J.count() ? String(J.count()) : '', live: () => (J ? J.live() : '') },
       ...(u ? [{ id: 'letters', name: 'Letters', count: k ? k + ' new' : '', hot: k > 0, live: () => (k ? (k === 1 ? 'One waits for you' : 'They wait for you') : 'Nothing new') }] : []), ...(u && T() && T().keeper ? [{ id: 'desk', name: 'The keeper’s desk', live: () => 'What visitors reported' }] : []),
       ...(u ? [] : [{ id: 'move', name: 'How to move', live: () => (fingers ? 'One finger to look, the round stick to walk' : 'Drag to look round, W A S D to walk') }, { id: 'about', name: 'About and sources', live: () => { const n = OW.ui && OW.ui.sourced ? OW.ui.sourced() : 0; return n > 1 ? `${n} open sources are in this picture` : 'Whom to thank, and how to mend the map'; } }])],
-      rest: [...(u ? [['say', 'Make it with words'], ['move', 'How to move'], ['about', 'About and sources']] : []), ['save', 'Save as a file'], ['support', 'Support this'], ['privacy', 'What is kept about you']] }; };
+      rest: [...(u ? [['say', 'Make it with words'], ['move', 'How to move'], ['about', 'About and sources']] : []), ['save', 'Save as a file'], ...(OW.plus && OW.plus.on ? [['plus', OW.plan.name]] : []), ['support', 'Support this'], ['privacy', 'What is kept about you']] }; };
   const go = id => P().open(id);
   M.draw = () => {
     const box = list(), u = signed() ? me.user : null, at = paged() ? P().tab : '', had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.id || '' : '', { main, rest } = M.items(), mark = (b, id) => { b.dataset.id = id; if (id === at) b.setAttribute('aria-current', 'page'); return b; };
@@ -95,7 +95,7 @@
     if (u) wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'What you add is private until you open it to others.'), grid(all, false));
     else { const more = el('div', 'withIn', '<div><h3 id="withAccount">With an account</h3><p>Everything here is free. Open a tile to read how it goes.</p></div>'); if (me && me.can) more.append(btn('Sign in', () => W().enter(() => P().open('can')), 'ring next'));
       wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'These four need no account.'), grid(all.filter(t => t.open), false), more, grid(all.filter(t => !t.open), true)); }
-    if (!plan.preview) wrap.append(el('p', 'fine foot', `Open World is free. <em>${esc(plan.name)}</em>, ${esc(plan.price)}, pays for storage.`));
+    if (!plan.preview) { const p = el('p', 'fine foot', `Open World is free. For more room there is <em>${esc(plan.name)}</em>, ${esc(plan.price)}. `); if (OW.plus && OW.plus.on) p.append(btn('See what it gives', () => P().open('plus'), 'quiet')); wrap.append(p); }
     /* the page is written afresh when somebody signs in or out: a tile that was open stays open */
     const had = box.querySelector('.tile.open'), id = (o && o.tile) || (had && had.dataset.tile); box.replaceChildren(wrap); const want = id && wrap.querySelector(`[data-tile="${CSS.escape(id)}"]`); if (want) { if (want.unfold) want.unfold(true); else { want.firstChild.focus({ preventScroll: true }); want.scrollIntoView({ block: 'center' }); } }
   };
@@ -230,7 +230,7 @@
   M.support = box => { const wrap = el('div', 'account about'), link = H.web(OW.support || '');
     wrap.innerHTML = '<h2>Support this</h2><p class="lead">Made by one person. No advertisements, and nothing about you is sold.</p>';
     const s1 = el('section'), s2 = el('section');
-    s1.append(el('h3', '', 'With money'), el('p', '', link ? 'Give what you like. It keeps this world running and growing.' : 'A way to give will stand here soon.')); if (link) { const a = el('a', 'act', 'Give what you like'); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; s1.append(a, el('p', 'fine', 'Open World never sees your card.')); }
+    s1.append(el('h3', '', 'With money'), el('p', '', link ? 'Once, and as much as you like. It keeps this world running and growing.' : 'A way to give will stand here soon.')); if (link) { const a = el('a', 'act', 'Give what you like'); a.href = link; a.target = '_blank'; a.rel = 'noopener noreferrer'; s1.append(a, el('p', 'fine', `A page of Stripe opens, which takes the payment. Open World never gets your card number. <a href="${esc(H.privacy())}#money" target="_blank" rel="noopener noreferrer">What is kept then</a>`)); }
     s2.append(el('h3', '', 'Without money'), el('p', '', `Leave something good here for others to find. Mend the map at ${H.out('https://www.openstreetmap.org/', 'OpenStreetMap')}. Tell somebody. Or write code ${H.out('https://github.com/FreeOpenWorld/OpenWorld', 'on GitHub')}.`));
     wrap.append(s1, s2); box.replaceChildren(wrap); };
 })();

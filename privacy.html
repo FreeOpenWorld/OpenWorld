@@ -7,7 +7,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Open World: what it knows about you</title>
-<meta name="description" content="What Open World keeps, where, who can read it, and how to take it away again.">
+<meta name="description" content="What Open World keeps, where, who can read it, and how to take it away again. In short, and then in full.">
 <meta name="theme-color" content="#151311">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
@@ -19,22 +19,34 @@
 
 <p class="over">Privacy</p>
 <h1>What this world knows about you</h1>
-<p class="lead">Nothing, unless you sign in. No ads, no trackers, no visitor counts, no cookies of our own.</p>
+
+<!-- The summary. Whoever changes anything below it reads it again: data-of is worked out from the text below, and a test
+     (tests/static/privacy.test.mjs) fails until the two fit together again and the day of the change is written here. -->
+<section class="short" id="short" data-of="e65975a2ba13">
+<h2>In short</h2>
 <ul>
-  <li>Sign in, and what you add is kept. Nothing else is.</li>
-  <li>What is private only you can read. What is public everybody can.</li>
-  <li>You can delete one thing or everything at any time.</li>
+  <li><b>If you only look around,</b> we keep nothing about you. No ads, no trackers, no visitor counts, no cookies of our own.</li>
+  <li><b>The map comes from other websites.</b> Like every website, they see your internet address, and which place you look at.</li>
+  <li><b>If you sign in,</b> we keep what you add, with your name beside it, until you delete it.</li>
+  <li><b>Private</b> is for you alone. <b>By link</b> is for whoever has the link. <b>Public</b> is for everybody, and anybody can copy it.</li>
+  <li><b>Google keeps it for us,</b> in the European Union; only the sign-in runs in the United States. The one person who runs Open World could look into it, and does so only to repair something or to stop abuse.</li>
+  <li><b>If you give money,</b> Stripe takes it. We see your name, your e-mail address and the amount, but never your card number.</li>
+  <li><b>If you connect an AI,</b> what you write to it goes to OpenRouter, under your own account there.</li>
+  <li><b>You can delete</b> one thing or everything, at any time, in the menu.</li>
 </ul>
+<p>The rest of this page says the same with all its details. Last changed on 30 December 2026: this summary is new, and so is what is said about giving money, about GitHub, and about how long things are kept.</p>
+</section>
 
 <h2>If you only look around</h2>
-<p>Open World runs in your browser. It has no server of its own that could keep a record of you.</p>
+<p>Open World runs in your browser. We have no server of our own that could write down who you are.</p>
 <ul>
+  <li><b>The page itself</b> is handed out by GitHub. For safety, GitHub writes down the internet address of whoever opens it. We cannot see that list.</li>
   <li><b>Where the world opens.</b> Your browser asks GeoJS or BigDataCloud which town your internet address belongs to. The answer stays in your browser for twelve hours.</li>
-  <li><b>Your exact location</b> is used only if you press <i>Where I am now</i> and agree in your browser. While you stay near it, the address bar tells it only to about a kilometre. On later visits the world opens there, until you take the permission back in your browser.</li>
-  <li><b>The map and the layers</b> come straight from the open services that publish them. Each sees your internet address and which part of the world you asked for, as with any map. Place names are asked for to about ten metres, the weather to about a kilometre. Shapes of roofs come from Overture Maps on Amazon's servers, mapped rooms from GitHub. All are named in <a href="https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md">SOURCES.md</a>.</li>
+  <li><b>Your exact location</b> is used only if you press <i>Where I am now</i> and say yes in your browser. While you stay near it, the address bar shows it only to about a kilometre. On later visits the world opens there, until you take that yes back in your browser.</li>
+  <li><b>The map and the layers</b> come straight from the open services that publish them, in many countries. Each sees your internet address and which part of the world you look at, as with any map. Place names are asked for to about ten metres, the weather to about a kilometre. Shapes of roofs come from Overture Maps on Amazon's servers, mapped rooms from GitHub. All are named in <a href="https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md">SOURCES.md</a>.</li>
   <li><b>Search.</b> What you type goes to Photon, with roughly where you are looking. When you lay out a path or find a home for an avatar, the names of the places go to Photon and, if it does not know them, to Wikidata. While Photon does not answer, they go to Nominatim, the search of OpenStreetMap.</li>
   <li><b>What your browser remembers:</b> where the world last opened, what you have seen, how sharp a picture your device can carry, and map data. Clear the site's data in your browser and it is gone.</li>
-  <li><b>Things other people made public</b> come from our database or from the address their owner gave. Google, which runs the database, or whoever runs that address sees your internet address. We keep no record of who asked.</li>
+  <li><b>Things other people made public</b> come from our database or from the address their owner gave. Google, which runs the database, or whoever runs that address sees your internet address. We do not write down who asked.</li>
 </ul>
 
 <h2>Files and copies of your data</h2>
@@ -45,25 +57,35 @@
 <p><b>To make an avatar:</b> LinkedIn: profile, jobs, schools, skills and how often they were confirmed, certificates, honours, courses, languages, publications, hashtags you follow, when you posted or reacted, how many recommended you. Instagram, Facebook: hashtags, places and times of your posts, stories and reels. TikTok: your videos, the hashtags you keep, when you watched. X: when you posted, in which language, with which hashtags. Spotify, YouTube, Netflix: what you played or watched, and when. Letterboxd, Goodreads, StoryGraph: films and books with your ratings. Strava: which sport and when, never the routes. Reddit: which communities you follow, and when you wrote. Claude, ChatGPT: the titles of your conversations and when you wrote. No sentence you wrote is taken, and words that touch on health, faith, politics, love or addiction are passed over.</p></details>
 
 <h2>If you sign in</h2>
-<p>You sign in with Google. It tells this page your name and your picture, and its sign-in service keeps your e-mail address with the account. Nothing is ever posted for you.</p>
+<p>You sign in with Google. Google tells this page your name and your picture, and keeps your e-mail address with your account here. For safety it also keeps your internet address for a few weeks. Nothing is ever posted for you.</p>
 <div class="wide"><table>
   <tr><th>What is kept</th><th>Who can read it</th></tr>
   <tr><td><b>What you add:</b> notes, streams, exhibitions, models, furniture, simulations, and things made with words together with those words. Each with its name, its place and your name beside it.</td><td>Only you at first or by your choice; whoever has the link; or everybody.</td></tr>
   <tr><td><b>Pictures and models from your device,</b> once you show them to others. Pictures are made smaller, and what a camera writes into them is left out.</td><td>Whoever has the link, or everybody. Make the thing private and they are taken out of the store.</td></tr>
   <tr><td><b>A path through a life:</b> its stations with names, years, places and words.</td><td>Only you at first. It tells where you were and when. If it is somebody else's life, ask them.</td></tr>
-  <tr><td><b>An avatar:</b> what the last step of its panel lists, among it where it lives and works. Its journal is worked out from that wherever it is read, and is stored nowhere.</td><td>Only you at first. Whoever may see it sees its address, its journal and when it is out. So do not give it your own house.</td></tr>
+  <tr><td><b>An avatar:</b> what the last step of its panel lists, with the places where it lives and works. Its journal is worked out from that whenever it is read, and is stored nowhere.</td><td>Only you at first. Whoever may see it sees its address, its journal and when it is out. So do not give it your own house.</td></tr>
   <tr><td><b>Words said in public</b> beside a thing.</td><td>Everybody, until you, the owner of the thing or the keeper removes them.</td></tr>
   <tr><td><b>Letters.</b></td><td>Only the two of you.</td></tr>
   <tr><td><b>Reports to the keeper.</b></td><td>Only the keeper.</td></tr>
   <tr><td><b>That you have seen the welcome,</b> and how many things you keep (150 at most).</td><td>Only you.</td></tr>
 </table></div>
 <p><b>By link</b> means: whoever has the address sees the thing, signed in or not. It is listed nowhere. Whoever gets the link can pass it on, until you switch it off.</p>
-<p><b>Where it is kept.</b> In Google's Firebase: the database in the European Union (Cloud Firestore, <code>eur3</code>), files in Belgium (Realtime Database), about 20 MB for each person. The sign-in runs partly outside the European Union. Google works here for this site, under <a href="https://firebase.google.com/support/privacy">its terms for Firebase</a>.</p>
-<p><b>Who could look.</b> Whoever runs Open World could open the database in Google's console. That is done only to keep the site working or to deal with abuse.</p>
+<p><b>Where it is kept.</b> With Google, in its service Firebase: the database in the European Union (Cloud Firestore, <code>eur3</code>), files in Belgium (Realtime Database), about 20 MB for each person. Only the sign-in runs in the United States; Google has bound itself there to the rules that the European Union and the United States agreed on (the Data Privacy Framework). Google works here for this site, under <a href="https://firebase.google.com/support/privacy">its terms for Firebase</a>.</p>
+<p><b>How long.</b> Until you delete it. Then it is gone from here at once, and from Google's safety copies within about six months.</p>
+<p><b>Who could look.</b> Whoever runs Open World could open the database and the list of accounts in Google's console. That is done only to keep the site working or to stop abuse.</p>
 
 <h2>When you make something public</h2>
 <p>Everybody can read and copy it, and nobody checks it first. Before a text goes public, e-mail addresses, phone and card numbers, passwords, keys and the like are covered with three dots. That is a simple safety net: a name or a private story passes through. Read what you paste.</p>
 <p>If something public is about you, tell the keeper from the thing itself, and it will be removed. The keeper is one account that can take public things down and reads reports, but no letters and nothing private.</p>
+
+<h2 id="money">If you give money</h2>
+<p>The button on <i>Support this</i> opens a page of Stripe, a company that takes payments. Nothing is sent there before you press it.</p>
+<ul>
+  <li><b>Stripe</b> asks for your e-mail address, your card and your country, and handles them under <a href="https://stripe.com/privacy">its own rules</a>.</li>
+  <li><b>We see</b> your name, your e-mail address, your country, the amount and the day, and the last four digits of the card. Never the whole number.</li>
+  <li><b>What for:</b> a receipt for you, and the tax office. We keep it as long as tax law asks, and use it for nothing else.</li>
+  <li>It is not tied to your account here, and nobody else is told that you gave.</li>
+</ul>
 
 <h2>How to delete things</h2>
 <ul>
@@ -75,14 +97,20 @@
 <h2>An AI, if you connect one</h2>
 <ul>
   <li>What you write on <i>Make it with words</i>, in the form of a simulation or to an avatar goes from your browser to OpenRouter and the free model it picks, under your account and their terms. To an avatar's question its card is added. Nothing else of yours is.</li>
-  <li>Each connection makes a key in your OpenRouter account. It may spend one dollar at most and ends after ninety days. It is kept encrypted in this browser, for your account here only.</li>
+  <li>Each connection makes a key in your OpenRouter account. It may spend one dollar at most and ends after ninety days. It is kept locked in this browser, for your account here only.</li>
   <li><i>Disconnect</i>, or signing out, forgets the key in this browser. At OpenRouter it exists until it ends or you delete it there; <i>Disconnect</i> shows you where.</li>
   <li>What the AI answers is never run as a program and can never make anything public.</li>
 </ul>
 
 <h2>Your rights, and who to ask</h2>
-<p>Open World is made and run by Ranaji Deb as a private, non-commercial project. You can ask what is kept about you, have it corrected or deleted, and object to its use: write to the keeper from any public thing, or open an issue at <a href="https://github.com/FreeOpenWorld/OpenWorld/issues">the project's repository</a>, which is public. In the European Union you can also complain to your data protection authority.</p>
+<p>Open World is made and run by one person, Ranaji Deb, as a private, non-commercial project.</p>
+<ul>
+  <li><b>You can ask</b> what is kept about you, get a copy of it, have it put right or deleted, or say that you do not want it used. Most of that you can do yourself: a copy is under <i>Save as a file</i> in the menu.</li>
+  <li><b>Where to ask.</b> Write to the keeper from any public thing, or open an issue at <a href="https://github.com/FreeOpenWorld/OpenWorld/issues">the project's repository</a>. An issue is public, so leave out what is private.</li>
+  <li><b>Why we may keep it.</b> What you add, because you ask us to when you add it. Your location, because you say yes, and you can take that back. Reports, because everybody here needs protection from abuse. Payments, because the law asks for it.</li>
+  <li><b>If the answer is not good enough:</b> in the European Union you can complain to the data protection office of your country.</li>
+</ul>
 
-<p class="fine">For version 2026-12-29k. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>, with the rules of both stores in <code>firestore.rules</code> and <code>store.rules.json</code>.</p>
+<p class="fine">For version 2026-12-30a. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>, with the rules of both stores in <code>firestore.rules</code> and <code>store.rules.json</code>.</p>
 </body>
 </html>

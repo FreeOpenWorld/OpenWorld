@@ -63,7 +63,7 @@ const queryOk = (coll, filters, uid) => { const has = (f, v) => filters.some(([k
 export async function startWorld({ root, port = 8443 }) {
   /* the store for files (js/files.js): its own rules, read from the file they are published from, are run here as they stand */
   const newStore = () => new Store(JSON.parse(fs.readFileSync(path.join(root, 'store.rules.json'), 'utf8')), { keeper: KEEPER });
-  const log = [], db = new Map(), state = { store: newStore(), storeDown: false, capped: true, countTime: new Map(), tick: 0, github: { branches: {}, elsewhere: [] }, fail: null, ai: { content: '{"form":"auto","where":null,"vis":null}', calls: [] }, station: null, feeds: new Map(), down: new Set(), photonReverse: null, photon: null /* q => features, where a test wants places of its own */, houses: [], osm: [] }; /* houses: { ring: [[lat, lon]], height }, as the map tiles bring them; osm: what OpenStreetMap says of their insides */
+  const log = [], db = new Map(), state = { selling: false /* Plus on sale: the one word in js/config.js */, plus: new Map() /* who has it: uid => { plus, until, ending } */, store: newStore(), storeDown: false, capped: true, countTime: new Map(), tick: 0, github: { branches: {}, elsewhere: [] }, fail: null, ai: { content: '{"form":"auto","where":null,"vis":null}', calls: [] }, station: null, feeds: new Map(), down: new Set(), photonReverse: null, photon: null /* q => features, where a test wants places of its own */, houses: [], osm: [] }; /* houses: { ring: [[lat, lon]], height }, as the map tiles bring them; osm: what OpenStreetMap says of their insides */
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, POST, PATCH, DELETE, OPTIONS', 'Cache-Control': 'no-store' };
   const send = (res, code, body, type = 'application/json', extra = {}) => { const b = Buffer.isBuffer(body) ? body : Buffer.from(typeof body === 'string' ? body : JSON.stringify(body)); res.writeHead(code, { 'Content-Type': type, 'Content-Length': b.length, ...cors, ...extra }); res.end(b); };
   const PIXEL = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/yQALCAABAAEBAREA/8wABgAQEAX/2gAIAQEAAD8A0s8g/9k=', 'base64');
@@ -108,6 +108,9 @@ export async function startWorld({ root, port = 8443 }) {
       if (req.method !== 'OPTIONS') log.push(entry);
       if (req.method === 'OPTIONS') return send(res, 204, '');
       if (state.down.has(host)) { entry.mocked = 'down'; return send(res, 503, 'down', 'text/plain'); }
+      if (host === SITE && state.selling && u.pathname === '/js/config.js') return send(res, 200, fs.readFileSync(path.join(root, 'js/config.js'), 'utf8').replace('selling: false', 'selling: true'), MIME['.js']);
+      /* the small server that knows who has Plus. What the real one does is in tests/static/plus.test.mjs */
+      if (host === 'openworld-plus.ranaji10.workers.dev') { if (u.pathname !== '/plus' || !uid) return send(res, uid ? 404 : 401, { error: 'no' }); const s = state.plus.get(uid) || { plus: false, until: null, ending: false }; if (req.method === 'DELETE') { if (s.plus && !s.ending) return send(res, 409, { error: 'cancel first' }); state.plus.delete(uid); return send(res, 200, { gone: true }); } return send(res, 200, s); }
       if (host === SITE) { let f = decodeURIComponent(u.pathname); if (f.endsWith('/')) f += 'index.html'; const file = path.join(root, f); if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'not found', 'text/plain'); return send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] || 'application/octet-stream'); }
       if (host === 'www.gstatic.com' && /firebase-(app|auth)\.js$/.test(u.pathname)) return send(res, 200, fs.readFileSync(path.join(HERE, u.pathname.endsWith('app.js') ? 'fake-firebase-app.js' : 'fake-firebase-auth.js')), 'text/javascript');
       if (host === 'firestore.googleapis.com') return firestore(req, res, u, body, uid);
@@ -147,5 +150,5 @@ export async function startWorld({ root, port = 8443 }) {
     });
   });
   await new Promise(r => server.listen(port, '127.0.0.1', r));
-  return { log, db, state, port, clean: () => { state.store = newStore(); state.storeDown = false; }, close: () => new Promise(r => server.close(r)), since: t => log.filter(e => e.t >= t) };
+  return { log, db, state, port, clean: () => { state.store = newStore(); state.storeDown = false; state.selling = false; state.plus.clear(); }, close: () => new Promise(r => server.close(r)), since: t => log.filter(e => e.t >= t) };
 }

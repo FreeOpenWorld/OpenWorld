@@ -2,7 +2,7 @@
    Nothing of it reaches Stripe, Google or Cloudflare. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createHmac, generateKeyPairSync, createSign } from 'node:crypto';
+import fs from 'node:fs'; import { createHmac, generateKeyPairSync, createSign } from 'node:crypto';
 import worker, { signed, heard, who, best } from '../../server/plus/worker.js';
 
 let DatabaseSync = null; try { ({ DatabaseSync } = await import('node:sqlite')); } catch (e) { /* Node before 22.13: what needs the table is left out */ } const skip = DatabaseSync ? false : 'this Node has no SQLite';
@@ -51,4 +51,19 @@ test('forgotten with the account, but not while it is being paid for', { skip },
 });
 test('it says whether it is set up, and gives away nothing', { skip }, async () => {
   const get = async env => (await worker.fetch(new Request('https://plus.test/'), env)).text(); assert.deepEqual(JSON.parse(await get(world())), { what: 'Open World: who has Plus', store: true, stripe: true }); assert.ok(!(await get(world())).includes(SECRET)); assert.equal((await worker.fetch(new Request('https://plus.test/anything'), world())).status, 404); assert.equal((await worker.fetch(new Request('https://plus.test/stripe'), world())).status, 404, 'only by POST');
+});
+
+/* ---- and in the page: not on sale before everything is ready ---- */
+test('Plus is sold only when what the law and the sources ask for is done', () => {
+  const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), is = f => fs.existsSync(new URL('../../' + f, import.meta.url)); const config = read('js/config.js'), w = {}; new Function('window', 'document', config.replace(/\(function \(\) \{[\s\S]*$/, ''))(w, null);
+  assert.equal(typeof w.OW.selling, 'boolean'); assert.match(config, /if \(window\.OW\.selling\) window\.OW\.commercial = true;/, 'whoever sells is commercial'); for (const k of ['server', 'buy', 'manage']) assert.match(w.OW.plus[k], /^https:\/\/[a-z0-9.-]+(?:\/\S*)?$/, k);
+  if (!w.OW.selling) return assert.equal(w.OW.commercial, false);
+  assert.ok(w.OW.plus.terms && is(w.OW.plus.terms), 'there is no page with the terms (server/plus/TERMS.md is the draft)'); assert.doesNotMatch(read(w.OW.plus.terms), /\[[^\]]*(?:name|address|IČO|number|date of)[^\]]*\]/i, 'something in the terms is still to be filled in'); assert.match(read('privacy.html'), /If you have Plus/, 'the privacy page does not say what is kept about whoever has Plus');
+});
+test('the room written in the draft of the terms is the room the page gives', () => {
+  const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), m = /limits: \{ free: \{([^}]*)\}, plus: \{([^}]*)\}/.exec(read('js/guide.js')), of = t => Object.fromEntries(t.split(',').map(x => x.trim().split(': ')).map(([k, v]) => [k, +v])), free = of(m[1]), plus = of(m[2]), t = read('server/plus/TERMS.md'), rows = { pictures: 'Pictures in one exhibition', models: 'Models from your device', versions: 'Versions of one design', made: 'Things made with words', sims: 'Simulations', paths: 'Paths through a life', avatars: 'Avatars' };
+  assert.deepEqual(Object.keys(rows).sort(), Object.keys(free).sort()); for (const [k, n] of Object.entries(rows)) assert.ok(t.includes(`| ${n} | ${free[k]} | ${plus[k]} |`), n); assert.match(t, /€4 a month/); assert.match(read('js/guide.js'), /price: '€4 a month'/);
+});
+test('Support this and the Sponsor button of the repository lead to one and the same page', () => {
+  const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), a = /support: '([^']*)'/.exec(read('js/config.js'))[1], b = /custom: \['([^']*)'\]/.exec(read('.github/FUNDING.yml'))[1]; assert.equal(a, b); assert.match(a, /^https:\/\/(?:buy|donate)\.stripe\.com\/[A-Za-z0-9]+$/);
 });

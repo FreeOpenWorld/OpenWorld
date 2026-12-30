@@ -2,7 +2,7 @@
 
 Everything the world shows, where it comes from and on what terms. The same list opens in the world itself, under *All sources and licences*.
 
-A star marks the eight layers whose terms allow personal use but not a paid product. Setting `commercial: true` in `index.html` hides them.
+A star marks the seven layers whose terms allow personal use but not a paid product. Setting `commercial: true` in `js/config.js` hides them.
 
 Licence terms change. Look at the source's own page before you publish something that depends on it.
 
@@ -44,7 +44,7 @@ Licence terms change. Look at the source's own page before you publish something
 
 | Layer | Source | Terms |
 |---|---|---|
-| AIgorithmic Butterfly Effect \* | [AIgorithmic Butterfly Effect](https://ranaji10.github.io/aigorithmic-butterfly-effect/) | Wingbeats CC0; the lines and colours of 2021 CC BY-NC-SA 4.0 |
+| AIgorithmic Butterfly Effect | [AIgorithmic Butterfly Effect](https://ranaji10.github.io/aigorithmic-butterfly-effect/) | Wingbeats CC0; the lines and colours of 2021 CC BY-NC-SA 4.0 |
 
 What visitors weave in themselves is read from the place it lives, by one of these ways. It stays the work of whoever made it, on the terms of its home. The world shows it with its author and a link back.
 
@@ -249,6 +249,7 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Australia: New South Wales | [Spatial Services](https://www.spatial.nsw.gov.au), © Department of Customer Service 2020, with older pictures © AAM, © Jacobs Group Ausimage and © LANDSAT | Creative Commons Attribution, as the state's portal says of this service |
 | Australia: Queensland \* | [State of Queensland](https://www.qld.gov.au/environment/land/title/mapping), what its own planes photographed. A satellite picture of Planet Labs in the same service is left out | CC BY-NC 4.0, so a site that earns money leaves it out |
 | Australia: Canberra | [Australian Capital Territory](https://www.actmapi.act.gov.au) and MetroMap, February 2024 | CC BY, as the service itself says |
+| New Zealand, where a flight went over and the photo is sharper than one metre | [LINZ Data Service](https://data.linz.govt.nz), Toitū Te Whenua Land Information New Zealand, and the councils it lists as owners: 314 flights since 1994, each laid down by itself (`data/newzealand.js`) | CC BY 4.0, credit "Sourced from LINZ. CC BY 4.0" with a link to [its page on that](https://www.linz.govt.nz/products-services/data/licensing-and-using-data/attributing-elevation-or-aerial-imagery-data) |
 | Argentina, where the survey's planes flew | [Instituto Geográfico Nacional](https://www.ign.gob.ar) | Open data of Argentina, credit required |
 | Canada: Toronto | [City of Toronto](https://open.toronto.ca) | Open Government Licence – Toronto. Contains information licensed under that licence |
 | Canada: the rest of Ontario that was photographed | [Geospatial Ontario](https://data.ontario.ca/en/dataset/open-ontario-imagery), flights of 2018 to 2022, © King's Printer for Ontario | Open Government Licence – Ontario. Contains information licensed under that licence |
@@ -286,6 +287,7 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | France | Cassini’s map (1750s to 1780s), staff map (1820 to 1866), aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) and BnF | Licence Ouverte 2.0 |
 | Spain | The first national map (sheets of 1875 to 1968), aerial photos of 1956 and 1957, the first map at 1:25,000 (1975 to 2003) | [IGN España](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign) | CC BY 4.0 |
 | Japan | Aerial photos from 1945 to 1990 | [GSI](https://maps.gsi.go.jp/development/ichiran.html) | GSI terms: free with credit |
+| New Zealand | Aerial photos flight by flight since 1994, put together into the picture of each year | [LINZ Data Service](https://data.linz.govt.nz) | CC BY 4.0 |
 | New York City | Aerial photos of 1924, 1951, 1996, 2001, 2004 and every second year from 2006 to 2022 | [City of New York, Office of Technology and Innovation](https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_AerialImagery.md) | CC BY 4.0 |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
@@ -362,7 +364,7 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 
 ### About the streams
 
-The AIgorithmic Butterfly Effect is read live from [its own site](https://ranaji10.github.io/aigorithmic-butterfly-effect/). Wingbeats are public domain (CC0). The lines of 2021 and the colours taken from its screenshots are CC BY-NC-SA 4.0, which is why the stream carries a star. Marks that were taken back there are skipped here.
+The AIgorithmic Butterfly Effect is read live from [its own site](https://ranaji10.github.io/aigorithmic-butterfly-effect/). Wingbeats are public domain (CC0). The lines of 2021 and the colours taken from its screenshots are CC BY-NC-SA 4.0. The artwork is by the keeper of Open World, so it may stay here also when the site earns money; whoever runs a copy of this site that earns money takes it out. Marks that were taken back there are skipped here.
 
 What a visitor weaves in is read by that visitor's browser, straight from its home, each time the stream is switched on. Of a stream from an account or an address, the shelf keeps only the name or address that was given, the title, whether it is private or public, the name to show beside a public one, and the spot its owner stood on. Notes are kept as they were written, three hundred at most. A file is kept in the browser it was chosen in and sent nowhere, until its owner shows the thing to others: then its pictures or its model lie in the store for files, and are taken out again when the thing is made private or removed. A private stream can be read by its owner alone; the rules that see to it are in `firestore.rules` and `store.rules.json`.
 

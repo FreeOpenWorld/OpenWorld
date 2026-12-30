@@ -6,6 +6,10 @@
 
    commercial   Set this to true before you earn money from the site: it hides every layer whose source is free for
                 personal use only, and takes the weather from MET Norway instead of Open-Meteo.
+   selling      Puts Plus on sale, and makes the site a commercial one with it (the line below the settings does that). What has to
+                be done before stands in server/plus/README.md. While it is false nobody is offered Plus and nobody is asked about.
+   plus         The addresses for it: server (who has Plus, server/plus/worker.js), buy (Stripe's payment link), manage (Stripe's page
+                where one cancels), terms (the page with the terms and who sells it).
    support      The address of a page where visitors can give money (a payment link). Empty: the page Support this
                 says that giving is being set up. Only an https address is used.
    nominatim    The second search for names, asked only while the first (Photon) is silent. The OpenStreetMap Foundation
@@ -15,8 +19,10 @@
                 the rules of the database (firestore.rules). Leave the block out and the world runs without accounts.
      files      The store for pictures and models that their owners show to others (js/files.js; its rules are
                 store.rules.json). Leave this line out and files stay in the browser they were chosen in. */
-window.OW = { commercial: false, support: '', nominatim: true,
+window.OW = { commercial: false, selling: false, support: 'https://buy.stripe.com/bJe5kD8zb5Qq9PEeGh5AQ00', nominatim: true,
+  plus: { server: 'https://openworld-plus.ranaji10.workers.dev', buy: 'https://buy.stripe.com/dRmeVdcPremW1j8eGh5AQ01', manage: 'https://billing.stripe.com/p/login/bJe5kD8zb5Qq9PEeGh5AQ00', terms: '' },
   firebase: { apiKey: 'AIzaSyBj_DhfjHWe4QohenWFtrHzsJPeRk3TEsI', authDomain: 'open-world-earth.firebaseapp.com', projectId: 'open-world-earth', appId: '1:588424615897:web:027ba0041308c0e85d6bc8', files: 'https://open-world-earth-default-rtdb.europe-west1.firebasedatabase.app' } };
+if (window.OW.selling) window.OW.commercial = true; /* whoever sells something is not a private site any more */
 
 /* The world is not shown inside a frame of another website. There, somebody could lay their own picture over it and
    have a visitor press a button here without knowing it. GitHub Pages cannot send the header that forbids framing,
