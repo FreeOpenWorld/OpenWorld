@@ -30,8 +30,8 @@
       if (cam.flight || !OW.ui || !OW.ui.entered) { since = 0; mute = 0; return; } if (left < (now - flew < 5000 ? 4 : MUCH) || left <= mute) { since = 0; if (left < mute) mute = left; return; } if (!since) since = now; if (now - since < LATE) return; since = 0; start(now); }
     if (!C.on) return;
     const settled = !!(OW.view && OW.view.settled), f = got / Math.max(1, got + left), part = !opening ? f : !there ? 0.04 : settled ? 0.5 + 0.5 * f : 0.08 + 0.42 * f; /* while the page opens the first half is the ground one stands on */ C.part = Math.max(C.part, Math.min(0.97, part)); C.what = words(houses, ground, city);
-    none = left <= 1 && (settled || !opening) ? none + 1 : 0; const over = none * TICK >= 800, stuck = now - news > QUIET && (settled || !opening) && navigator.onLine !== false, away = !opening && cam.flight;
-    if (over || stuck || away) { if (over) C.part = 1; C.on = false; doneAt = now; since = 0; mute = stuck ? left + 2 : 0; if (settled) opening = false; }
+    none = left <= 1 && (settled || !opening) ? none + 1 : 0; const over = none * TICK >= 800, stuck = now - news > QUIET && (settled || !opening) && navigator.onLine !== false, away = cam.flight && (!opening || (OW.ui && OW.ui.entered)); /* whoever flies off leaves behind what was still missing there */
+    if (over || stuck || away) { if (over) C.part = 1; C.on = false; doneAt = now; since = 0; mute = stuck ? left + 2 : 0; if (settled || away) opening = false; }
     draw(over);
   }
   /* the two places where it can stand. Before the ground is there the title says itself what it waits for, and only the ring is ours */

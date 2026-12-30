@@ -29,7 +29,7 @@
   R.gather = () => {
     const c = OW.cam, v = OW.view || {}, L = OW.layers, t = OW.trail ? OW.trail.told() : { steps: [], slips: [] }, g = card(), on = L ? [...L.running.keys()].map(id => L.byId.get(id)).filter(d => d && !d.own && d.group !== 'streams').map(d => d.id) : [], own = L ? [...L.running.keys()].map(id => L.byId.get(id)).filter(d => d && (d.own || d.group === 'streams')).length : 0;
     let spot = ''; try { spot = OW.ui.address().replace(/^#/, '').split('&')[0]; } catch (e) { /* no world yet */ } /* where somebody really is stands in it to a kilometre only, as in the address (js/ui.js) */
-    const now = [!OW.ui || !OW.ui.entered ? 'on the title' : c.flight ? 'on the way somewhere' : OW.folk && OW.folk.ride ? 'walking along with an avatar' : { walk: 'on foot', fly: 'in the air', drive: 'in the car' }[c.mode], OW.indoor && OW.indoor.on ? 'in a mapped house' : OW.enter && OW.enter.in ? 'inside something' : '', OW.me && OW.me.user ? 'signed in' : 'not signed in', OW.time && !OW.time.live ? 'another hour set' : '', v.settled ? '' : 'the ground not there yet', OW.coming && OW.coming.on ? `still loading (${OW.coming.left} pieces)` : '', v.fps ? v.fps + ' pictures a second' : ''].filter(Boolean).join(', ');
+    const now = [!OW.ui || !OW.ui.entered ? 'on the title' : c.flight ? 'on the way somewhere' : OW.folk && OW.folk.ride ? 'walking along with an avatar' : { walk: 'on foot', fly: 'in the air', drive: 'in the car' }[c.mode], OW.indoor && OW.indoor.on ? 'in a mapped house' : OW.enter && OW.enter.in ? 'inside something' : '', OW.me && OW.me.user ? 'signed in' : 'not signed in', OW.time && !OW.time.live ? 'another hour set' : '', v.settled ? '' : 'the ground not there yet', OW.coming && OW.coming.on ? 'still loading' + (OW.coming.left ? ` (${OW.coming.left} pieces)` : '') : '', v.fps ? v.fps + ' pictures a second' : ''].filter(Boolean).join(', ');
     return { version: version(), spot, device: browser() + (g ? '; ' + g : ''), screen: `${innerWidth} x ${innerHeight}, ${+(devicePixelRatio || 1).toFixed(2)} dots to a pixel${matchMedia('(pointer: coarse)').matches ? ', touch' : ''}`, lang: navigator.language || '', now, on: on.join(', ') + (own ? ` and ${own} things people left` : ''), steps: t.steps, slips: t.slips }; };
   const NAMES = { spot: 'Where', now: 'At that moment', version: 'Version', device: 'Browser', screen: 'Screen', lang: 'Language', on: 'Layers on', steps: 'The last buttons', slips: 'What the page noticed' };
   const lines = g => Object.keys(NAMES).filter(k => g[k] && g[k].length).map(k => [NAMES[k], Array.isArray(g[k]) ? g[k].join('\n') : g[k]]);
@@ -55,13 +55,13 @@
     wrap.append(el('h2', '', 'Report a problem'), el('p', 'lead', 'Say what went wrong. You need no account.'));
     f.innerHTML = `<label><span>What happened, and what did you expect?</span><textarea name="text" rows="5" maxlength="2000" required data-first></textarea></label>
 <div class="pair pics"><button type="button" class="act" data-a="shot">Add this view</button><label class="act">Add a screenshot<input type="file" accept="image/*" hidden></label></div>
-<figure class="shot" hidden><img alt="The picture that goes along"><button type="button" class="quiet">Leave it out</button></figure>
+<figure class="taken" hidden><img alt="The picture that goes along"><button type="button" class="quiet">Leave it out</button></figure>
 <label class="along"><input type="checkbox" name="along" checked><span>Send along what helps to find it</span></label>
 <details class="goes"><summary>What that is</summary><dl>${lines(g).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
 <p class="trap" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
 <div class="pair"><button type="submit" class="ring next">Send</button></div><p class="note" data-tone="none" role="status"></p>
 <p class="fine">It becomes public at GitHub, without your name. Write nothing private.</p>`;
-    const say = (t, tone) => { const n = f.querySelector('.note'); n.replaceChildren(); n.append(t); n.dataset.tone = tone || ''; }, q = n => f.elements[n], fig = f.querySelector('.shot'), show = u => { pic = u; fig.hidden = !u; if (u) fig.querySelector('img').src = u; else fig.querySelector('img').removeAttribute('src'); };
+    const say = (t, tone) => { const n = f.querySelector('.note'); n.replaceChildren(); n.append(t); n.dataset.tone = tone || ''; }, q = n => f.elements[n], fig = f.querySelector('.taken'), show = u => { pic = u; fig.hidden = !u; if (u) fig.querySelector('img').src = u; else fig.querySelector('img').removeAttribute('src'); };
     const shot = f.querySelector('[data-a=shot]'); shot.hidden = !(OW.view && OW.view.shot); shot.onclick = async () => { try { const u = OW.view.shot(); if (!u) throw new Error('none'); show(await small(u)); say('', ''); } catch (e) { say('There is no picture to be had just now.', 'warn'); } }; fig.querySelector('button').onclick = () => show('');
     f.querySelector('input[type=file]').onchange = async e => { const x = e.target.files[0]; e.target.value = ''; if (!x) return; try { show(await small(x)); say('', ''); } catch (err) { say('That file is no picture this browser can read.', 'warn'); } };
     /* the same report on another way */
@@ -72,11 +72,11 @@
       try { r = await fetch(there + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error('HTTP ' + r.status); const a = await r.json(); write([{ id: a.id, t: Date.now(), text: H.short(c.text, 140) }, ...read()]); f.reset(); show('');
         say(`Thank you. It is looked over and then stands on the list of things to mend, mostly within the hour.${c.found.length ? ` Left out, because everybody can read it: ${c.found.join(', ')}.` : ''}`, ''); mine(told); }
       catch (x) { say(other(r && r.status === 429 ? 'That is more than can be taken from one place in an hour.' : 'It did not get through.'), 'warn'); }
-      f.inert = false; };
+      f.inert = false; f.querySelector('.note').scrollIntoView({ block: 'nearest' }); };
     const foot = el('p', 'fine'); foot.append('With a GitHub account you can ', (() => { const a = el('a', '', 'write it there yourself'); a.href = atGitHub('', g); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.onclick = () => { a.href = atGitHub(q('text').value.trim(), q('along').checked ? g : null); }; return a; })(), '. A hole in the safety of the site, please ', (() => { const a = el('a', '', 'in private'); a.href = 'https://github.com/FreeOpenWorld/OpenWorld/security'; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; })(), '.');
     wrap.append(f, foot, told); box.replaceChildren(wrap); told.hidden = true; if (there) mine(told); if (matchMedia('(pointer: fine)').matches) q('text').focus({ preventScroll: true });
   };
 
   /* ---- a page that did not start says how to tell us, for nobody else will ---- */
-  const boot = $('#boot'), offer = () => { if (!boot.classList.contains('stuck') || $('#tellus')) return; const b = btn('Tell us', () => OW.profile.open('report'), 'quiet'); b.id = 'tellus'; ($('#way') || boot).append(b); }; if (boot) { new MutationObserver(offer).observe(boot, { attributes: true, attributeFilter: ['class'] }); offer(); }
+  const boot = $('#boot'), offer = () => { if (!boot.classList.contains('stuck') || $('#tellus')) return; const b = btn('Tell us', () => OW.profile.open('report')); b.id = 'tellus'; ($('#way') || boot).append(b); }; if (boot) { new MutationObserver(offer).observe(boot, { attributes: true, attributeFilter: ['class'] }); offer(); }
 })();
