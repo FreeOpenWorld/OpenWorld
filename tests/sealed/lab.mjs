@@ -45,7 +45,8 @@ export const storage = page => page.evaluate(async () => { const ls = {}; for (l
 export const hosts = entries => { const m = new Map(); for (const e of entries) { const k = e.host; if (!m.has(k)) m.set(k, { n: 0, first: e, mocked: e.mocked, methods: new Set() }); const x = m.get(k); x.n++; x.methods.add(e.method); } return [...m].map(([h, x]) => ({ host: h, n: x.n, methods: [...x.methods].join(','), mocked: x.mocked, example: (x.first.path + x.first.query).slice(0, 170) })); };
 
 /* ---- what a signed-in visitor does, driven through the page's own forms ---- */
-export const closeGuide = page => page.evaluate(() => { const g = document.querySelector('#guide'); if (g && g.open) g.close(); });
+/* the welcome after a first sign-in, out of the way. It opens once the account has said that it was not seen yet, and on a slow machine that takes its time: until it is there, or known not to come */
+export const closeGuide = page => page.evaluate(async () => { for (let k = 0; k < 40; k++) { const g = document.querySelector('#guide'), u = window.OW && OW.me && OW.me.user; if (g && g.open) return g.close(); let known = false; try { known = !!u && !!localStorage.getItem('openworld.guided.' + u.uid); } catch (e) { /* no store */ } if (!u || known) return; await new Promise(r => setTimeout(r, 200)); } });
 /* leave a note where the picture's middle is. vis: 'me' | 'all' (only asked for the first note) */
 export const leaveNote = (page, text, vis = 'me', link = '') => page.evaluate(async (text, vis, link) => {
   OW.weave.loom(OW.weave.WAY.marks); await new Promise(r => setTimeout(r, 300));
