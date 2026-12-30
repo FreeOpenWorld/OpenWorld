@@ -256,13 +256,13 @@
     if (W.heightAt(cam.lat, cam.lon) !== null) deep = W.heightZ; /* how fine the ground is that lies under one, also under one who hovers high above it: until 30 December 2026 that counted only for whoever stood on it, and for all others the curtain stayed down for the full quarter of a minute */
     const [near, R1] = cityList(cam); let built = 0;
     for (const [d, x, y, S] of near) { const k = x + '/' + y; let c = W.cities.get(k); if (!c) { const s = 2 ** 14, lat = merc.lat((y + 0.5) / s), lon = merc.lon((x + 0.5) / s); c = { k, x, y, S, lat, lon, frame: new G.Frame(lat, lon), roofs: 0 }; W.cities.set(k, c); } c.used = W.tick; c.d = d; if (!c.busy && !c.ready && now > (c.retry || 0)) wish.push([0.9 + d / 900, c, HOUSES]); }
-    wish.sort((a, b) => a[0] - b[0]); let started = 0, missing = 0, close = 0;
+    wish.sort((a, b) => a[0] - b[0]); let started = 0, missing = 0, close = 0, homes = 0;
     const most = W.settled ? 10 : 24; for (const [p, t, kind] of wish) {
-      if (p < 9) missing++; if (p < 3 && !kind) close++; if (started > most || (!W.settled && ((kind && blurs) || kind === FULL))) continue; /* first the ground one sees: the workers have their hands full with it */
+      if (p < 9) { missing++; if (kind === HOUSES) homes++; } if (p < 3 && !kind) close++; if (started > most || (!W.settled && ((kind && blurs) || kind === FULL))) continue; /* first the ground one sees: the workers have their hands full with it */
       if (kind === HOUSES) { if (owner(14, t.x, t.y).busy >= (W.settled ? 5 : 14)) continue; started++; startCity(t); }
       else if (t.state === 0 && now > (t.retry || 0) && fetchGround(t)) started++;
     }
-    W.stats.waiting = wish.length; W.stats.missing = missing; W.stats.ground = show.length; W.stats.depth = deep;
+    W.stats.waiting = wish.length; W.stats.missing = missing; W.stats.homes = homes; /* so many of them are blocks of houses */ W.stats.ground = show.length; W.stats.depth = deep;
     { let h = 0; for (const t of show) h = (Math.imul(h, 31) + t.z * 7 + t.x * 13 + t.y * 17 + t.mask) | 0; W.sig = W.painted + ':' + h; } // changes whenever the ground looks different: other tiles drawn, or a new picture on one
     /* enough of the ground stands to lift the curtain: what is under one is nearly as fine as it will get, and nothing in the picture is a hole or a mere blur. The rest comes while one looks */
     if (!W.settled && show.length && !blurs && deep >= Math.min(13, Math.ceil(Math.log2((40075017 * K * Math.max(0.05, Math.cos(cam.lat * G.D2R))) / Math.max(1, cam.agl))))) W.settled = true;

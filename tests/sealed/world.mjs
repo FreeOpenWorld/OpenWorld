@@ -17,6 +17,8 @@ import { houseTile } from '../tools/mvt.mjs';
 import { pmtiles } from '../tools/pmtiles.mjs';
 import { roomFiles } from '../tools/rooms.mjs';
 import { demTile, flatTile } from '../tools/dem.mjs';
+import { d1 } from '../tools/d1.mjs';
+import reports from '../../server/reports/worker.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const SITE = 'openworld.test', PROJECT = 'demo-openworld', KEEPER = 'synthetic-keeper-uid';
@@ -116,6 +118,8 @@ export async function startWorld({ root, port = 8443 }) {
       if (host === SITE && state.selling && u.pathname === '/js/config.js') return send(res, 200, fs.readFileSync(path.join(root, 'js/config.js'), 'utf8').replace('selling: false', 'selling: true'), MIME['.js']);
       /* the small server that knows who has Plus. What the real one does is in tests/static/plus.test.mjs */
       if (host === 'openworld-plus.ranaji10.workers.dev') { if (u.pathname !== '/plus' || !uid) return send(res, uid ? 404 : 401, { error: 'no' }); const s = state.plus.get(uid) || { plus: false, until: null, ending: false }; if (req.method === 'DELETE') { if (s.plus && !s.ending) return send(res, 409, { error: 'cancel first' }); state.plus.delete(uid); return send(res, 200, { gone: true }); } return send(res, 200, s); }
+      /* the small server that takes reports of faults: the real one (server/reports/worker.js), with its database in memory (state.reports.DB) */
+      if (host === 'openworld-reports.ranaji10.workers.dev') { if (!d1) return send(res, 503, { error: 'this Node has no SQLite' }); state.reports ||= { DB: d1() }; return void reports.fetch(new Request(`https://${host}${u.pathname}`, { method: req.method, headers: { Origin: 'https://freeopenworld.github.io', 'CF-Connecting-IP': '203.0.113.1' }, ...(raw.length ? { body: raw } : {}) }), state.reports).then(async r => send(res, r.status, Buffer.from(await r.arrayBuffer()), r.headers.get('Content-Type'))); }
       if (host === SITE) { let f = decodeURIComponent(u.pathname); if (f.endsWith('/')) f += 'index.html'; const file = path.join(root, f); if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) return send(res, 404, 'not found', 'text/plain'); return send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] || 'application/octet-stream'); }
       if (host === 'www.gstatic.com' && /firebase-(app|auth)\.js$/.test(u.pathname)) return send(res, 200, fs.readFileSync(path.join(HERE, u.pathname.endsWith('app.js') ? 'fake-firebase-app.js' : 'fake-firebase-auth.js')), 'text/javascript');
       if (host === 'firestore.googleapis.com') return firestore(req, res, u, body, uid);

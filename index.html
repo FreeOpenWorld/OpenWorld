@@ -49,6 +49,7 @@
      it from looking ahead for scripts. The list must be the same as the one at the foot; tests/static checks that. -->
 <link rel="preload" href="js/config.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/awake.js?v=2026-12-30d" as="script">
+<link rel="preload" href="js/trail.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/near.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/vendor-three.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/vendor-satellite.js?v=2026-12-30d" as="script">
@@ -102,6 +103,7 @@
 <link rel="preload" href="js/guide.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/profile.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/menu.js?v=2026-12-30d" as="script">
+<link rel="preload" href="js/report.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/plus.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/back.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/atlas.js?v=2026-12-30d" as="script">
@@ -122,6 +124,7 @@
 <link rel="preload" href="js/tiles.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/mesh.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/ui.js?v=2026-12-30d" as="script">
+<link rel="preload" href="js/coming.js?v=2026-12-30d" as="script">
 <link rel="preload" href="js/main.js?v=2026-12-30d" as="script">
 </head>
 <body>
@@ -159,6 +162,8 @@
     <h1 id="name">Dejvice</h1>
     <p id="where">Prague, Czechia</p>
     <p id="sky"></p>
+    <!-- what is still on its way (js/coming.js) -->
+    <p id="coming" role="progressbar" aria-label="Still loading" aria-valuemin="0" aria-valuemax="100" aria-hidden="true"><i></i><span></span></p>
     <p id="room"></p>
     <p id="tuned" hidden></p>
   </section>
@@ -231,6 +236,7 @@
 <!-- engine -->
 <script src="js/config.js?v=2026-12-30d"></script>
 <script src="js/awake.js?v=2026-12-30d"></script>
+<script src="js/trail.js?v=2026-12-30d"></script>
 <script src="js/near.js?v=2026-12-30d"></script>
 <script src="js/vendor-three.js?v=2026-12-30d"></script>
 <script src="js/vendor-satellite.js?v=2026-12-30d"></script>
@@ -284,6 +290,7 @@
 <script src="js/guide.js?v=2026-12-30d"></script>
 <script src="js/profile.js?v=2026-12-30d"></script>
 <script src="js/menu.js?v=2026-12-30d"></script>
+<script src="js/report.js?v=2026-12-30d"></script>
 <script src="js/plus.js?v=2026-12-30d"></script>
 <script src="js/back.js?v=2026-12-30d"></script>
 <script src="js/atlas.js?v=2026-12-30d"></script>
@@ -305,6 +312,7 @@
 <script src="js/tiles.js?v=2026-12-30d"></script>
 <script src="js/mesh.js?v=2026-12-30d"></script>
 <script src="js/ui.js?v=2026-12-30d"></script>
+<script src="js/coming.js?v=2026-12-30d"></script>
 <script src="js/main.js?v=2026-12-30d"></script>
 </body>
 </html>

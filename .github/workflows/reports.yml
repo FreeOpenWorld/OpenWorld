@@ -1,0 +1,41 @@
+# Makes issues of what visitors report on the site (server/reports/README.md). Three times an hour it asks the small server whether
+# somebody has reported something, looks each report over and opens an issue for it, or adds it to the one that says the same. It also
+# tells the server which of these issues have been closed since, so that whoever sent the report can see on the site what became of it.
+#
+# - There is no secret here. To the server the run shows the pass that GitHub signs for it (id-token); the issues are written with the
+#   token GitHub gives to every run, which may do nothing but read this repository and write issues.
+# - What visitors wrote is never put into a command, and never printed: this log is public.
+# - No action from the marketplace is used, and nothing is installed.
+# - GitHub stops a schedule in a repository in which nothing has happened for sixty days, and says so by mail.
+name: Reports from visitors
+on:
+  schedule:
+    - cron: '11,31,51 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+  id-token: write
+concurrency:
+  group: reports
+  cancel-in-progress: false
+jobs:
+  take:
+    if: github.repository == 'FreeOpenWorld/OpenWorld' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - name: Fetch this commit
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch -q --depth 1 --filter=blob:none origin "$SHA"
+          git sparse-checkout set --no-cone /server/reports/
+          git checkout -q FETCH_HEAD
+      - name: Take the reports
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node server/reports/take.mjs

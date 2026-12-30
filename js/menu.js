@@ -20,6 +20,7 @@
                         middle, the page builds from the words itself and says so
    How to move          what the round ? in the lower right corner shows on a large screen
    About and sources    whom to thank, how to mend the map, what is kept about you, where the code lives
+   Report a problem     js/report.js
 
    OW.menu.open()  shut()  toggle()     the list; over a page on a phone it lies above that page
    OW.menu.draw()                       writes it afresh                                                                    */
@@ -38,7 +39,7 @@
       { id: 'journal', name: 'Journals', count: J && J.count() ? String(J.count()) : '', live: () => (J ? J.live() : '') },
       ...(u ? [{ id: 'letters', name: 'Letters', count: k ? k + ' new' : '', hot: k > 0, live: () => (k ? (k === 1 ? 'One waits for you' : 'They wait for you') : 'Nothing new') }] : []), ...(u && T() && T().keeper ? [{ id: 'desk', name: 'The keeper’s desk', live: () => 'What visitors reported' }] : []),
       ...(u ? [] : [{ id: 'move', name: 'How to move', live: () => (fingers ? 'One finger to look, the round stick to walk' : 'Drag to look round, W A S D to walk') }, { id: 'about', name: 'About and sources', live: () => { const n = OW.ui && OW.ui.sourced ? OW.ui.sourced() : 0; return n > 1 ? `${n} open sources are in this picture` : 'Whom to thank, and how to mend the map'; } }])],
-      rest: [...(u ? [['say', 'Make it with words'], ['move', 'How to move'], ['about', 'About and sources']] : []), ['save', 'Save as a file'], ...(OW.plus && OW.plus.on ? [['plus', OW.plan.name]] : []), ['support', 'Support this'], ['privacy', 'What is kept about you']] }; };
+      rest: [...(u ? [['say', 'Make it with words'], ['move', 'How to move'], ['about', 'About and sources']] : []), ['report', 'Report a problem'], ['save', 'Save as a file'], ...(OW.plus && OW.plus.on ? [['plus', OW.plan.name]] : []), ['support', 'Support this'], ['privacy', 'What is kept about you']] }; };
   const go = id => P().open(id);
   M.draw = () => {
     const box = list(), u = signed() ? me.user : null, at = paged() ? P().tab : '', had = document.activeElement && box.contains(document.activeElement) ? document.activeElement.dataset.id || '' : '', { main, rest } = M.items(), mark = (b, id) => { b.dataset.id = id; if (id === at) b.setAttribute('aria-current', 'page'); return b; };
@@ -197,7 +198,7 @@
     sec('Whom to thank', el('p', '', `${n} layers of data that others publish for everybody.`), btn('All sources and licences', () => { P().close(); OW.ui.sources(); }));
     sec('Mend the map', el('p', '', `Streets and houses come from OpenStreetMap, which anyone may correct: ${H.out(`https://www.openstreetmap.org/#map=${cam.agl > 3000 ? 14 : 18}/${cam.lat.toFixed(5)}/${cam.lon.toFixed(5)}`, 'open this spot there')}.`));
     sec('What is kept about you', el('p', '', `Without an account, nothing. With one, what you add and the letters you write. ${H.out(H.privacy(), 'In full')}.`));
-    sec('Something wrong, or an idea', el('p', '', `${H.out('https://github.com/FreeOpenWorld/OpenWorld/issues', 'Tell us on GitHub')}. A hole in its safety, please ${H.out('https://github.com/FreeOpenWorld/OpenWorld/security', 'in private')}.`));
+    sec('Something wrong, or an idea', btn('Report a problem', () => P().open('report')), el('p', 'fine', `What others have reported stands ${H.out('https://github.com/FreeOpenWorld/OpenWorld/issues', 'at GitHub')}.`));
     sec('Using the code', el('p', '', `Free for anything that earns no money, under the ${H.out('https://polyformproject.org/licenses/noncommercial/1.0.0', 'PolyForm Noncommercial licence 1.0.0')}. For the rest, ${H.out('https://github.com/FreeOpenWorld/OpenWorld/blob/main/COMMERCIAL.md', 'ask first')}. The data keeps the licences of those who publish it.`));
     sec('How it is made', el('p', '', `Your browser fetches the data and draws the world itself. ${H.out('https://github.com/FreeOpenWorld/OpenWorld', 'The code is on GitHub')}.` + (ver ? ` Version ${esc(ver)}.` : '')));
     box.replaceChildren(wrap); };

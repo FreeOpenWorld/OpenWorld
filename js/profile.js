@@ -155,7 +155,7 @@
      One page for everything that is not the world. It has no way of its own to the other pages: that is the menu (js/menu.js), which stands
      beside it on a large screen and comes up over it on a phone, the same list at the same spot as over the map. The pages of
      your own need you to be signed in; the pages about this world are open to anybody. */
-  const OWN = ['things', 'letters', 'account', 'desk'], WORLD = ['journal', 'can', 'say', 'move', 'about', 'save', 'support', ...(OW.selling ? ['plus'] : [])], signed = () => !!(me && me.user);
+  const OWN = ['things', 'letters', 'account', 'desk'], WORLD = ['journal', 'can', 'say', 'move', 'about', 'save', 'report', 'support', ...(OW.selling ? ['plus'] : [])], signed = () => !!(me && me.user);
   /* is a page open? (the menu alone is not one) */
   P.up = () => { const d = dlg(); return !!d && d.open && d.dataset.at === 'page'; };
   /* the figures beside the entries have changed, or somebody has come or gone */

@@ -1,0 +1,3 @@
+/* Cloudflare's D1, as far as our small servers use it (server/), on a table in memory. null where this Node has no SQLite (before 22.13) */
+let DatabaseSync = null; try { ({ DatabaseSync } = await import('node:sqlite')); } catch (e) { /* then not */ }
+export const d1 = DatabaseSync ? () => { const db = new DatabaseSync(':memory:'), order = q => [...q.matchAll(/\?(\d)/g)].map(m => +m[1] - 1); return { db, prepare: q => { const plain = q.replace(/\?\d/g, '?'), at = order(q); let v = []; const go = k => db.prepare(plain)[k](...at.map(i => v[i])), o = { bind: (...a) => { v = a; return o; }, run: async () => (go('run'), {}), all: async () => ({ results: go('all') }), first: async () => go('get') ?? null }; return o; } }; } : null;
