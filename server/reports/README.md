@@ -1,7 +1,7 @@
 # Reports of faults: from anybody, without an account
 
 Whoever finds something wrong says so in the menu, under *Report a problem*. No account is needed, neither here nor at GitHub.
-A few hours later at the latest it is an issue in this repository, checked, and its sender can see on the same page what becomes of it.
+Within a day, mostly sooner, it is an issue in this repository, checked, and its sender can see on the same page what becomes of it.
 
 ## The way of a report
 
@@ -11,10 +11,10 @@ A few hours later at the latest it is an issue in this repository, checked, and 
    stands *Tell us*, which opens the same page.
 2. **The server** (`worker.js`) takes it: a Cloudflare Worker on the free plan with one small database. It covers what looks private,
    lets through what a report may contain and nothing else, and counts, so that nobody can flood it.
-3. **The job** (`take.mjs`, run by `.github/workflows/reports.yml` at 11, 31 and 51 minutes past every hour, though GitHub leaves out many of these in a quiet repository) fetches what waits and looks it
+3. **The job** (`take.mjs`, run by `.github/workflows/reports.yml` at 11, 31 and 51 minutes past every hour, though GitHub leaves out most of these in a quiet repository, and once a day by the task of the next step) fetches what waits and looks it
    over: empty words, advertising and letters without sense are set aside; what says the same as an open issue is added to that one;
    everything else becomes an issue with the labels `report` and `to try`.
-4. **Somebody tries it out.** Once a day a scheduled task of the keeper's (Claude) reads the issues labelled `to try`, tries the
+4. **Somebody tries it out.** Once a day a scheduled task of the keeper's (Claude) starts the job, reads the issues labelled `to try`, tries the
    fault on the site, writes under the issue what it found, and changes the label: `seen` (it happens here too) or `not seen` (it could not
    be made to happen). It mends nothing by itself: that is done when the keeper asks for it, and the issue is closed when it is published.
 5. **The sender** is told by the page: waiting, on the list, tried out, mended. The job carries the state of the issues back; the page asks for it by the
