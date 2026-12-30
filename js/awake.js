@@ -39,6 +39,11 @@
   if (!window.OW || [...D.querySelectorAll('link[rel="stylesheet"]')].some(l => !l.sheet)) lack();
   const OW = (window.OW = window.OW || {}), A = (OW.awake = {});
 
+  /* ---- all files have run ----
+     The database is asked while the files are still coming in, and may answer before the last of them has run. What is made of an answer needs them all: until 30 December
+     2026 a path that came too early was left out without a word, whoever had its link stood before nothing. A.whole is kept as soon as js/main.js, the last one, is through */
+  A.whole = new Promise(done => { A.begun = done; });
+
   /* ---- the screen stays on ---- */
   const why = new Map(); let lock = null, asking = false;
   const tend = async () => {

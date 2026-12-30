@@ -6,7 +6,7 @@ import { lab, enter, sleep, csp, ORIGIN, SITE } from './lab.mjs';
 
 const T = { timeout: 300000 }; let L, S;
 before(async () => { L = await lab({ port: +(process.env.OW_PORT || 8571) }); S = L.world.state; }, { timeout: 120000 }); after(async () => { if (L) await L.close(); });
-beforeEach(async () => { await L.tidy(); L.world.clean(); L.world.db.clear(); S.down.clear(); S.stall = S.cut = S.pictures = S.photonReverse = S.version = null; });
+beforeEach(async () => { await L.tidy(); L.world.clean(); L.world.db.clear(); S.down.clear(); S.stall = S.cut = S.late = S.pictures = S.photonReverse = S.version = null; });
 const sound = (p, what) => assert.deepEqual(p.errors.filter(e => !/40[34]|ERR_/.test(e)), [], what);
 const stands = (p, ms = 60000) => p.waitForFunction(() => window.OW && OW.view && OW.view.settled, { timeout: ms, polling: 100 });
 /* a page that nobody sees gets no pictures to draw, and is told so. __show() brings it to the front */
@@ -29,6 +29,11 @@ describe('the page opens', () => {
 
   test('a file of the page that does not arrive is asked for again, by loading the page anew', T, async () => {
     let n = 0; S.cut = e => e.host === SITE && e.path === '/js/layers.js' && ++n < 3; const v = await L.visitor(), p = await v.open(ORIGIN + '/'); await stands(p, 60000); assert.ok(n >= 3, String(n)); assert.equal(await p.evaluate(() => sessionStorage.getItem('openworld.tries')), null, 'and it is forgotten once all is there'); await v.close(); });
+
+  test('what the database answers before the last file of the page is there is not lost: whoever has the link of a path is brought to it, and what others opened to everybody stands in the list', T, async () => {
+    const path = (id, more) => L.world.db.set('weaves/' + id, { owner: 'synthetic-alice', by: 'Alice Example', kind: 'path', ref: '', name: 'A path', public: false, link: true, home: { lat: 12.3, lon: 23.4, name: 'Testville' }, items: [{ id: 'a', kind: 'job', what: 'A made-up mill', title: 'Clerk', place: 'Testville', lat: 12.3, lon: 23.4, from: '2001', to: '2005', text: '' }], at: Date.now() - 9000, ...more }); path('PATH', {}); path('SHOWN', { public: true, name: 'A path for all' });
+    let asked = 0, came = 0; S.late = e => { if (/weaves/.test(e.path + e.body)) asked = asked || Date.now(); if (e.host !== SITE || e.path !== '/js/main.js') return 0; came = Date.now() + 5000; return 5000; }; const v = await L.visitor(), p = await v.open(`${ORIGIN}/#12.300000,23.400000,2,0,0&show=PATH`); await stands(p); assert.ok(asked && asked < came - 1000, 'this shows nothing: the database was asked too late');
+    await p.waitForFunction(() => OW.layers.running.has('wPATH') && OW.layers.byId.has('wSHOWN'), { timeout: 15000, polling: 200 }); sound(p, 'answered early'); assert.deepEqual(await csp(p), []); await v.close(); });
 
   test('under a photo nothing is painted that nobody sees: neither the map nor another photo is even asked for, unless the photo has a hole there', T, async () => {
     S.pictures = { 'photo.test': [20, [90, 120, 70]], 'holed.test': [20, [90, 120, 70], true], 'under.test': [20, [10, 20, 200]], 'lines.test': [20, [250, 0, 0], true] }; const v = await L.visitor(), p = await v.open(ORIGIN + '/licences/earcut-ISC.txt'); await p.goto(ORIGIN + '/', { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.OW && OW.workerMain, { timeout: 30000 });
