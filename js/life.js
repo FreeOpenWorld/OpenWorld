@@ -45,6 +45,8 @@
   /* a number from 0 to 1 that is always the same for the same words */
   const h01 = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } h = Math.imul(h ^ (h >>> 15), 2246822519); h = Math.imul(h ^ (h >>> 13), 3266489917); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   L.h01 = h01;
+  /* a sentence that holds a word cut short, as they come out of a copy of somebody's data, is not one to say aloud */
+  L.whole = s => typeof s === 'string' && !/\S(?:…|\.{3})/.test(s);
 
   /* ---- where one can go. [what the choice is called, minutes, opens, closes, in the open, what the map calls it, what one does there, what it is good for] ---- */
   const K = (name, time, open, shut, outside, map, does, feeds) => ({ name, time, open: open * 60, shut: shut * 60, outside, map, does, feeds });

@@ -122,11 +122,13 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
   }
 
   /* ---- names beside the nearest markers ---- */
-  const tags = []; let host = null, tick = 0;
+  const tags = [], lefts = new WeakSet(); let host = null, tick = 0, edge = 0, edgeAt = -1e9;
+  /* how far to the right a name may reach: up to the scale of heights and what is written on it, or to the rim of the picture where there is no scale */
+  const brink = () => { const n = performance.now(); if (n - edgeAt > 1200) { edgeAt = n; const r = document.getElementById('rail'), b = r && r.getBoundingClientRect(); edge = b && b.width ? b.left - 70 : innerWidth - 8; } return edge; };
   function labels() {
     const c = OW.view.camera.position, all = []; for (const s of sets) { if (!s.geo || s.o.noLabel || !s.group.visible) continue; const far = s.o.labelRange || 420; for (let i = 0; i < s.items.length; i++) { const it = s.items[i]; if (!it.title || it.hide) continue; const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2], d = Math.hypot(x - c.x, y - c.y, z - c.z); if (d > far && !it.star) continue; all.push([d / far - (it.star || 0), s, i, d]); } }
     all.sort((a, b) => a[0] - b[0]); const put = [], out = [];
-    for (const [, s, i, d] of all.slice(0, 160)) { if (out.length >= 16) break; const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2], p = project(x, y, z); if (!p || p[0] < -20 || p[0] > innerWidth + 20 || p[1] < 0 || p[1] > innerHeight || hiddenBehindEarth(x, y, z)) continue; const it = s.items[i], h = pxOf(d, it.size || s.o.size || 1), w = Math.min(190, it.title.length * 7.4 + 14), r = [p[0] - h / 2, p[1] - h, p[0] + h / 2 + w, p[1]]; if (put.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue; put.push(r); out.push([s, i, h]); }
+    for (const [, s, i, d] of all.slice(0, 160)) { if (out.length >= 16) break; const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2], p = project(x, y, z); if (!p || p[0] < -20 || p[0] > innerWidth + 20 || p[1] < 0 || p[1] > innerHeight || hiddenBehindEarth(x, y, z)) continue; const it = s.items[i], h = pxOf(d, it.size || s.o.size || 1), w = Math.min(190, it.title.length * 7.4 + 14), E = brink(), on = E - p[0] - h / 2 - 3, before = p[0] - h / 2 - 9, /* the room on either side of the mark. Its name stands to the right of it, to the left where it would run into the scale, and is cut short where neither will do */ left = on < w + (lefts.has(it) ? 24 : 0) && before > on; lefts[left ? 'add' : 'delete'](it); const long = Math.max(48, Math.min(220, left ? before : on)), r = left ? [p[0] - h / 2 - Math.min(w, long), p[1] - h, p[0] + h / 2, p[1]] : [p[0] - h / 2, p[1] - h, p[0] + h / 2 + Math.min(w, long), p[1]]; if (put.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue; put.push(r); out.push([s, i, h, left, long]); }
     return out;
   }
   let shown = [];
@@ -140,7 +142,7 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
       if (!host) host = document.getElementById('tags'); if (slow || !dt) shown = labels();
       for (let i = 0; i < Math.max(tags.length, shown.length); i++) {
         let e = tags[i]; if (!e) { e = document.createElement('span'); host.appendChild(e); tags.push(e); } const q = shown[i]; if (!q || !q[0].geo || !q[0].items[q[1]]) { if (e.style.display !== 'none') e.style.display = 'none'; continue; }
-        const [s, k, h] = q, p = project(s.pos[k * 3], s.pos[k * 3 + 1], s.pos[k * 3 + 2]); if (!p) { e.style.display = 'none'; continue; } const t = s.items[k].title; if (e.textContent !== t) e.textContent = t; e.style.display = ''; e.style.transform = `translate(${(p[0] + h / 2 + 3).toFixed(1)}px,${(p[1] - h / 2 - 9).toFixed(1)}px)`;
+        const [s, k, h, left, long] = q, p = project(s.pos[k * 3], s.pos[k * 3 + 1], s.pos[k * 3 + 2]); if (!p) { e.style.display = 'none'; continue; } const t = s.items[k].title; if (e.textContent !== t) e.textContent = t; e.style.display = ''; e.style.maxWidth = Math.round(long) + 'px'; const y = (p[1] - h / 2 - 9).toFixed(1); e.style.transform = left ? `translate(calc(${(p[0] - h / 2 - 3).toFixed(1)}px - 100%),${y}px)` : `translate(${(p[0] + h / 2 + 3).toFixed(1)}px,${y}px)`;
       }
     },
     rebase() { for (const s of sets) if (s.geo) s.lift(); },
