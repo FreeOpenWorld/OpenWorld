@@ -9,7 +9,7 @@ in browsers as people have them, over the real network, signed in as nobody.
 
 | | what it is | needs | how long |
 |---|---|---|---|
-| `npm run test:static` | reads the pages and the code and checks what must stay true: the safety line at the top of each page, no script written into a page, links that leave the page, the loader for test builds; and, without a browser, the parts that read what people bring: solid bodies, the gallery's plan, furniture, Minecraft builds and worlds, the copy of an Instagram account, avatars, stairs in a house (walked up and down with the page's own walls and floors), the way of a raindrop, and what the Blender workshop does to a file before Blender sees it | Node 20 or newer; Python 3 for the workshop | ten seconds |
+| `npm run test:static` | reads the pages and the code and checks what must stay true: the safety line at the top of each page, no script written into a page, links that leave the page, the loader for test builds; and, without a browser, the parts that read what people bring: solid bodies, the gallery's plan, furniture, Minecraft builds and worlds, the copy of an Instagram account, avatars, stairs in a house (walked up and down with the page's own walls and floors), the way of a raindrop, the way of a report from the page to an issue, and what the Blender workshop does to a file before Blender sees it | Node 20 or newer (22 for the report server's database); Python 3 for the workshop | ten seconds |
 | `npm run test:rules` | the rules of the two stores (the shelf in Firestore, the files in the Realtime Database), asked every question in their tables by made-up people, on Google's local emulators with a demo project | Java 11 or newer; once, two downloads from Google of 64 and 32 MB, checked against their checksums | a minute |
 | `npm run test:sealed` | the whole page in a real browser that can reach nothing but stand-ins | Chrome or Chromium (set `CHROME` to its path if it is not found), `openssl`; `opening`, `regression` and `menu` also on GitHub's machine, by hand: from the Actions tab (*Sealed tests*) or by a push to the branch `sealed` | half an hour to an hour |
 | `browsers/real.mjs` | the site in a real Safari and Firefox on a Mac and in the Safari of a simulated iPhone | a Mac; on GitHub's, by hand: from the Actions tab (*Real browsers*) or with `gh workflow run browsers.yml --ref <branch>`, for single places with `-f only=bridge,walk` | ten to twenty minutes |
@@ -51,8 +51,10 @@ run proves that: it asks for the real database's host name and must get the stan
   along with it ends up in a wall (`s20`), its journal (`s21`), and a stranger who does things in no order at all around
   somebody's house, to see whether the bar below ever says what is not so (`s22`; `OW_HOUSE=mapped` for a house whose rooms
   are mapped, `OW_STEPS` and `OW_SEED` for a longer or another walk), forty avatars on their way through a town, to see
-  whether whoever is taken to one stands before it (`s23`; `OW_HOURS=8.4,17.1` for other hours), and the strip in the bar on six
-  sizes of screen, to see whether anything overlaps or leaves the picture (`s24`). They print what they saw
+  whether whoever is taken to one stands before it (`s23`; `OW_HOURS=8.4,17.1` for other hours), the strip in the bar on six
+  sizes of screen, to see whether anything overlaps or leaves the picture (`s24`), thirty avatars visited at a dozen hours of the day
+  whatever they are doing, to see whether there is somebody (`s25`; `OW_HOURS`, and `OW_EACH` for how many of each kind), and a whole round with
+  one that came out: there, back, goodbye and in again (`s26`). They print what they saw
   instead of passing or failing: `node sealed/scenarios/s01-fresh-visit.mjs`. To run one against another copy of the
   site, for instance an older commit, give its folder as `OW_ROOT` (and prepare it with `make-local.sh` first).
 
@@ -64,7 +66,9 @@ photographed street (`street`), roofs from Overture's lines (`houses`), reading 
 a name and laying a path out (`path`), what an AI's answer is made into and how the connection to it is kept (`ai`), the archive of the time machine with the national grids its pictures are cut along (`archive`; the
 numbers come from `tools/grids.py`, which needs `pyproj`), avatars (`avatar`: made-up copies of thirteen services, of which
 nothing private may be opened; four hundred lives, each day of which must hold together; bodies, houses and what stands in
-them), what an avatar decides for itself, its journal and its way round the furniture (`life`), height pictures unpacked by hand (`webp`; made with the reference
+them), what an avatar decides for itself, its journal and its way round the furniture (`life`), a report from the server to the issue and back, with a made-up
+GitHub, passes signed by the wrong hand, advertising, and what must not get through (`reports`; the server is the real one, its database a
+stand-in on Node's own SQLite, `tools/d1.mjs`), height pictures unpacked by hand (`webp`; made with the reference
 encoder by `tools/make-webp.py`), and where one is set down before a thing (`visit`).
 
 `tools/` holds the scripts that made the synthetic Minecraft builds and worlds, the moving model and the USD files in the

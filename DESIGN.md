@@ -148,6 +148,13 @@ how far the world is; whoever presses it early is let in as soon as there is gro
 is rough and comes at once, the fine one follows in place, and nothing jumps. A page that comes back after the phone had put it
 away shows the last picture and no title: it is a return, not an arrival.
 
+What is still on its way has one sign, the sign of Open World: a ring with a point in it, whose line closes as the pieces arrive, in
+the colour of the light. It breathes, so that one sees that it is at work while nothing comes for a moment. Beside it stand two or three
+words, never a number: *Loading houses*. On the title it stands beside the button, in the world on the line of the hour (on a phone
+below it), always at the same spot, and nothing moves when it comes or goes. It goes by what the picture really lacks, not by the
+clock, never runs back, and shows in the world only when much is missing: whoever walks always has a piece or two under way, and that
+is no loading. If nothing arrives for a quarter of a minute it goes, for a sign that never ends says nothing.
+
 ## The menu
 
 One list, the same over the picture and inside every page (`#index`, `js/menu.js`). It was drawn anew on 29 December 2026,

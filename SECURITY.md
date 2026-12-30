@@ -8,6 +8,7 @@ widely known.
   maintainer sees it.
 - If that is not offered, open an issue that says only "I would like to report a security problem" and nothing
   about what it is, and you will be asked how to reach you.
+- *Report a problem* in the menu of the site is not the way for this: what is sent there becomes public.
 
 Please do not try things out on other people's streams, notes or letters on the live site. The folder `tests/`
 holds everything needed to try an idea on a local copy with made-up people: a stand-in for every service the page
