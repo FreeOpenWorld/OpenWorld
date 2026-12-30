@@ -18,8 +18,9 @@ everything that works is open to everybody.
 |---|---|
 | The Worker | `openworld-plus` in Cloudflare, at `https://openworld-plus.ranaji10.workers.dev` |
 | Its table | the D1 database `openworld-plus`, kept inside the European Union, bound to the Worker as `DB` |
+| Its variable | `PAYMENT_LINK`, the number of the payment link: `plink_1UsTLpDlNB1nRvTuBgzdT68D`. No secret |
 | Its secret | `STRIPE_SIGNING`, the signing secret of the webhook below. Only the keeper ever sees it. It goes straight from Stripe's page into Cloudflare's, never into a chat, a file or this repository |
-| In Stripe | the product *Open World Plus* with its price of €10, paid once; the payment link for that price, switched off; and a webhook that reports to `https://openworld-plus.ranaji10.workers.dev/stripe`, switched off too. The older price of €4 a month and its link are put away |
+| In Stripe | the product *Open World Plus* with its price of €10, paid once; the payment link for that price, switched off; and a webhook that reports to `https://openworld-plus.ranaji10.workers.dev/stripe`, switched off too. The older price of €4 a month is still there; its link is switched off and nothing points to it any more |
 | In the page | `plus` in `js/config.js`: the addresses of the Worker and of the payment link |
 
 `https://openworld-plus.ranaji10.workers.dev/` says whether the table and the secret are there.
@@ -32,6 +33,11 @@ everything that works is open to everybody.
 It has to hear of: `checkout.session.completed`, `checkout.session.async_payment_succeeded` (some ways of paying take days), `charge.refunded`,
 `charge.dispute.closed`. And, should there ever be a subscription, of `customer.subscription.created`, `customer.subscription.updated`,
 `customer.subscription.deleted`.
+
+## Giving it away
+
+The payment link takes codes. Whoever should have Plus for less, or for nothing, gets one: Stripe, *Product catalogue*, *Coupons*, then a
+*promotion code* that works once. He buys through the page like anybody else and enters it at the till.
 
 ## When somebody takes the contract back
 

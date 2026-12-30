@@ -23,8 +23,9 @@
    What it needs, set in Cloudflare's own page (README.md beside this file):
      DB               the D1 database, as a binding
      STRIPE_SIGNING   the signing secret of the webhook, as a secret. Only the keeper ever sees it
-     PAYMENT_LINK     optional: the number of the payment link (plink_...). Then only what was bought through it counts. Without it a payment
-                      counts if it names an account and is as large as the price: so a small gift through the other link gives nobody Plus */
+     PAYMENT_LINK     the number of the payment link (plink_...). It is no secret. With it only what was bought through that link counts, whatever
+                      was paid there: also less, or nothing, with a code that the keeper has given away. Without it a payment counts if it names
+                      an account and is as large as the price: so a small gift through the other link gives nobody Plus */
 
 const PROJECT = 'open-world-earth', SITES = ['https://freeopenworld.github.io'];
 const KEYS = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -58,12 +59,13 @@ export async function heard(e, env) {
   const at = (e.created || 0) * 10;
   /* somebody has paid. Some ways of paying take days: then the first report says that it is not paid yet, and another one comes when it is */
   if (e.type === 'checkout.session.completed' || e.type === 'checkout.session.async_payment_succeeded') {
-    const uid = String(o.client_reference_id || ''), sub = id(o.subscription), pay = id(o.payment_intent); if (env.PAYMENT_LINK && id(o.payment_link) !== env.PAYMENT_LINK) return 'another link';
-    if (o.mode === 'payment') { if (o.payment_status !== 'paid') return 'not paid yet'; if (!pay || o.currency !== 'eur' || !(o.amount_total >= PRICE)) return 'not the price'; if (!UID.test(uid)) return 'nobody named'; await whose(env, pay, uid); await state(env, pay, 'paid', 0, 0, at + RANK.created); return 'paid'; }
+    const uid = String(o.client_reference_id || ''), sub = id(o.subscription), ours = !!env.PAYMENT_LINK && id(o.payment_link) === env.PAYMENT_LINK; if (env.PAYMENT_LINK && !ours) return 'another link';
+    if (o.mode === 'payment') { if (o.payment_status !== 'paid' && !(ours && o.payment_status === 'no_payment_required')) return 'not paid yet'; const pay = id(o.payment_intent) || (ours ? id(o) : ''); /* with a code for all of the price there is no payment, only the visit to the till */ if (!pay || (!ours && (o.currency !== 'eur' || !(o.amount_total >= PRICE)))) return 'not the price'; if (!UID.test(uid)) return 'nobody named'; await whose(env, pay, uid); await state(env, pay, 'paid', 0, 0, at + RANK.created); return 'paid'; }
     if (o.mode !== 'subscription' || !sub) return 'no subscription'; if (!UID.test(uid)) return 'nobody named'; await whose(env, sub, uid); return 'whose';
   }
   /* the money went back, all of it: by the keeper's hand, or because the bank of the buyer took it */
-  if (e.type === 'charge.refunded' || e.type === 'charge.dispute.closed') { const pay = id(o.payment_intent); if (!pay || (e.type === 'charge.refunded' ? o.refunded !== true : o.status !== 'lost')) return 'not all of it'; if (o.currency !== 'eur' || !(o.amount >= PRICE)) return 'not the price';
+  if (e.type === 'charge.refunded' || e.type === 'charge.dispute.closed') { const pay = id(o.payment_intent); if (!pay || (e.type === 'charge.refunded' ? o.refunded !== true : o.status !== 'lost')) return 'not all of it';
+    const known = (await env.DB.prepare('SELECT sub FROM plus WHERE sub = ?1').bind(pay).all()).results.length > 0; if (!known && (o.currency !== 'eur' || !(o.amount >= PRICE))) return 'not the price'; // a gift that was sent back
     await state(env, pay, 'refunded', 0, 0, at + RANK.deleted); await env.DB.prepare('UPDATE back SET done = ?2 WHERE sub = ?1 AND done IS NULL').bind(pay, e.created || 0).run(); return 'refunded'; }
   const m = /^customer\.subscription\.(created|updated|deleted)$/.exec(e.type || ''); if (!m || !o.id) return 'not for us';
   const ends = [o.current_period_end, ...((o.items && o.items.data) || []).map(i => i.current_period_end)].filter(Number.isFinite), until = ends.length ? Math.max(...ends) : 0, status = m[1] === 'deleted' ? 'canceled' : String(o.status || '');
