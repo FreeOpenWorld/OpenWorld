@@ -134,9 +134,19 @@ on the world itself carries a soft shadow (`--lit`) and sits on a shade in its c
   time, across the whole row. Everybody sees all of them. What needs an account is grey for whoever has none, with a lock in the
   place of the fold; it can be opened and read, and ends in *Sign in to do this*, which leads back to that tile.
 - **Steps** (`.steps`): the order you take them in, each number in a ring, a hairline from one to the next.
+- **Shelf** (`js/journals.js`): rows of one kind to choose from, however many there are: a small drawn face, the name in serif, one
+  line that tells it from its neighbours. Above it one field and the few ways to order it, below it *Show more*. Never pages with
+  numbers, and never a list that is fetched whole.
 - **What goes back and forth** (`.goes`, `.thread`): your words to the right in a ring of sun, the world's answer to
   the left. Use it wherever a thing takes more than one exchange, and show an example of the exchange before it
   starts.
+
+## The way in
+
+The button does not wait for the world. It stands under the title as soon as the page can answer it, beside the line that shows
+how far the world is; whoever presses it early is let in as soon as there is ground to stand on. The first picture of the ground
+is rough and comes at once, the fine one follows in place, and nothing jumps. A page that comes back after the phone had put it
+away shows the last picture and no title: it is a return, not an arrival.
 
 ## The menu
 
