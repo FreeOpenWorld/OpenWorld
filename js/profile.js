@@ -155,7 +155,7 @@
      One page for everything that is not the world. It has no way of its own to the other pages: that is the menu (js/menu.js), which stands
      beside it on a large screen and comes up over it on a phone, the same list at the same spot as over the map. The pages of
      your own need you to be signed in; the pages about this world are open to anybody. */
-  const OWN = ['things', 'letters', 'account', 'desk'], WORLD = ['journal', 'can', 'say', 'move', 'about', 'save', 'report', 'support', ...(OW.selling ? ['plus'] : [])], signed = () => !!(me && me.user);
+  const OWN = ['things', 'letters', 'account', 'desk'], WORLD = ['find', 'journal', 'can', 'say', 'move', 'about', 'save', 'report', 'support', ...(OW.selling ? ['plus'] : [])], signed = () => !!(me && me.user);
   /* is a page open? (the menu alone is not one) */
   P.up = () => { const d = dlg(); return !!d && d.open && d.dataset.at === 'page'; };
   /* the figures beside the entries have changed, or somebody has come or gone */
@@ -169,7 +169,7 @@
   P.close = () => { const d = dlg(); if (d.open) d.close(); if (OW.view) OW.view.canvas.focus({ preventScroll: true }); };
   /* which page stands open, for this tab to remember while nobody looks at it (js/awake.js), and the way back to it. One's own pages wait until it is known who is here */
   const few = o => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([, v]) => typeof v === 'number' || (typeof v === 'string' && v.length < 200))) : null);
-  OW.awake.page = () => (P.up() ? { tab: P.tab, arg: few(P.tab === 'journal' && OW.journal && OW.journal.where ? OW.journal.where() : P.arg) } : null);
+  OW.awake.page = () => (P.up() ? { tab: P.tab, arg: few(P.tab === 'journal' && OW.journal && OW.journal.where ? OW.journal.where() : P.tab === 'find' && OW.find ? OW.find.last() : P.arg) } : null);
   P.again = async w => { if (!w || typeof w.tab !== 'string') return; const own = OWN.includes(w.tab) || w.tab === 'journal'; if (own && me) await Promise.race([me.ready, new Promise(r => setTimeout(r, 6000))]); if (document.querySelector('dialog[open]') || (OWN.includes(w.tab) && !signed())) return; P.open(w.tab, few(w.arg) || undefined); };
   { const b = $('#profBack'); if (b) b.onclick = P.close; }
   let last = null; if (me) me.watch(u => { const now = u ? u.uid : null, changed = last !== now; if (last && changed) { main().replaceChildren(); const n = $('#index'); if (n) n.replaceChildren(); } last = now; if (!dlg().open) return; if (!P.up()) P.counts(); else if (!u && OWN.includes(P.tab)) P.close(); else if (changed) show(P.tab); else P.counts(); }); /* whoever signs out leaves the pages that were theirs, and nothing of theirs stays written in them for the next */

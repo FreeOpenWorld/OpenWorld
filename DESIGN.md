@@ -137,6 +137,7 @@ on the world itself carries a soft shadow (`--lit`) and sits on a shade in its c
 - **Shelf** (`js/journals.js`): rows of one kind to choose from, however many there are: a small drawn face, the name in serif, one
   line that tells it from its neighbours. Above it one field and the few ways to order it, below it *Show more*. Never pages with
   numbers, and never a list that is fetched whole.
+  The page *Find* (`js/find.js`) is the same shelf for things of every kind; each kind has a drawn sign in a ring where the journals have a face.
 - **What goes back and forth** (`.goes`, `.thread`): your words to the right in a ring of sun, the world's answer to
   the left. Use it wherever a thing takes more than one exchange, and show an example of the exchange before it
   starts.
@@ -185,6 +186,28 @@ Back must work, never one sheet on another, short visits only ([rules](https://w
 Google Maps went from full pages to sheets that keep the map in sight in 2025. For what cannot be used yet: show it, and say
 why and how to get it ([Smashing Magazine](https://smashingmagazine.com/2024/05/hidden-vs-disabled-ux)). Targets are 44px where a
 finger is meant; WCAG 2.2 asks for 24.
+
+## The search
+
+One field, at the top of the picture, for everything there is (`js/find.js`). It was drawn anew on 30 December 2026. Until then it knew
+places only, and before anything was typed it offered up to four houses with mapped rooms by their distance alone, all with the same words,
+and eight sights out of fifty at random.
+
+- **Nobody is asked first what he looks for.** No scope beside the field, no form behind it called *advanced*. The kinds are pills
+  on the page *Find*, after the question, with *All* chosen; the filters that follow are only those that make sense for that kind.
+- **Signing in opens nothing here.** Whoever has an account has one pill more, *Yours*. A better search is no reward.
+- **Before anything is typed the field shows what there is**, not what one typed last: near here and far away, of different kinds, and each
+  row says why it stands there. A number is given in words (*Read about 511,000 times a year*), never as stars or a rank.
+- **What is near is near.** Three famous sights at most, by lot, so that another click shows others. A house without a name is not offered.
+- **Nothing moves under the finger.** The answers are drawn once; what the database adds comes below. The way to the page with the filters
+  stays at the foot of the list.
+- A layer and a page of the menu lie nowhere: they have a ring instead of the arrow, and no distance.
+
+What it rests on. Nielsen Norman Group has seen for twenty years that hardly anybody opens an advanced search, that those who do
+mostly use it wrongly, and that a scope chosen beforehand is forgotten and hides what one looks for; filters after the answers do the
+same work. Baymard found the same in shops, and that kinds are best proposed while somebody types. Google Earth, Second Life and
+iNaturalist, which come nearest to this world, all ended with one field over places, people and things. In Second Life visitors asked for
+one thing more: that what is new does not vanish behind what is popular. So one row is always something that somebody left near by.
 
 ## Movement
 

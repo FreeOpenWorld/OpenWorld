@@ -1,13 +1,11 @@
 # Gathers the sights of the world, the houses one can walk into, and how much each is read about (tests/tools/make-sights.mjs says from where).
 #
-# By hand, once a year or so: Actions, "Sights", Run workflow. The answer goes onto the branch `sights` as one commit, for somebody to
+# By hand, once a year or so: Actions, "Sights", Run workflow. It takes half an hour. The answer goes onto the branch `sights` as one commit, for somebody to
 # look at: `git fetch origin sights`, `git show FETCH_HEAD:raw.json > raw.json`, `node tests/tools/make-sights.mjs write raw.json`. Nothing of it reaches the
 # site by itself. No secret, and nothing from the marketplace.
 name: Sights
 on:
   workflow_dispatch:
-  push:
-    branches: [sights-job]
 permissions:
   contents: write
 concurrency:
@@ -15,7 +13,7 @@ concurrency:
 jobs:
   gather:
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 120
     steps:
       - name: Fetch this commit, and the files of the rooms
         env:

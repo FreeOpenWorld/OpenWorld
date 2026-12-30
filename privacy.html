@@ -22,13 +22,13 @@
 
 <!-- The summary. Whoever changes anything below it reads it again: data-of is worked out from the text below, and a test
      (tests/static/privacy.test.mjs) fails until the two fit together again and the day of the change is written here. -->
-<section class="short" id="short" data-of="c083a9f27270">
+<section class="short" id="short" data-of="2e1a682ec0b1">
 <h2>In short</h2>
 <ul>
   <li><b>If you only look around,</b> we keep nothing about you. No ads, no trackers, no visitor counts, no cookies of our own.</li>
   <li><b>The map comes from other websites.</b> Like every website, they see your internet address, and which place you look at.</li>
   <li><b>If you sign in,</b> we keep what you add, with your name beside it, until you delete it.</li>
-  <li><b>Private</b> is for you alone. <b>By link</b> is for whoever has the link. <b>Public</b> is for everybody, and anybody can copy it.</li>
+  <li><b>Private</b> is for you alone. <b>By link</b> is for whoever has the link. <b>Public</b> is for everybody: anybody can find it by its words, and copy it.</li>
   <li><b>Google keeps it for us,</b> in the European Union; only the sign-in runs in the United States. The one person who runs Open World could look into it, and does so only to repair something or to stop abuse.</li>
   <li><b>If you report a problem,</b> your words become public at GitHub, without your name.</li>
   <li><b>If you give money,</b> Stripe takes it. We see your name, your e-mail address and the amount, but never your card number.</li>
@@ -36,7 +36,7 @@
   <li><b>You can delete</b> one thing or everything, at any time, in the menu.</li>
   <li><b>Questions?</b> Write to <a href="mailto:ranaji.deb@gmail.com">ranaji.deb@gmail.com</a>.</li>
 </ul>
-<p>The rest of this page says the same with all its details. Last changed on 30 December 2026: what is said about reporting a problem is new. So are this summary, the address to write to, and more about giving money, GitHub, how long things are kept, what your browser remembers, and looking up avatars.</p>
+<p>The rest of this page says the same with all its details. Last changed on 30 December 2026: public things can now be found by their words, and a problem can be reported. This summary is new as well.</p>
 </section>
 
 <h2>If you only look around</h2>
@@ -46,7 +46,7 @@
   <li><b>Where the world opens.</b> Your browser asks GeoJS or BigDataCloud which town your internet address belongs to. The answer stays in your browser for twelve hours.</li>
   <li><b>Your exact location</b> is used only if you press <i>Where I am now</i> and say yes in your browser. While you stay near it, the address bar shows it only to about a kilometre. On later visits the world opens there, until you take that yes back in your browser.</li>
   <li><b>The map and the layers</b> come straight from the open services that publish them, in many countries. Each sees your internet address and which part of the world you look at, as with any map. Place names are asked for to about ten metres, the weather to about a kilometre. Shapes of roofs come from Overture Maps on Amazon's servers, mapped rooms from GitHub. All are named in <a href="https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md">SOURCES.md</a>.</li>
-  <li><b>Search.</b> What you type goes to Photon, with roughly where you are looking. When you lay out a path or find a home for an avatar, the names of the places go to Photon and, if it does not know them, to Wikidata. While Photon does not answer, they go to Nominatim, the search of OpenStreetMap.</li>
+  <li><b>Search.</b> What you type goes to Photon, with roughly where you are looking. Sights, houses and layers are looked for in your browser alone, in a list that comes with the page; so is what the field proposes before you type. Once you have typed a few letters, our database is asked for public things and avatars, by the beginning of one word. When you lay out a path or find a home for an avatar, the names of the places go to Photon and, if it does not know them, to Wikidata. While Photon does not answer, they go to Nominatim, the search of OpenStreetMap.</li>
   <li><b>What your browser remembers:</b> where the world last opened, what you have seen, how sharp a picture your device can carry, map data, and the files of this page. Clear the site's data in your browser and it is gone.</li>
   <li><b>What the open tab remembers:</b> where you are, which page is open, and a small picture of what you see. So you come back to the same place when a phone has thrown the page away. It never leaves your device, and it is gone when you close the tab or sign out.</li>
   <li><b>Things other people made public</b> come from our database or from the address their owner gave. Google, which runs the database, or whoever runs that address sees your internet address. We do not write down who asked.</li>
@@ -72,6 +72,7 @@
   <tr><td><b>Reports to the keeper</b> about something public.</td><td>Only the keeper.</td></tr>
   <tr><td><b>That you have seen the welcome,</b> and how many things you keep (150 at most).</td><td>Only you.</td></tr>
 </table></div>
+<p><b>How public things are found.</b> With everything public the beginnings of its words are kept, so that anybody can search for it: those of its title, its town, the text of a note, the titles of pictures, and the words an installation was made from. Of a path through a life only its title and the town where it begins. The name that stands beside a thing is not among them: the search finds a thing, not everything that one person has left. They go when you make the thing private.</p>
 <p><b>By link</b> means: whoever has the address sees the thing, signed in or not. It is listed nowhere. Whoever gets the link can pass it on, until you switch it off.</p>
 <p><b>Where it is kept.</b> With Google, in its service Firebase: the database in the European Union (Cloud Firestore, <code>eur3</code>), files in Belgium (Realtime Database), about 20 MB for each person. Only the sign-in runs in the United States; Google has bound itself there to the rules that the European Union and the United States agreed on (the Data Privacy Framework). Google works here for this site, under <a href="https://firebase.google.com/support/privacy">its terms for Firebase</a>.</p>
 <p><b>How long.</b> Until you delete it. Then it is gone from here at once, and from Google's safety copies within about six months.</p>
@@ -127,6 +128,6 @@
   <li><b>If the answer is not good enough:</b> in the European Union you can complain to the data protection office of your country.</li>
 </ul>
 
-<p class="fine">For version 2026-12-30h. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>, with the rules of both stores in <code>firestore.rules</code> and <code>store.rules.json</code>.</p>
+<p class="fine">For version 2026-12-30i. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>, with the rules of both stores in <code>firestore.rules</code> and <code>store.rules.json</code>.</p>
 </body>
 </html>
