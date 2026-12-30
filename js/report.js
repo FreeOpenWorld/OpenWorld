@@ -42,7 +42,7 @@
 
   /* ---- what was sent from here ---- */
   const read = () => { try { const l = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(l) ? l.filter(x => x && /^[A-Za-z0-9]{22}$/.test(x.id)).slice(0, 20) : []; } catch (e) { return []; } }, write = l => { try { if (l.length) localStorage.setItem(KEY, JSON.stringify(l.slice(0, 20))); else localStorage.removeItem(KEY); } catch (e) { /* then it is not remembered */ } };
-  const became = s => (s.state === 'waiting' ? 'Waiting to be looked over' : s.state === 'open' ? 'On the list' : s.state === 'set aside' ? 'Set aside: it did not read like a report' : s.why === 'mended' ? 'Mended' : s.why === 'said before' ? 'Closed: somebody had said it before' : 'Closed');
+  const became = s => (s.state === 'waiting' ? 'Waiting to be looked over' : s.state === 'open' ? 'On the list' + (s.why === 'seen' ? '. Tried out: it happens here too' : s.why === 'not seen' ? '. Tried out: it did not happen here' : '') : s.state === 'set aside' ? 'Set aside: it did not read like a report' : s.why === 'mended' ? 'Mended' : s.why === 'said before' ? 'Closed: somebody had said it before' : 'Closed');
   async function mine(box) {
     const l = read(); box.replaceChildren(); box.hidden = !l.length; if (!l.length) return; box.append(el('h3', '', l.length === 1 ? 'What you reported' : `What you reported (${l.length})`));
     for (const x of l) { const a = el('article', 'word', `<p class="who"><b class="state">Asking</b> <span>${esc(H.date(x.t))}</span></p><p>${esc(x.text)}</p>`), st = a.querySelector('.state'); box.append(a);

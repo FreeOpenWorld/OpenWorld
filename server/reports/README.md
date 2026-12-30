@@ -17,7 +17,7 @@ A few hours later at the latest it is an issue in this repository, checked, and 
 4. **Somebody tries it out.** Once a day a scheduled task of the keeper's (Claude) reads the issues labelled `to try`, tries the
    fault on the site, writes under the issue what it found, and changes the label: `seen` (it happens here too) or `not seen` (it could not
    be made to happen). It mends nothing by itself: that is done when the keeper asks for it, and the issue is closed when it is published.
-5. **The sender** is told by the page: waiting, on the list, mended. The job carries the state of the issues back; the page asks for it by the
+5. **The sender** is told by the page: waiting, on the list, tried out, mended. The job carries the state of the issues back; the page asks for it by the
    name of the report, 22 letters that only this browser knows.
 
 If the server does not answer, the words stay in the form, and the same report can go out by mail or be written at GitHub.
