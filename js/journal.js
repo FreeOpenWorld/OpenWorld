@@ -9,7 +9,8 @@
    not over its page is not either; until the evening the book therefore opens at the day before.
 
    Whoever has no avatar reads those of the avatars that live near by. Where nobody lives, a page is written that could be from there,
-   out of the real places around, and it says so.
+   out of the real places around, and it says so. From every journal the way leads to the shelf on which all of them stand, however many
+   there are (js/journals.js), and at its foot to those of the next neighbours.
 
    OW.journal.open(id)       the journal of that avatar (as OW.folk.all names it), or of the first of yours
    OW.journal.live()         one line for the menu: what is going on in it at this moment
@@ -22,6 +23,8 @@
   /* a place in a sentence: a link to it that breaks with the line. A touch shows it on the map beside the words; opened in a new tab, the world begins there */
   const name = (x, fn) => { const l = el('a', 'name', x.t); l.href = `#${(+x.lat).toFixed(6)},${(+x.lon).toFixed(6)},60`; l.title = 'Show it on the map'; l.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); fn(x); }; return l; };
   J.open = id => OW.profile.open('journal', { id });
+  /* what stands open just now, for the tab to remember while nobody looks at it (js/awake.js) */
+  let at = {}; J.where = () => at;
   /* yours, whether or not they are switched on just now; those of others that live near by, the nearest first */
   const mine = () => (OW.weave && OW.weave.own && OW.me && OW.me.user ? OW.weave.own().filter(c => c.shelf && c.s && c.s.kind === 'avatar') : []);
   /* Near is where each has its home, not where it is at this hour: so of two neighbours each is found from the other, also while one of them is out */
@@ -36,13 +39,16 @@
   let turn = 0, close = null;
 
   async function page(box, o) {
-    const me = ++turn, here = () => me === turn && box.isConnected; if (close) close(); close = null; const wrap = el('div', 'journal'), l = mine(), first0 = l[0] ? l[0].id : (near()[0] || {}).id; let id = (o && o.id) || first0, who = id && some(id); if (!who && first0) { id = first0; who = some(id); } box.replaceChildren(wrap); const top = el('header'), sheet = el('div', 'open'); wrap.append(top, sheet);
+    const me = ++turn, here = () => me === turn && box.isConnected; if (close) close(); close = null; const A = OW.journals, shelf = back => { turn++; if (close) close(); close = null; at = { how: 'shelf' }; J.where = () => ({ ...A.last() }); box.scrollTop = 0; A.page(box, { back }); }; if (A && o && (o.how || o.text)) { turn++; J.where = () => ({ ...A.last() }); return A.page(box, o); } J.where = () => at;
+    const wrap = el('div', 'journal'), l = mine(), first0 = l[0] ? l[0].id : (near()[0] || {}).id, top = el('header'), sheet = el('div', 'open'); let id = (o && o.id) || first0, who = id && some(id); at = { id: id || '' }; box.replaceChildren(wrap); wrap.append(top, sheet); box.scrollTop = 0;
+    /* one that lives somewhere else in the world, or that is not known yet because the page has only just opened */
+    if (!who && id && A) { const wait = el('p', 'fine', 'Finding the journal'); sheet.append(wait); who = await A.one(id); if (!here()) return; wait.remove(); } if (!who && first0 && first0 !== id) { id = first0; who = some(id); at = { id }; }
     /* a name takes an s only if it is one: some are whole sentences */
     const plain = who && who.name.length < 19 && !/['’.,!?]/.test(who.name); top.append(el('h2', '', !who ? 'Journals' : plain ? `${who.name}’s journal` : who.name)); if (who && !plain) top.append(el('p', 'lead', 'Its journal'));
     const begin = el('div', 'pair'); begin.append(btn('Make an avatar', () => { OW.profile.close(); const go = () => OW.avatar.begin(); if (OW.me && OW.me.user) go(); else OW.weave.enter(go); }, 'ring next'));
     if (!who) { const wait = el('p', 'fine', 'Finding the page'); sheet.append(wait); who = await could(); if (!here()) return; wait.remove(); top.append(el('p', 'lead', who ? 'Nobody lives near here yet. If somebody did, the journal might read like this. Every avatar keeps one.' : 'Every avatar keeps one: where it went, what it thought about it, and what it wants to do tomorrow.'), begin); if (!who) return; }
-    /* whose: yours first, then those who live near the one that is open: so one gets from each to every other, and back */
-    const row = who.id ? [...l.map(c => [c.id, c.s.name]), ...near(who.a).map(q => [q.id, q.o.name])] : []; if (row.length > 1) { const s = el('div', 'pills'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Whose journal'); for (const [k, n] of row.slice(0, 40)) { const b = btn(H.short(n, 32), () => page(box, { id: k }), 'pill'); b.setAttribute('aria-pressed', k === id); s.append(b); } top.append(s); }
+    /* the way to all others stands at the head of each. Whoever has a few of his own finds those beside it */
+    if (A) { const s = el('div', 'pills'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Whose journal'); const all = btn('All journals', () => shelf(o && o.from === 'shelf'), 'pill all'); s.append(all); if (l.length > 1 && l.length < 7) for (const c of l) { const b = btn(H.short(c.s.name, 32), () => page(box, { id: c.id }), 'pill'); b.setAttribute('aria-pressed', c.id === id); s.append(b); } top.append(s); }
     const wait = el('p', 'fine', 'Finding the page'); sheet.append(wait); let a = who.a;
     /* one that has no places of its own yet goes to those the map shows round its house */
     if (!a.haunts.length && a.goes && a.goes.length) try { a = { ...a, haunts: L.haunts(a.goes, await OW.folk.pois(a.lat, a.lon), a) }; } catch (e) { /* then it stays in */ } if (!here()) return;
@@ -51,7 +57,7 @@
     const weather = await Promise.race([Y.weather(a.lat, a.lon), new Promise(r => setTimeout(() => r(null), 2500))]); if (!here()) return;
     const now = L.at(a, t0, off), first = a.born > 0 ? Math.min(a.born, now.D) : now.D - 27, finished = () => L.day(a, now.D).slice(-1)[0].from <= L.at(a, ms(), off).m, latest = who.id && !finished() && now.D > first ? now.D - 1 : now.D; let D = o && o.D ? Math.max(first, Math.min(now.D, o.D)) : who.id ? latest : now.D - 1, map = null, timer = 0; close = () => { if (map) map.off(); map = null; cancelAnimationFrame(timer); timer = 0; };
 
-    const show = async () => {
+    const show = async () => { at = { id: id || '', D };
       if (map) map.off(); map = null; cancelAnimationFrame(timer); timer = 0; const mark = ++show.n, still = () => here() && mark === show.n, today = D === now.D, until = today ? L.at(a, ms(), off).m : Infinity, list = L.day(a, D), said = L.tell(a, D, { until, off }), leaf = Y.page(a, D, { until, off, weather, lines: who.id ? who.f.lines : [] }), sky = weather && weather.get(D);
       /* the date, and the way to the pages before and after it */
       const nav = el('div', 'leaf'), back = btn('‹', () => { D--; show(); }, 'ring round'), on = btn('›', () => { D++; show(); }, 'ring round'), when = el('div'); back.setAttribute('aria-label', 'The day before'); on.setAttribute('aria-label', 'The day after'); back.disabled = D <= first; on.disabled = today;
@@ -80,7 +86,7 @@
         let at = hi; move = (m, own) => { if (own) stop(); there.hidden = false; at = Math.max(lo, Math.min(hi, m)); r.value = Math.round(at); let it = list[0]; for (const x of list) if (x.from <= at) it = x; const k = way.findIndex(w => w.it === it); let n = way.filter(w => w.it.to <= at).length, f = 0, p = it.stay || it.go[0]; if (k >= 0) { f = Math.min(1, (at - it.from) / (it.to - it.from)); const q = along(way[k].p, f); p = { lat: q[0], lon: q[1] }; n = k; } if (map) map.done(n, f).go(p.lat, p.lon).on(it.stay ? (it.stay.home ? 'home' : (spotOf(it.stay) || {}).id) : null); at0 = p; say.replaceChildren(el('b', '', L.clock(at)), document.createTextNode(' ' + L.say(it))); r.setAttribute('aria-valuetext', `${L.clock(at)} ${L.say(it)}`); let cur = null; for (const x of rows) { if (x.e.m <= at + 0.5) cur = x; } for (const x of rows) x.li.classList.toggle('on', x === cur); };
         /* a place it only thought of: it is shown, though it was not there on that day */
         show1 = x => { stop(); let k = marks.find(q => G.distance(q.lat, q.lon, x.lat, x.lon) < 12); if (!k) { k = { id: 'thought', lat: x.lat, lon: x.lon, t: x.t || x.n, n: '', tone: '' }; if (map) map.set({ marks: [...marks, k], lines: way }); } at0 = k; say.textContent = k.t; if (map) map.on(k.id).at(k.lat, k.lon, 700); };
-        const stop = () => { cancelAnimationFrame(timer); timer = 0; play.textContent = 'Play the day'; }, start = () => { if (at >= hi - 1) at = lo; play.textContent = 'Pause'; let was = 0; /* what it did at home goes by quickly, its ways slowly enough to follow */ const step = t => { if (!still()) return; const dt = was ? Math.min(0.1, (t - was) / 1000) : 0; was = t; let it = list[0]; for (const x of list) if (x.from <= at) it = x; move(at + dt * (it.go ? Math.max(4, (it.to - it.from) / 3.2) : Math.max(30, Math.min(260, (it.to - it.from) / 1.4)))); if (at >= hi) return stop(); timer = requestAnimationFrame(step); }; timer = requestAnimationFrame(step); };
+        const stop = () => { cancelAnimationFrame(timer); timer = 0; play.textContent = 'Play the day'; OW.awake.free('day'); }, start = () => { if (at >= hi - 1) at = lo; play.textContent = 'Pause'; OW.awake.hold('day', 240); /* the screen of a phone stays on while one watches */ let was = 0; /* what it did at home goes by quickly, its ways slowly enough to follow */ const step = t => { if (!still()) return; const dt = was ? Math.min(0.1, (t - was) / 1000) : 0; was = t; let it = list[0]; for (const x of list) if (x.from <= at) it = x; move(at + dt * (it.go ? Math.max(4, (it.to - it.from) / 3.2) : Math.max(30, Math.min(260, (it.to - it.from) / 1.4)))); if (at >= hi) return stop(); timer = requestAnimationFrame(step); }; timer = requestAnimationFrame(step); };
         r.oninput = () => move(+r.value, true); move(hi); for (const w of way) if (!w.ride) km += (L.far(w.it.go[0], w.it.go[1]) * 1.3) / 1000; if (!(today && leaf.open)) { if (map) map.go(null); say.textContent = `${spots.length} ${spots.length === 1 ? 'place' : 'places'}, ${km.toFixed(1)} kilometres on foot`; there.hidden = true; }
         /* the real ways through the streets come one after the other */
         for (const w of way) if (!w.ride) OW.folk.route(w.it.go[0], w.it.go[1]).then(p => { if (!p || p.length < 4 || !still() || !map) return; w.p = p; put(); if (!there.hidden && at0.id === undefined) move(at); }, () => {}); }
@@ -88,7 +94,9 @@
 
       /* the places it has taken to by then */
       const fond = L.fond(a, today ? D - 1 : D); if (fond.length > 1) { const f = el('p', 'fond'); f.append(el('span', '', 'It has taken to ')); fond.slice(0, 5).forEach((x, i) => { if (i) f.append(', '); f.append(name({ ...x, t: x.n }, touch)); }); side.append(f); }
-      const q = who.id && OW.folk.all.get(id); if (q) side.append(btn(plain ? `Walk along with ${who.name}` : 'Walk along', () => { OW.profile.close(); OW.folk.follow(q); })); };
+      const q = who.id && OW.folk.all.get(id); if (q) side.append(btn(plain ? `Walk along with ${who.name}` : 'Walk along', () => { OW.profile.close(); OW.folk.follow(q); })); else if (who.far) side.append(btn('Go to where it lives', () => go({ lat: a.lat, lon: a.lon }))); };
+    /* at the foot: the journals of the next neighbours. So one can go from door to door, all over the world */
+    if (A && who.id) { const foot = el('footer', 'next'); foot.hidden = true; wrap.append(foot); A.next({ id: who.id, a }).then(n => { if (!here() || !n.length) return; foot.append(el('h4', '', n.length === 1 ? 'A neighbour’s journal' : 'The neighbours’ journals'), A.rows(n, x => page(box, { id: x.id, from: o && o.from }), { lat: a.lat, lon: a.lon }, 'away'), btn('All journals', () => shelf(o && o.from === 'shelf'), 'quiet')); foot.hidden = false; }, () => {}); }
     if (!l.length && who.id) { const own = el('footer'); own.append(el('p', 'fine', 'Every avatar keeps a journal. One of your own would live where you put it.'), begin); wrap.append(own); }
     show.n = 0; await show(); }
   J.page = page; if (OW.menu) OW.menu.journal = page;
