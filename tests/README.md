@@ -95,7 +95,7 @@ of them again: `gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<number>/logs 
 
 `look.mjs` looks at the live site instead, in a Chrome or a Firefox on GitHub's Linux machine, of which there are always enough, with the real map: it opens a spot, does there what it is told
 (press this, wait, take a picture) and writes down every error. It is for trying out what somebody has reported, from wherever one
-works: `gh workflow run look.yml -f at='…' -f do="…"`; how is said at the top of `.github/workflows/look.yml`.
+works: `gh workflow run look.yml --ref main -f at='…' -f do="…"`; how is said at the top of `.github/workflows/look.yml`.
 
 Three things to know when a run looks bad. Safari on GitHub's Macs shows no 3D picture at all, not even a plain green square,
 so its pictures of the screen are black where the world should be; `safari-…-world` is the world as the graphics card holds

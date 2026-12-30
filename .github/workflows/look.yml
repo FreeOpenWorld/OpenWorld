@@ -1,7 +1,7 @@
 # Opens the live site in a real Chrome (or Firefox: -f browser=firefox) with the real map, does what it is told, and brings back pictures and every error
 # (tests/browsers/look.mjs): to try out what somebody has reported, from wherever one works.
 #
-#   gh workflow run look.yml -f at='50.10020,14.39540,2.5,185,2&on=aerial,mesh' -f screen=390x844 -f do="await press('New'); await wait(10); await shot('there')"
+#   gh workflow run look.yml --ref main -f at='50.10020,14.39540,2.5,185,2&on=aerial,mesh' -f screen=390x844 -f do="await press('New'); await wait(10); await shot('there')"
 #   gh run list --workflow look.yml --limit 1        its number, and with it the log:
 #   gh api repos/FreeOpenWorld/OpenWorld/actions/runs/<number>/jobs --jq '.jobs[0].id'
 #   gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<id>/logs > log.txt; node tests/browsers/pictures.mjs log.txt out
@@ -66,4 +66,7 @@ jobs:
           DO: ${{ inputs.do }}
           BUILD: ${{ inputs.build }}
           BROWSER: ${{ inputs.browser }}
-        run: node browsers/look.mjs
+        # Firefox draws in 3D only where there is a screen: it gets a made-up one, and the processor does the drawing
+        run: |
+          if [ "$BROWSER" = firefox ]; then LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1920x1200x24' node browsers/look.mjs
+          else node browsers/look.mjs; fi
