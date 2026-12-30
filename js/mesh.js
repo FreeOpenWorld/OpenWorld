@@ -222,8 +222,9 @@
          move on, and the spot round which everything that is no house opens: your feet when you walk, the car when you drive. */
       const part = OW.U.uPart.value, sbox = OW.U.uSolidBox.value, tw = [0, 0, 0], MS = 112, MN = 256, mc = document.createElement('canvas'); mc.width = mc.height = MN; const mx = mc.getContext('2d'), mt = new T.CanvasTexture(mc); mt.flipY = false; mt.generateMipmaps = false; mt.minFilter = mt.magFilter = T.LinearFilter; mt.colorSpace = T.NoColorSpace; OW.U.uSolid.value = mt; on.off(() => { OW.U.uSolid.value = null; mt.dispose(); });
       let mAt = null, mKey = -1;
-      const plan = (lat, lon) => { mAt = [lat, lon]; mKey = W.stats.buildings; const k = MN / MS; mx.fillStyle = '#000'; mx.fillRect(0, 0, MN, MN); mx.fillStyle = mx.strokeStyle = '#fff'; mx.lineWidth = 2.2 * k; mx.lineJoin = 'round';
+      const known = () => W.stats.buildings + '/' + (OW.indoor && OW.indoor.lives ? OW.indoor.risen : -1), plan = (lat, lon) => { mAt = [lat, lon]; mKey = known(); const k = MN / MS; mx.fillStyle = '#000'; mx.fillRect(0, 0, MN, MN); mx.fillStyle = mx.strokeStyle = '#fff'; mx.lineWidth = 2.2 * k; mx.lineJoin = 'round';
         OW.phys.near(lat, lon, MS * 0.72, -1e9, (c, b, x, z) => { if (!W.standing(c, b)) return; const o = c.o, ring = (a, i0, i1) => { for (let i = i0; i < i1; i++) { const px = (a[i * 2] - x) * k + MN / 2, py = (a[i * 2 + 1] - z) * k + MN / 2; if (i === i0) mx.moveTo(px, py); else mx.lineTo(px, py); } mx.closePath(); }; mx.beginPath(); ring(o.ring, o.start[b], o.start[b + 1]); if (o.hown) for (let h = o.hown[b]; h < o.hown[b + 1]; h++) ring(o.hole, o.hstart[h], o.hstart[h + 1]); mx.fill('evenodd'); mx.stroke(); });
+        if (OW.indoor && OW.indoor.steps) { mx.lineCap = 'round'; for (const { line, wide } of OW.indoor.steps(lat, lon, MS * 0.6)) { mx.lineWidth = 2 * wide * k; mx.beginPath(); line.forEach(([x, z], i) => mx[i ? 'lineTo' : 'moveTo'](x * k + MN / 2, z * k + MN / 2)); mx.stroke(); } } /* steps that lead up to a door one can go in by */
         mt.needsUpdate = true; };
       let crownT = 9, wideTo = 0, tallTo = 0; const tilt = OW.U.uTilt.value, lean = [0, 0];
       /* How the street rises round you, from pairs of spots that lie opposite each other in one plane with your feet: without it,
@@ -238,7 +239,7 @@
            house, the space widens and reaches up through the crown. It grows and shrinks over a moment, never at a jump. */
         if ((crownT += dt) > 0.15) { crownT = 0; if (low) lean[0] = lean[1] = 0; else slope(lat, lon, base); wideTo = drive ? 7 : low ? 4.5 : 5; tallTo = drive ? 5 : low ? 6.4 : 9; const top = drive ? null : OW.mesh.top(lat, lon); if (top !== null && top > cam.h + 0.6 && top - base < 45 && !W.buildingAt(lat, lon)) { wideTo = Math.min(11, Math.max(wideTo, (top - base) * 0.55)); tallTo = Math.max(tallTo, top - base + 1.5); } }
         const k = part.w > 0 ? Math.min(1, dt * 5) : 1; part.set(tw[0], tw[1], tw[2], part.w + (wideTo - part.w) * k); OW.U.uPartH.value += (tallTo - OW.U.uPartH.value) * k; tilt.x += (lean[0] - tilt.x) * Math.min(1, k * 2); tilt.y += (lean[1] - tilt.y) * Math.min(1, k * 2);
-        if (!mAt || mKey !== W.stats.buildings || G.distance(mAt[0], mAt[1], lat, lon) > 14) plan(lat, lon);
+        if (!mAt || mKey !== known() || G.distance(mAt[0], mAt[1], lat, lon) > 14) plan(lat, lon);
         OW.frame.toWorld(mAt[0], mAt[1], 0, tw); sbox.set(tw[0], tw[2], 1 / MS);
       });
       let patient = 0; on.frame(dt => {

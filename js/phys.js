@@ -132,10 +132,11 @@
     const set = M.floor(lat, lon, feet + tol); /* the floor, the stairs or the roof of something that was set down here */
     const deck = OW.bridges ? OW.bridges.floor(lat, lon, feet + tol) : null; /* a bridge */
     const paved = own === null && roof < g && OW.mesh && OW.mesh.street ? OW.mesh.street(lat, lon, feet, tol, g) : null; /* the photographed street, where it lies above the land */
-    return Math.max(own !== null ? own : g, roof, set === null ? -1e9 : set, deck === null ? -1e9 : deck, paved === null ? -1e9 : paved);
+    const tier = own === null && OW.indoor && OW.indoor.tier ? OW.indoor.tier(lat, lon, feet + tol) : null; /* the photographed steps before a door */
+    return Math.max(own !== null ? own : g, roof, set === null ? -1e9 : set, deck === null ? -1e9 : deck, paved === null ? -1e9 : paved, tier === null ? -1e9 : tier);
   };
   /* what a car stands on: the land, or the deck of a bridge that it is already on or just reaching */
-  Ph.road = (lat, lon, h) => { const g = W.heightAt(lat, lon), d = OW.bridges ? OW.bridges.floor(lat, lon, h + 0.9) : null, s = g !== null && OW.mesh && OW.mesh.street ? OW.mesh.street(lat, lon, h, 0.9, g) : null; return g === null ? d : Math.max(g, d === null ? -1e9 : d, s === null ? -1e9 : s); };
+  Ph.road = (lat, lon, h, foot = false /* and somebody on foot, up some steps as well */) => { const g = W.heightAt(lat, lon), t = foot && OW.indoor && OW.indoor.tier ? OW.indoor.tier(lat, lon, h + 0.9) : null, d = OW.bridges ? OW.bridges.floor(lat, lon, h + 0.9) : null, s = g !== null && OW.mesh && OW.mesh.street ? OW.mesh.street(lat, lon, h, 0.9, g) : null; return g === null ? d : Math.max(g, d === null ? -1e9 : d, s === null ? -1e9 : s, t === null ? -1e9 : t); };
   /* the lowest thing over your head: a house built across a passage, or a ceiling inside */
   Ph.ceiling = (lat, lon, head) => {
     let h = M.ceiling(lat, lon, head - 0.4);
