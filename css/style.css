@@ -17,6 +17,7 @@
   --sans: "Sofia Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(.2, .8, .2, 1); --edge: 28px; --sheet: 384px;
   --lit: 0 1px 2px rgba(0, 0, 0, .6), 0 0 16px rgba(0, 0, 0, .42); /* behind lettering that stands on the world itself */
+  --bare: 0 0 3px rgba(0, 0, 0, .9), 0 1px 2px rgba(0, 0, 0, .8), 0 0 12px rgba(0, 0, 0, .5); /* the same where nothing at all darkens the picture: over the pale roofs of a town in the sun the other is not enough */
   color-scheme: dark;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -33,7 +34,7 @@ a:hover { color: var(--sun); text-decoration-color: currentColor; }
 ::selection { background: var(--sun); color: var(--umber); }
 #world { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
 #tags { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-#tags span { position: absolute; left: 0; top: 0; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 13.5px; line-height: 18px; text-shadow: 0 0 3px rgba(0, 0, 0, .9), 0 1px 2px rgba(0, 0, 0, .8), 0 0 12px rgba(0, 0, 0, .5); }
+#tags span { position: absolute; left: 0; top: 0; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 13.5px; line-height: 18px; text-shadow: var(--bare); }
 
 /* ---- the ring: every button. Chosen or under the pointer, it fills from the middle like an iris opening ---- */
 .ring, .act { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 38px; padding: 0 18px; border: 1px solid var(--sun); border-radius: 99px; background: var(--veil); color: var(--chalk); font-weight: 600; font-size: 14px; line-height: 1; white-space: nowrap; overflow: hidden; transition: color .25s; -webkit-tap-highlight-color: transparent; }
@@ -149,11 +150,11 @@ select { width: 100%; height: 34px; margin-top: 4px; padding: 0 10px; border: 1p
 
 /* ---- how high you are: a scale of the heights worth stopping at ---- */
 #rail { position: fixed; right: var(--edge); top: 96px; bottom: calc(var(--foot, 22px) + 104px); width: 1px; background: linear-gradient(transparent, rgba(244, 239, 230, .5) 5%, rgba(244, 239, 230, .5) 95%, transparent); z-index: 1; }
-.stop { position: absolute; right: -5px; transform: translateY(-50%); height: 30px; padding: 0 24px 0 10px; border: 0; background: none; color: rgba(244, 239, 230, .9); font-weight: 600; font-size: 13px; text-shadow: var(--lit); transition: color .2s, opacity .3s; }
+.stop { position: absolute; right: -5px; transform: translateY(-50%); height: 30px; padding: 0 24px 0 10px; border: 0; background: none; color: rgba(244, 239, 230, .9); font-weight: 600; font-size: 13px; text-shadow: var(--bare); transition: color .2s, opacity .3s; }
 .stop::after { content: ""; position: absolute; right: 0; top: 50%; width: 11px; height: 1px; background: currentColor; transition: width .35s var(--ease); }
 .stop:hover { color: var(--sun); } .stop:hover::after { width: 17px; }
 .stop.near { opacity: 0; }
-.mark { position: absolute; right: -8px; transform: translateY(-50%); padding: 3px 30px 3px 0; color: var(--sun); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; text-shadow: var(--lit); white-space: nowrap; pointer-events: none; }
+.mark { position: absolute; right: -8px; transform: translateY(-50%); padding: 3px 30px 3px 0; color: var(--sun); font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; text-shadow: var(--bare); white-space: nowrap; pointer-events: none; }
 .mark::after { content: ""; position: absolute; right: 0; top: 50%; width: 17px; height: 17px; margin-top: -8.5px; border-radius: 50%; border: 1.5px solid var(--sun); background: radial-gradient(var(--sun) 0 3px, #1b1917 3.6px); }
 
 /* ---- how you move and what time it is ---- */
