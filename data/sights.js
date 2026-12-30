@@ -2955,7 +2955,6 @@ Château de Saint-Cloud|48.8375|2.2164|19|115|FR
 Al-Azhar Mosque|30.0457|31.2627|2|115|EG
 Campo de' Fiori|41.8957|12.472|71|114|IT
 Mount Asama|36.4|138.517|51|114|JP
-List of names on the Eiffel Tower|48.8582|2.2945|41|114|FR
 Blackpool Tower|53.8158|-3.0553|29|114|GB
 Tbilisi Sioni Cathedral|41.6913|44.8075|1|114|GE
 Deutsches Eck|50.3642|7.6056|44|114|DE
@@ -7870,7 +7869,6 @@ Shazdeh Garden|30.0239|57.2821|76|35|IR|6300
 Lawang Sewu|-6.9839|110.4106|93|35|ID
 Roncevaux Pass|43.02|-1.324|67|35|ES
 Kumano Hayatama Taisha|33.7321|135.9836|6|35|JP
-Iğdır Genocide Memorial and Museum|39.9368|44.0795|33|35|TR
 Muhu|58.6|23.25|69|35|EE|11000
 St. Francis Xavier Cathedral, Grodno|53.6782|23.8316|1|35|BY
 Amaravati Stupa|16.5755|80.3566|5|35|IN
@@ -8086,7 +8084,6 @@ Chimgi-Tura|57.1533|65.5156|81|34|RU
 Iberá Wetlands|-28.6|-57.817|98|34|AR
 Château de Bity|45.4169|1.9211|18|34|FR
 Willow Creek Community Church|42.0915|-88.1343|8|34|US
-Grafeneck killing centre|48.3925|9.4292|20|34|DE
 Victoria Island, Lagos|6.431|3.416|69|34|NG
 Omar Ali Saifuddien Mosque|4.8896|114.9391|2|34|BN
 Smolikas|40.09|20.926|66|34|GR
@@ -8303,7 +8300,6 @@ Le Pal|46.5073|3.6305|21|33|FR
 Kinabalu Park|6.15|116.65|65|33||22000
 Mount Longhu|28.114|116.958|66|33|CN
 Hazratbal Shrine|34.1292|74.8422|2|33
-Sonnenstein killing centre|50.9615|13.9509|33|33|DE
 Nieborów Palace|52.0666|20.0702|19|33|PL
 Đurđevi stupovi|43.1656|20.4939|7|32
 Justiniana Prima|42.952|21.67|81|32
@@ -8451,7 +8447,6 @@ Tanera Mòr|58.009|-5.409|69|31|GB
 Trollfjord|68.364|14.977|54|31|NO|5000
 Mjøstårnet|60.8773|10.9309|40|31|NO|130
 Ramsko lake|43.803|17.518|68|31|BA|3100
-Hitler birthplace memorial stone|48.2564|13.0361|88|31|AT
 Blythe Intaglios|33.8003|-114.5383|81|31|US
 Kings Park, Western Australia|-31.9621|115.8317|24|31|AU|1600
 Monteverde Cloud Forest Reserve|10.303|-84.788|98|31|CR|8200
@@ -9573,6 +9568,7 @@ ARoS Aarhus Kunstmuseum|56.1539|10.1996|33|25|DK
 Heraclea Minoa|37.394|13.2807|81|25|IT
 Wensleydale|54.306|-2.167|97|25|GB
 Mount Tarumae|42.69|141.378|51|25|JP
+Spreuerhofstraße|48.4908|9.2157|75|25|DE
 Kungur Ice Cave|57.4403|57.0072|46|25|RU|320
 Maglič|43.6133|20.5378|18|25|RS
 Natuna Islands|4.667|108|100|25|ID
@@ -10987,6 +10983,7 @@ Sharqiya Sands|22|58.833|70|20|OM|40000
 Chase Vault|13.0653|-59.5382|87|20|BB
 Sanctuary of Atotonilco|21.005|-100.7946|8|20|MX
 Great Himalayan National Park|31.804|77.951|65|20|IN|24000
+Sonnenstein Castle|50.961|13.9477|18|20|DE
 Edward Elliot's Beach|12.9995|80.2724|55|20|IN|700
 Navajo Sandstone|36.7|-110.8|60|20|US
 Talampaya National Park|-29.796|-67.811|65|20|AR|37000
