@@ -164,7 +164,7 @@
       }
       /* The ground floor is level with the street at the main door, as in a real house. On a slope the land then lies above the floor
          on one side (the house is built into it, and the land is kept out of the picture) and below it on the other. */
-      for (const w of cand) w.h = W.heightAt(w.lat, w.lon);
+      for (const w of cand) { w.h = W.heightAt(w.lat, w.lon); w.up = 0; w.steps = null; const s = I.lives && w.h !== null ? stoops.get(sill(w)) : null; if (s && s.up) { w.steps = s.way.map(([k, a, h]) => [k, a, w.h + h]); w.h += w.up = s.up; } }
       const known = cand.filter(w => w.h !== null), ref = known.find(w => w.main) || known.sort((a, b) => a.h - b.h)[0];
       x.whole = whole(x); const high = x.parts.some(p => p.high) || x.whole.some(q => q.high), y0 = (ref ? ref.h : gy) + 0.12, wallH = Math.max(2.4, eave - y0), hL = clamp(wallH / Math.max(levels[levels.length - 1] - g + 1, Math.round(wallH / (high ? 5.4 : 3.4)), 1), 2.6, high ? 6.5 : 4.5); // the halls of a museum or a palace are higher than the rooms of a house
       Object.assign(x, { levels, g, y0, hL, rooms });
@@ -173,6 +173,7 @@
         p.dead = !p.levels.length; p.ready = !p.dead; p.floors.clear(); for (const m of p.drawn.values()) m.stale = true;
         p.flights = []; if (p.ready) climb(p);
       }
+      for (const w of cand) if (w.up && Math.abs(w.h + 0.12 - y0) > 1.5) { w.h -= w.up; w.up = 0; w.steps = null; } // a side door up some steps of a house that stands on the ground: the way in is at their foot, as before
       x.ways = cand.filter(w => w.p.ready && w.p.levels.includes(g) && (w.h === null || Math.abs(w.h + 0.12 - y0) <= 1.5)); // a door whose doorstep is far above or below this floor leads to another one
     }
     // What the houses are called. A name that belongs to something much larger than the house (a campus) is not its name.
@@ -394,6 +395,26 @@
     for (const h of [0.5, 1.3, 2.1]) for (const s of sides) for (const k of feel(s, h)) if (k < wall + 0.5) out = Math.max(out, k); return Math.round(out * 50) / 50;
   };
   const outs = p => p.X.ways.filter(w => w.p === p).map(w => ahead(p, w));
+  /* Steps before a door. In a photographed city a door may lie half a storey above the street, at the head of a flight of steps. A floor laid at the height of the land then had its lit doorway
+     behind them (found on 30 December 2026 at the Old Provost's house in the castle of Prague), so the whole house is lifted to its threshold. The photo is felt from the wall outwards: what
+     begins higher than a sill and comes down to the street by no more than a step at a time, as wide as the door, is a flight of steps. A hedge, a car or a porch ends all at once.
+     It leads straight down, or to one side along the wall.
+     up: how high the threshold lies above the land there, 0 where there are no steps. way: from their foot to their head, each spot as [metres before the wall, metres to the side,
+     metres above the land at the door]. Null as long as the photo is too coarse to tell */
+  const stoop = (p, w) => {
+    const M = OW.mesh, NO = { up: 0, way: null }; if (!M || !M.live || (M.city && !M.city.whole)) return NO; const land = W.heightAt(w.lat, w.lon); if (land === null || !M.sharp(w.lat, w.lon)) return null;
+    const half = clamp(w.w / 2 - 0.3, 0.3, 0.6), out = ahead(p, { ...w, h: land }), geo = (k, s) => geoAt(p, w.x + w.nx * k - w.nz * s, w.z + w.nz * k + w.nx * s, 0), high = (k, s) => { const q = geo(k, s), t = M.top(q.lat, q.lon, land + 3.6); return t === null ? null : t - land; };
+    const row = (k, s, side) => { const l = [-half, 0, half].map(d => (side ? high(k + d * 0.6, s) : high(k, s + d))); if (l.includes(null)) return null; l.sort((a, b) => a - b); return l[2] - l[0] > 0.35 ? null : l[1]; };
+    const top = row(out + 0.3, 0); if (top === null || top < 0.3 || top > 3.2) return NO; const near = row(out + 0.12, 0), up = near !== null && near > top && near < top + 0.25 ? near : top;
+    const open = high(out + 8, 0), oq = geo(out + 8, 0), og = W.heightAt(oq.lat, oq.lon), lies = open === null || og === null ? 0 : clamp(open + land - og, 0, 0.6), street = (v, k, s) => { const q = geo(k, s), g = W.heightAt(q.lat, q.lon); return g !== null && v + land - g < lies + 0.3; }; /* lies: so much the photographed street lies above the land here */
+    const down = side => { const k0 = out + (side ? 0.75 : 0.3), at = d => (side ? [k0, side * d] : [k0 + d, 0]); let h = side ? row(k0, 0, true) : top, foot = 0, low = 0; if (h === null || Math.abs(h - top) > 0.35) return null;
+      for (let d = 0.3; d < 9; d += 0.3) { const v = row(...at(d), !!side); if (v === null || v > h + 0.15 || h - v > 0.42) return null; if (h - v > 0.05) { foot = d; low = 0; } else low += 0.3; h = v; if (low >= 0.6 && top - h > 0.25 && street(h, ...at(d))) return [[...at(foot + 0.8), h], ...(side ? [[k0, 0, top]] : [[out + 0.6, 0, top]])]; } return null; };
+    const way = down(0) || down(1) || down(-1); return way ? { up, way } : NO; };
+  const stoops = (I.stoops = new Map()), sill = w => w.lat.toFixed(5) + '/' + w.lon.toFixed(5); I.lives = false; /* lives: the photographed city is in the picture. As long as somebody is inside nothing of that changes under his feet */
+  /* feel for the steps before the doors of this part; yes if something was found that was not known, so that the house has to be put together afresh */
+  const tread = p => { let news = false; for (const w of p.X.ways) if (w.p === p) { const s = stoop(p, w); if (!s) continue; const k = sill(w), had = stoops.get(k), was = had ? had.up : 0; if (had && Math.abs(was - s.up) < 0.1 && !!was === !!s.up) continue; stoops.set(k, s); if (was !== s.up) news = true; } while (stoops.size > 400) stoops.delete(stoops.keys().next().value); return news; };
+  /* the same for whoever has just come to this door and wants to go in: the door as it is now */
+  I.tread = w => { if (!I.lives || I.on || !w.p.ready || !tread(w.p)) return w; group(); for (const p of I.plans.values()) if (p.ready) for (const q of p.X.ways) if (q.p === p && G.distance(q.lat, q.lon, w.lat, w.lon) < 1) return q; return w; };
   /* what shows a way in from outside: a lit doorway in the wall, and a sign over it */
   function marks(p) {
     drop(p.gate); p.gate = null; if (p.signs) { p.signs.off(); p.signs = null; } if (!p.ready) return; const x = p.X, ways = x.ways.filter(w => w.p === p); if (!ways.length) return; const far = (p.out = outs(p));
@@ -455,13 +476,14 @@
     if (on && !I.on && !(I.came && X.ways.some(w => G.distance(w.lat, w.lon, I.came.lat, I.came.lon) < 1.5))) { let best = null, bd = 9; for (const w of X.ways) { const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d < bd) { bd = d; best = w; } } I.came = best && { lat: best.lat, lon: best.lon }; } // you have just walked in: the door you came by is the one Leave takes you back to
     I.on = on; I.level = on ? lvl(on, cam.h - EYE) : null; cam.inside = !!on; const below = !!on && I.level < X.g; if (below !== !!I.below) { I.below = below; W.street(!below); } // on a floor below the street nothing of the street shows in the rooms
     I.home = !!on && on.polys.some(q => q.home); /* in the home of an avatar nothing of the photographed city does either (js/mesh.js): where a house stands on arcades, or a little behind the outline the map has of it, its photo reaches into the rooms that were laid out for it */
-    let felt = false;
+    let felt = false; { const lives = !!(OW.mesh && OW.mesh.live); if (lives !== I.lives && !on && !OW.controls.ride) { I.lives = lives; for (const s of stoops.values()) if (s.up) { I.dirty = true; break; } } }
     for (const p of I.plans.values()) {
       if (!p.fine && p.edges && (ground(p) || p.fine)) I.dirty = true; // the doorsteps are measured again too
       if (!p.ready) { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); continue; }
       p.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); const d = Math.hypot(tmp[0] - p.cx, tmp[2] - p.cz) - p.r, here = X && p.X === X, up = W.standing(p.c, p.b);
 
       if (p.gate && up && d < 120 && !felt && OW.mesh && OW.mesh.live && !(now < p.felt)) { felt = true; const same = outs(p).join() === p.out.join(); p.calm = same ? Math.min(10, (p.calm || 0) + 1) : 0; p.felt = now + (d < 40 ? 1500 : 3000) * (1 + p.calm); if (!same) marks(p); } /* the photo comes in pieces, finer and finer; one house at a time, and more rarely once nothing changes any more */
+      if (p.gate && up && d < 40 && I.lives && low && !here && !OW.controls.ride && !(now < p.trod)) { p.trod = now + 2500 * (1 + (p.trods = Math.min(8, (p.trods || 0) + 1))); if (tread(p)) I.dirty = true; } /* the steps before its doors: sooner while the photo grows finer, and then more rarely */
       if (p.gate) p.gate.group.visible = up && d < 900; if (p.signs) p.signs.group.visible = up && d < 420 && !on; // indoors no signs show through the walls
       shell(p, !here || p === on ? 0 : under(p, on) ? 2 : 1);
       const want = !up ? [] : here ? (p.levels.includes(I.level) ? [I.level, ...beyond(p)] : []) : d < 90 && low && p.levels.includes(p.X.g) ? [p.X.g, ...(p.soon !== undefined && p.soon !== p.X.g && p.levels.includes(p.soon) ? [p.soon] : [])] : [], miss = want.find(l => !p.drawn.has(l) || p.drawn.get(l).stale);
@@ -488,9 +510,9 @@
   };
   /* step through it: in if you are outside, out if you are inside */
   I.step = () => {
-    const q = I.way(); if (!q) return false; const w = q.w, p = w.p, inside = !!I.on, k = inside ? 1.5 : -1.3, g = p.c.frame.toGeo(w.x + w.nx * k, 0, w.z + w.nz * k), s = inside ? 1 : -1;
+    const q = I.way(); if (!q) return false; const w = q.w, p = w.p, inside = !!I.on, foot = inside && w.steps ? w.steps[0] : null /* out at the foot of the steps, not in the middle of them */, [k, a] = foot || [inside ? 1.5 : -1.3, 0], g = p.c.frame.toGeo(w.x + w.nx * k - w.nz * a, 0, w.z + w.nz * k + w.nx * a), s = inside ? 1 : -1;
     if (!inside) I.came = { lat: w.lat, lon: w.lon }; OW.controls.stop(); cam.lat = g.lat; cam.lon = g.lon; cam.heading = (Math.atan2(w.nx * s, -w.nz * s) * G.R2D + 360) % 360; cam.pitch = 0; cam.mode = 'walk'; cam.fall = 0; cam.v = [0, 0, 0];
-    cam.h = (inside ? W.heightAt(g.lat, g.lon) ?? cam.ground : p.X.y0) + EYE; clock = 1; if (OW.ui) OW.ui.mode(); return true;
+    cam.h = (foot ? foot[2] : inside ? W.heightAt(g.lat, g.lon) ?? cam.ground : p.X.y0) + EYE; clock = 1; if (OW.ui) OW.ui.mode(); return true;
   };
   I.out = () => (I.on ? I.step() : false); // out by the door you came in, if you are in a house
   /* a block of houses left memory, or was built again with better roofs: its parts go, and their rooms are placed afresh */

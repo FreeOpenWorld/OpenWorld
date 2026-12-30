@@ -68,10 +68,12 @@
 
   /* ---- a house, from the street ---- */
   const step = (p, w) => 1.7 + ((p.out && p.out[p.X.ways.filter(q => q.p === p).indexOf(w)]) || 0); // how far before the door one stands: in a photographed city its wall may stand out
-  E.house = w => {
-    const p = w.p, X = p.X, k = step(p, w), y = X.y0, out = spot(p, w.x + w.nx * k, w.z + w.nz * k, 0); out.h = (W.heightAt(out.lat, out.lon) ?? y) + EYE; const d = free(p, w.x, w.z, w.nx, w.nz, -1, y), sill = spot(p, w.x, w.z, y + EYE), inn = spot(p, w.x - w.nx * d, w.z - w.nz * d, y + EYE), go = () => { I.came = { lat: w.lat, lon: w.lon }; lead([me(), sill, inn]); }, far = G.distance(cam.lat, cam.lon, out.lat, out.lon);
-    if (OW.ui) OW.ui.card(null); if (cam.mode === 'walk' && far < 16 && Math.abs(cam.h - out.h) < 2.5 && clear(me(), out)) { I.came = { lat: w.lat, lon: w.lon }; return lead(far > 0.8 ? [me(), out, sill, inn] : [me(), sill, inn]); }
-    C.flyTo({ lat: out.lat, lon: out.lon, agl: EYE, heading: (Math.atan2(-w.nx, w.nz) * G.R2D + 360) % 360, pitch: 0, exact: true, then: 'walk', time: clamp(0.7 + far / 60, 0.8, 1.8), done: go }); };
+  /* the way up to a door from the street: the spot before it, or where steps lead up to it the foot of these and their head */
+  const before = (p, w) => { if (w.steps) return w.steps.map(([k, a, h]) => spot(p, w.x + w.nx * k - w.nz * a, w.z + w.nz * k + w.nx * a, h + EYE)); const k = step(p, w), o = spot(p, w.x + w.nx * k, w.z + w.nz * k, 0); o.h = (W.heightAt(o.lat, o.lon) ?? p.X.y0) + EYE; return [o]; };
+  E.house = (w, there = false) => {
+    if (I.tread) w = I.tread(w); /* perhaps the photo shows only now that steps lead up to it */ const p = w.p, X = p.X, y = X.y0, way = before(p, w), out = way[0], d = free(p, w.x, w.z, w.nx, w.nz, -1, y), sill = spot(p, w.x, w.z, y + EYE), inn = spot(p, w.x - w.nx * d, w.z - w.nz * d, y + EYE), off = q => G.distance(cam.lat, cam.lon, q.lat, q.lon), far = off(out), last = way[way.length - 1], up = way.length > 1 && off(last) < 1.6 && Math.abs(cam.h - last.h) < 1.2; /* up: one stands at the head of the steps already */
+    if (OW.ui) OW.ui.card(null); if (up || there || (cam.mode === 'walk' && far < 16 && Math.abs(cam.h - out.h) < 2.5 && clear(me(), out))) { I.came = { lat: w.lat, lon: w.lon }; return lead([me(), ...(up ? [] : there || far <= 0.8 ? way.slice(1) : way), sill, inn]); }
+    C.flyTo({ lat: out.lat, lon: out.lon, agl: EYE, heading: (Math.atan2(-w.nx, w.nz) * G.R2D + 360) % 360, pitch: 0, exact: true, then: 'walk', time: clamp(0.7 + far / 60, 0.8, 1.8), done: () => E.house(w, true) }); };
   const houses = () => { let best = null; const had = new Set(); for (const p of I.plans.values()) { const X = p.ready && p.X; if (!X || had.has(X) || !X.ways) continue; had.add(X); for (const w of X.ways) { if (!w.p.ready || !W.standing(w.p.c, w.p.b)) continue; const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d > FAR) continue; const a = side(w.lat, w.lon), up = Math.max(0, cam.h - EYE - X.y0); if (!worth(d, up, a, { of: X, lat: w.lat, lon: w.lon })) continue; const s = d * (1 + Math.min(120, a) / 70); if (!best || s < best.s) best = { s, d: Math.hypot(d, up), w }; } } return best; };
 
   /* ---- rooms, from inside ---- */
@@ -103,8 +105,8 @@
   /* ---- out again ---- */
   E.leave = () => {
     if (E.in) { const g = E.in.g, y = g.floor() ?? cam.h - EYE; if (OW.ui) OW.ui.card(null); const inn = { lat: g.into[0], lon: g.into[1], h: y + EYE }, out = { lat: g.lat, lon: g.lon, h: (W.heightAt(g.lat, g.lon) ?? y) + EYE }; if (!clear(me(), inn)) { cam.lat = inn.lat; cam.lon = inn.lon; cam.h = inn.h; cam.heading = (g.turn + 180) % 360; } return lead([me(), inn, out]); }
-    const v = I.on && I.way(); if (!v) return false; const w = v.w, p = w.p, y = p.X.y0, k = step(p, w), a = spot(p, w.x - w.nx * 0.9, w.z - w.nz * 0.9, y + EYE), b = spot(p, w.x + w.nx * k, w.z + w.nz * k, 0); b.h = (W.heightAt(b.lat, b.lon) ?? y) + EYE; if (OW.ui) OW.ui.card(null);
-    if (I.level !== p.X.g || G.distance(cam.lat, cam.lon, a.lat, a.lon) > 7 || !clear(me(), a)) { cam.lat = a.lat; cam.lon = a.lon; cam.h = a.h; cam.heading = (Math.atan2(w.nx, -w.nz) * G.R2D + 360) % 360; cam.pitch = 0; } lead([me(), a, b]); return true; };
+    const v = I.on && I.way(); if (!v) return false; const w = v.w, p = w.p, y = p.X.y0, a = spot(p, w.x - w.nx * 0.9, w.z - w.nz * 0.9, y + EYE); if (OW.ui) OW.ui.card(null);
+    if (I.level !== p.X.g || G.distance(cam.lat, cam.lon, a.lat, a.lon) > 7 || !clear(me(), a)) { cam.lat = a.lat; cam.lon = a.lon; cam.h = a.h; cam.heading = (Math.atan2(w.nx, -w.nz) * G.R2D + 360) % 360; cam.pitch = 0; } lead([me(), a, ...before(p, w).reverse()]); return true; };
   E.out = () => { if (I.on) return I.out(); let g = null; for (const q of E.gates.values()) if (q.inside(cam.lat, cam.lon, cam.h)) { g = q; break; } if (!g) return false; C.stop(); C.ride = null; cam.lat = g.lat; cam.lon = g.lon; cam.h = (W.heightAt(g.lat, g.lon) ?? g.floor()) + EYE; cam.heading = (g.turn + 180) % 360; cam.pitch = 0; cam.fall = 0; cam.v = [0, 0, 0]; cam.mode = 'walk'; clock = 1; return true; };
 
   /* ---- what is offered just now: looked at six times a second ---- */

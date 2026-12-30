@@ -177,6 +177,8 @@
       }
       return best;
     };
+    /* Is what stands over this spot drawn as finely as there is, or at least in a piece the size of a house? The foot of a wall in a coarse piece runs out like a slope: whatever is measured by the decimetre waits */
+    this.sharp = (lat, lon) => { let q = null; for (const n of shown) { if (!n.mesh || (q && n.r >= q.r)) continue; const e = (lon - n.lon) * 111195 * Math.cos(n.lat * G.D2R), z = (n.lat - lat) * 111195, b = n.box; if (e >= b[0] && e <= b[2] && z >= b[1] && z <= b[3]) q = n; } return !!q && (q.r < 45 || (!q.kids.length && !q.ext)); };
     /* What stands across a short level way, `far` metres from a spot in one direction, at height h: how far off each surface on it is, the nearest first */
     this.across = (lat, lon, way, h, far) => {
       const X = Math.sin(way * G.D2R) * far, Z = -Math.cos(way * G.D2R) * far, hits = [];
@@ -272,5 +274,5 @@
     if (on) { const c = l.filter(v => v !== null && Math.abs(v - feet) < 0.5).sort((a, b) => a - b); if (c.length >= 3) return c[c.length >> 1]; } return null; };
   /* on the plot of a small house or a gallery that somebody set down nothing of the photo is drawn (js/solid.js), so nothing of it stands there */
   const given = (lat, lon) => !!(OW.solid && OW.solid.plots.size) && OW.solid.plotted(lat, lon) !== null;
-  OW.mesh = { CITIES, street, joined, dots, ease, steer, live: false, city: null, woken: 0, wake: () => { OW.mesh.woken = performance.now(); if (OW.mesh.city) OW.mesh.city.wake(); }, rest: () => { if (OW.mesh.city) OW.mesh.city.rest(); }, /* js/awake.js */ here: () => CITIES.some(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3 && !((c.sets || c.apart) && OW.mesh.city && !OW.mesh.city.near(cam.lat, cam.lon))), top: (lat, lon, below) => (OW.mesh.live && OW.mesh.city && !given(lat, lon) ? OW.mesh.city.top(lat, lon, below) : null), across: (lat, lon, way, h, far) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.across(lat, lon, way, h, far).filter(d => !given(...G.dest(lat, lon, way, d))) : []) }; // top: how high the photographed city stands over a spot, or null where it does not
+  OW.mesh = { CITIES, street, joined, dots, ease, steer, live: false, city: null, woken: 0, wake: () => { OW.mesh.woken = performance.now(); if (OW.mesh.city) OW.mesh.city.wake(); }, rest: () => { if (OW.mesh.city) OW.mesh.city.rest(); }, /* js/awake.js */ here: () => CITIES.some(c => cam.lon > c.box[0] - 0.4 && cam.lon < c.box[2] + 0.4 && cam.lat > c.box[1] - 0.3 && cam.lat < c.box[3] + 0.3 && !((c.sets || c.apart) && OW.mesh.city && !OW.mesh.city.near(cam.lat, cam.lon))), top: (lat, lon, below) => (OW.mesh.live && OW.mesh.city && !given(lat, lon) ? OW.mesh.city.top(lat, lon, below) : null), sharp: (lat, lon) => !!(OW.mesh.live && OW.mesh.city && OW.mesh.city.sharp(lat, lon)), across: (lat, lon, way, h, far) => (OW.mesh.live && OW.mesh.city ? OW.mesh.city.across(lat, lon, way, h, far).filter(d => !given(...G.dest(lat, lon, way, d))) : []) }; // top: how high the photographed city stands over a spot, or null where it does not
 })();
