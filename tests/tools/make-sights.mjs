@@ -31,14 +31,18 @@ export const KINDS = [
   ['square', 'street', 'Q174782'], ['street', 'street', 'Q79007'], ['garden', 'park', 'Q1107656'], ['park', 'park', 'Q22698'], ['railway station', 'station', 'Q55488'], ['town hall', 'old', 'Q543654'],
   ['archaeological site', 'old', 'Q839954'], ['monument', 'old', 'Q4989906'],
 ];
-export const NEVER = ['Q152081', 'Q153813', 'Q328468', 'Q40357', 'Q1477750', 'Q3199915', 'Q4260475']; /* concentration, extermination and other camps, prisons, massacres, sites of nuclear accidents, medical sites */
+export const NEVER = { Q152081: 'concentration camp', Q153813: 'extermination camp', Q328468: 'camp of another kind', Q40357: 'prison', Q3199915: 'massacre', Q4260475: 'hospital and the like', Q852190: 'shipwreck', Q11446: 'ship', Q744913: 'plane crash', Q132821: 'murder', Q3624078: 'country', Q6256: 'country', Q161243: 'dependent territory', Q1048835: '', Q515: 'city' };
+/* of these only what is no dig: Pompeii is a city and a sight, Cologne is a city */ export const UNLESS = { Q515: ['Q839954', 'Q15661340'] };
 
 const wait = ms => new Promise(r => setTimeout(r, ms)), AGENT = 'OpenWorld-sights/1 (+https://github.com/FreeOpenWorld/OpenWorld)';
 async function ask(q) { let err; for (let go = 0; go < 4; go++) { if (go) await wait(20000 * go); try { const r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', headers: { 'User-Agent': AGENT, Accept: 'text/tab-separated-values', 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'query=' + encodeURIComponent(q), signal: AbortSignal.timeout(90000) }); const t = await r.text(); if (!r.ok) throw new Error(`HTTP ${r.status} ${t.slice(0, 160).replace(/\s+/g, ' ')}`); if (/java\.util|TimeoutException/.test(t.slice(-3000))) throw new Error('it took too long'); return t.trim().split('\n').slice(1).map(l => l.split('\t')); } catch (e) { err = e; console.log('   ', String(e.message || e).slice(0, 200)); } } throw err; }
 const Q = s => (/entity\/(Q\d+)>?$/.exec(s) || [])[1], text = s => { const m = /^"((?:[^"\\]|\\.)*)"(?:@[\w-]+)?/.exec(s || ''); return m ? m[1].replace(/\\(.)/g, '$1') : ''; };
 /* first the classes below it, then what is of one of them: the other way round takes the server too long */
 const question = (cls, least) => `SELECT ?i (SAMPLE(?c0) AS ?c) (SAMPLE(?n0) AS ?n) WHERE { hint:Query hint:optimizer "None". ?k wdt:P279* wd:${cls}. ?i wdt:P31 ?k. ?i wikibase:sitelinks ?n0. FILTER(?n0 >= ${least}) ?i wdt:P625 ?c0. FILTER NOT EXISTS { ?i wdt:P576 ?gone } FILTER NOT EXISTS { ?i wdt:P31 wd:Q19860854 } } GROUP BY ?i`;
-const labels = ids => `SELECT ?i ?l WHERE { VALUES ?i { ${ids.map(i => 'wd:' + i).join(' ')} } OPTIONAL { ?i rdfs:label ?en. FILTER(LANG(?en) = "en") } OPTIONAL { ?i rdfs:label ?mul. FILTER(LANG(?mul) = "mul") } OPTIONAL { ?i rdfs:label ?de. FILTER(LANG(?de) = "de") } OPTIONAL { ?i rdfs:label ?fr. FILTER(LANG(?fr) = "fr") } OPTIONAL { ?i rdfs:label ?es. FILTER(LANG(?es) = "es") } BIND(COALESCE(?en, ?mul, ?de, ?fr, ?es) AS ?l) }`;
+/* what it is called, in English and as the title of its article there; everything it is; how many live there; how high and how large it is; its country; whether it still stands */
+const details = ids => `SELECT ?i (SAMPLE(?l0) AS ?l) (SAMPLE(?t0) AS ?t) (GROUP_CONCAT(DISTINCT ?k0; separator=" ") AS ?k) (SAMPLE(?p0) AS ?p) (MAX(?h0) AS ?h) (MAX(?a0) AS ?a) (SAMPLE(?c0) AS ?c) (GROUP_CONCAT(DISTINCT ?s0; separator=" ") AS ?s) WHERE { VALUES ?i { ${ids.map(i => 'wd:' + i).join(' ')} }
+  OPTIONAL { ?i rdfs:label ?en. FILTER(LANG(?en) = "en") } OPTIONAL { ?i rdfs:label ?mul. FILTER(LANG(?mul) = "mul") } OPTIONAL { ?i rdfs:label ?de. FILTER(LANG(?de) = "de") } OPTIONAL { ?i rdfs:label ?fr. FILTER(LANG(?fr) = "fr") } BIND(COALESCE(?en, ?mul, ?de, ?fr) AS ?l0)
+  OPTIONAL { ?x schema:about ?i; schema:isPartOf <https://en.wikipedia.org/>; schema:name ?t0. } OPTIONAL { ?i wdt:P31 ?k1. BIND(STRAFTER(STR(?k1), "entity/") AS ?k0) } OPTIONAL { ?i wdt:P1082 ?p0 } OPTIONAL { ?i p:P2048/psn:P2048/wikibase:quantityAmount ?h0 } OPTIONAL { ?i p:P2046/psn:P2046/wikibase:quantityAmount ?a0 } OPTIONAL { ?i wdt:P17/wdt:P297 ?c0 } OPTIONAL { ?i wdt:P5816|wdt:P5817 ?s1. BIND(STRAFTER(STR(?s1), "entity/") AS ?s0) } } GROUP BY ?i`;
 
 /* the houses of the room files: [name, lat, lon, rooms, number in Wikidata, what it is] */
 export function houses(dir) {
@@ -52,13 +56,15 @@ export function houses(dir) {
 }
 
 async function gather(dir, rank, to) {
-  const all = new Map(), bad = new Set();
-  for (const c of NEVER) { const l = await ask(`SELECT DISTINCT ?i WHERE { ?k wdt:P279* wd:${c}. ?i wdt:P31 ?k. ?i wdt:P625 ?c. }`); for (const [i] of l) bad.add(Q(i)); console.log('never', c, l.length); await wait(1500); }
+  const all = new Map(), bad = new Set(), towns = new Set();
+  for (const c in NEVER) { if (!NEVER[c]) continue; const l = await ask(`SELECT DISTINCT ?i WHERE { ?k wdt:P279* wd:${c}. ?i wdt:P31 ?k. ?i wdt:P625 ?c. }`); for (const [i] of l) (UNLESS[c] ? towns : bad).add(Q(i)); console.log('never a', NEVER[c], l.length); await wait(1500); }
   for (const [name, , cls] of KINDS) { const t0 = Date.now(); let l; try { l = await ask(question(cls, 6)); } catch (e) { console.log(name, 'did not come; only the better known'); l = await ask(question(cls, 15)); } let n = 0; for (const [i, c, s] of l) { const id = Q(i), m = /^"?Point\((-?[\d.]+(?:E-?\d+)?) (-?[\d.]+(?:E-?\d+)?)\)/i.exec(c || ''); if (!id || !m || bad.has(id)) continue; let e = all.get(id); if (!e) all.set(id, (e = { lat: +m[2], lon: +m[1], s: +(/\d+/.exec(s) || [0])[0], k: [] })); e.k.push(name); n++; } console.log(name, l.length, n, Date.now() - t0 + ' ms'); await wait(1500); }
   const H = houses(dir); console.log(all.size, 'sights', H.length, 'houses'); const want = new Set([...all.keys(), ...H.map(h => h[4]).filter(Boolean)]), views = new Map();
   for await (const line of readline.createInterface({ input: fs.createReadStream(rank).pipe(zlib.createGunzip()), crlfDelay: Infinity })) { const c = line.indexOf(','), id = line.slice(0, c); if (want.has(id)) views.set(id, +line.slice(c + 1)); }
-  console.log(views.size, 'of', want.size, 'are read about'); const l = [...all].map(([id, e]) => ({ id, ...e, v: views.get(id) || 0 })).filter(e => e.v >= 3000).sort((a, b) => b.v - a.v); console.log(l.length, 'at least three thousand times a year');
-  for (let i = 0; i < l.length; i += 250) { const part = l.slice(i, i + 250), got = new Map((await ask(labels(part.map(e => e.id)))).map(([a, b]) => [Q(a), text(b)])); for (const e of part) e.n = got.get(e.id) || ''; await wait(700); }
-  fs.writeFileSync(to, JSON.stringify({ at: new Date().toISOString().slice(0, 10), sights: l.filter(e => e.n), houses: H.map(h => [...h, views.get(h[4]) || 0]) })); console.log('written', fs.statSync(to).size);
+  const LEAST = e => (e.k.some(k => k === 'railway station') ? 100000 : e.k.some(k => k === 'stadium') ? 40000 : 7000);
+  console.log(views.size, 'of', want.size, 'are read about'); const l = [...all].map(([id, e]) => ({ id, ...e, v: views.get(id) || 0 })).filter(e => e.v >= LEAST(e)).sort((a, b) => b.v - a.v); console.log(l.length, 'often enough');
+  for (let i = 0; i < l.length; i += 200) { const part = l.slice(i, i + 200), got = new Map((await ask(details(part.map(e => e.id)))).map(r => [Q(r[0]), r])), num = s => { const m = /^"?([+-]?\d+(?:\.\d+)?(?:E[+-]?\d+)?)/i.exec(s || ''); return m ? +m[1] : undefined; };
+    for (const e of part) { const r = got.get(e.id); if (!r) continue; e.n = text(r[1]); e.t = text(r[2]); e.of = text(r[3]).split(' ').filter(Boolean); e.pop = num(r[4]); e.h = num(r[5]); e.a = num(r[6]); e.cc = text(r[7]); e.state = text(r[8]); if (towns.has(e.id)) e.town = 1; } if (i % 4000 === 0) console.log('  told of', i); await wait(600); }
+  fs.writeFileSync(to, JSON.stringify({ at: new Date().toISOString().slice(0, 10), sights: l.filter(e => e.n || e.t), houses: H.map(h => [...h, views.get(h[4]) || 0]) })); console.log('written', fs.statSync(to).size);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url) && process.argv[2] === 'gather') await gather(...process.argv.slice(3));
