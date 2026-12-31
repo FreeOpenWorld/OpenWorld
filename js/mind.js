@@ -24,7 +24,7 @@
 
    Whoever has connected no AI still gets an answer to the questions that are proposed: out of its day and its journal.
 
-   OW.mind.open(q)          the conversation with an avatar (q: js/folk.js), in the card beside the world
+   OW.mind.open(q, back)    the conversation with an avatar (q: js/folk.js), in the card beside the world; back: where its arrow leads, if not to the card of the avatar
    OW.mind.taught(w)        what somebody proposes in a letter, for the maker to accept; or null (js/talk.js)
    OW.mind.list(l, strike)  what it has learned, to be read, and to be struck out if strike is given
    OW.mind.tell(x), read(t), sound(k, t), more(l, add, D)    what the AI is told, what comes back, and what of it is kept (tests/static/mind.test.mjs) */
@@ -137,7 +137,7 @@ you: Grew up in Lisbon.`; };
   const threads = new Map(); /* id: { l: [{ who: 'you' | 'it' | 'note', text, notes, you }], fresh } as long as the page is open */
   /* what one of yours has learned is kept with it; several things that come shortly after each other in one go */
   const learn = (q, fn) => OW.weave.learn(q.id, fn);
-  M.open = q => { const o = q.o, F = OW.folk, away = q.d > 14 || OW.cam.agl > 20; if (OW.trail) OW.trail.step('Talk to an avatar'); if (away && !OW.indoor.on) F.meet(q); OW.ui.card({ of: q.id, cls: 'talking', far: () => Math.min(...[q.at, o].filter(Boolean).map(p => OW.geo.distance(OW.cam.lat, OW.cam.lon, p.lat, p.lon))), title: o.name, back: () => OW.ui.card(F.card(q)), build: box => talk(box, q) }); };
+  M.open = (q, back) => { const o = q.o, F = OW.folk, away = q.d > 14 || OW.cam.agl > 20; if (OW.trail) OW.trail.step('Talk to an avatar'); if (away && !OW.indoor.on) F.meet(q); OW.ui.card({ of: q.id, cls: 'talking', far: () => Math.min(...[q.at, o].filter(Boolean).map(p => OW.geo.distance(OW.cam.lat, OW.cam.lon, p.lat, p.lon))), title: o.name, back: back || (() => OW.ui.card(F.card(q))), build: box => talk(box, q) }); };
   async function talk(box, q) {
     const o = q.o, own = !!o.own, F = OW.folk, AI = OW.ai, said = el('div', 'said chat'), tries = el('div', 'tries'), foot = el('div', 'composer'), wait = el('p', 'note', 'One moment'); wait.dataset.tone = 'load'; box.append(wait); const mem = await between(q); wait.remove(); if (!box.isConnected) return;
     let T = threads.get(q.id); if (!T) { threads.set(q.id, (T = { l: mem.l.map(([who, text]) => ({ who: who ? 'it' : 'you', text, old: true })), begun: false })); T.l.push({ who: 'it', text: hello(q, mem) }); } let busy = false, left = null, n = 0; said.setAttribute('aria-live', 'polite'); said.tabIndex = 0;
