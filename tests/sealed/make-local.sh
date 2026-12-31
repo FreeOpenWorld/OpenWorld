@@ -9,12 +9,15 @@ python3 - "$DST" <<'PY'
 import re, sys, os
 root = sys.argv[1]
 new = "firebase: { apiKey: 'demo-key-not-real', authDomain: 'demo-openworld.firebaseapp.com', projectId: 'demo-openworld', appId: 'demo-app', files: 'https://demo-openworld-default-rtdb.europe-west1.firebasedatabase.app' } };"
+goog = "google: { client: 'demo-client.apps.googleusercontent.com', at: 'https://openworld.test/' },"
+pag = r"google: \{ client: '[^']+', at: '[^']+' \},"
 pat = r"firebase: \{ apiKey: '[^']+', authDomain: '[^']+', projectId: '[^']+', appId: '[^']+'(?:, files: '[^']+')? \} \};"
 done = 0
 for f in ('js/config.js', 'index.html'):
     p = os.path.join(root, f)
     if not os.path.exists(p): continue
     s = open(p, encoding='utf8').read(); s2, n = re.subn(pat, new, s)
+    s2 = re.sub(pag, goog, s2)
     if n: open(p, 'w', encoding='utf8').write(s2); done += n
 assert done == 1, 'the Firebase block was not found exactly once'
 bad = []
