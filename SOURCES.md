@@ -62,7 +62,7 @@ What visitors weave in themselves is read from the place it lives, by one of the
 | Music listened to | the [ListenBrainz API](https://listenbrainz.readthedocs.io/) | CC0 |
 | Work done in the open on GitHub | the [GitHub REST API](https://docs.github.com/en/rest/activity/events), public events | GitHub's terms; sixty questions an hour from one visitor |
 | A feed, a table or a file | the address or the file you give | whatever its publisher says |
-| Pictures, as an exhibition | a picture shared from Google Drive with *Anyone with the link* (read from Google's own picture address for that file), a category on Wikimedia Commons, the address of any picture whose server lets a web page read it, or pictures from the device, which stay in the browser | each picture is its maker's; whoever hangs it answers for having the right to show it |
+| Pictures, as an exhibition | what a visitor chooses in his own [Google Drive](https://developers.google.com/workspace/drive/picker/guides/overview-desktop) (Google's own window, a pass for exactly these files, read by his browser only), a picture shared from there with *Anyone with the link* (read from Google's own picture address for that file), a category on Wikimedia Commons, the address of any picture whose server lets a web page read it, or pictures from the device, which stay in the browser | each picture is its maker's; whoever hangs it answers for having the right to show it |
 
 | Accounts and the shelf of streams | Run by | Terms |
 |---|---|---|

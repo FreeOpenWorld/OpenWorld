@@ -12,6 +12,12 @@ The code and the texts of this repository that Ranaji Deb wrote: everything in `
 
 ## What it does not cover
 
+- The flood model: `js/flood.js`, `tests/static/flood.test.mjs` and `tests/tools/flood-compare.mjs` are under the MIT License
+  (`licences/OpenWorldFlood-MIT.txt`), `science/flood.md` and the results in `science/` under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Copyright (c) 2026 Ranaji Deb. The ground of three towns in
+  `tests/static/fixtures/flood-ground.json` stays under the terms of where it comes from: its heights are those of Mapterhorn, there
+  from the Digital Terrain Model of the Czech Republic, 4th generation, © ČÚZK (CC BY 4.0), its kinds of ground from OpenStreetMap,
+  © OpenStreetMap contributors (ODbL 1.0).
 - `js/vendor-three.js` (three.js, MIT), `js/vendor-satellite.js` (satellite.js, MIT), `js/vendor-pdf.js` and `js/vendor-pdf-worker.js`
   (pdf.js by Mozilla, Apache License 2.0) keep their own licences.
 - The typefaces in `fonts/` keep theirs (SIL Open Font License; see `licences/`).
