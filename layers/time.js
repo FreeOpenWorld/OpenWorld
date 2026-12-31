@@ -53,8 +53,8 @@
   }
   /* In the time machine a house without a date waits until today, but only where most houses are dated. Elsewhere it simply stays.
      Where a register knows nearly every house, a block of houses keeps back until its dates have come: before that its houses are those of today, and they stood on the old map for ten seconds, wherever one
-     came (until 31 December 2026). Not for ever: after a quarter of a minute without an answer they stand as they are */
-  const listed = c => [PRAGUE, CZ, NYC].some(b => inside(c.lat, c.lon, b)), HOLD = 15000;
+     came (until 31 December 2026). Not for ever: after half a minute without an answer they stand as they are */
+  const listed = c => [PRAGUE, CZ, NYC].some(b => inside(c.lat, c.lon, b)), HOLD = 30000;
   const paint = c => { const past = users.has('timemachine'); if (c.ages) { c.back = false; const u = past && c.ages.known > c.count * 0.5 ? 2100 : 0; return W.setYears(c, Uint16Array.from(c.ages.years, v => v || u)); }
     const back = past && !c.gaveUp && listed(c); if (back === !!c.back) return; c.back = back; W.setYears(c, new Uint16Array(c.count).fill(back ? 2100 : 0)); if (back) setTimeout(() => { if (c.back) { c.gaveUp = true; paint(c); } }, HOLD); };
   const backs = () => { for (const c of W.cities.values()) if (c.ready && c.back) return true; return false; };

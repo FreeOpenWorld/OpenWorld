@@ -24,5 +24,7 @@ describe('bridges', () => {
     O.cam.mode = 'walk'; O.cam.h = 112 + 1.7; const settle = async () => { for (let i = 0; i < 40; i++) { await turn(); await new Promise(r => setTimeout(r, 55)); } }, fall = by => { O.world.heightAt = (lat, lon) => (Math.abs((lon - 23.4) * k * Math.cos(12.3 * Math.PI / 180)) < 25 ? 100 : 112 + by); };
     fall(-9); await settle(); near(deck(), 103, 0.05); near(O.cam.h, 104.7, 0.05); fall(4); await settle(); near(deck(), 116, 0.05); near(O.cam.h, 117.7, 0.05);
     O.cam.h = 101.7; fall(0); await settle(); near(deck(), 112, 0.05); assert.equal(O.cam.h, 101.7, 'who walks below it stays below'); O.cam.mode = 'drive'; O.controls = { car: { lat: 12.3, lon: 23.4, h: 112 } }; fall(3); await settle(); near(O.controls.car.h, 115, 0.05);
+    /* in the picture of another year there is no bridge of today, neither to be seen nor to stand on; and in ours it is there again */
+    const shown = () => new Set(O.bridges.nets.filter(n => n.mesh).map(n => n.mesh.visible)); O.world.past = true; await turn(); assert.equal(deck(), null); assert.deepEqual([...shown()], [false]); assert.equal(O.bridges.inside(12.3, 23.4, 115), null); O.world.past = false; await turn(); near(deck(), 115, 0.05); assert.deepEqual([...shown()], [true]);
   });
 });
