@@ -477,7 +477,9 @@
 
   /* ---- every frame ---- */
   let clock = 0, sig = '';
-  const gone = p => { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); drop(p.gate); if (p.signs) p.signs.off(); p.gate = p.signs = null; p.ready = false; I.plans.delete(p.k); if (I.on === p) I.on = null; if (I.near === p) I.near = null; };
+  /* the house one stands in is built again (sharper ground, better roofs): what was drawn of its rooms stays until the new rooms are, else one would stand in the open for a moment */
+  let stays = null; const ghosts = [], lay = now => { for (let i = ghosts.length; i--; ) { const g = ghosts[i], p = I.plans.get(g.k); if ((p && p.ready && p.drawn.has(g.m.l)) || now - g.t > 15000 || (!cam.inside && now - g.t > 1500)) { drop(g.m); ghosts.splice(i, 1); } } };
+  const gone = p => { for (const m of p.drawn.values()) if (stays && p.X === stays) ghosts.push({ k: p.k, m, t: performance.now() }); else drop(m); p.drawn.clear(); drop(p.gate); if (p.signs) p.signs.off(); p.gate = p.signs = null; p.ready = false; I.plans.delete(p.k); if (I.on === p) I.on = null; if (I.near === p) I.near = null; };
   const settle = () => { for (const cell of I.cells.values()) if (cell.data) for (const c of W.cities.values()) if (c.ready && c.count && !cell.done.has(c.k)) { cell.done.add(c.k); if (cell.data.polys.length && G.distance(cell.lat, cell.lon, c.lat, c.lon) < c.S * 1.1 + 200) place(cell, c); } if (I.dirty) group(); };
   /* is this spot inside a house, on one of its mapped floors? Gives the part */
   I.at = (lat, lon, h) => { let on = null; Ph.near(lat, lon, 0.1, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (p && p.ready && !on && W.standing(c, b) && W.inside(c, b, x, z) && p.walls(h - 1.25, h + 0.2, x, z)) on = p; }); return on; };
@@ -512,7 +514,7 @@
       for (const [l, m] of p.drawn) { m.group.visible = !!here; if (m.pins) m.pins.group.visible = !!here && l === I.level; } // from outside the walls hide it all anyway
       if (!here && p.X.ways.length && d < nd && up) { nd = d; near = p; }
     }
-    if (OW.hang) OW.hang.update(on, I.level);
+    if (ghosts.length) lay(now); if (OW.hang) OW.hang.update(on, I.level);
     I.near = near; I.room = null;
     if (on) { on.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); for (const r of on.polys) if (r.lv.includes(I.level) && inPoly(r.xz, tmp[0], tmp[2])) { I.room = r; if (r.kind === 'room') break; } }
     const s = (on ? I.nameOf(on) + '|' + I.level + '|' + on.levels.join() + '|' + (I.room ? I.room.name || I.room.what : '') : '') + '/' + (near ? near.k : ''); if (s !== sig) { sig = s; if (OW.ui && OW.ui.inside) OW.ui.inside(); }
@@ -536,7 +538,7 @@
   };
   I.out = () => (I.on ? I.step() : false); // out by the door you came in, if you are in a house
   /* a block of houses left memory, or was built again with better roofs: its parts go, and their rooms are placed afresh */
-  const forget = c => { for (const p of [...I.plans.values()]) if (p.c === c) gone(p); c.plans = null; for (const cell of I.cells.values()) cell.done.delete(c.k); I.dirty = true; };
+  const forget = c => { stays = I.on ? I.on.X : null; for (const p of [...I.plans.values()]) if (p.c === c) gone(p); stays = null; c.plans = null; for (const cell of I.cells.values()) cell.done.delete(c.k); I.dirty = true; };
   W.offCity.add(forget); W.onAgain.add(c => { forget(c); settle(); }); // at once, so that whoever stands inside is not left in a solid house for a moment
   addEventListener('keydown', e => { if (!I.on || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '')) return; if (e.code === 'PageUp') { I.floor(1); e.preventDefault(); } else if (e.code === 'PageDown') { I.floor(-1); e.preventDefault(); } });
 })();
