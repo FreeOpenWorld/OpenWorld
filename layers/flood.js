@@ -22,8 +22,9 @@
  vec3 up = normalize(vP - uEarth), d = uCam - vP; float len = length(d); vec3 v = d / max(len, .001); float near = 1. / (1. + len * .03 + len * len * .0006), t = uTime;
  vec2 q = vQ + 1.7 * vec2(sin(vQ.y * .11 + t * .2), sin(vQ.x * .13 - t * .17)), w = vec2(sin(q.x * .83 + q.y * .21 + t * 1.1) + sin(q.x * .37 - q.y * .61 + t * .8), cos(q.y * .77 - q.x * .19 + t * .9) + cos(q.y * .33 + q.x * .57 - t * .7)) * .03 * near;
  vec3 n = normalize(up + vec3(w.x, 0., w.y)); if (dot(up, v) < 0.) n = -n; float mu = dot(up, uSun), f = .03 + .97 * pow(1. - max(dot(n, v), 0.), 5.), deep = 1. - exp(-vD * 1.6);
- vec3 body = mix(vec3(.27, .33, .35), vec3(.075, .135, .175), deep) * (ambientAt(mu) + .9 * uDirect * sunTint(mu) * max(mu, 0.)) * 1.5, r = reflect(-v, n); r.y = abs(r.y); vec3 c = mix(body, skyAt(normalize(r)), f) + uDirect * sunTint(mu) * pow(max(dot(r, uSun), 0.), 380.) * 4. * step(0., mu);
- c = haze(c, vP); gl_FragColor = vec4(tone(c), mix(.6, .95, max(deep, f)) * smoothstep(.03, .07, vD)); }` });
+ vec3 light = (ambientAt(mu) + .9 * uDirect * sunTint(mu) * max(mu, 0.)) * 1.5, body = mix(vec3(.27, .33, .35), vec3(.075, .135, .175), deep) * light, r = reflect(-v, n); r.y = abs(r.y); vec3 c = mix(body, skyAt(normalize(r)), f) + uDirect * sunTint(mu) * pow(max(dot(r, uSun), 0.), 380.) * 4. * step(0., mu);
+ float air = smoothstep(180., 900., len); c = mix(c, mix(vec3(.07, .29, .52), vec3(.02, .10, .30), deep) * light, .74 * air); /* from the air it takes on the blue of a map: under a grey sky water on the grey streets of a photograph was hardly to be seen (31 December 2026) */
+ c = haze(c, vP); gl_FragColor = vec4(tone(c), mix(mix(.6, .95, max(deep, f)), .9, air) * smoothstep(.03, .07, vD)); }` });
 
   /* the model in a worker of its own. A test build lies at another address than its page, and a browser starts no worker from there: then its text is fetched first */
   let code = ''; const hire = async () => { const at = new URL('js/flood.js' + MARK, document.baseURI); if (at.origin === location.origin) return new Worker(at.href); if (!code) { const r = await fetch(at.href); if (!r.ok) throw new Error('worker'); code = URL.createObjectURL(new Blob([await r.text()], { type: 'text/javascript' })); } return new Worker(code); };
