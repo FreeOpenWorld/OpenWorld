@@ -47,7 +47,7 @@
     uDirect: { value: 1 }, uCloud: { value: 0 }, uAlt: { value: 100 }, uDip: { value: 0 }, uHaze: { value: 1e-4 }, uHazeTint: { value: v3(1, 1, 1) }, uExp: { value: 1 }, uTime: { value: 0 }, uSnow: { value: 0 }, uWet: { value: 0 },
     uAmb: { value: amb }, uSky: { value: sky }, uNoise: { value: noise },
     uShadow: { value: shadowRT.depthTexture }, uShadowM: { value: new T.Matrix4() }, uShadowOn: { value: 0 }, uShSun: { value: 1 },
-    uLit: { value: 0 }, uCity: { value: 0 }, uRoad: { value: 1 }, uGlow: { value: 0 }, uContour: { value: 0 }, uYear: { value: 99999 }, uAge: { value: 0 }, uGhost: { value: 0 }, uWind: { value: new T.Vector2(1, 0) }, uStand: { value: 1 },
+    uLit: { value: 0 }, uCity: { value: 0 }, uRoad: { value: 1 }, uGlow: { value: 0 }, uContour: { value: 0 }, uYear: { value: 99999 }, uPast: { value: 0 }, uAge: { value: 0 }, uGhost: { value: 0 }, uWind: { value: new T.Vector2(1, 0) }, uStand: { value: 1 },
     uView: { value: new T.Vector2(1, 1) },
     uAirK: { value: v3() }, uAmbN: { value: v3() }, uSolN: { value: v3() }, uNitN: { value: 0 }, uSunAz: { value: new T.Vector2(1, 0) }, uHor: { value: hor },
     uSat: { value: null }, uSatBox: { value: v3(0, 0, 0) }, // the land as a satellite saw it, a few kilometres round you: the roofs take their colour from it where no plane's photo is open (layers/ground.js)
@@ -163,10 +163,11 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * p;
 }`;
   const groundFS = AIRF + /* glsl */ `
-uniform sampler2D uMap, uMask; uniform float uGrain, uGlow, uCity, uRoad, uContour, uTiny, uTop, uPhoto;
+uniform sampler2D uMap, uMask; uniform float uGrain, uGlow, uCity, uRoad, uContour, uTiny, uTop, uPhoto, uPast, uPale;
 varying vec3 vP, vUp, vE, vS; varying vec2 vUv; varying float vH;
 void main() {
   vec3 alb = texture(uMap, vUv).rgb;
+  if (uPale * uPast > 0.) alb = mix(alb, pow(mix(vec3(dot(pow(alb, vec3(1. / 2.2)), vec3(.3, .59, .11))), vec3(.812, .784, .722), .84), vec3(2.2)), uPale * uPast); // the ground shows another year, and this piece still has its picture of today: paper, as js/worker.js paints it (bleach)
   if (uTop > .5) { gl_FragColor = vec4(alb, uPhoto); return; } // copied from straight above for the roofs: the bare picture, and whether it is a photo
   vec4 m = texture(uMask, vUv);
   vec2 q = (m.ba * 255. - 127.5) / 127.;
@@ -276,7 +277,7 @@ void main() {
 }`;
   /* land: false for a model that holds houses only: the land is drawn round its feet as ever. col: its faces have colours of their own */
   const photo = ({ land = true, col = false } = {}) => { const m = material({ side: T.FrontSide, vs: photoVS, fs: photoFS, also: ['uGlow', 'uSolid', 'uSolidBox', 'uPart', 'uPartH', 'uTilt', ...PLOTU], uniforms: { uMap: { value: null } }, ...STENCIL.street, stencilWriteMask: 1, stencilZPass: land ? 7681 : 7680 }); if (col) { m.defines.COL = 1; for (const k of ['uRoofs', 'uTopA', 'uTopB', 'uTopC', 'uBoxA', 'uBoxB', 'uBoxC']) m.uniforms[k] = U[k]; } return m; };
-  const ground = () => material({ side: T.DoubleSide, ...STENCIL.keepOut, vs: groundVS, fs: groundFS, also: ['uGlow', 'uCity', 'uRoad', 'uContour', 'uTop'], uniforms: { uMap: { value: null }, uMask: { value: null }, uGrain: { value: 16 }, uTiny: { value: 1 }, uPhoto: { value: 0 } } });
+  const ground = () => material({ side: T.DoubleSide, ...STENCIL.keepOut, vs: groundVS, fs: groundFS, also: ['uGlow', 'uCity', 'uRoad', 'uContour', 'uTop', 'uPast'], uniforms: { uMap: { value: null }, uMask: { value: null }, uGrain: { value: 16 }, uTiny: { value: 1 }, uPhoto: { value: 0 }, uPale: { value: 0 } } });
 
   /* ---------------------------------------------------------------- buildings */
   const RISE = /* glsl */ `

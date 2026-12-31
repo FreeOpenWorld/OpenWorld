@@ -573,6 +573,8 @@ OW.workerMain = function () {
   }
   /* a layer may fade out towards the ground (fade: [last level in full, first level without]): a satellite picture is fine from high up and a blur at your feet */
   const part = (o, z) => (!o.fade ? 1 : z <= o.fade[0] ? 1 : z >= o.fade[1] ? 0 : (o.fade[1] - z) / (o.fade[1] - o.fade[0]));
+  /* While the ground shows another year, whatever no old map covers is of today and must not look like it: it turns to paper, with a faint trace of the land. js/gfx.js does the same with a piece that has not been painted anew yet (uPale) */
+  const bleach = (g, C) => { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, C, C); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.84; g.fillStyle = '#cfc8b8'; g.fillRect(0, 0, C, C); g.globalAlpha = 1; };
   const owed = new Map(); /* what slow servers still owe: a layer and a piece, and the sheet to come. It is kept for when the piece is asked for again */
   /* How long somebody is waited for. Only the time counts in which this worker was free to listen: what came in while it was busy painting lies there already and is not
      late, but a plain timer that ran out meanwhile would be heard first. So one clock beats twenty times a second for all who wait, and a beat that could not be heard
@@ -586,7 +588,7 @@ OW.workerMain = function () {
   /* The page says when it knows which country it is over, and with it which photo there is (laid). The first pieces wait for that: painted without, each of them would be painted twice */
   let version = 0, laidNow; const laid = new Promise(r => (laidNow = r));
   async function ground(j) {
-    const { z, x, y, paintOnly, hurry } = j, C = j.size || 512, sz = Math.min(z, 14), k = 2 ** (z - sz), s = 2 ** z; /* hurry: the page is just opening. The piece comes rough first, and the page asks for it once more when the ground stands */
+    const { z, x, y, paintOnly, hurry, must } = j, C = j.size || 512, sz = Math.min(z, 14), k = 2 ** (z - sz), s = 2 ** z; /* hurry: the page is just opening. The piece comes rough first, and the page asks for it once more when the ground stands */
     let T = null; const map = () => T || (T = vector(sz, Math.floor(x / k), Math.floor(y / k)).catch(() => EMPTY));
     /* Layers that need the network load into their own canvases first, so painting itself never waits. Nor does the ground wait
        for a slow server: lines laid over it (parcels, power lines) may come a second later, and a photo or an old map has a few
@@ -601,18 +603,21 @@ OW.workerMain = function () {
           const ok = o.kind === 'vector' ? await drawVector(g, C, o, z, x, y) : o.kind === 'shapes' ? drawShapes(g, C, o, z, x, y) : o.kind === 'relief' ? drawRelief(g, C, z, x, y, await dem(z, x, y, hurry)) : await drawRaster(g, C, o, z, x, y, hurry);
           if (!ok) return null; c.full = ok > 1; return c;
         })(); if (o.kind === 'shapes' || o.kind === 'relief') return job;
-        return soon(job, hurry ? (hides(o, z) ? 1500 : 250) : o.solid ? (paintOnly ? 15000 : 4000) : 1500, late).then(c => { owed.delete(name); if (c !== late) return c; late.add(o.id); owed.set(name, job); if (owed.size > (cfg.small ? 16 : 48)) owed.delete(owed.keys().next().value); return null; }).catch(() => null);
+        return soon(job, hurry ? (hides(o, z) ? 1500 : 250) : o.past ? 3000 : o.solid ? (paintOnly ? 15000 : 4000) : 1500, late).then(c => { owed.delete(name); if (c !== late) return c; late.add(o.id); owed.set(name, job); if (owed.size > (cfg.small ? 16 : 48)) owed.delete(owed.keys().next().value); return null; }).catch(() => null);
       };
       /* Under a photo that covers the piece from edge to edge nothing can be seen: neither the drawn map, which takes the most time of all to read and to paint, nor another
          photo. So the topmost photo is asked for first, and what lies under it only if it has a hole here, or lets one wait. Until 30 December 2026 everything was painted
          each time, one layer over the other, and most of the time a page took to open went into streets and houses that nobody ever saw */
-      let top = active.length - 1; while (top >= 0 && !hides(active[top], z)) top--; const under = () => { map(); for (let i = 0; i < top; i++) if (work[i] === undefined) work[i] = sheet(active[i]); }; const off = top < 0 ? () => {} : patience(hurry ? 700 : 1200, under);
+      let top = active.length - 1; while (top >= 0 && !hides(active[top], z)) top--; const under = () => { map(); for (let i = 0; i < top; i++) if (work[i] === undefined) work[i] = sheet(active[i]); }; const off = top < 0 || (active[top].past && !must) ? () => {} : patience(hurry ? 700 : 1200, under);
       if (top < 0 || names) map(); for (let i = Math.max(0, top); i < active.length; i++) work[i] = sheet(active[i]);
-      const own = (await Promise.all(work.slice(Math.max(0, top)))), sheets = [...new Array(Math.max(0, top)).fill(undefined), ...own]; off();
+      const own = (await Promise.all(work.slice(Math.max(0, top)))), sheets = [...new Array(Math.max(0, top)).fill(undefined), ...own]; off(); if (!hurry && !must && active.some(o => o.past && late.has(o.id))) return { v, wait: true };
       let base = top; if (top >= 0 && !(sheets[top] && sheets[top].full)) { under(); (await Promise.all(work.slice(0, top))).forEach((c, i) => { sheets[i] = c; }); for (base = top - 1; base >= 0 && !(hides(active[base], z) && sheets[base] && sheets[base].full); ) base--; }
       return { v, active, sheets, late, base, names };
     };
     const high = dem(z, x, y, hurry); if (hurry) await laid; let got = await cover(); if (got.v !== version) got = await cover(); /* the layers have changed meanwhile: painted as they are now, and not once more in a moment */
+    /* A map or a photo of another year (past, layers/time.js) is on its way still. What there is of today must not stand in for it: the piece keeps the picture it has, or the coarser one its
+       place, and the page asks again, until it has asked so often (must) that nothing more is to be hoped for */
+    if (got.wait) return [got, []];
     const { v, active, sheets, late, base, names } = got, D = await high, L = base < 0 || names ? await map() : null; if (names) await lettered;
     /* the Earth as NASA's satellites see it, for the pieces that are looked at from high up. Until 30 December 2026 every such piece waited for it as
        long as it took, up to six seconds each, and with them the opening of the page: they are the roots all other ground hangs on */
@@ -620,7 +625,7 @@ OW.workerMain = function () {
     if (z <= 11 && base < 0) { const c = new OffscreenCanvas(C, C), g = c.getContext('2d', CPU); g.imageSmoothingQuality = 'high'; const ok = await soon(drawRaster(g, C, BLUE, z, x, y, hurry), hurry ? 200 : paintOnly ? 15000 : 1200); if (ok) blue = c; else if (ok === undefined) late.add('blue'); }
 
     const clock = performance.now(), over = active.map((o, i) => (i > base && sheets[i] ? i : -1)).filter(i => i >= 0); let image, M = null;
-    if (base >= 0 && !over.length && !names && !cfg.raw) image = sheets[base].transferToImageBitmap(); /* a photo and nothing on it: it is the picture */
+    const then = overlays.some(o => o.past); if (base >= 0 && !over.length && !names && !cfg.raw && (!then || active[base].past)) image = sheets[base].transferToImageBitmap(); /* a photo and nothing on it: it is the picture */
     else {
       const col = canvas(C, 'col'), g = col.x; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       if (base >= 0) g.drawImage(sheets[base], 0, 0);
@@ -630,6 +635,7 @@ OW.workerMain = function () {
         if (blue) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = z <= 7 ? 1 : [0.8, 0.55, 0.3, 0.14][z - 8]; g.drawImage(blue, 0, 0); g.globalAlpha = 1; }
         g.setTransform(1, 0, 0, 1, 0, 0);
       }
+      if (then && !(base >= 0 && active[base].past)) bleach(g, C);
       for (const i of over) { const o = active[i], a = part(o, z); if (o.emit) continue; g.globalAlpha = (o.alpha ?? 1) * a; g.globalCompositeOperation = o.blend || 'source-over'; if (a > 0) g.drawImage(sheets[i], 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
       if (names) { paintNames(g, C, z, x, y, sz, L); g.setTransform(1, 0, 0, 1, 0, 0); } // street names go on last, so they can be read on a photo or an old map as well
       image = cfg.raw ? { width: C, height: C, data: g.getImageData(0, 0, C, C).data } : col.c.transferToImageBitmap(); // plain pixels for Safari on a Mac: see raw in js/gfx.js
@@ -655,7 +661,7 @@ OW.workerMain = function () {
       }
       if (M) for (let i = 0; i < mask.length; i += 4) { mask[i] = M[i]; mask[i + 1] = M[i + 1]; } }
     /* what became of each layer: 1 it has something here, 0 it has nothing, -1 it is late, 2 it was not asked for, because another one hides it */
-    const out = { v, rough: !!hurry, sheets: [...active.map((o, i) => [o.id, late.has(o.id) ? -1 : i < base && sheets[i] === undefined ? 2 : o.kind === 'names' || sheets[i] ? 1 : 0]), ...(late.has('blue') ? [['blue', -1]] : [])], image, mask, ms: performance.now() - clock };
+    const out = { v, rough: !!hurry, past: then, sheets: [...active.map((o, i) => [o.id, late.has(o.id) ? -1 : i < base && sheets[i] === undefined ? 2 : o.kind === 'names' || sheets[i] ? 1 : 0]), ...(late.has('blue') ? [['blue', -1]] : [])], image, mask, ms: performance.now() - clock };
     const move = [image.data ? image.data.buffer : image, mask.buffer];
     if (!paintOnly) {
       const V = N + 1, n = V * V + V * 4, pos = new Float32Array(n * 3), hgt = new Float32Array(n), put = local(z, x, y);
