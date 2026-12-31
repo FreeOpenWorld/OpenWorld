@@ -92,7 +92,7 @@ void main() {
     let t = 0, d = above(0), last = 0; for (let i = 0; i < 260; i++) { last = t; t += Math.max(1.2, Math.min(d * 0.6, 1e6)); d = above(t); if (d <= 0) { let a = last, b = t; for (let k = 0; k < 18; k++) { const m2 = (a + b) / 2; if (above(m2) > 0) a = m2; else b = m2; } return { ...geoAt(b), dist: b }; } if (t > 9e7 || (d > cam.h * 1.5 && ray.y > 0)) return null; } return null;
   };
 
-  let prev = performance.now(), drew = prev, frames = 0, since = prev, settled = false, landed = false, began = 0, seed = 0, seedT = 0, laid = false, covered = 0, idle = 0, hush = 0, warmed = false, saidAt = 0;
+  let prev = performance.now(), drew = prev, frames = 0, since = prev, settled = false, landed = false, began = 0, seed = 0, seedT = 0, laid = false, covered = 0, idle = 0, warmed = false, saidAt = 0;
   /* One step of the world: everything but the drawing. A browser draws no pictures of a tab that is hidden or of a window behind another, and until 30 December 2026
      the page then stopped opening as well: whoever minimised it found it where he had left it. Now it goes on by these steps alone (see beat) */
   function step(now) {
@@ -118,8 +118,8 @@ void main() {
     if (view.steady) return 0; if (!settled) return 400; const loading = OW.world.busy() > 6 || (!!OW.mesh.city && OW.mesh.city.waiting > 4); if (OW.intro && OW.intro.on) return loading ? 60 : 30; if (!loading) return 0;
     const s = cam.lat.toFixed(7) + cam.lon.toFixed(7) + cam.h.toFixed(2) + cam.heading.toFixed(2) + cam.pitch.toFixed(2); if (s !== spot) { spot = s; spotAt = now; } return now - spotAt > 400 && !cam.flight ? 50 : 0; };
   function frame(now) {
-    requestAnimationFrame(frame); drew = now; if (OW.paused || lost || renderer.getContext().isContextLost()) { prev = now; return; } covered = OW.menu ? OW.menu.covers() : 0; if (covered && ++idle % covered) return; /* a page fills the whole screen of a phone: the world behind it goes on with one picture in six, and the page scrolls without a jerk. On a large screen a strip of the world is left beside it, and gets one in three */
-    if (now < hush) { eased = true; prev = now; return; } /* while the menu or a page slides in, the world holds its breath for as long as that takes (view.holds) */
+    requestAnimationFrame(frame); drew = now; if (OW.paused || lost || renderer.getContext().isContextLost()) { prev = now; return; } covered = OW.menu ? OW.menu.covers() : 0; if (covered && ++idle % covered) return; /* a page fills the whole screen of a phone: the world behind it goes on with one picture in six, and the page scrolls without a jerk. On a large screen a strip of the world is left beside it, and gets one in three.
+       While the menu or a page slides in, the world goes on being drawn. To stop it for that half second looks like a help and is none: Brave on a laptop with Intel graphics then stood still for 0.3 seconds each time, because a canvas that stops makes it change how it brings it onto the screen, and Firefox and Safari on a Mac came out no better (measured on 31 December 2026, `menu` in tests/browsers/real.mjs) */
     const empty = grow; if (grow) { grow = false; size(); } // a larger canvas comes up empty: it is filled within this same picture, so nothing blinks
     { const r = empty ? 0 : rest(now); if (r && now - inkAt < r - 5) { eased = true; if (now - prev > 40) step(now); return; } } inkAt = now;
     step(now); if (!warmed && !settled) return; /* nothing can be seen yet, and the programs of the graphics card are still being prepared: a picture now would only wait for them */
@@ -188,10 +188,6 @@ void main() {
   A.onAway(() => { if (!settled) return; /* still opening: that goes on */ OW.world.rest(coarse); OW.net.rest(); if (coarse && OW.mesh && OW.mesh.rest) OW.mesh.rest(); });
   /* where one is, for this tab alone: the exact spot, the address, and a small picture of what one sees */
   let small = null; const shot = () => { if (lost || !settled || renderer.getContext().isContextLost()) return ''; try { const k = Math.min(1, 960 / Math.max(canvas.width, canvas.height)), w = Math.round(canvas.width * k), h = Math.round(canvas.height * k); renderer.setRenderTarget(stage); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(soft.scene, flat); small = small || document.createElement('canvas'); small.width = w; small.height = h; small.getContext('2d').drawImage(canvas, 0, 0, w, h); const u = small.toDataURL('image/jpeg', 0.55); return u.length < 900000 ? u : ''; } catch (e) { return ''; } };
-  /* Whether that helps depends on the browser. In Safari and Firefox on a Mac it does. In Chrome, Brave and Edge it is the other way round: a canvas that stops for a moment
-     makes them change how they bring it onto the screen, and that took 0.3 seconds each time in Brave on a laptop with Intel graphics, while going on drawing cost nothing
-     (both measured on 31 December 2026; `menu` in tests/browsers/real.mjs) */
-  view.holds = !/Chrom(?:e|ium)\//.test(navigator.userAgent); view.hush = ms => { if (settled && view.holds) hush = Math.max(hush, performance.now() + ms); };
   view.shot = () => shot(); /* the world as it stands, without what lies over it: for a report (js/report.js) */
   A.state = () => { if (!OW.ui || !OW.ui.entered) return null; if (!landed) return A.was; const f = cam.flight; /* on the way somewhere: then there. Indoors: on the ground floor of that house */
     return { at: f ? [f.b[0], f.b[1], Math.max(1.7, f.h1), (f.head + f.turn + 360) % 360, f.p1] : [cam.lat, cam.lon, OW.indoor && OW.indoor.on ? 1.7 : Math.max(0.5, cam.agl), cam.heading, cam.pitch], mode: f ? f.then || 'fly' : cam.mode, hash: location.hash, pic: shot() }; };
