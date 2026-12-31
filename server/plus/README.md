@@ -21,7 +21,8 @@ everything that works is open to everybody.
 | Its variable | `PAYMENT_LINK`, the number of the payment link: `plink_1UsTLpDlNB1nRvTuBgzdT68D`. No secret |
 | Its secret | `STRIPE_SIGNING`, the signing secret of the webhook below. Only the keeper ever sees it. It goes straight from Stripe's page into Cloudflare's, never into a chat, a file or this repository |
 | In Stripe | the product *Open World Plus* with its price of €10, paid once; the payment link for that price, switched off; and a webhook that reports to `https://openworld-plus.ranaji10.workers.dev/stripe`, switched off too. The older price of €4 a month is still there; its link is switched off and nothing points to it any more |
-| In the page | `plus` in `js/config.js`: the addresses of the Worker and of the payment link |
+| In the page | `plus` in `js/config.js`: the addresses of the Worker, of the payment link and of the terms |
+| The terms | `terms.html`, at `https://freeopenworld.github.io/OpenWorld/terms.html`. The part about returns and refunds is `terms.html#refund`: that is the link Stripe asks for under *Settings*, *Checkout*, where the policy on returns is shown on the page for paying |
 
 `https://openworld-plus.ranaji10.workers.dev/` says whether the table and the secret are there.
 
@@ -55,12 +56,12 @@ Everything is built, tried and switched off. What is left, in this order:
 | | Who | What |
 |---|---|---|
 | 1 | The keeper | Decide who sells it. Whoever sells to people again and again needs a trade licence in Czechia, also when each of them pays only once, and has to charge tax the way each buyer's country wants it, or let Stripe be the seller (*Managed Payments*, 3.5 % more). Ask an accountant first |
-| 2 | The keeper | Fill in what stands in square brackets in `TERMS.md`, have it read, and make `terms.html` of it. One promise in it is his to make or to strike out: the money back if Open World closes within a year. `terms: 'terms.html'` in `js/config.js` |
-| 3 | The keeper | Put the signing secret into Cloudflare (above) |
+| 2 | The keeper | Read `terms.html`, and have somebody read it who knows the law of consumer contracts. It names him and his e-mail address, as he wants it, and holds his promise of 31 December 2026: the money back if Open World closes within a year. What it still lacks is a postal address. Whoever sells to consumers in the European Union at a distance has to give one before they buy ([directive 2011/83/EU](https://eur-lex.europa.eu/eli/dir/2011/83/oj), article 6). If Stripe is the seller (step 1), ask what has to stand there instead |
+| 3 | Done | The signing secret is in Cloudflare since 31 December 2026 |
 | 4 | The keeper, or whoever he lets into Stripe | Switch on the webhook (*Developers*, *Webhooks*, `openworld-plus`, *Enable*) and the payment link of *Open World Plus*. Then buy it once himself, take it back on the page, and send himself the money: so everything has been tried with real money before anybody else pays |
 | 5 | Whoever changes the code | Read *Before anything is sold* in `licences/CHECKED.md`, and write to those who have to be asked |
 | 6 | Whoever changes the code | Add to `privacy.html`, under *If you give money*, the words below, and set the summary right (`tests/static/privacy.test.mjs` insists) |
-| 7 | Whoever changes the code | `selling: true` in `js/config.js`. `tests/static/plus.test.mjs` refuses that word as long as 2 or 6 is missing |
+| 7 | Whoever changes the code | Take *Plus is not on sale yet* out of `terms.html`, then `selling: true` in `js/config.js`. `tests/static/plus.test.mjs` refuses that word as long as this, 2 or 6 is missing |
 
 What `selling: true` does: the layers whose sources forbid earning money are gone for everybody, the free limits hold (`PLAN` in `js/guide.js`), and
 the menu has a page *Plus*. Whoever has more than the free room already keeps all of it and can only not add to it. The keeper's own

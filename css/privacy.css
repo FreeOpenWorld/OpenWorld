@@ -1,4 +1,4 @@
-/* Open World: the look of privacy.html. In a file of its own, so that the page needs no style written into it
+/* Open World: the look of privacy.html and terms.html. In a file of its own, so that the page needs no style written into it
    and can tell the browser to take styles from this site's files only. */
 :root { --chalk: #f4efe6; --haze: #adbac4; --sun: #f0c690; --line: rgba(244, 239, 230, .17); color-scheme: dark; }
 * { box-sizing: border-box; }
