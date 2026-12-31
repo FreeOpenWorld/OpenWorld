@@ -119,6 +119,8 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
     let best = null, bd = 1e9; const c = OW.view.camera.position;
     for (const s of sets) { if (!s.geo || !s.group.visible) continue; for (let i = 0; i < s.items.length; i++) { const it = s.items[i]; if (it.hide || (!it.title && !it.card)) continue; const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2], p = project(x, y, z); if (!p) continue; const d = Math.hypot(x - c.x, y - c.y, z - c.z), h = pxOf(d, it.size || s.o.size || 1), dx = Math.abs(mx - p[0]), dy = Math.abs(my - (p[1] - h / 2)); if (dx > h / 2 + 3 || dy > h / 2 + 3) continue; if (d < bd && !hiddenBehindEarth(x, y, z)) { bd = d; best = { set: s, item: it, at: [p[0], p[1] - h] }; } } }
     for (const s of boards) for (const b of s.list.values()) { if (!b.mesh || !b.mesh.visible) continue; const m = b.mesh.position, p = project(m.x, m.y, m.z); if (!p) continue; const d = m.distanceTo(c), k = ((innerHeight / (2 * Math.tan((OW.cam.fov * G.D2R) / 2))) * b.size) / d / 2; if (Math.abs(mx - p[0]) < k && Math.abs(my - p[1]) < k * 0.8 && d < bd) { bd = d; best = { set: s, item: b.p, at: [p[0], p[1] - k * 0.8] }; } }
+    /* the name beside a mark belongs to it: whoever points at the name means the mark */
+    if (!best) for (let i = 0; i < shown.length; i++) { const [s, k, h] = shown[i], e = tags[i], it = s.geo && s.items[k]; if (!e || !it || e.style.display === 'none') continue; const r = e.getBoundingClientRect(); if (!r.width || mx < r.left - 2 || mx > r.right + 2 || my < r.top - 4 || my > r.bottom + 4) continue; const p = project(s.pos[k * 3], s.pos[k * 3 + 1], s.pos[k * 3 + 2]); return { set: s, item: it, at: p ? [p[0], p[1] - h] : [mx, my] }; }
     return best;
   }
 
