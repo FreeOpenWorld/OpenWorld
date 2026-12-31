@@ -24,6 +24,7 @@
 
   /* ================================================================ reading a sheet ================================================================ */
   let lib = null; const pdf = () => (lib ||= (async () => { const at = f => new URL(f, document.baseURI).href, m = await import(at('js/vendor-pdf.js')), code = await (await fetch(at('js/vendor-pdf-worker.js'))).blob(); m.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' })), { type: 'module' }); return m; })().catch(e => { lib = null; throw e; }));
+  P.pdf = pdf; /* also for a CV: js/cv.js */
   /* "M 1:100", "Maßstab 1 : 50": the scale that is written most often. Of a detail beside the plan the smaller number is the finer scale, so where two are named as often the coarser one is taken */
   P.scaleOf = text => { const got = new Map(), t = String(text || ''); for (const m of t.matchAll(/(?:(maßstab|massstab|měřítko|scale|échelle|scala|escala|skala|schaal|\bm)\s*[.:=]?\s*)?(?<![\d:.,])1\s*[:：∶]\s*(10|20|25|40|50|75|100|125|150|200|250|300|400|500)(?![\d.,:]\d|\d)/giu)) { const n = +m[2]; got.set(n, (got.get(n) || 0) + (m[1] ? 3 : 1)); } /* the one that is called the scale; else the one that stands there most often; of two alike the smaller drawing */ return [...got].sort((a, b) => b[1] - a[1] || b[0] - a[0]).map(q => q[0])[0] || null; };
   /* a sheet, whatever it came as: { pages, name, page(i) -> { canvas, mm: millimetres of paper to a dot or null, text } } */
