@@ -7,7 +7,7 @@
     "test": "npm run test:static",
     "test:static": "node --disable-warning=ExperimentalWarning --test static/pages.test.mjs static/code.test.mjs static/dev-loader.test.mjs static/things.test.mjs static/skylines.test.mjs static/store.test.mjs static/parcels.test.mjs static/stairs.test.mjs static/rooms.test.mjs static/poles.test.mjs static/runoff.test.mjs static/sim.test.mjs static/tiles.test.mjs static/workshop.test.mjs static/path.test.mjs static/bridges.test.mjs static/street.test.mjs static/houses.test.mjs static/ai.test.mjs static/archive.test.mjs static/webp.test.mjs static/visit.test.mjs static/avatar.test.mjs static/life.test.mjs static/plus.test.mjs static/reports.test.mjs static/find.test.mjs static/journals.test.mjs static/privacy.test.mjs static/flood.test.mjs static/plans.test.mjs static/pieces.test.mjs static/fauna.test.mjs static/mind.test.mjs static/cv.test.mjs static/drive.test.mjs",
     "test:rules": "sh rules/run.sh",
-    "test:sealed": "node --test --test-concurrency=1 sealed/opening.test.mjs sealed/regression.test.mjs sealed/places.test.mjs sealed/menu.test.mjs sealed/making.test.mjs"
+    "test:sealed": "node --test --test-concurrency=1 sealed/opening.test.mjs sealed/regression.test.mjs sealed/places.test.mjs sealed/menu.test.mjs sealed/making.test.mjs sealed/talking.test.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",

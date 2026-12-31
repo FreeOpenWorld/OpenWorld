@@ -2,7 +2,7 @@
 # every service, with made-up people. Every address that Chrome asks for is answered on that machine; nothing leaves it.
 #
 # - It runs by hand, from the Actions tab or with  gh workflow run sealed.yml --ref <branch>, and when something is pushed
-#   to the branch called sealed. Its four parts run side by side and take five to thirty-five minutes. The fifth,
+#   to the branch called sealed. Its five parts run side by side and take five to thirty-five minutes. The sixth,
 #   places.test.mjs, is not among them: a world is drawn there without a graphics card, two and a half times as slowly as
 #   on a good computer, and the walks in it do not wait that long. Run it at home: npm run test:sealed.
 # - A part that finds something does not turn the run red, because GitHub would mail that: read the last lines of its log.
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [opening, menu, making, regression]
+        part: [opening, menu, making, talking, regression]
     steps:
       - name: Fetch this commit
         env:
