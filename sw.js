@@ -14,7 +14,7 @@
      self.addEventListener('install', () => self.skipWaiting());
      self.addEventListener('activate', e => e.waitUntil(caches.delete('openworld-files').then(() => self.registration.unregister())));      */
 'use strict';
-const V = '2026-12-30j'; /* the version this was published with. A new one here is what makes a browser fetch the new files */
+const V = '2026-12-31a'; /* the version this was published with. A new one here is what makes a browser fetch the new files */
 const HERE = new URL('./', self.location).href, STORE = 'openworld-files', FILE = /^(?:js|css|data|layers)\/[\w./-]+\?v=([\w-]+)$/, FONT = /^fonts\/[\w-]+\.woff2$/;
 const nameOf = url => (url.startsWith(HERE) ? url.slice(HERE.length).replace(/#.*$/, '') : null), markOf = text => (/js\/config\.js\?v=([\w-]+)/.exec(text) || [])[1];
 
