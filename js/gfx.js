@@ -464,7 +464,7 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * p;
 }`;
   const solidFS = AIRF + /* glsl */ `
-uniform vec3 uColor; uniform float uShine, uSelf; varying vec3 vP, vN, vUp, vC; varying vec3 vL;
+uniform vec3 uColor; uniform float uShine, uSelf, uRoom; varying vec3 vP, vN, vUp, vC; varying vec3 vL;
 #ifdef MAP
 uniform sampler2D uMap; varying vec2 vUv;
 #endif
@@ -475,9 +475,11 @@ void main() {
 #endif
   vec3 c = alb * lit(n, up, vP) + skyAt(normalize(reflect(-v, n) + up * .05)) * uShine * (.05 + .95 * pow(1. - max(dot(n, v), 0.), 5.));
   c += lamp(alb * uSelf * mix(.35, 1., vNit));
+  /* what stands in a room, and the room itself, has the light of the room, the same as in the houses of the map (js/indoor.js): the sun would shine through its walls */
+  if (uRoom > .5) { float f = dot(n, up); c = lamp(alb * (f > .5 ? 1. : f < -.5 ? .92 : .74 + .26 * abs(dot(n, normalize(vec3(.42, 0., .91)))))) * mix(1., .8, smoothstep(5., 40., distance(vP, uCam))); }
   gl_FragColor = vec4(tone(veil(c)), 1.);
 }`;
-  const solid = (o = {}) => material({ vs: solidVS, fs: solidFS, defines: { ...(o.tint ? { TINT: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vcol ? { VCOL: 1 } : {}), ...(o.bones ? { BONES: 1 } : {}) }, side: o.double ? T.DoubleSide : T.FrontSide, uniforms: { uColor: { value: new T.Color(o.color ?? '#ffffff') }, uShine: { value: o.shine ?? 0.4 }, uSelf: { value: o.self ?? 0 }, ...(o.map ? { uMap: { value: o.map } } : {}), ...(o.bones ? { uBones: { value: o.bones } } : {}) } }); // map: a picture on it; vcol: a colour at every corner; bones: the picture its moving parts are read from (models people bring, js/model.js)
+  const solid = (o = {}) => material({ vs: solidVS, fs: solidFS, defines: { ...(o.tint ? { TINT: 1 } : {}), ...(o.map ? { MAP: 1 } : {}), ...(o.vcol ? { VCOL: 1 } : {}), ...(o.bones ? { BONES: 1 } : {}) }, side: o.double ? T.DoubleSide : T.FrontSide, uniforms: { uColor: { value: new T.Color(o.color ?? '#ffffff') }, uShine: { value: o.shine ?? 0.4 }, uSelf: { value: o.self ?? 0 }, uRoom: { value: o.room ? 1 : 0 }, ...(o.map ? { uMap: { value: o.map } } : {}), ...(o.bones ? { uBones: { value: o.bones } } : {}) } }); // map: a picture on it; vcol: a colour at every corner; bones: the picture its moving parts are read from (models people bring, js/model.js)
 
   /* thin lines and light dots; anything beyond the far plane is held just inside it */
   const lines = (o = {}) => material({ transparent: true, depthWrite: false, blending: o.glow ? T.AdditiveBlending : T.NormalBlending, uniforms: { uColor: { value: new T.Color(o.color || '#ffffff').convertLinearToSRGB() }, uOpacity: { value: o.opacity ?? 0.8 } },

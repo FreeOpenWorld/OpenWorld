@@ -220,7 +220,7 @@
     if (Math.abs(cam.lat) > 80 && !cam.flight) { const t = G.turned(was[0], was[1], cam.lat, cam.lon); if (t) { cam.heading = (cam.heading + t + 360) % 360; const a = t * G.D2R, [e, n] = cam.v; cam.v[0] = e * Math.cos(a) + n * Math.sin(a); cam.v[1] = n * Math.cos(a) - e * Math.sin(a); if (cam.turnTo != null) cam.turnTo = (cam.turnTo + t + 360) % 360; } } // near a pole north soon lies another way: the compass turns, and you go on straight
     cam.agl = Math.max(0.5, cam.h - cam.ground);
     cam.clear = cam.agl < 500 ? Ph.clear(cam.lat, cam.lon, cam.h) : 1e9;
-    if ((roofT += dt) > 0.4) { roofT = 0; cam.roofed = cam.agl < 60 && OW.solid.bodies.size > 0 && [[0, 0], [2.2, 0], [-2.2, 0], [0, 2.2], [0, -2.2]].some(d => { const q = OW.geo.offset(cam.lat, cam.lon, d[0], d[1]); return OW.solid.ceiling(q[0], q[1], cam.h) < cam.h + 30; }); } /* under the roof of a model or a gallery no rain falls on you (js/sky.js) */
+    if ((roofT += dt) > 0.4) { roofT = 0; cam.roofed = cam.agl < 60 && OW.solid.bodies.size > 0 && [[0, 0], [2.2, 0], [-2.2, 0], [0, 2.2], [0, -2.2]].some(d => { const q = OW.geo.offset(cam.lat, cam.lon, d[0], d[1]); return OW.solid.ceiling(q[0], q[1], cam.h) < cam.h + 30; }); if (OW.pinsUnder) OW.pinsUnder(cam.roofed); } /* under the roof of a model or a gallery no rain falls on you (js/sky.js) */
     cam.speed = Math.hypot(G.distance(was[0], was[1], cam.lat, cam.lon), cam.h - was[2]) / Math.max(dt, 1e-3);
   };
 })();

@@ -35,9 +35,10 @@ float px(float d) { return iTex.z * uScale * mix(36., 19., smoothstep(120., 5000
     vs: HEAD + `void main(){ float d = distance(iPos, uCam), s = px(d); vec4 c = projectionMatrix * viewMatrix * vec4(iPos, 1.); vQ = vec2(position.x + .5, 1. - position.y); vCell = iTex.xy; vFade = (1. - hidden(iPos)) * step(.01, iTex.z); c.xy += position.xy * s * 2. / uView * c.w; c.z = min(c.z, c.w * .99999); gl_Position = vFade < .01 ? vec4(2., 2., 2., 1.) : c; }`,
     fs: `uniform sampler2D uTex; uniform float uSeen; varying vec2 vQ, vCell; varying float vFade; void main(){ vec4 t = texture(uTex, (vCell + clamp(vQ, .01, .99)) / vec2(${COLS}., ${ROWS}.)); float n = nightAt(vec3(0., 1., 0.)); gl_FragColor = vec4(t.rgb * mix(1., .88, n), t.a * vFade * ${ghost ? '.26 * uSeen' : '1.'}); if (gl_FragColor.a < .02) discard; }`,
   });
+  const uUnder = { value: 0 }; OW.pinsUnder = v => { uUnder.value = v ? 1 : 0; }; /* somebody stands in a house that was set down: the stem of its own sign would go through the room */
   const stem = OW.gfx.material({
-    transparent: true, depthWrite: false, uniforms: { uView: U.uView, uCamA, uScale },
-    vs: HEAD + `void main(){ vec4 a = projectionMatrix * viewMatrix * vec4(iBase, 1.), b = projectionMatrix * viewMatrix * vec4(iPos, 1.); vec4 c = position.y > .5 ? b : a; c.x += position.x * 1.7 * 2. / uView.x * c.w; vFade = (1. - hidden(iPos)) * step(.01, iTex.z); gl_Position = vFade < .01 || a.w < .1 || b.w < .1 ? vec4(2., 2., 2., 1.) : c; }`,
+    transparent: true, depthWrite: false, uniforms: { uView: U.uView, uCamA, uScale, uUnder },
+    vs: HEAD + `uniform float uUnder; void main(){ vec4 a = projectionMatrix * viewMatrix * vec4(iBase, 1.), b = projectionMatrix * viewMatrix * vec4(iPos, 1.); vec4 c = position.y > .5 ? b : a; c.x += position.x * 1.7 * 2. / uView.x * c.w; vFade = (1. - hidden(iPos)) * step(.01, iTex.z) * (1. - uUnder); gl_Position = vFade < .01 || a.w < .1 || b.w < .1 ? vec4(2., 2., 2., 1.) : c; }`,
     fs: `varying float vFade; void main(){ gl_FragColor = vec4(vec3(mix(.04, .75, nightAt(vec3(0., 1., 0.)))), .75 * vFade); }`,
   });
   const ringGeo = (() => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, -1, 0, 1, 1, 0, -1, 1, 0]), 3)); return g; })();

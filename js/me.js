@@ -52,7 +52,7 @@
      (js/awake.js), for its answer may never come. What writes is never sent twice by itself */
   const ask = async (path, { method = 'GET', body, signed = true, more = '' } = {}, again = 0) => {
     const t = signed ? await me.token() : null; if (signed && !t) throw new Error('signed-out');
-    const reads = method === 'GET' || path === ':runQuery', ac = new AbortController(), end = setTimeout(() => ac.abort(), reads ? 20000 : 45000); let woken = false; const off = reads && OW.awake ? OW.awake.onBack(() => { woken = true; ac.abort(); }) : () => {};
+    const reads = method === 'GET' || /^:run(?:Aggregation)?Query$/.test(path), ac = new AbortController(), end = setTimeout(() => ac.abort(), reads ? 20000 : 45000); let woken = false; const off = reads && OW.awake ? OW.awake.onBack(() => { woken = true; ac.abort(); }) : () => {};
     try { const r = await fetch(`${DB}${path}?key=${cfg.apiKey}${more ? '&' + more : ''}`, { method, signal: ac.signal, headers: { ...(t ? { Authorization: 'Bearer ' + t } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) }); if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json(); }
     catch (e) { if (woken && again < 3) return ask(path, { method, body, signed, more }, again + 1); throw ac.signal.aborted ? new Error('no answer in time') : e; } finally { clearTimeout(end); off(); }
   };
@@ -92,6 +92,9 @@
     const r = await ask(at('weaves', id), { method: 'DELETE' }); kept.delete(id); return r;
   }
   me.cap = CAP;
+  /* How many entries there are that fit, without fetching one: the database counts them. No further than upTo, because a count is paid for by the thousand: whoever is told
+     "more than 1,000" knows enough, and a shelf of millions costs no more than that */
+  const many = async (coll, filters, upTo = 1001, signed = false) => { const r = await ask(':runAggregationQuery', { method: 'POST', signed, body: { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: coll }], where: where(filters) }, aggregations: [{ alias: 'n', count: { upTo: String(upTo) } }] } } }), v = ((((r || [])[0] || {}).result || {}).aggregateFields || {}).n; if (!v) throw new Error('no count'); return +v.integerValue || 0; };
   /* The public shelf, for everybody. When the page opens, the newest things of the kinds named are asked for: public(kinds). Whatever else stands
      round the visitor is asked for by the squares it stands in: round(squares, most) (js/weave.js names them). Until 29 December 2026 the whole
      shelf was read by everybody, up to three hundred things, and from the next one on some would never have been shown. Avatars are not among
@@ -103,7 +106,7 @@
   const shelf = async kinds => { const f = [['public', true], ['kind', kinds.slice(0, 30)]]; return all('weaves', f, false, 90, { newest: true }).catch(e => { refused(e); return all('weaves', f, false); }).catch(e => { refused(e); return find('public', true, false); }); };
   const round = (cells, most = 150) => all('weaves', [['public', true], ['cells', cells]], false, most);
   me.db = { public: async kinds => (kinds ? shelf(kinds) : find('public', true, false)), near, round, mine: async () => { const l = await find('owner', me.user.uid, true); for (const x of l) kept.add(x.id); return l; }, one: async id => { const d = await ask(at('weaves', id), { signed: false }); return { id: String(id), ...dec({ mapValue: { fields: d.fields || {} } }) }; }, put, drop, room: async () => { const t = await tally(); return t ? { n: t.n, cap: CAP } : null; }, uncount: () => ask(at('counts', me.user.uid), { method: 'DELETE' }).catch(() => {}),
-    find: all, add: (coll, id, d) => ask(at(coll, id, coll === 'words' && d && d.open === true && OW.help.coverAll && OW.help.coverAll(d)), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(at(coll, id), { method: 'DELETE' }),
+    find: all, many, add: (coll, id, d) => ask(at(coll, id, coll === 'words' && d && d.open === true && OW.help.coverAll && OW.help.coverAll(d)), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: 'currentDocument.exists=false' }), del: (coll, id) => ask(at(coll, id), { method: 'DELETE' }),
     fix: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') + '&currentDocument.exists=true' }) };
   /* A few settings of your own (has the welcome been shown), kept as one private entry on your shelf under a name only you
      have. The weaver passes it over: it is no stream. get gives null when there is none yet or it cannot be read. */
