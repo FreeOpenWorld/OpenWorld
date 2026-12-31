@@ -19,14 +19,14 @@ describe('what comes back', () => {
 });
 
 describe('what is kept', () => {
-  test('nothing about health, faith, politics or love', () => { for (const t of ['She has cancer and is afraid', 'God is the greatest of all', 'Vote for the workers party', 'We were in love last summer']) assert.equal(M.sound('knows', t), '', t); });
+  test('nothing about health, faith, politics or love', () => { for (const t of ['She has cancer and is afraid', 'God is the greatest of all', 'Vote for the workers party', 'We were in love last summer', 'You are my one true love', 'She loves me']) assert.equal(M.sound('knows', t), '', t); assert.ok(M.sound('knows', 'People in Testville love the old bridge')); assert.ok(M.sound('likes', 'gloves')); });
   test('the same thing in other words is learned once; when it is full the oldest it merely knows goes first', () => {
     const l = plain(M.more([{ k: 'likes', t: 'old trams', d: 1 }], [{ k: 'knows', t: 'The trams of line 28 in Lisbon are from the 1930s' }, { k: 'likes', t: 'Old trams' }, { k: 'knows', t: 'Line 28 trams in Lisbon are from the 1930s.' }], 5)); assert.deepEqual(l.map(x => [x.k, x.d]), [['likes', 1], ['knows', 5]]);
     let many = [{ k: 'likes', t: 'rivers', d: 1 }]; for (let i = 0; i < 80; i++) many = M.more(many, [{ k: 'knows', t: `Fact ${'abcdefghij'[i % 10]}${'klmnopqrst'[Math.floor(i / 10)]}zz about thing${i} here` }], i + 2); assert.equal(many.length, M.MOST); assert.equal(many[0].t, 'rivers'); });
   test('what one told of oneself never goes to its maker: only the four kinds are put into a letter, and read out of it again', () => { const t = M.letter([{ k: 'likes', t: 'old trams' }, { k: 'knows', t: 'Bread needs time.' }]); assert.deepEqual(plain(M.unletter(t)), [{ k: 'likes', t: 'old trams' }, { k: 'knows', t: 'Bread needs time.' }]); assert.deepEqual(plain(M.unletter('Hello\nyou: secret\nknows: see https://x.example/a')), []); });
   test('memory out of a strange place is held to its shape, and those one has not talked to for longest are forgotten first', () => {
     const b = M.parse(JSON.stringify({ a: { w1: { n: 'Ada', c: 3, t: 5, y: ['Has a dog.', 7], h: [{ k: 'likes', t: 'x' }, { k: 'evil', t: 'y' }], l: [[1, 'Hello'], 'no'] }, '__proto__x': { n: 'no' }, evil: { n: 'no' } } })); assert.deepEqual(plain(b), { v: 1, a: { w1: { n: 'Ada', c: 3, t: 5, y: ['Has a dog.'], h: [{ k: 'likes', t: 'x' }], l: [[1, 'Hello']] } } }); assert.deepEqual(plain(M.parse('{broken')), { v: 1, a: {} });
-    const big = { v: 1, a: Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['w' + i, { n: 'A' + i, c: 1, t: i, y: Array(14).fill('x'.repeat(190)), h: [], l: [] }])) }, t = M.pack(big); assert.ok(t.length <= 36000); const left = Object.keys(JSON.parse(t).a); assert.ok(left.includes('w59') && !left.includes('w0')); });
+    const big = { v: 1, a: Object.fromEntries(Array.from({ length: 60 }, (_, i) => ['w' + i, { n: 'A' + i, c: 1, t: i, y: Array(14).fill('x'.repeat(190)), h: [], l: [] }])) }, t = M.pack(big); assert.ok(t.length <= 36000); const left = Object.keys(JSON.parse(t).a); assert.ok(left.includes('w59') && !left.includes('w0')); assert.equal(M.pack({ v: 1, a: { w1: { n: 'Somebody', c: 0, t: 0, y: [], h: [], l: [] } } }), '', 'nothing to remember is no text at all'); });
 });
 
 describe('what the AI is told', () => {
