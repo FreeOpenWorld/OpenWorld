@@ -55,7 +55,7 @@ What visitors weave in themselves is read from the place it lives, by one of the
 |---|---|---|
 | Posts on Bluesky | the public [Bluesky API](https://docs.bsky.app/docs/advanced-guides/api-directory), `public.api.bsky.app` | open to read without a key, fair use; each post is its author's |
 | Posts on Mastodon or Threads | the public API of the account's own server ([Mastodon API](https://docs.joinmastodon.org/api/)); Threads accounts that share to the open social web, through mastodon.social | open to read without a key, fair use; each post is its author's |
-| Nature recorded on iNaturalist | the [iNaturalist API](https://api.inaturalist.org/v1/docs/) | fair use; each record and photo carries the licence its observer chose, often CC BY-NC |
+| Nature recorded on iNaturalist | the [iNaturalist API](https://api.inaturalist.org/v2/docs/) | fair use; each record and photo carries the licence its observer chose, often CC BY-NC |
 | Photos given to Wikimedia Commons | the [Wikimedia Commons API](https://commons.wikimedia.org/w/api.php) | each photo has its own free licence, mostly CC BY-SA, named on its page |
 | Places mapped in OpenStreetMap | the [OpenStreetMap API](https://wiki.openstreetmap.org/wiki/API_v0.6), changesets | ODbL, credit required |
 | Articles worked on in Wikipedia | the [MediaWiki API](https://www.mediawiki.org/wiki/API:Main_page) of that language's Wikipedia | CC BY-SA 4.0 |
