@@ -18,7 +18,7 @@ q' = ( w q + (1 - w) (q_before + q_after) / 2  -  g hf dt dS ) / ( 1 + g dt n² 
 
 | | |
 |---|---|
-| Step | `dt = 0.7 dx / sqrt(g hmax)`, at most 10 s. Where friction leads (thin water on a slope), at most `dx / (5 v)`: there the equations become those of a kinematic wave, and longer steps break it up into pulses |
+| Step | `dt = 0.7 dx / sqrt(g hmax)`, at most 10 s. Where friction leads (thin water on a slope), at most `dx / (5 v)`: there the equations become those of a kinematic wave, and longer steps break it up into pulses. A step also ends on every whole minute and when the rain ends, so a case comes to the same digits however often somebody looks at it meanwhile |
 | Steep ground | The flow on a face is held to a Froude number of 1 (compare Coulthard and others, 2013). How often that happens is told with every run. If it is much, take the speeds for a rough guess |
 | Volume | No cell gives more than it has: its outflows are cut in the same measure. The error of the volume is that of rounding, about 1e-15 |
 | Edges | Open. Water leaves as uniform flow down the slope of the ground there, at least 0.001, at most critical |
@@ -66,7 +66,7 @@ All of this runs with `npm run test:static` in `tests/` (`static/flood.test.mjs`
 | A lake at rest over rough ground, an hour | no flow | none, exactly |
 | Rain and infiltration over a rough bowl with open edges, two hours | what came is stored, sunk in or gone | relative error below 1e-13 |
 | Flow on a slope that lies askew to the cells | uniform flow | within 2 % |
-| A fixed case, reckoned in Node, Chrome, Firefox and Safari | the same fingerprint | the same |
+| A fixed case of 80 by 80 cells and 1,078 steps, reckoned in Node 22 and in Chrome 158 on an Intel or AMD processor, and in Safari 27 and Firefox 162 on one of Apple's (31 December 2026; `tests/browsers/flood.json`) | the same fingerprint of the highest depths | the same, to the last digit |
 
 Not done yet: a comparison with LISFLOOD-FP itself on the same case, the benchmark cases of the UK Environment Agency (Néelz and Pender, 2013), and a comparison with a flood that was measured. Every saved run holds its input in the format of LISFLOOD-FP, so whoever has it can make the first of these at once.
 

@@ -58,16 +58,13 @@ export const leaveNote = (page, text, vis = 'me', link = '') => page.evaluate(as
 }, text, vis, link);
 /* choose files in the form "A file from this computer" */
 export const chooseFiles = async (page, files) => { await page.evaluate(() => OW.weave.loom(OW.weave.WAY.file)); await sleep(400); const i = await page.$('#loomIn input[type=file]'); await i.uploadFile(...files); for (let k = 0; k < 80; k++) { await sleep(250); const s = await page.evaluate(() => { const d = document.querySelector('#loom'), n = document.querySelector('#loomIn .note'); return !d.open ? 'kept' : n && n.dataset.tone === 'warn' ? 'refused: ' + n.textContent : ''; }); if (s) return s; } return 'timeout'; };
-/* weave in by an address or a name: way id as in js/weave.js */
-export const weaveIn = (page, way, ref, { vis = 'me', wish = '' } = {}) => page.evaluate(async (way, ref, vis, wish) => {
-  OW.weave.loom(OW.weave.WAY[way]); await new Promise(r => setTimeout(r, 300));
-  const f = document.querySelector('#loomIn form'); f.querySelector('[name=ref]').value = ref; const r = f.querySelector(`input[name=vis][value=${vis}]`); if (r) r.checked = true;
-  const w = f.querySelector('[name=wish]'); if (w && wish) { w.value = wish; w.dispatchEvent(new Event('input')); }
-  const shown = (f.querySelector('input[name=vis]:checked') || {}).value, echo = (f.querySelector('[data-echo]') || {}).textContent || '';
-  f.requestSubmit();
-  for (let k = 0; k < 80; k++) { await new Promise(r => setTimeout(r, 250)); if (!document.querySelector('#loom').open) return { result: 'kept', radioAtSubmit: shown, echo }; const n = f.querySelector('.note'); if (n && n.dataset.tone === 'warn') return { result: 'refused: ' + n.textContent, radioAtSubmit: shown, echo }; }
-  return { result: 'timeout', radioAtSubmit: shown, echo };
-}, way, ref, vis, wish);
+/* weave in by an address or a name, step by step beside the world (js/steps.js): way id as in js/weave.js */
+export const weaveIn = (page, way, ref, { vis = 'me' } = {}) => page.evaluate(async (way, ref, vis) => {
+  const nap = ms => new Promise(r => setTimeout(r, ms)), box = () => document.querySelector('#making'), at = () => +((/, (\d) of 3/.exec((box().querySelector('.over') || {}).textContent || '') || [])[1] || 0), next = () => box().querySelector('footer .ring.next').click(), until = async (f, n = 100) => { for (let k = 0; k < n; k++) { const r = f(); if (r) return r; await nap(250); } return null; }, bad = () => { const n = box().querySelector('.note'); return n && n.dataset.tone === 'warn' ? n.textContent : ''; };
+  OW.weave.loom(OW.weave.WAY[way]); await until(() => at() === 1, 20); const i = box().querySelector('[data-keep=ref]'); i.value = ref; i.dispatchEvent(new Event('input', { bubbles: true })); next();
+  await until(() => bad() || at() === 2); if (bad()) { const why = bad(); OW.steps.end(true); return { result: 'refused: ' + why }; } if (at() !== 2) return { result: 'timeout' }; next(); await until(() => at() === 3, 40);
+  const r = box().querySelector(`input[name=svis][value=${vis}]`); if (r && !r.checked) { r.click(); await nap(300); } const shown = (box().querySelector('input[name=svis]:checked') || {}).value; next(); await until(() => bad() || !OW.steps.on); return { result: OW.steps.on ? 'refused: ' + bad() : 'kept', radioAtSubmit: shown };
+}, way, ref, vis);
 /* say something about a public thing. mode: 'open' | 'letter' | 'keeper' */
 export const say = (page, ref, text, mode, re = null) => page.evaluate(async (ref, text, mode, re) => {
   OW.talk.write(ref, { mode, re }); await new Promise(r => setTimeout(r, 300));

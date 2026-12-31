@@ -29,7 +29,7 @@
   /* on a large screen the panel of a layer stands beside the picture. On a phone it would cover it: there the strip in the bar is enough (UI.dial in js/ui.js), and it leads to the panel */
   const beside = id => { if (innerWidth >= 820 && innerHeight >= 520) OW.ui.panel(id); else OW.ui.card(null); };
   const W = () => OW.weave, page = t => () => OW.profile.open(t), has = id => OW.layers.byId.has(id), F = PLAN.limits.free;
-  const GROUPS = [['see', 'Go and see', 'No account needed.'], ['leave', 'Leave something', 'Private until you open it to others.'], ['bring', 'Bring your own', 'Every service has a shape of its own here.'], ['build', 'Build', 'At its true size and solid, on the real ground.'], ['if', 'What if', 'Reckoned with the real shape of the land.']];
+  const GROUPS = [['see', 'Go and see', 'No account needed.', 'See'], ['leave', 'Leave something', 'Private until you open it to others.', 'Leave'], ['bring', 'Bring your own', 'Every service has a shape of its own here.', 'Bring'], ['build', 'Build', 'At its true size and solid, on the real ground.', 'Build'], ['if', 'What if', 'Reckoned with the real shape of the land.', 'What if']]; /* the last word is for a phone, where all five have to stand side by side */
   const way = (id, name, line, tell, more = {}) => ({ id, group: 'bring', name, line, tell, start: 'Bring them', go: () => W().loom(W().WAY[more.way || id]), ...more });
   const THINGS = () => [
     { id: 'new', group: 'see', open: true, name: 'See what others left', line: 'Something you have not seen yet', tell: 'You are taken to a thing that somebody set down in the world and that you have not seen yet. Ask again and it is another one.', start: 'Take me there', go: () => W().discover() },
