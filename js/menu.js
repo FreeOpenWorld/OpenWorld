@@ -56,12 +56,13 @@
   setInterval(() => { if (!dlg() || !dlg().open || document.hidden) return; for (const b of list().querySelectorAll('.entry')) { const t = b.live(), i = b.lastChild; if (i.textContent !== t) i.textContent = t; } }, 4000);
   const told = () => { const d = dlg(), on = d.open && (!paged() || !phone.matches || d.dataset.index === 'open'); $('#who').setAttribute('aria-expanded', d.open); $('#pageMenu').setAttribute('aria-expanded', on); };
   const first = () => { const b = OW.ui && OW.ui.keys && !OW.ui.keys() ? list() : list().querySelector('[aria-current]') || list().querySelector('.entry'); if (b) b.focus({ preventScroll: true }); }; /* with the keys one begins on an entry, by hand on none */
-  M.open = () => { const d = dlg(); if (!d.open) { for (const q of document.querySelectorAll('dialog[open]')) q.close(); d.dataset.at = 'menu'; d.setAttribute('aria-label', 'Menu'); delete d.dataset.index; M.draw(); if (OW.ui) OW.ui.sheet(false); d.showModal(); } else if (paged()) { d.dataset.index = 'open'; M.draw(); } told(); first(); };
+  M.open = () => { const d = dlg(); if (!d.open) { for (const q of document.querySelectorAll('dialog[open]')) q.close(); d.dataset.at = 'menu'; d.setAttribute('aria-label', 'Menu'); delete d.dataset.index; M.draw(); if (OW.ui) OW.ui.sheet(false); slide(); d.showModal(); } else if (paged()) { slide(); d.dataset.index = 'open'; M.draw(); } told(); first(); };
   /* On a phone the list that lies over a page goes back to that page; everywhere else closing it means: back to the world */
   M.shut = () => { const d = dlg(); if (!d.open) return; if (paged() && phone.matches && d.dataset.index === 'open') { delete d.dataset.index; told(); $('#pageMenu').focus({ preventScroll: true }); return; } P().close(); };
   M.toggle = () => (dlg().open && (!paged() || dlg().dataset.index === 'open') ? M.shut() : M.open());
   M.told = told;
-  M.covers = () => { const d = dlg(); return !!d && d.open && paged() && phone.matches; }; /* a page that fills the screen of a phone (js/main.js) */
+  M.covers = () => { const d = dlg(); return d && d.open && paged() ? (phone.matches ? 6 : 3) : 0; }; /* a page lies over the world: only every so many pictures of it are drawn (js/main.js) */
+  const slide = () => { if (OW.view && OW.view.hush && !calmly.matches) OW.view.hush(540); }, calmly = matchMedia('(prefers-reduced-motion: reduce)'); M.slide = slide; /* half a second for what comes in: as long as the transitions in css/style.css take */
   { const d = dlg(); if (d) { d.addEventListener('cancel', e => { if (paged() && phone.matches && d.dataset.index === 'open') { e.preventDefault(); M.shut(); } }); d.addEventListener('close', () => { delete d.dataset.index; told(); });
       /* a touch beside the list and the page is a touch on the world: back to it. It must begin there as well: whoever marks a line of text and lets go beside the page stays */
       let down = null, eat = 0; d.addEventListener('click', e => { if (eat && performance.now() - eat < 700) { e.preventDefault(); e.stopPropagation(); } eat = 0; }, true); /* the finger that put the sheet away must not press what lay under it as well */

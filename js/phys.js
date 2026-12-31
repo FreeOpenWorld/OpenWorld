@@ -9,7 +9,7 @@
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, W = OW.world, P = [0, 0, 0], clamp = (x, a, b) => Math.min(b, Math.max(a, x));
-  const M = OW.solid, Ph = (OW.phys = { walkR: 0.4, flyR: 0.7, eye: 1.7 });
+  const M = OW.solid, Ph = (OW.phys = { walkR: 0.4, flyR: 0.7, eye: 1.7 }), EYES = 1.9; /* from the feet to a little above the eyes */
   const done = new Set();
   /* every house whose outline could be within reach of a spot: fn(c, b, x, z), with the spot in that block's own metres */
   function near(lat, lon, reach, lo, fn) {
@@ -125,11 +125,13 @@
   /* The highest floor at or just below your feet: the ground, a roof, or a floor inside a house.
      Inside a house that can be entered its own floor counts, also where the land outside lies higher: such a house is built into the slope. */
   Ph.floor = (lat, lon, feet, tol = 0.6) => {
-    const g = W.heightAt(lat, lon); if (g === null) return null; let roof = -1e9, own = null;
+    const g = W.heightAt(lat, lon); if (g === null) return null; let roof = -1e9, own = null, low = null;
     near(lat, lon, 0.1, -1e9, (c, b, x, z) => {
-      if (!W.standing(c, b) || !W.inside(c, b, x, z)) return; const top = Ph.roofAt(c, b, x, z); if (top <= feet + tol) { if (top > roof) roof = top; return; }
+      if (!W.standing(c, b) || !W.inside(c, b, x, z)) return; const top = Ph.roofAt(c, b, x, z); if (top <= feet + tol) { if (c.plans && c.plans[b]) (low ||= []).push(top); else if (top > roof) roof = top; return; }
       const pl = plan(c, b); if (pl) { const f = pl.floorAt(feet + tol, x, z); if (f !== null && (own === null || f > own)) own = f; }
     });
+    /* The low part of a house has a roof on the picture, but where a higher part of it stands over that roof there are rooms, and one does not climb over a roof in them (the hall of Chenonceau, 31 December 2026) */
+    if (low) for (const t of low) if (t > roof && !(own !== null && t > own && within(lat, lon, t + 0.45, t + EYES))) roof = t;
     const set = M.floor(lat, lon, feet + tol); /* the floor, the stairs or the roof of something that was set down here */
     const deck = OW.bridges ? OW.bridges.floor(lat, lon, feet + tol) : null; /* a bridge */
     const paved = own === null && roof < g && OW.mesh && OW.mesh.street ? OW.mesh.street(lat, lon, feet, tol, g) : null; /* the photographed street, where it lies above the land */

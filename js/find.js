@@ -61,12 +61,12 @@
   const pooled = r => { const n = ' ' + plain(r.name); return ((OW.places || {}).POOL || []).find(p => { if (!p.at) return false; const d = G.distance(p.at[0], p.at[1], r.lat, r.lon); if (d > 60000) return false; const key = plain(p.name.split(',')[0]).replace(/^the /, ''); return n === ' ' + key || n === ' mount ' + key || (d < 900 && key.split(' ').some(w => w.length > 3 && n.includes(' ' + w))); }); };
   const toSight = r => { const p = pooled(r); if (p) return OW.go(p); OW.see({ name: r.name, lat: r.lat, lon: r.lon, agl: r.h, pitch: -32, up: r.g === 'tower' ? Math.min(400, r.h * 0.35) : 0 }); };
   /* before a door of a house, one step from walking in. w: a door out of OW.indoor.plans */
-  const toDoor = w => { const g = w.p.c.frame.toGeo(w.x + w.nx * 6, 0, w.z + w.nz * 6); OW.go({ lat: g.lat, lon: g.lon, agl: 1.7, heading: (Math.atan2(-w.nx, w.nz) * G.R2D + 360) % 360, pitch: 2, walk: true }); };
+  const toDoor = w => { if (OW.ui) OW.ui.today(); const g = w.p.c.frame.toGeo(w.x + w.nx * 6, 0, w.z + w.nz * 6); OW.go({ lat: g.lat, lon: g.lon, agl: 1.7, heading: (Math.atan2(-w.nx, w.nz) * G.R2D + 360) % 360, pitch: 2, walk: true }); };
   const nearDoor = X => { let best = null, bd = 1e9; for (const w of X.ways) { const d = far(w); if (d < bd) { bd = d; best = w; } } return best; };
   /* the houses with rooms that stand round one just now: [{ name, w its nearest door, n doors }] */
   const standing = () => { const I = OW.indoor, had = new Set(), l = []; if (!I) return l; for (const p of I.plans.values()) { const X = p.ready && p.X; if (!X || had.has(X) || !X.ways || !X.ways.length) continue; had.add(X); l.push({ name: I.called ? I.called(p) : I.nameOf(p), X, w: nearDoor(X) }); } return l; };
   /* The rooms of a house far away are only known once one is near it. So one goes there, and as soon as it stands with its doors, down before the nearest of them, unless one has moved on by oneself */
-  const toHouse = h => {
+  const toHouse = h => { if (OW.ui) OW.ui.today(); /* who asks for a house to walk into wants to walk into it, whatever year the time machine shows */
     const find = () => { const key = plain(h.name); let best = null, bd = 1e9; for (const s of standing()) { const same = plain(s.name || '') === key; for (const w of s.X.ways) { const d = G.distance(h.lat, h.lon, w.lat, w.lon); if (d < (same ? 500 : 70) && d - (same ? 1000 : 0) < bd) { bd = d - (same ? 1000 : 0); best = s; } } } return best; }, now = far(h) < 1500 && find(); if (now) return toDoor(now.w);
     OW.see({ name: h.name, lat: h.lat, lon: h.lon, agl: 90, pitch: -38 }); const t0 = performance.now(); let at = null; const look = () => { if (cam.flight) { at = null; return void (performance.now() - t0 < 60000 && setTimeout(look, 400)); } if (!at) at = here(); if (far(at) > 25 || cam.mode !== 'fly' || performance.now() - t0 > 60000) return; const s = find(); if (s) return toDoor(nearDoor(s.X)); setTimeout(look, 500); }; setTimeout(look, 900);
   };

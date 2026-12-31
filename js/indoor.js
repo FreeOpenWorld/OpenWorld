@@ -336,7 +336,7 @@
     vs: `varying vec2 vQ; varying vec3 vP, vN; void main(){ vQ = uv; vN = normalize(mat3(modelMatrix) * normal); vec4 p = modelMatrix * vec4(position, 1.); vP = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }`,
     fs: `varying vec2 vQ; varying vec3 vP, vN; void main(){ float mu = dot(normalize(vP - uEarth), uSun), e = 1. - vQ.x * vQ.x; vec3 l = ambientAt(mu) * .8 + 1.6 * uDirect * sunTint(mu) * max(dot(vN, uSun), 0.); gl_FragColor = vec4(tone(l * .3) * e * e * pow(1. - vQ.y, 1.6) * smoothstep(0., .06, vQ.y) * .34, 1.); }`,
   }));
-  const TONE = { reveal: [0.5, 0.475, 0.43], sash: [0.62, 0.6, 0.56], room: [0.125, 0.098, 0.072], corridor: [0.098, 0.086, 0.074], area: [0.112, 0.094, 0.074], base: [0.04, 0.038, 0.036], tread: [0.17, 0.15, 0.128], riser: [0.105, 0.092, 0.078], side: [0.31, 0.285, 0.245], rail: [0.045, 0.032, 0.022], wall: [0.4, 0.365, 0.31], shell: [0.35, 0.32, 0.275], lid: [0.43, 0.41, 0.375] }; // sand plaster, dark timber, bare screed where nothing is mapped
+  const TONE = { reveal: [0.5, 0.475, 0.43], sash: [0.62, 0.6, 0.56], room: [0.125, 0.098, 0.072], corridor: [0.098, 0.086, 0.074], area: [0.112, 0.094, 0.074], base: [0.102, 0.092, 0.079], tread: [0.17, 0.15, 0.128], riser: [0.105, 0.092, 0.078], side: [0.31, 0.285, 0.245], rail: [0.045, 0.032, 0.022], wall: [0.4, 0.365, 0.31], shell: [0.35, 0.32, 0.275], lid: [0.43, 0.41, 0.375] }; // sand plaster, dark timber, bare screed where nothing is mapped
   const drop = m => { if (!m) return; OW.unplace(m.group); OW.view.scene.remove(m.group); m.group.traverse(q => { if (q.geometry) q.geometry.dispose(); }); if (m.pins) m.pins.off(); if (m.plate) { m.plate.material.uniforms.uTex.value.dispose(); m.plate.material.dispose(); } };
   const geoAt = (p, x, z, h, foot) => { const q = p.c.frame.toGeo(x, 0, z); return { lat: q.lat, lon: q.lon, abs: true, alt: h, foot }; };
   /* The plates of one floor: all their lettering on one sheet, a small board over each door. */
@@ -472,6 +472,9 @@
   /* what js/hang.js needs to know of a floor and its walls */
   I.kit = { floorOf, geoAt, matPic, matIn, inPoly, onto, clamp, mid };
 
+  /* a house in one piece, without a court: from none of its windows does one look at another wing of it */
+  const lone = p => p.X.parts.length === 1 && !(p.c.o.hown && p.c.o.hown[p.b + 1] > p.c.o.hown[p.b]);
+
   /* ---- every frame ---- */
   let clock = 0, sig = '';
   const gone = p => { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); drop(p.gate); if (p.signs) p.signs.off(); p.gate = p.signs = null; p.ready = false; I.plans.delete(p.k); if (I.on === p) I.on = null; if (I.near === p) I.near = null; };
@@ -492,7 +495,7 @@
     const on = low || I.on ? I.at(cam.lat, cam.lon, cam.h) : null, X = on ? on.X : null; let near = null, nd = 70;
     if (on && !I.on && !(I.came && X.ways.some(w => G.distance(w.lat, w.lon, I.came.lat, I.came.lon) < 1.5))) { let best = null, bd = 9; for (const w of X.ways) { const d = G.distance(cam.lat, cam.lon, w.lat, w.lon); if (d < bd) { bd = d; best = w; } } I.came = best && { lat: best.lat, lon: best.lon }; } // you have just walked in: the door you came by is the one Leave takes you back to
     I.on = on; I.level = on ? lvl(on, cam.h - EYE) : null; cam.inside = !!on; const below = !!on && I.level < X.g; if (below !== !!I.below) { I.below = below; W.street(!below); } // on a floor below the street nothing of the street shows in the rooms
-    I.home = !!on && on.polys.some(q => q.home); /* in the home of an avatar nothing of the photographed city does either (js/mesh.js): where a house stands on arcades, or a little behind the outline the map has of it, its photo reaches into the rooms that were laid out for it */
+    I.home = !!on && (on.polys.some(q => q.home) || lone(on)); /* in the home of an avatar nothing of the photographed city does either (js/mesh.js): where a house stands on arcades, or a little behind the outline the map has of it, its photo reaches into the rooms that were laid out for it. The same holds for a mapped house of one piece: black splinters of the photo hung in the first person's rooms at the castle until the last day of 2026. Not for a palace round a court, whose own front one sees from its windows */
     let felt = false; { const lives = !!(OW.mesh && OW.mesh.live); if (lives !== I.lives && !on && !OW.controls.ride) { I.lives = lives; for (const s of stoops.values()) if (s.up) { I.dirty = true; break; } } }
     for (const p of I.plans.values()) {
       if (!p.fine && p.edges && (ground(p) || p.fine)) I.dirty = true; // the doorsteps are measured again too
@@ -501,7 +504,7 @@
 
       if (p.gate && up && d < 120 && !felt && OW.mesh && OW.mesh.live && !(now < p.felt)) { felt = true; const same = outs(p).join() === p.out.join(); p.calm = same ? Math.min(10, (p.calm || 0) + 1) : 0; p.felt = now + (d < 40 ? 1500 : 3000) * (1 + p.calm); if (!same) marks(p); } /* the photo comes in pieces, finer and finer; one house at a time, and more rarely once nothing changes any more */
       if (p.gate && up && d < 40 && I.lives && low && !here && !OW.controls.ride && !(now < p.trod)) { p.trod = now + 2500 * (1 + (p.trods = Math.min(8, (p.trods || 0) + 1))); if (tread(p)) I.dirty = true; } /* the steps before its doors: sooner while the photo grows finer, and then more rarely */
-      if (p.gate) p.gate.group.visible = up && d < 900; if (p.signs) p.signs.group.visible = up && d < 420 && !on; // indoors no signs show through the walls
+      if (p.gate) p.gate.group.visible = up && d < 900; if (p.signs) p.signs.group.visible = d < (up ? 420 : 170) && !on; // indoors no signs show through the walls. And a house that the time machine has taken out of the picture is still told of from near: whoever takes its way in comes back to today (js/enter.js)
       shell(p, !here || p === on ? 0 : under(p, on) ? 2 : 1);
       const want = !up ? [] : here ? (p.levels.includes(I.level) ? [I.level, ...beyond(p)] : []) : d < 90 && low && p.levels.includes(p.X.g) ? [p.X.g, ...(p.soon !== undefined && p.soon !== p.X.g && p.levels.includes(p.soon) ? [p.soon] : [])] : [], miss = want.find(l => !p.drawn.has(l) || p.drawn.get(l).stale);
       if (miss !== undefined) { if (!p.making && !(p.rest > now)) { p.making = true; build(p, miss).then(m => { p.making = false; if (!m) return; if (I.plans.get(p.k) !== p) return drop(m); drop(p.drawn.get(m.l)); p.drawn.set(m.l, m); clock = 1; }, e => { p.making = false; p.rest = now + 5000; console.error(e); }); } }

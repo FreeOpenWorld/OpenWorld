@@ -142,6 +142,8 @@
   };
   /* out of the house and up, until the land below can be read like a map. Whoever is up there already stays where he is */
   UI.above = (agl = 420) => { UI.outside(); if (cam.mode === 'fly' && cam.agl > 150) return; const shy = OW.shy; OW.see({ lat: cam.lat, lon: cam.lon, agl, heading: cam.heading, pitch: -52 }); OW.shy = shy; /* where somebody really is stays out of the address */ };
+  /* Back to today, for whoever wants into a house while the time machine runs: in the year it shows that house may not have stood, and its rooms are mapped as they are now */
+  UI.today = () => { if (!L.running.has('timemachine')) return false; L.turnOff('timemachine'); if (UI.panelId === 'timemachine') UI.card(null); UI.toast('Back to today. The rooms of a house are mapped as they are now', 5200); return true; };
   UI.outside = () => !!(OW.enter && ((OW.indoor && OW.indoor.on) || OW.enter.in) && OW.enter.out()) && (UI.inside(), true); /* out of the house one is in, if one is in one */
   function buildDial() {
     const r = $('#dialRange'), back = () => OW.view.canvas.focus({ preventScroll: true }), of = k => dial && dial.controls.find(q => q.id === dial.strip[k]);
@@ -317,7 +319,7 @@
     const n = on ? on.levels.length : 0, i = on ? on.levels.indexOf(I.level) : 0; $('#floorUp').hidden = $('#floorDown').hidden = n < 2; $('#floorUp').disabled = i >= n - 1; $('#floorDown').disabled = i <= 0; if (on && roomsOf !== on.X) { roomsOf = on.X; manyRooms = E.rooms().length; } $('#rooms').hidden = !on || manyRooms < 2;
     if (on) { const room = I.room ? E.called(I.room) : ''; put('#houseName', I.called(on) || 'Indoors'); put('#houseFloor', n < 2 ? room || 'Floor ' + I.level : (room ? room + ', floor ' : 'Floor ') + I.level); }
     else if (E.in) { put('#houseName', E.in.name); put('#houseFloor', E.in.sub || ''); }
-    else { put('#houseName', now.name); put('#houseFloor', now.d < 5 ? 'Right here' : Math.round(now.d < 12 ? now.d : now.d / 5) * (now.d < 12 ? 1 : 5) + ' m'); }
+    else { put('#houseName', now.name); put('#houseFloor', now.later ? 'As it is today' : now.d < 5 ? 'Right here' : Math.round(now.d < 12 ? now.d : now.d / 5) * (now.d < 12 ? 1 : 5) + ' m'); }
     if (inn) { const a = $('#houseName').textContent, b = $('#houseFloor').textContent; put('#room', a === 'Indoors' && b ? b : [a, b].filter(Boolean).join(', ')); } /* on a phone the room one is in stands with the place, and the bar is left to its buttons */
   };
   /* all rooms of the house one is in, floor by floor: a touch on one leads into it */

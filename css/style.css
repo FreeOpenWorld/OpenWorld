@@ -70,6 +70,8 @@ select { width: 100%; height: 34px; margin-top: 4px; padding: 0 10px; border: 1p
 #seek { position: relative; width: 178px; transition: width .5s var(--ease); }
 #seek:focus-within { width: min(380px, calc(100vw - 2 * var(--edge) - 150px)); }
 #places { position: absolute; right: 0; top: 46px; width: min(380px, calc(100vw - 2 * var(--edge))); max-height: calc(var(--vh) - 150px); overflow: auto; scrollbar-width: thin; background: var(--glass); border: 1px solid var(--line); border-top-color: var(--sun); }
+/* whatever stands open beside the picture (a card, the furniture, an avatar in the making), the list one has just opened lies on top of it */
+#top:has(#places:not([hidden])) { z-index: 9; }
 #places .none { margin: 0; padding: 14px 16px; color: var(--haze); }
 #north i { position: relative; width: 2px; height: 20px; transform: rotate(var(--n, 0deg)); background: linear-gradient(var(--sun) 50%, rgba(244, 239, 230, .5) 50%); transition: background .25s; }
 #north i::before { content: ""; position: absolute; left: -3px; top: -1px; border: solid transparent; border-width: 0 4px 7px; border-bottom-color: var(--sun); transition: border-color .25s; }
