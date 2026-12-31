@@ -50,16 +50,17 @@
   /* a way that the map leads through a house (js/bridges.js): along it the house is open. So is a tower that stands across a
      bridge, for whoever is on its deck */
   const passage = (lat, lon) => !!(OW.bridges && OW.bridges.ways.length && OW.bridges.through(lat, lon)), across = (lat, lon, feet) => { const z = OW.bridges && OW.bridges.nets.length ? OW.bridges.floor(lat, lon, feet + 1.2) : null; return z !== null && z > feet - 1.5; };
+  /* the open floor of a house one stands on there, if any (js/indoor.js) */ const within = (lat, lon, lo, hi) => (OW.indoor && OW.indoor.inn ? OW.indoor.inn(lat, lon, lo, hi) : null);
   /* Move a cylinder (radius r, from height lo to hi) out of every wall it touches. Gives the metres east and north it had to move. */
   const out = [0, 0];
   function push(lat, lon, lo, hi, r) {
     let east = 0, north = 0, la = lat, lo2 = lon;
     for (let it = 0; it < 4; it++) {
-      let mx = 0, mz = 0, any = false; const way = r !== Ph.flyR && (passage(la, lo2) || across(la, lo2, lo - 0.45));
+      let mx = 0, mz = 0, any = false; const way = r !== Ph.flyR && (passage(la, lo2) || across(la, lo2, lo - 0.45)), inn = way ? null : within(la, lo2, lo, hi);
       near(la, lo2, r + 0.3, lo, (c, b, x, z) => {
         if (way || !W.standing(c, b)) return; const w = open(c, b, lo, hi, x, z);
         if (w) { loose(w, x, z, r, h => { const d = Math.max(h.d, 1e-4); mx += ((x - h.x) / d) * (r - h.d); mz += ((z - h.z) / d) * (r - h.d); any = true; }); return; } // a house you can enter: its own walls, with the doors open
-        if (hi <= Ph.bottom(c, b)) return; // it hangs above your head
+        if (hi <= Ph.bottom(c, b) || (inn && OW.indoor.yields(inn, c, b))) return; // it hangs above your head, or you stand in a room of that very house
         const e = edge(c, b, x, z, hA), d = Math.max(e.d, 1e-4);
         if (W.inside(c, b, x, z)) { if (lo >= Ph.roofAt(c, b, x, z) - 0.05) return; mx += ((e.x - x) / d) * (e.d + r); mz += ((e.z - z) / d) * (e.d + r); any = true; } // inside a wall: out by the nearest side (unless you stand on its roof)
         else if (e.d < r) { if (lo >= Ph.roofAt(c, b, e.x, e.z) - 0.05) return; mx += ((x - e.x) / d) * (r - e.d); mz += ((z - e.z) / d) * (r - e.d); any = true; }
@@ -72,16 +73,16 @@
   /* is there room to stand here? */
   Ph.free = (lat, lon, lo, hi, r) => {
     let ok = !M.touches(lat, lon, lo + 0.1, hi, r * 0.9); if (!ok) return false; if (r !== Ph.flyR && (passage(lat, lon) || across(lat, lon, lo - 0.45))) return true;
-    near(lat, lon, r + 0.3, lo, (c, b, x, z) => {
+    const inn = within(lat, lon, lo, hi); near(lat, lon, r + 0.3, lo, (c, b, x, z) => {
       if (!ok || !W.standing(c, b)) return; const w = open(c, b, lo, hi, x, z);
       if (w) { loose(w, x, z, r * 0.9, () => { ok = false; }); return; }
-      if (hi <= Ph.bottom(c, b)) return;
+      if (hi <= Ph.bottom(c, b) || (inn && OW.indoor.yields(inn, c, b))) return;
       if (W.inside(c, b, x, z)) { if (lo < Ph.roofAt(c, b, x, z) - 0.05) ok = false; } else if (edge(c, b, x, z, hA).d < r * 0.9 && lo < Ph.roofAt(c, b, hA.x, hA.z) - 0.05) ok = false;
     });
     return ok;
   };
   /* inside a solid house at this height? Gives the height of its roof, or null */
-  Ph.within = (lat, lon, lo, hi) => { let top = null; near(lat, lon, 0.1, lo, (c, b, x, z) => { if (!W.standing(c, b) || hi <= Ph.bottom(c, b) || !W.inside(c, b, x, z) || open(c, b, lo, hi, x, z)) return; const t = Ph.roofAt(c, b, x, z); if (lo < t - 0.05 && (top === null || t > top)) top = t; }); return top; };
+  Ph.within = (lat, lon, lo, hi) => { let top = null; if (within(lat, lon, lo, hi)) return null; near(lat, lon, 0.1, lo, (c, b, x, z) => { if (!W.standing(c, b) || hi <= Ph.bottom(c, b) || !W.inside(c, b, x, z) || open(c, b, lo, hi, x, z)) return; const t = Ph.roofAt(c, b, x, z); if (lo < t - 0.05 && (top === null || t > top)) top = t; }); return top; };
   /* Is a thing in sight from here? Not if a wall is within reach of your arms, nor if a house stands between or its corner
      cuts it off. h: the height of your eyes. o: the thing, as below */
   Ph.sight = (lat, lon, h, o) => { if (!Ph.free(lat, lon, h - 1, h + 1, 1.2)) return false; const r = G.distance(lat, lon, o.lat, o.lon), n = r - Math.max(1.5, (o.wide || 0) / 2), to = o.g + o.up; for (let x = 1.5; x < n; x += 1.5) { const f = x / r, z = h + (to - h) * f; if (!Ph.free(lat + (o.lat - lat) * f, lon + (o.lon - lon) * f, z - 0.3, z + 0.3, Math.min(1, 0.3 + (r - x) * 0.1))) return false; } return true; };

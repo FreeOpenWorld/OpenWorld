@@ -172,7 +172,9 @@
       x.whole = whole(x); const high = x.parts.some(p => p.high) || x.whole.some(q => q.high), y0 = (ref ? ref.h : gy) + 0.12, wallH = Math.max(2.4, eave - y0), hL = clamp(wallH / Math.max(levels[levels.length - 1] - g + 1, Math.round(wallH / (high ? 5.4 : 3.4)), 1), 2.6, high ? 6.5 : 4.5); // the halls of a museum or a palace are higher than the rooms of a house
       Object.assign(x, { levels, g, y0, hL, rooms });
       for (const p of x.parts) {
-        p.levels = levels.filter(l => { const f = y0 + (l - g) * hL; return p.grounded ? l <= g || f + hL <= p.eave + 0.6 : f >= p.foot - 0.6 && f + hL <= p.eave + 0.6; }); // no floors above the roof, and none below a part that hangs in the air
+        const mine = new Set(); for (const r of p.polys) if (r.kind !== 'wall' && r.lv.length <= 3) for (const l of r.lv) mine.add(l);
+        p.levels = levels.filter(l => { const f = y0 + (l - g) * hL, tall = p.eave - p.foot; if (p.grounded ? l <= g || f + hL <= p.eave + 0.6 : f >= p.foot - 0.6 && f + hL <= p.eave + 0.6) return true; // no floors above the roof, and none below a part that hangs in the air
+          return mine.has(l) && tall > 2.2 && Math.min(f + hL, p.eave) - Math.max(f, p.foot) > Math.min(hL, tall) * 0.45; }); /* But where somebody has mapped rooms on this floor, it is there: the heights that were given to the parts of a house seldom agree with each other to the metre. Until the end of 2026 the hall behind the door of Chenonceau lay in a part that begins 68 centimetres above the threshold; it had no floors for that reason, stood there as a solid block, and threw out whoever came in */
         p.dead = !p.levels.length; p.ready = !p.dead; p.floors.clear(); for (const m of p.drawn.values()) m.stale = true;
         p.flights = []; if (p.ready) climb(p);
       }
@@ -476,6 +478,10 @@
   const settle = () => { for (const cell of I.cells.values()) if (cell.data) for (const c of W.cities.values()) if (c.ready && c.count && !cell.done.has(c.k)) { cell.done.add(c.k); if (cell.data.polys.length && G.distance(cell.lat, cell.lon, c.lat, c.lon) < c.S * 1.1 + 200) place(cell, c); } if (I.dirty) group(); };
   /* is this spot inside a house, on one of its mapped floors? Gives the part */
   I.at = (lat, lon, h) => { let on = null; Ph.near(lat, lon, 0.1, -1e9, (c, b, x, z) => { const p = c.plans && c.plans[b]; if (p && p.ready && !on && W.standing(c, b) && W.inside(c, b, x, z) && p.walls(h - 1.25, h + 0.2, x, z)) on = p; }); return on; };
+  /* On an open floor of which house is this spot (lo, hi: the knees and the head of whoever stands there)? room: in a room, a hall or a corridor that is mapped. There nothing else of
+     that house is a wall: a part of it that was left closed may lie over its rooms, or a ledge that somebody drew as a part of its own (js/phys.js) */
+  I.inn = (lat, lon, lo, hi) => { if (!I.plans.size) return null; let got = null; Ph.near(lat, lon, 0.1, -1e9, (c, b, x, z) => { if (got && got.room) return; const p = c.plans && c.plans[b]; if (!p || !p.ready || !W.standing(c, b) || !W.inside(c, b, x, z) || !p.walls(lo, hi, x, z)) return; const l = lvl(p, lo - 0.45), room = p.polys.some(r => r.kind !== 'wall' && r.lv.includes(l) && inPoly(r.xz, x, z)); if (!got || room) got = { X: p.X, room }; }); return got; };
+  I.yields = (inn, c, b) => { if (!inn) return false; const p = c.plans && c.plans[b]; return inn.room || (!!p && p.X === inn.X); };
   /* Beside a staircase the floor it leads to is drawn as well, for it is seen through the opening */
   const beyond = p => { const out = []; for (const f of p.flights) if (I.level >= f.a && I.level <= f.b && Math.hypot(Math.max(f.box[0] - tmp[0], 0, tmp[0] - f.box[2]), Math.max(f.box[1] - tmp[2], 0, tmp[2] - f.box[3])) < 14) for (const l of [f.a, f.b]) if (l !== I.level && !out.includes(l) && p.levels.includes(l)) out.push(l); return out.slice(0, 3); };
   I.update = dt => {
@@ -490,7 +496,7 @@
     let felt = false; { const lives = !!(OW.mesh && OW.mesh.live); if (lives !== I.lives && !on && !OW.controls.ride) { I.lives = lives; for (const s of stoops.values()) if (s.up) { I.dirty = true; break; } } }
     for (const p of I.plans.values()) {
       if (!p.fine && p.edges && (ground(p) || p.fine)) I.dirty = true; // the doorsteps are measured again too
-      if (!p.ready) { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); continue; }
+      if (!p.ready) { for (const m of p.drawn.values()) drop(m); p.drawn.clear(); shell(p, p.dead && X && p.X === X ? 2 : 0); /* a closed part of the house one is in would stand in its rooms */ continue; }
       p.c.frame.toWorld(cam.lat, cam.lon, 0, tmp); const d = Math.hypot(tmp[0] - p.cx, tmp[2] - p.cz) - p.r, here = X && p.X === X, up = W.standing(p.c, p.b);
 
       if (p.gate && up && d < 120 && !felt && OW.mesh && OW.mesh.live && !(now < p.felt)) { felt = true; const same = outs(p).join() === p.out.join(); p.calm = same ? Math.min(10, (p.calm || 0) + 1) : 0; p.felt = now + (d < 40 ? 1500 : 3000) * (1 + p.calm); if (!same) marks(p); } /* the photo comes in pieces, finer and finer; one house at a time, and more rarely once nothing changes any more */
