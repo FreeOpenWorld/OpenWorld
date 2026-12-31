@@ -135,11 +135,14 @@ on the world itself carries a soft shadow (`--lit`) and sits on a shade in its c
   is said in the **pane** (`.pane`), always at the same spot, beside the tiles or at the lower edge of a phone, with the button that
   begins it in the same corner each time. Tiles stand in groups under a heading, at most ten to a group. Everybody sees all of
   them. What needs an account is dimmed for whoever has none, with a lock; it can be read, and ends in *Sign in to do this*, which
-  leads back to that tile. A number on the picture says how many there are of a thing (*What others wove in*).
+  leads back to that tile. On *What others wove in* a tile stands for a sort of thing: under
+  it how many are near and how many there are in all, in the corner of its picture the switch that shows or hides that sort in the world. It is
+  the same switch as the one in the list of layers, where each sort is one row, never each thing by itself.
 - **The small pictures** are drawn in the colours of the page, 160 by 96, the ground at the same height in all of them. Each shows the
   result, never the act, and no two have the same outline: people find a thing by a picture of its own shape a good third
   faster than by words alone, and by an icon that says little no faster at all
-  ([Nielsen Norman Group](https://www.nngroup.com/articles/)).
+  ([Nielsen Norman Group](https://www.nngroup.com/articles/)). A list that belongs to a tile shows the same picture in front of each row, never a
+  second sign for the same thing; a person has its own face there.
 - **Step by step** (`js/steps.js`, `#making`): for what is made once or twice, not every day. Three to five steps, one question to
   each, in a panel beside the world; what was chosen stands in the world meanwhile. Back lower left, the next step lower right,
   always. Any step one has been to can be gone back to. Nothing is kept before the last button. A form that is used often is no
@@ -167,6 +170,13 @@ below it), always at the same spot, and nothing moves when it comes or goes. It 
 clock, never runs back, and shows in the world only when much is missing: whoever walks always has a piece or two under way, and that
 is no loading. If nothing arrives for a quarter of a minute it goes, for a sign that never ends says nothing.
 
+There is no second sign for loading anywhere. On a page, in a form, in a talk, in the list of layers the same ring stands before the line that
+says what is coming, and turns, because there nobody knows how much is left (`data-tone="load"`). A picture that has not come yet has it in
+its middle. A layer that is switched on and takes a while is named by the ring in the world, too.
+
+What stands in for a thing that is still loading must not be taken for it. While the ground goes back to another year nothing of today is
+shown in its place: until the old map is there the land turns to paper, and so does whatever no old map covers.
+
 ## The menu
 
 One list, the same over the picture and inside every page (`#index`, `js/menu.js`). It was drawn anew on 29 December 2026,
@@ -177,7 +187,8 @@ because one had to go back to the map to get from one page to another.
 | The button | top right, sign and word | lower right, under the thumb, sign and word |
 | The list | a panel at the right edge | a sheet from the bottom edge, over a veil |
 | The page | comes out to the left of the list, which stays | the whole screen; a bar at its foot has the same button on the same side |
-| The way out | × on the very spot of the button, Escape, a click on the strip of world | × on the very spot of the button, a touch beside the sheet, the phone's own Back |
+| One step back | an arrow at the head of the page, with the name of what it leads to | the same arrow in the bar at the foot, where the thumb is; the phone's own Back |
+| The way out | × on the very spot of the button, Escape, a click on the strip of world | × in the same bar, a touch beside the sheet |
 
 - **Two ranks and no third.** What one comes for stands large, at most five of them (six for the keeper). What is needed now
   and then stands small below. No groups, no headings, no list inside a list: every page is one step from every other.
@@ -186,7 +197,6 @@ because one had to go back to the map to get from one page to another.
   there on any other day, unless there is nothing to tell.
 - **Where one is** carries the sign of Open World, the ring with you in it, and the colour of the light.
 - Two columns for the small ones on a phone, so that all of it stands on one screen from 640px of height.
-- Back on a phone closes what is open, one thing at a time (`js/back.js`), and never leaves the site by surprise.
 - **Rings are for the keys.** Whoever opens the list with a key begins on an entry and sees the ring round it. Opened by a finger or
   the mouse, nothing is marked but where one is (`byhand`, `js/ui.js`): Safari would ring an entry that nobody chose.
 
@@ -197,6 +207,21 @@ Back must work, never one sheet on another, short visits only ([rules](https://w
 Google Maps went from full pages to sheets that keep the map in sight in 2025. For what cannot be used yet: show it, and say
 why and how to get it ([Smashing Magazine](https://smashingmagazine.com/2024/05/hidden-vs-disabled-ux)). Targets are 44px where a
 finger is meant; WCAG 2.2 asks for 24.
+
+## The way back
+
+*Back* is one step, whoever is asked: the arrow on the page, the arrow in a panel, the browser's own button and the gesture of a phone
+all do the same (`js/back.js`). Until 31 December 2026 the arrow of a page led to the world, however deep one was in it.
+
+- **A step is what one sees as one**: another page, a list behind a tile, an entry in it, the next step of a form, a card behind a card, and also
+  what lies over a page. People expect Back to lead to whatever they took for the last page, and more so on a phone
+  ([Baymard](https://baymard.com/blog/back-button-expectations)). It leads to the same place in the list, not to its beginning
+  ([Baymard](https://baymard.com/research-articles/return-same-place)).
+- **The arrow says where it leads**: *The world*, *What others wove in*, *All journals*. It stands at the leading edge, as the
+  standard sign ([Apple](https://developer.apple.com/design/human-interface-guidelines/toolbars)); on a large screen at the head of the page, on a phone in the bar at its foot.
+- **Up and Back are one here**, as Android asks for within one app, and the arrow never leaves the site
+  ([Android](https://developer.android.com/guide/navigation/principles)). Out of it altogether leads only the browser's own button, from the bare world.
+- **The way to the world** is another button, ×: from any depth, at once. A thing one was taken to from a page has the arrow back to that page on its card.
 
 ## The search
 
