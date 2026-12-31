@@ -51,11 +51,16 @@
     }
     return (c.ages = a);
   }
-  /* In the time machine a house without a date waits until today, but only where most houses are dated. Elsewhere it simply stays. */
-  const paint = c => { if (!c.ages) return; const u = users.has('timemachine') && c.ages.known > c.count * 0.5 ? 2100 : 0; W.setYears(c, Uint16Array.from(c.ages.years, v => v || u)); };
+  /* In the time machine a house without a date waits until today, but only where most houses are dated. Elsewhere it simply stays.
+     Where a register knows nearly every house, a block of houses keeps back until its dates have come: before that its houses are those of today, and they stood on the old map for ten seconds, wherever one
+     came (until 31 December 2026). Not for ever: after a quarter of a minute without an answer they stand as they are */
+  const listed = c => [PRAGUE, CZ, NYC].some(b => inside(c.lat, c.lon, b)), HOLD = 15000;
+  const paint = c => { const past = users.has('timemachine'); if (c.ages) { c.back = false; const u = past && c.ages.known > c.count * 0.5 ? 2100 : 0; return W.setYears(c, Uint16Array.from(c.ages.years, v => v || u)); }
+    const back = past && !c.gaveUp && listed(c); if (back === !!c.back) return; c.back = back; W.setYears(c, new Uint16Array(c.count).fill(back ? 2100 : 0)); if (back) setTimeout(() => { if (c.back) { c.gaveUp = true; paint(c); } }, HOLD); };
+  const backs = () => { for (const c of W.cities.values()) if (c.ready && c.back) return true; return false; };
   function withAges(on, id, done) {
-    users.add(id); const work = async c => { try { const a = await findYears(on, c); if (on.live && a) paint(c); } catch (e) { if (on.live) { c.tries = (c.tries || 0) + 1; if (c.tries < 4) setTimeout(() => on.live && work(c), 5000 * c.tries); } } if (on.live) done(); };
-    W.onCity.add(work); for (const c of W.cities.values()) if (c.ready) { paint(c); work(c); } on.off(() => { users.delete(id); W.onCity.delete(work); for (const c of W.cities.values()) if (c.ready) paint(c); });
+    users.add(id); const work = async c => { paint(c); try { const a = await findYears(on, c); if (on.live && a) paint(c); } catch (e) { if (on.live) { c.tries = (c.tries || 0) + 1; if (c.tries < 4) setTimeout(() => on.live && work(c), 5000 * c.tries); } } if (on.live) done(); };
+    W.onCity.add(work); for (const c of W.cities.values()) if (c.ready) work(c); on.off(() => { users.delete(id); W.onCity.delete(work); for (const c of W.cities.values()) if (c.ready) paint(c); });
   }
   const span = r => (r[0] === r[1] ? 'in ' + r[1] : r[0] ? `between ${r[0]} and ${r[1]}` : 'by ' + r[1]);
   const askHouse = (x, y) => { const p = OW.view.pick(x, y), b = p && W.buildingAt(p.lat, p.lon); if (!b || !b.city.ages) return false; const r = b.city.ages.ranges[b.b]; OW.ui.card({ title: r ? 'Built ' + span(r) : 'No date on record', rows: [['Height on the map', Math.round(b.height) + ' m']], credit: b.city.ages.source }); return true; };
@@ -82,7 +87,7 @@
       const lay = () => { const [a, u] = choose(), k = u.map(q => q.key).join(); src = a; use = u; if (k !== key) { key = k; const now = new Map(); u.forEach((q, i) => { const had = sheets.get(q.key); if (had) had.set({ order: 14 + i }); now.set(q.key, had || W.drape({ area: a.area, ...q.tiles, order: 14 + i, past: true /* nothing of today is shown in its place while it is on its way, nor beside it (js/worker.js) */ })); }); for (const [id, d] of sheets) if (!now.has(id)) d.off(); /* a sheet that stays is not laid anew */ sheets = now; since = performance.now(); on.draped = sheets.size; /* tells the photographed city to step aside for the old map (js/mesh.js) */ } on.by(u.length ? mine()[0] : '', a && mine()[1]); tell(); };
       on.onChange((k, v) => { if (k === 'year') { want = v; lay(); } if (k === 'play') { playing = !playing; if (playing && on.get('year') > 2000) OW.layers.set('timemachine', 'year', Math.max(1710, (src && src.from) || 1840)); OW.ui.setControl('timemachine', 'play', playing); } });
       let t = 0, slow = 0;
-      on.frame(dt => { const c = coming(); on.wait(c ? 'Loading the year ' + on.get('year') : ''); if (playing && !(c && performance.now() - since < 9000)) /* each map is shown before the next year comes */ { t += dt * 9; if (t >= 1) { const y = Math.min(2025, on.get('year') + Math.floor(t)); t %= 1; OW.layers.set('timemachine', 'year', y); OW.ui.setControl('timemachine', 'year', y); if (y >= 2025) { playing = false; OW.ui.setControl('timemachine', 'play', false); } } } const d = want - U.uYear.value; U.uYear.value = Math.abs(d) < 0.02 ? want : U.uYear.value + d * Math.min(1, dt * 5); slow += dt; if (slow > 1.5 && !cam.flight) { slow = 0; lay(); } });
+      on.frame(dt => { const c = coming(); on.wait(c ? 'Loading the year ' + on.get('year') : backs() ? 'Loading the houses of ' + on.get('year') : ''); if (playing && !(c && performance.now() - since < 9000)) /* each map is shown before the next year comes */ { t += dt * 9; if (t >= 1) { const y = Math.min(2025, on.get('year') + Math.floor(t)); t %= 1; OW.layers.set('timemachine', 'year', y); OW.ui.setControl('timemachine', 'year', y); if (y >= 2025) { playing = false; OW.ui.setControl('timemachine', 'play', false); } } } const d = want - U.uYear.value; U.uYear.value = Math.abs(d) < 0.02 ? want : U.uYear.value + d * Math.min(1, dt * 5); slow += dt; if (slow > 1.5 && !cam.flight) { slow = 0; lay(); } });
       on.near(8, async (lat, lon) => { warp = ARCHIVE.some(q => q.at(lat, lon, OW.here)) ? null : await pinned(on, lat, lon); lay(); }, { top: 120000, far: 'Come below 120 km to travel in time' });
       on.where(lay); on.off(() => { U.uYear.value = 99999; for (const d of sheets.values()) d.off(); }); withAges(on, 'timemachine', tell); on.tap = askHouse;
     },
