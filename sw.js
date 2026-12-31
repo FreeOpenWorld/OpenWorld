@@ -5,8 +5,10 @@
    (?v=...), so one that is here already is the right one for ever: it is taken from here, and nobody is asked.
 
    The page itself is asked for on the line each time, so that a new version is seen at once. If the line says nothing within three
-   seconds, the last page is taken whose files are all here, and the world opens with that one. Whichever version lies here is told
-   to the page (here), so that one that is older than that can make room for it (js/awake.js).
+   seconds, the last page is taken whose files are all here, and the world opens with that one. For ten minutes and more after a new
+   version was published GitHub may still hand out the old one here and there: if the page that lies here is the later of the two, it
+   is taken (when). Whichever version lies here is told to the page (here), so that one that is older than that can make room for it
+   (js/awake.js).
 
    What this touches: the page, the files it names with ?v=, and its fonts. Nothing else: no map, no database, no sign-in, and
    nothing of anybody's own. js/awake.js sets it up once the world stands, so that it never competes with the opening.
@@ -15,7 +17,7 @@
      self.addEventListener('install', () => self.skipWaiting());
      self.addEventListener('activate', e => e.waitUntil(caches.delete('openworld-files').then(() => self.registration.unregister())));      */
 'use strict';
-const V = '2026-12-31g'; /* the version this was published with. A new one here is what makes a browser fetch the new files */
+const V = '2026-12-31h'; /* the version this was published with. A new one here is what makes a browser fetch the new files */
 const HERE = new URL('./', self.location).href, STORE = 'openworld-files', FILE = /^(?:js|css|data|layers)\/[\w./-]+\?v=([\w-]+)$/, FONT = /^fonts\/[\w-]+\.woff2$/;
 const nameOf = url => (url.startsWith(HERE) ? url.slice(HERE.length).replace(/#.*$/, '') : null), markOf = text => (/js\/config\.js\?v=([\w-]+)/.exec(text) || [])[1];
 
@@ -37,11 +39,12 @@ self.addEventListener('activate', e => e.waitUntil((async () => { try { if (self
 /* the page that is open says which version it is (js/awake.js). If another one lies here, the files are fetched again: just after a new version was published, one of the two may still be the old one */
 self.addEventListener('message', e => { const v = e.data && e.data.v; if (typeof v !== 'string') return; e.waitUntil((async () => { const r = await (await caches.open(STORE)).match(HERE); if (!r || markOf(await r.text()) !== v) await fill(); const n = await (await caches.open(STORE)).match(HERE), here = n && markOf(await n.text()); if (here && e.source) e.source.postMessage({ here }); })().catch(() => {})); });
 
+const when = r => Date.parse(r.headers.get('last-modified') || '') || 0; /* the hour of its publishing */
 const file = async r => { const had = await (await caches.open(STORE)).match(r.url); return had || fetch(r); };
 async function page(e) {
   const had = await (await caches.open(STORE)).match(HERE), live = (async () => (await e.preloadResponse) || fetch(e.request))(); if (!had) return live;
   e.waitUntil(live.catch(() => {})); if (e.request.cache === 'force-cache') return had; /* a tab that is being brought back: the browser itself asks for what it kept */
-  const r = await Promise.race([live.catch(() => null), new Promise(done => setTimeout(done, 3000))]); return r && r.status < 500 ? r : had;
+  const r = await Promise.race([live.catch(() => null), new Promise(done => setTimeout(done, 3000))]); return !r || r.status >= 500 || (when(r) && when(had) > when(r)) ? had : r;
 }
 self.addEventListener('fetch', e => {
   const r = e.request, n = r.method === 'GET' ? nameOf(r.url) : null; if (n === null) return;
