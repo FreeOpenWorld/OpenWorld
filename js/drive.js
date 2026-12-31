@@ -25,10 +25,11 @@
   /* what Google sends back, as drive.html hands it on. An id is only ever letters, digits, - and _ */
   D.answer = m => { if (m.error) return m.error === 'access_denied' ? { ids: [], none: true } : { ids: [], error: String(m.error).slice(0, 60) }; const ids = [...new Set(String(m.ids || '').split(/[\s,]+/).filter(x => /^[\w-]{10,120}$/.test(x)))].slice(0, 200); return m.token ? { ids, token: String(m.token) } : { ids: [], error: 'no pass' }; };
   let asked = null; /* one question at a time: a new one takes the place of the last */
-  const ask = many => {
+  /* gone: told once if the window was closed without an answer. The question stays open all the same: a page of Google may cut the tie to this one, and then the window only looks closed from here */
+  const ask = (many, gone) => {
     if (asked) asked(null); const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
     const w = window.open(D.address(state, many), 'openworld-drive', `popup,width=${Math.min(1050, screen.availWidth)},height=${Math.min(760, screen.availHeight)}`); if (!w) return Promise.reject(new Error('say:Your browser held back Google’s window. Allow pop-ups for this page and try again'));
-    return new Promise(done => { const ch = new BroadcastChannel('openworld.drive'), end = v => { ch.close(); if (asked === end) asked = null; done(v); }; asked = end; ch.onmessage = e => { const m = e.data; if (!m || typeof m !== 'object' || m.state !== state || m.got) return; ch.postMessage({ got: true, state }); end(D.answer(m)); }; });
+    return new Promise(done => { const ch = new BroadcastChannel('openworld.drive'), eye = setInterval(() => { if (w.closed) { clearInterval(eye); setTimeout(() => { if (asked === end) gone(); }, 1200); } }, 600), end = v => { clearInterval(eye); ch.close(); if (asked === end) asked = null; done(v); }; asked = end; ch.onmessage = e => { const m = e.data; if (!m || typeof m !== 'object' || m.state !== state || m.got) return; ch.postMessage({ got: true, state }); end(D.answer(m)); }; });
   };
   /* what Google keeps as a paper of its own has no file; it is fetched as the PDF that Google makes of it */
   const PAPER = /^application\/vnd\.google-apps\.(?:document|presentation|drawing)$/, OWN = /^application\/vnd\.google-apps\./;
@@ -41,7 +42,7 @@
     await Promise.all([0, 1, 2].map(async () => { while (next < ids.length) await one(next++); }));
     const said = [folders ? 'A folder cannot be handed over as a whole. Open it in Google’s window and mark the files in it' : '', big ? `${big === 1 ? 'One file is' : big + ' files are'} larger than 400 MB` : '', lost.length ? `${lost.length === 1 ? (lost[0] ? `“${H.short(lost[0], 40)}”` : 'One file') + ' could' : lost.length + ' files could'} not be fetched` : ''].filter(Boolean).join('. '); return { files: files.filter(Boolean), said };
   };
-  D.pick = async ({ many = true } = {}, say = () => {}) => { const w = ask(many); say('Choose in Google’s window', 'load'); const a = await w; if (!a) return { files: [], said: '', gone: true }; if (a.none) return { files: [], said: '' }; if (a.error) bad('Google did not hand the files over. Try again in a moment'); if (!a.ids.length) return { files: [], said: 'Nothing was chosen' }; return D.fetch(a, say); };
+  D.pick = async ({ many = true } = {}, say = () => {}) => { const w = ask(many, () => say('Choose in Google’s window. If it is gone, press the button again', 'none')); say('Choose in Google’s window', 'load'); const a = await w; if (!a) return { files: [], said: '', gone: true }; if (a.none) return { files: [], said: '' }; if (a.error) bad('Google did not hand the files over. Try again in a moment'); if (!a.ids.length) return { files: [], said: 'Nothing was chosen' }; return D.fetch(a, say); };
   D.button = (take, { many = true, say = () => {}, text = 'Choose in Google Drive' } = {}) => {
     if (!D.can) return null; const b = document.createElement('button'); b.type = 'button'; b.className = 'act drive'; b.textContent = text; b.title = 'Google’s own window opens. This page gets to see only what you choose there';
     b.onclick = async () => { try { const g = await D.pick({ many }, say); if (g.gone || !b.isConnected) return; if (!g.files.length) return say(g.said, g.said ? 'warn' : 'none'); say(g.said, g.said ? 'warn' : 'none'); await take(g.files, false, g.said); } catch (e) { const m = String((e && e.message) || e); say(m.startsWith('say:') ? m.slice(4) : 'Google Drive did not answer. Try again in a moment', 'warn'); } }; return b;
