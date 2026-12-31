@@ -137,12 +137,14 @@ on the world itself carries a soft shadow (`--lit`) and sits on a shade in its c
   them. What needs an account is dimmed for whoever has none, with a lock; it can be read, and ends in *Sign in to do this*, which
   leads back to that tile. On *What others wove in* a tile stands for a sort of thing: under
   it how many are near and how many there are in all, in the corner of its picture the switch that shows or hides that sort in the world. It is
-  the same switch as the one in the list of layers, where each sort is one row, never each thing by itself.
+  the same switch as the one in the list of layers, in the same colour, and there each sort is one row, never each thing by itself.
 - **The small pictures** are drawn in the colours of the page, 160 by 96, the ground at the same height in all of them. Each shows the
   result, never the act, and no two have the same outline: people find a thing by a picture of its own shape a good third
   faster than by words alone, and by an icon that says little no faster at all
   ([Nielsen Norman Group](https://www.nngroup.com/articles/)). A list that belongs to a tile shows the same picture in front of each row, never a
-  second sign for the same thing; a person has its own face there.
+  second sign for the same thing; a person has its own face there. Such a row has three lines and always the same height: the name, cut
+  short where it is too long, what it is, and where it stands. Of a person the second line says what it is doing at that moment.
+  What one list of a page shows, the next one leaves out.
 - **Step by step** (`js/steps.js`, `#making`): for what is made once or twice, not every day. Three to five steps, one question to
   each, in a panel beside the world; what was chosen stands in the world meanwhile. Back lower left, the next step lower right,
   always. Any step one has been to can be gone back to. Nothing is kept before the last button. A form that is used often is no
