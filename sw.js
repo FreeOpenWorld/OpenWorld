@@ -5,7 +5,8 @@
    (?v=...), so one that is here already is the right one for ever: it is taken from here, and nobody is asked.
 
    The page itself is asked for on the line each time, so that a new version is seen at once. If the line says nothing within three
-   seconds, the last page is taken whose files are all here, and the world opens with that one.
+   seconds, the last page is taken whose files are all here, and the world opens with that one. Whichever version lies here is told
+   to the page (here), so that one that is older than that can make room for it (js/awake.js).
 
    What this touches: the page, the files it names with ?v=, and its fonts. Nothing else: no map, no database, no sign-in, and
    nothing of anybody's own. js/awake.js sets it up once the world stands, so that it never competes with the opening.
@@ -34,7 +35,7 @@ self.addEventListener('install', e => {
 });
 self.addEventListener('activate', e => e.waitUntil((async () => { try { if (self.registration.navigationPreload) await self.registration.navigationPreload.enable(); } catch (err) { /* then the page is asked for a moment later */ } })()));
 /* the page that is open says which version it is (js/awake.js). If another one lies here, the files are fetched again: just after a new version was published, one of the two may still be the old one */
-self.addEventListener('message', e => { const v = e.data && e.data.v; if (typeof v !== 'string') return; e.waitUntil((async () => { const r = await (await caches.open(STORE)).match(HERE); if (!r || markOf(await r.text()) !== v) await fill(); })().catch(() => {})); });
+self.addEventListener('message', e => { const v = e.data && e.data.v; if (typeof v !== 'string') return; e.waitUntil((async () => { const r = await (await caches.open(STORE)).match(HERE); if (!r || markOf(await r.text()) !== v) await fill(); const n = await (await caches.open(STORE)).match(HERE), here = n && markOf(await n.text()); if (here && e.source) e.source.postMessage({ here }); })().catch(() => {})); });
 
 const file = async r => { const had = await (await caches.open(STORE)).match(r.url); return had || fetch(r); };
 async function page(e) {

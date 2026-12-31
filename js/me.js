@@ -27,6 +27,8 @@
   let said = false;
   const subs = new Set(), me = (OW.me = { user: null, can: !!cfg && location.protocol === 'https:', watch: fn => { subs.add(fn); if (said) Promise.resolve().then(() => { if (subs.has(fn)) try { fn(me.user); } catch (e) { console.warn(e); } }); return () => subs.delete(fn); } }); // can: not from a page opened from disk, which Google will not sign anybody in to
   let sdk = null, got = null, known; me.ready = new Promise(r => (known = r));
+  /* somebody was signed in here the last time, and Google has not said yet whether they still are: a page that is opened meanwhile must not greet them as a stranger */
+  me.due = () => { try { return !said && me.can && localStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
   const tell = (u, unsure) => { me.user = u ? { uid: u.uid, name: (u.displayName || '').trim() || 'A weaver', pic: u.photoURL || '' } : null; try { if (u) localStorage.setItem(KEY, '1'); else if (!unsure) localStorage.removeItem(KEY); } catch (e) { /* private windows may refuse */ } said = true; known(); for (const f of [...subs]) { try { f(me.user); } catch (e) { console.warn(e); } } };
   me.load = () => sdk || (sdk = (async () => {
     const [{ initializeApp }, A] = await Promise.all([import(CDN + 'firebase-app.js'), import(CDN + 'firebase-auth.js')]), auth = A.getAuth(initializeApp(cfg));

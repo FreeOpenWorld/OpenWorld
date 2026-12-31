@@ -20,7 +20,12 @@
    kept in the storage of this one tab (sessionStorage), goes nowhere, and is gone when the tab is closed.
 
    A file of the page that does not arrive, because the line broke off, is asked for again by loading the page anew. And once the
-   world stands, the files of the page are kept on the device (sw.js), so that the next visit does not wait for them.                */
+   world stands, the files of the page are kept on the device (sw.js), so that the next visit does not wait for them.
+
+   A page that has been open since yesterday, or that came out of that store because the line was slow, may be older than what is
+   published by now. It then makes room for the newer one by itself, but never before somebody's eyes and never while something is
+   half done: at once if nobody has come in yet, else the next time the tab is out of sight, and one is where one was. Until then a
+   line says that there is a newer one, and a click on it brings it. OW.awake.newer is its mark, or empty.                           */
 (function () {
   'use strict';
   const D = document; if (window.OW === null) return; /* inside another website: nothing runs there (js/config.js) */
@@ -93,7 +98,17 @@
      Once the world stands, and only at the site's own address: a build that is being tried out (dev.html) takes its files from elsewhere */
   A.files = () => {
     const s = D.querySelector('script[src*="js/awake.js"]'), v = s && (/\?v=([\w-]+)/.exec(s.src) || [])[1]; if (!v || !navigator.serviceWorker || location.protocol !== 'https:' || D.querySelector('base') || !/\/(?:index\.html)?$/.test(location.pathname)) return;
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(r => { if (r.active) r.active.postMessage({ v }); }).catch(e => console.info('[files]', e.message));
+    const sw = navigator.serviceWorker, ask = w => { if (w) w.postMessage({ v }); }; let looked = Date.now(); sw.addEventListener('message', e => { const n = e.data && e.data.here; if (typeof n === 'string' && n > v) A.make(n); }); /* the marks are days with a letter: the later one is the greater */
+    sw.register('sw.js', { updateViaCache: 'none' }).then(r => { r.addEventListener('updatefound', () => { const w = r.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'activated') ask(w); }); }); const look = () => { if (D.hidden || Date.now() - looked < 600000) return; looked = Date.now(); r.update().then(() => ask(r.active), () => {}); }; A.onBack(look); setInterval(look, 1800000); return sw.ready; }).then(r => ask(r.active)).catch(e => console.info('[files]', e.message));
+  };
+  /* make room for a newer version. Nothing is thrown away for it: no form that is being filled in, no talk, nothing that is being heard or looked at right now */
+  const NEWER = 'openworld.newer'; A.newer = '';
+  const bound = () => why.size > 0 || !!(OW.sound && OW.sound.el) || !!D.querySelector('#making:not([hidden]), #loom[open], #card.talking:not([hidden]), [aria-busy=true]') || [...D.querySelectorAll('textarea, input:not([type]), input[type=text], input[type=search], input[type=url]')].some(i => i.value && i.value !== i.defaultValue && i.offsetParent);
+  A.renew = () => { try { sessionStorage.setItem(NEWER, A.newer); } catch (e) { /* then it may be offered once more */ } A.keep(); location.reload(); };
+  A.make = n => {
+    let tried = ''; try { tried = sessionStorage.getItem(NEWER) || ''; } catch (e) { /* fine */ } if (A.newer === n || tried >= n) return; /* once for each version: whoever still gets the old one after that is behind a line that keeps it */ A.newer = n;
+    if (!(OW.ui && OW.ui.entered) && !(OW.ui && OW.ui.touched) && !bound()) return A.renew();
+    if (OW.ui && OW.ui.hail) OW.ui.hail('There is a newer version of this page', 'Load it', A.renew); let t = 0; D.addEventListener('visibilitychange', () => { clearTimeout(t); if (D.hidden) t = setTimeout(() => { if (D.hidden && !bound()) A.renew(); }, 8000); });
   };
 
   A.lift = () => {}; /* the world stands again: the picture goes */
