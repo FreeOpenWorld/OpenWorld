@@ -119,17 +119,22 @@ vec3 spot() { vec3 q = posed(position, false); if (aPart.x < 9.5) { q *= iLook.x
 `;
   /* iPose: how far through its step (or how high it sits), how much it walks, its pose, and its size (1, and less while it fades in). iLook: its height,
      its breadth, whether it is inside a house, and a number that keeps it from nodding in time with the others */
-  const mat = () => OW.gfx.material({
-    vs: 'varying vec3 vTr, vIn, vAmb, vSol; varying float vNit;\n' + /* glsl */ `
+  /* the light and the haze on whatever is alive: shared with the animals (js/fauna.js) */
+  F.AIR = 'varying vec3 vTr, vIn, vAmb, vSol; varying float vNit;\n' + /* glsl */ `
 void air(vec3 p) { vec3 d = p - uCam; float len = length(d); d /= max(len, .001); float hp = max(length(p - uEarth) - RE, 0.), mu = dot(normalize(p - uEarth), uSun); vTr = exp(-(uHaze * density(uAlt, hp, 1100.) + vec3(5.8, 13.5, 33.1) * 1e-6 * density(uAlt, hp, 8000.)) * len); vAmb = ambientAt(mu); vSol = 3.1 * uDirect * sunTint(mu); vNit = smoothstep(.02, -.1, mu); vIn = skyAt(normalize(vec3(d.x, tan(uDip) * length(d.xz) + .02, d.z))) * uHazeTint * (1. - vTr); }
-` + MOVE + /* glsl */ `
+`;
+  F.LIGHT = 'varying vec3 vTr, vIn, vAmb, vSol; varying float vNit;\n' + /* glsl */ `
+vec3 lit(vec3 c, vec3 p, vec3 n, vec3 up) { vec3 v = normalize(uCam - p); if (!gl_FrontFacing) n = -n; float sh = shade(p, n); vec3 l = vAmb * (.75 + .25 * dot(n, up)) + vSol * max(dot(n, uSun) * .86 + .14, 0.) * mix(1., sh, uShSun); l += uMoonI * max(dot(n, uMoon), 0.) * mix(sh, 1., uShSun);
+  return tone((c * l + c * l * .22 * pow(1. - max(dot(n, v), 0.), 3.) + lamp(c * .075 * vNit)) * vTr + vIn); }
+`;
+  const mat = () => OW.gfx.material({
+    vs: F.AIR + MOVE + /* glsl */ `
 vec3 tint(float s) { if (s < .5) return unpack(iTint.x); if (s < 1.5) return unpack(iTint.y); if (s < 2.5) return unpack(iTint.z); if (s < 3.5) return unpack(iTint.w); if (s < 4.5) return vec3(.028, .022, .018); if (s < 5.5) return vec3(.185, .092, .042); if (s < 6.5) return vec3(.66, .6, .49); if (s < 7.5) return vec3(.018, .017, .018); if (s < 8.5) return vec3(.55, .07, .12); if (s < 9.5) return vec3(.75, .45, .05); if (s < 10.5) return vec3(.2, .205, .215); if (s < 11.5) return vec3(.07, .16, .05); return s < 12.5 ? vec3(.8, .78, .72) : s < 13.5 ? vec3(.2, .24, .3) : vec3(.5, .62, .75); }
 void main() { vP = spot(); vN = turned(posed(normal, true)); vUp = normalize(vP - uEarth); vC = tint(aPart.y); vHow = iLook.z; air(vP); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`,
-    fs: 'varying vec3 vTr, vIn, vAmb, vSol; varying float vNit; varying vec3 vP, vN, vUp, vC; varying float vHow;\n' + /* glsl */ `
-void main() { vec3 up = normalize(vUp), n = normalize(vN), v = normalize(uCam - vP); if (!gl_FrontFacing) n = -n;
-  if (vHow > .5) { /* inside a house: the same lamp light as its walls (js/indoor.js) */ float f = dot(n, up), k = .62 + .3 * f + .16 * abs(dot(n, normalize(vec3(.42, 0., .91)))); gl_FragColor = vec4(tone(lamp(vC * k * 1.05)), 1.); return; }
-  float sh = shade(vP, n); vec3 l = vAmb * (.75 + .25 * dot(n, up)) + vSol * max(dot(n, uSun) * .86 + .14, 0.) * mix(1., sh, uShSun); l += uMoonI * max(dot(n, uMoon), 0.) * mix(sh, 1., uShSun);
-  vec3 c = vC * l + vC * l * .22 * pow(1. - max(dot(n, v), 0.), 3.) + lamp(vC * .075 * vNit); gl_FragColor = vec4(tone(c * vTr + vIn), 1.); }`, side: T.DoubleSide });
+    fs: F.LIGHT + 'varying vec3 vP, vN, vUp, vC; varying float vHow;\n' + /* glsl */ `
+void main() { vec3 up = normalize(vUp), n = normalize(vN);
+  if (vHow > .5) { /* inside a house: the same lamp light as its walls (js/indoor.js) */ if (!gl_FrontFacing) n = -n; float f = dot(n, up), k = .62 + .3 * f + .16 * abs(dot(n, normalize(vec3(.42, 0., .91)))); gl_FragColor = vec4(tone(lamp(vC * k * 1.05)), 1.); return; }
+  gl_FragColor = vec4(lit(vC, vP, n, up), 1.); }`, side: T.DoubleSide });
   /* its shadow: the one kept for houses and trees is drawn anew only once in a while and would lag behind whoever walks.
      So each has a soft one of its own on the ground: a dark spot at the feet, and in the sun a long one away from it */
   const under = () => OW.gfx.material({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -8,

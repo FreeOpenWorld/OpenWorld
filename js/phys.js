@@ -162,5 +162,5 @@
     if (!best) return null; const e = eye || OW.cam; best.c.frame.toWorld(e.lat, e.lon, 0, P); if ((P[0] - best.x) * best.nx + (P[2] - best.z) * best.nz < 0) { best.nx = -best.nx; best.nz = -best.nz; }
     const g = best.c.frame.toGeo(best.x, 0, best.z), n = best.c.frame.toGeo(best.x + best.nx * 5, 0, best.z + best.nz * 5), foot = W.heightAt(n.lat, n.lon) ?? street; return { lat: g.lat, lon: g.lon, azimuth: G.bearing(g.lat, g.lon, n.lat, n.lon), up: p.h - foot, foot, tall: best.top - foot, long: best.len };
   };
-  Ph.near = near; Ph.edge = edge;
+  Ph.near = near; Ph.edge = edge; Ph.push = push;
 })();
