@@ -28,7 +28,7 @@ everything that works is open to everybody.
 ## Putting in the secret (once, by the keeper)
 
 1. Stripe, *Developers*, *Webhooks*: open the one that reports to `openworld-plus`, and reveal and copy its *signing secret* (`whsec_...`).
-2. Cloudflare, *Workers & Pages*, `openworld-plus`, *Settings*, *Variables and secrets*: *Add*, type *Secret*, name `STRIPE_SIGNING`, paste, *Deploy*.
+2. Cloudflare, *Workers & Pages*, `openworld-plus`, *Settings*, *Runtime variables and secrets*: *Add variable*, type *Secret*, name `STRIPE_SIGNING`, paste, *Deploy*.
 
 It has to hear of: `checkout.session.completed`, `checkout.session.async_payment_succeeded` (some ways of paying take days), `charge.refunded`,
 `charge.dispute.closed`. And, should there ever be a subscription, of `customer.subscription.created`, `customer.subscription.updated`,
