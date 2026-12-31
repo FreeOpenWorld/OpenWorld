@@ -1,0 +1,18 @@
+/* Files out of one's own Google Drive (js/drive.js and js/drive-back.js): what Google is asked for, what is believed of the answer, and that nothing else is let in. The
+   whole way through a stand-in for Google's window is walked in tests/sealed/making.test.mjs. */
+import { test, describe } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs'; import vm from 'node:vm';
+
+const read = f => fs.readFileSync(new URL('../../' + f, import.meta.url), 'utf8'), plain = x => JSON.parse(JSON.stringify(x));
+const load = (at, google = { client: 'demo.apps.googleusercontent.com', at: 'https://site.test/OpenWorld/' }) => { const OW = { help: { short: s => s }, google }, ctx = { window: { OW }, document: { baseURI: at }, BroadcastChannel: class {}, URL, Set, Object, String, console }; vm.createContext(ctx); vm.runInContext(read('js/drive.js'), ctx); return OW.drive; };
+
+describe('Google Drive', () => {
+  test('is offered at the site’s own address only: Google sends nobody back to another', () => { assert.equal(load('https://site.test/OpenWorld/').can, true); assert.equal(load('https://site.test/OpenWorld/index.html?b=1#50,14').can, true); for (const u of ['https://site.test/other/', 'https://evil.test/OpenWorld/', 'http://site.test/OpenWorld/', 'file:///C:/OpenWorld/index.html']) assert.equal(load(u).can, false, u); assert.equal(load('https://site.test/OpenWorld/', undefined).can, true); const none = { help: {} }; vm.runInNewContext(read('js/drive.js'), { window: { OW: none }, document: { baseURI: 'https://site.test/OpenWorld/' }, BroadcastChannel: class {}, URL }); assert.equal(none.drive.can, false); });
+  test('asks for the smallest pass there is, for files one chooses, and for nothing else', () => { const u = new URL(load('https://site.test/OpenWorld/').address('abc123')), q = Object.fromEntries(u.searchParams); assert.equal(u.origin + u.pathname, 'https://accounts.google.com/o/oauth2/v2/auth'); assert.deepEqual(q, { client_id: 'demo.apps.googleusercontent.com', redirect_uri: 'https://site.test/OpenWorld/drive.html', response_type: 'token', scope: 'https://www.googleapis.com/auth/drive.file', prompt: 'consent', trigger_onepick: 'true', allow_multiple: 'true', state: 'abc123' }); });
+  test('believes only names of files in the answer, each once; a window that was left is no fault', () => {
+    const A = m => plain(load('https://site.test/OpenWorld/').answer(m)); assert.deepEqual(A({ token: 't', ids: 'aaaaaaaaaaaa,bbbbbbbbbbbb,aaaaaaaaaaaa,../../etc,x?y=1,' }), { ids: ['aaaaaaaaaaaa', 'bbbbbbbbbbbb'], token: 't' });
+    assert.deepEqual(A({ error: 'access_denied' }), { ids: [], none: true }); assert.equal(A({ error: 'server_error' }).error, 'server_error'); assert.equal(A({ ids: 'aaaaaaaaaaaa' }).error, 'no pass'); });
+  test('the page Google comes back to runs one small script of this site, takes the pass out of its address first of all and keeps nothing', () => { const h = read('drive.html'), s = read('js/drive-back.js'); assert.match(h, /default-src 'none'; script-src 'self'/); assert.doesNotMatch(h, /connect-src/); assert.match(h, /name="referrer" content="no-referrer"/); assert.ok(s.indexOf('history.replaceState') < s.indexOf('BroadcastChannel(')); assert.doesNotMatch(s, /localStorage|sessionStorage|fetch\(|cookie/); assert.doesNotMatch(read('js/drive.js'), /localStorage|sessionStorage|cookie/); });
+  test('the name with Google in js/config.js fits the address the site has', () => { const c = read('js/config.js'); assert.match(c, /google: \{ client: '[\w-]+\.apps\.googleusercontent\.com', at: 'https:\/\/freeopenworld\.github\.io\/OpenWorld\/' \}/); });
+});

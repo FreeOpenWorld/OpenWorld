@@ -14,7 +14,7 @@ describe('the tests themselves', () => {
 
 describe('links that leave the page', () => {
   test('every link that opens a new tab tells it nothing about this one', () => { for (const f of [...OWN, 'index.html', 'privacy.html']) for (const m of read(f).matchAll(/<a\b[^>]*target=\\?["']_blank\\?["'][^>]*>/g)) assert.match(m[0], /rel=\\?["']noopener noreferrer\\?["']/, `${f}: ${m[0].slice(0, 90)}`); });
-  test('no window is opened by script', () => { for (const f of OWN) assert.ok(!/window\.open\(/.test(read(f)), f); });
+  test('no window is opened by script, but for the one of Google in which somebody chooses out of their Drive', () => { for (const f of OWN) if (f !== 'js/drive.js') assert.ok(!/window\.open\(/.test(read(f)), f); const d = read('js/drive.js'); assert.equal((d.match(/window\.open\(/g) || []).length, 1); assert.match(d, /window\.open\(D\.address\(/); assert.match(d, /AUTH = 'https:\/\/accounts\.google\.com\/o\/oauth2\/v2\/auth'/); });
   const ctx = { window: { OW: { geo: {} } }, URL, console }; ctx.window.window = ctx.window; vm.createContext(ctx); vm.runInContext(read('js/layers.js'), ctx); const H = ctx.window.OW.help;
   test('only a plain web address becomes a link', () => {
     for (const u of ['https://example.org/a?b=1#c', 'http://example.org/', 'HTTPS://Example.org/x']) assert.ok(H.web(u), u);

@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url)), read = f => fs.readFileSync(root + f, 'utf8');
-const PAGES = ['index.html', 'privacy.html', 'terms.html', 'dev.html', '404.html'];
+const PAGES = ['index.html', 'privacy.html', 'terms.html', 'dev.html', '404.html', 'drive.html'];
 const tags = (html, name) => [...html.matchAll(new RegExp(`<${name}\\b[^>]*>`, 'gi'))].map(m => m[0]);
 const attr = (tag, name) => (new RegExp(`\\b${name}\\s*=\\s*"([^"]*)"`, 'i').exec(tag) || new RegExp(`\\b${name}\\s*=\\s*'([^']*)'`, 'i').exec(tag) || [])[1];
 const policy = html => { const m = tags(html, 'meta').find(t => /http-equiv\s*=\s*["']?Content-Security-Policy/i.test(t)); if (!m) return null; return Object.fromEntries(attr(m, 'content').split(';').map(s => s.trim()).filter(Boolean).map(d => { const [k, ...v] = d.split(/\s+/); return [k, v]; })); };

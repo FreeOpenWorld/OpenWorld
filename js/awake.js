@@ -98,7 +98,7 @@
      Once the world stands, and only at the site's own address: a build that is being tried out (dev.html) takes its files from elsewhere */
   A.files = () => {
     const s = D.querySelector('script[src*="js/awake.js"]'), v = s && (/\?v=([\w-]+)/.exec(s.src) || [])[1]; if (!v || !navigator.serviceWorker || location.protocol !== 'https:' || D.querySelector('base') || !/\/(?:index\.html)?$/.test(location.pathname)) return;
-    const sw = navigator.serviceWorker, ask = w => { if (w) w.postMessage({ v }); }; let looked = Date.now(); sw.addEventListener('message', e => { const n = e.data && e.data.here; if (typeof n === 'string' && n > v) A.make(n); }); /* the marks are days with a letter: the later one is the greater */
+    const sw = navigator.serviceWorker, ask = w => { if (w) w.postMessage({ v }); }; let looked = Date.now(); sw.onmessage = e => { /* from sw.js, and from nobody else */ const n = e.data && e.data.here; if (typeof n === 'string' && n > v) A.make(n); }; /* the marks are days with a letter: the later one is the greater */
     sw.register('sw.js', { updateViaCache: 'none' }).then(r => { r.addEventListener('updatefound', () => { const w = r.installing; if (w) w.addEventListener('statechange', () => { if (w.state === 'activated') ask(w); }); }); const look = () => { if (D.hidden || Date.now() - looked < 600000) return; looked = Date.now(); r.update().then(() => ask(r.active), () => {}); }; A.onBack(look); setInterval(look, 1800000); return sw.ready; }).then(r => ask(r.active)).catch(e => console.info('[files]', e.message));
   };
   /* make room for a newer version. Nothing is thrown away for it: no form that is being filled in, no talk, nothing that is being heard or looked at right now */
