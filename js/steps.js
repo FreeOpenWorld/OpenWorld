@@ -13,7 +13,7 @@
      end(kept)                the panel is closed: whatever was only for looking at leaves the picture
    })
    W, which every step gets: tell(text, tone), paint(), to(step), go() (as if Next were pressed), and what forms are made of: el, btn, field, input, pills, file, vis
-   OW.steps.on                is one open?   OW.steps.end()  closes it                                                                            */
+   OW.steps.on                is one open?   OW.steps.end(sure)  closes it                                                                           */
 (function () {
   'use strict';
   const OW = window.OW, H = OW.help, S = (OW.steps = { on: null });
@@ -28,7 +28,7 @@
   /* one of a few: [value, name]. The chosen one is filled in */
   W.pills = (list, value, pick, name) => { const p = el('div', 'pills'); p.setAttribute('role', 'group'); if (name) p.setAttribute('aria-label', name); const show = v => { for (const b of p.children) b.setAttribute('aria-pressed', b.dataset.v === String(v)); }; for (const [v, t] of list) { const b = btn(t, () => { show(v); pick(v); }, 'pill'); b.dataset.v = v; p.append(b); } show(value); return p; };
   /* choosing a file, or dropping one */
-  W.file = (text, accept, got, many) => { const l = el('label', 'act', text), i = el('input'); i.type = 'file'; i.hidden = true; i.accept = accept; i.multiple = !!many; i.onchange = () => { const xs = [...i.files]; i.value = ''; if (xs.length) got(xs); }; l.append(i); return l; };
+  W.file = (text, accept, got, many) => { const l = el('label', 'act', text), i = el('input'); i.type = 'file'; i.hidden = true; i.accept = accept; i.multiple = !!many; i.onchange = () => { const xs = [...i.files]; i.value = ''; if (xs.length) got(xs); }; l.append(i); const p = el('div', 'pair'); p.append(l); return p; };
   /* who may see it: the same three everywhere */
   W.vis = (value, pick, o = {}) => { const set = el('fieldset', 'visible'); set.append(el('legend', '', 'Who may see it?')); for (const [v, t, s] of [['me', 'Only you', o.me || ''], ['link', 'Whoever has its link', ''], ['all', 'Every visitor', o.all || 'With your name beside it.']]) { const l = el('label'), i = el('input'), q = el('span'); i.type = 'radio'; i.name = 'svis'; i.value = v; i.checked = value === v; i.disabled = v !== 'me' && o.store === false; i.onchange = () => pick(v); q.append(el('b', '', t), s); l.append(i, q); set.append(l); } return set; };
   /* what has been found out, in two columns */
@@ -53,7 +53,7 @@
   const close = kept => { const was = o; if (!was) return; o = null; S.on = null; W.busy = false; W.note = null; const p = panel(); p.hidden = true; p.removeAttribute('aria-busy'); p.replaceChildren(); document.body.classList.remove('making'); if (was.end) was.end(!!kept); if (OW.view) OW.view.canvas.focus({ preventScroll: true }); };
   S.open = def => { if (OW.avatar && OW.avatar.making()) OW.avatar.end(); if (OW.avatar && OW.avatar.making()) return null; if (o) close(false); for (const q of ['#guide', '#profile', '#loom']) { const e = document.querySelector(q); if (e && e.open) e.close(); } if (OW.ui) { OW.ui.card(null); OW.ui.sheet(false); } if (OW.furnish && OW.furnish.editing()) OW.furnish.end();
     o = def; seen = def.at || 0; W.busy = false; W.note = null; W.step = def.at || 0; S.on = def.id || true; panel().hidden = false; document.body.classList.add('making'); W.tell(''); const s = o.steps[W.step]; if (s.enter) s.enter(W); paint(); const h = panel().querySelector('h2'); if (h) h.focus({ preventScroll: true }); return W; };
-  S.end = () => { if (o && o.began && o.began() && !o.leaving) { o.leaving = true; setTimeout(() => { if (o) o.leaving = false; }, 6000); return W.tell('This is not kept yet. Close once more to leave it', 'warn'); } close(false); };
+  S.end = sure => { if (!sure && o && o.began && o.began() && !o.leaving) { o.leaving = true; setTimeout(() => { if (o) o.leaving = false; }, 6000); return W.tell('This is not kept yet. Close once more to leave it', 'warn'); } close(false); };
   S.W = W; if (H) H.stepKit = W;
   addEventListener('keydown', e => { if (e.key !== 'Escape' || !o || document.querySelector('dialog[open]') || /\bmenu\b/.test(document.body.className) || (OW.furnish && OW.furnish.editing())) return; const a = document.activeElement; if (a && /^(?:INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && panel().contains(a)) { a.blur(); return; } S.end(); });
 })();

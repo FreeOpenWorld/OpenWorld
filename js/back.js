@@ -15,7 +15,7 @@
   /* what is open, the uppermost first: how to close it */
   const open = () => {
     const l = piled().map(d => () => (d.id === 'profile' && d.dataset.index === 'open' ? OW.menu.shut() : ask(d)));
-    if (seen('#making')) l.push(() => OW.avatar.end()); if (seen('#furnish')) l.push(() => OW.furnish.end()); if (touch.matches) { if ($('#foot').classList.contains('open')) l.push(() => $('#credits .shut').click()); if (seen('#card')) l.push(() => OW.ui.card(null)); if (document.body.classList.contains('menu')) l.push(() => OW.ui.sheet(false)); } return l; };
+    if (seen('#making')) l.push(() => (OW.steps && OW.steps.on ? OW.steps.end() : OW.avatar.end())); if (seen('#furnish')) l.push(() => OW.furnish.end()); if (touch.matches) { if ($('#foot').classList.contains('open')) l.push(() => $('#credits .shut').click()); if (seen('#card')) l.push(() => OW.ui.card(null)); if (document.body.classList.contains('menu')) l.push(() => OW.ui.sheet(false)); } return l; };
   let held = false, late = 0, own = 0, at = location.href; // held: the entry is there. own: times we go back ourselves. at: the address as it was written last
   B.note = () => { at = location.href; };
   const keep = () => { if (location.href !== at) try { history.replaceState(null, '', at); } catch (e) { /* a page opened from disk */ } };
