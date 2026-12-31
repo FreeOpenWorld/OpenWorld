@@ -21,7 +21,7 @@
   'use strict';
   const OW = window.OW, H = OW.help, L = OW.life, Y = OW.diary, G = OW.geo, J = (OW.journal = {});
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; }, btn = (t, fn, c = 'act') => { const b = el('button', c, t); b.type = 'button'; b.onclick = fn; return b; };
-  const go = s => { OW.profile.close(); if (!OW.ui.visit({ lat: s.lat, lon: s.lon, alt: 4, wide: 6 })) OW.see({ lat: s.lat, lon: s.lon }); }, low = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const go = s => { OW.profile.leave(); if (!OW.ui.visit({ lat: s.lat, lon: s.lon, alt: 4, wide: 6 })) OW.see({ lat: s.lat, lon: s.lon }); }, low = s => s.charAt(0).toLowerCase() + s.slice(1);
   /* a place in a sentence: a link to it that breaks with the line. A touch shows it on the map beside the words; opened in a new tab, the world begins there */
   const name = (x, fn) => { const l = el('a', 'name', x.t); l.href = `#${(+x.lat).toFixed(6)},${(+x.lon).toFixed(6)},60`; l.title = 'Show it on the map'; l.onclick = e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); fn(x); }; return l; };
   J.open = id => OW.profile.open('journal', { id });
@@ -51,7 +51,7 @@
     const begin = el('div', 'pair'); begin.append(btn('Make an avatar', () => { OW.profile.close(); const go = () => OW.avatar.begin(); if (OW.me && OW.me.user) go(); else OW.weave.enter(go); }, 'ring next'));
     if (!who) { const wait = el('p', 'fine', 'Finding the page'); sheet.append(wait); who = await could(); if (!here()) return; wait.remove(); top.append(el('p', 'lead', who ? 'Nobody lives near here yet. If somebody did, the journal might read like this. Every avatar keeps one.' : 'Every avatar keeps one: where it went, what it thought about it, and what it wants to do tomorrow.'), begin); if (!who) return; }
     /* the way to all others stands at the head of each. Whoever has a few of his own finds those beside it */
-    if (A) { const s = el('div', 'pills'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Whose journal'); const all = btn('All journals', () => shelf(o && o.from === 'shelf'), 'pill all'); s.append(all); if (l.length > 1 && l.length < 7) for (const c of l) { const b = btn(H.short(c.s.name, 32), () => page(box, { id: c.id }), 'pill'); b.setAttribute('aria-pressed', c.id === id); s.append(b); } top.append(s); }
+    if (A) { const s = el('div', 'pills'); s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Whose journal'); const all = btn('All journals', () => { if (o && o.from === 'shelf') return OW.profile.back(); /* it stands one step back, as it was left */ OW.profile.step(); shelf(false); }, 'pill all'); s.append(all); if (l.length > 1 && l.length < 7) for (const c of l) { const b = btn(H.short(c.s.name, 32), () => { if (c.id !== id) OW.profile.step(); page(box, { id: c.id }); }, 'pill'); b.setAttribute('aria-pressed', c.id === id); s.append(b); } top.append(s); }
     const wait = el('p', 'fine', 'Finding the page'); sheet.append(wait); let a = who.a;
     /* one that has no places of its own yet goes to those the map shows round its house */
     if (!a.haunts.length && a.goes && a.goes.length) try { a = { ...a, haunts: L.haunts(a.goes, await OW.folk.pois(a.lat, a.lon), a) }; } catch (e) { /* then it stays in */ } if (!here()) return;

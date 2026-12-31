@@ -49,6 +49,8 @@
     const d = { ...base, owner: ref.owner, to: re ? re.from : ref.owner, text: text.slice(0, 1000), open: mode === 'open' }; if (re) d.re = re.id; if (d.open && H.coverAll) { const f = H.coverAll(d); if (f.length && OW.ui && OW.ui.toast) OW.ui.toast(H.covered(f), 9000); } /* words said in public: what looks private in them is covered */
     await me.db.add('words', u + '_' + Math.floor(at / 15000), d); const w = { id: u + '_' + Math.floor(at / 15000), ...d }; if (mail) mail.push(w); return w;
   };
+  /* a letter written by the page for whoever pressed the button: what an avatar might learn (js/mind.js) */
+  T.post = (ref, text) => send(ref, text, 'letter', null);
   T.remove = async w => { await me.db.del('words', w.id); if (mail) mail = mail.filter(x => x.id !== w.id); count(); };
   /* Whoever leaves for good takes along what is theirs to take: every word and letter they wrote, every letter written
      to them, and the words others said in public beside their things. Each kind is asked for again and again until
@@ -63,6 +65,7 @@
   function word(w, ref, again, both) {
     const u = uid(), mine = w.from === u, a = el('article', 'word' + (w.open ? '' : ' letter') + (mine ? ' mine' : '')), owner = ref ? ref.owner : w.owner;
     a.innerHTML = `<p class="who"><b>${esc(mine ? 'You' : w.by || 'A visitor')}</b>${w.from === owner && !mine ? ' <i>who left it</i>' : ''} <span>${esc(whenAgo(w.at))}${w.open ? (both ? ', beside it, for all to read' : '') : ', in a letter'}</span></p><p>${esc(w.text)}</p>`;
+    const learns = OW.mind ? OW.mind.taught(w) : null; if (learns) a.append(learns);
     const acts = el('p', 'does');
     if (u && owner === u && !mine && w.open && ref) acts.append(btn('Answer', () => T.write(ref, { mode: 'open', re: w, done: again }), 'quiet'));
     if (u && (mine || owner === u || (w.to === u && !w.open) || (T.keeper && w.open))) { const b = btn('Remove', async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Remove it for good'; return; } b.disabled = true; try { await T.remove(w); a.remove(); if (again) again(); } catch (e) { b.disabled = false; b.textContent = 'That did not work. Try again'; } }, 'quiet'); acts.append(b); }
@@ -115,9 +118,9 @@ ${re ? '' : '<label><input type="radio" name="to" value="keeper"><span><b>The ke
     head.innerHTML = '<h2>Letters</h2>' + (threads.size ? '' : '<p>Nothing yet. To write to somebody, click a thing they left and choose <em>Write to</em>.</p>'); if (!threads.size) return; head.hidden = true; wrap.append(side, view); host.append(wrap); /* with letters to read, the page is the letters: the list of threads, the one you read, and the box to answer in, all in sight at once and none of it scrolling but the words themselves */
     let cur = null; const all = () => [...threads.values()].filter(t => t.words.length).sort((a, b) => b.words[b.words.length - 1].at - a.words[a.words.length - 1].at), whose = t => t.name || (t.owner === u ? 'A visitor' : ((OW.weave.doc(t.weave) || {}).by || 'Who left it')); /* who has not written yet is known by the name beside the thing */
     const list = () => { side.replaceChildren(el('h2', '', 'Letters') /* seen where the list has the page to itself, on a phone */, ...all().map(t => { const last = t.words[t.words.length - 1], b = el('button', 'way' + (t.fresh ? ' fresh' : '') + (t === cur ? ' cur' : ''), `<b>${esc(whose(t))}${t.fresh ? ` <u>${t.fresh} new</u>` : ''}</b><i>About “${esc(H.short(t.title || 'a thing in the world', 50))}”. ${esc(last.from === u ? 'You: ' : '')}${esc(H.short(last.text, 90))}</i><i>${esc(whenAgo(last.at))}</i>`); b.type = 'button'; b.onclick = () => one(t); return b; })); };
-    const none = () => { cur = null; wrap.classList.remove('reading'); view.replaceChildren(el('p', 'lead pick', 'Choose a thread to read it.')); list(); };
-    const one = t => { cur = t; t.fresh = 0; wrap.classList.add('reading'); list(); const ref = { weave: t.weave, about: t.about, owner: t.owner, title: t.title, lat: t.lat, lon: t.lon, by: t.name }, back = btn('All letters', none, 'quiet back');
-      const top = el('header', 'chatTop'), names = el('div', ''); names.append(el('h3', '', esc(whose(t))), el('p', '', `About “${esc(H.short(t.title || 'a thing in the world', 90))}”`)); top.append(back, names);
+    /* where the list and the thread have no room beside each other a thread is a step of its own, and one step back is the list */ const alone = () => getComputedStyle(side).display === 'none' || getComputedStyle(view).display === 'none', none = () => { cur = null; OW.profile.over(null); wrap.classList.remove('reading'); view.replaceChildren(el('p', 'lead pick', 'Choose a thread to read it.')); list(); };
+    const one = t => { cur = t; t.fresh = 0; wrap.classList.add('reading'); if (alone()) OW.profile.over(none); list(); const ref = { weave: t.weave, about: t.about, owner: t.owner, title: t.title, lat: t.lat, lon: t.lon, by: t.name };
+      const top = el('header', 'chatTop'), names = el('div', ''); names.append(el('h3', '', esc(whose(t))), el('p', '', `About “${esc(H.short(t.title || 'a thing in the world', 90))}”`)); top.append(names);
       if (isFinite(t.lat) && isFinite(t.lon)) top.append(btn('Take me there', () => { OW.profile.close(); OW.see({ lat: t.lat, lon: t.lon, agl: 40, pitch: -30 }); }, 'quiet'));
       view.replaceChildren(top);
       const said = el('div', 'said chat'); view.append(said); const draw = () => { said.replaceChildren(); for (const w of t.words.sort((a, b) => a.at - b.at)) said.append(word(w, null, () => { t.words = t.words.filter(x => mail.includes(x)); if (!t.words.length) { threads.delete(t.k); return none(); } draw(); list(); }, true)); requestAnimationFrame(() => { said.scrollTop = said.scrollHeight; }); /* the newest words are at the foot, and that is where you begin */ }; draw();

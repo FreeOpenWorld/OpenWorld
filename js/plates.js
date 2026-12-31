@@ -4,7 +4,8 @@
    list of many a good third faster by a picture of its own shape and colour than by words alone (Nielsen Norman Group, 2014). They are drawn here, in the few colours of the page,
    so nothing is loaded and nothing belongs to anybody else. 160 by 96, the ground at 74.
 
-   OW.plate(id)   the picture as <svg>, for innerHTML                                                                                                */
+   OW.plate(id)       the picture as <svg>, for innerHTML
+   OW.plate.who(face) the same with somebody's face in it                                                                                             */
 (function () {
   'use strict';
   const OW = window.OW, INK = '#1b1917', EARTH = '#37322b', HILL = '#2d2925', SAND = '#e4d8c2', DIM = '#8d8272', SUN = '#f0c690', RED = '#b4623f', SEA = '#4f6f80', DEEP = '#2f4550', LEAF = '#77805a', MOSS = '#565f45', PLUM = '#7d5a6c';
@@ -51,5 +52,7 @@
     walk: () => ground('M0 70C30 56 60 78 90 66S140 50 160 58V96H0Z') + L('M14 88C36 70 48 84 66 74S96 58 112 66S136 60 146 44', SUN, 1.6, { opacity: 0.4 }) + L('M14 88C36 70 48 84 66 74', SUN, 2.4) + C(66, 74, 9, SUN, { opacity: 0.22 }) + C(66, 74, 4, SUN) + person(66, 71, 26, SAND),
   };
   OW.plate = id => `<svg viewBox="0 0 160 96" aria-hidden="true" focusable="false">${R(0, 0, 160, 96, '#211e1a')}${PLATES[id] ? PLATES[id]() : ''}</svg>`;
+  /* the same for somebody who lives here: a face (as an <svg> of 40 by 40, js/journals.js) before the hills in which he lives */
+  OW.plate.who = face => `<svg viewBox="0 0 160 96" aria-hidden="true" focusable="false">${R(0, 0, 160, 96, '#211e1a') + hills + flat + sun(132, 22, 7) + G(44, 16, 1.8, face)}</svg>`;
   OW.plate.has = id => !!PLATES[id]; OW.plate.ids = Object.keys(PLATES);
 })();

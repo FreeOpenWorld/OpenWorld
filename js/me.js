@@ -16,7 +16,7 @@
    OW.me.signOut(), OW.me.remove() (deletes the account here), OW.me.watch(fn) (told of every change)
    OW.me.db         public(kinds), near(squares) (avatars), mine(), one(id) (a thing shown by its link), put(id, stream), drop(id); and for what people say to each other (js/talk.js):
                     find(collection, [[field, value]...], signed), add(collection, id, entry), fix(...), del(collection, id)
-   OW.me.self       get(), set({ ... }): a few settings that follow you, such as whether the welcome has been shown       */
+   OW.me.self       get(), set({ ... }): a few settings that follow you, such as whether the welcome has been shown; mind(text): what avatars remember of you */
 (function () {
   'use strict';
   const OW = window.OW, cfg = OW.firebase, VERSION = '13.5.1', CDN = `https://www.gstatic.com/firebasejs/${VERSION}/`, KEY = 'openworld.me';
@@ -110,9 +110,11 @@
     fix: (coll, id, d) => ask(at(coll, id), { method: 'PATCH', body: { fields: enc(d).mapValue.fields }, more: Object.keys(d).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&') + '&currentDocument.exists=true' }) };
   /* A few settings of your own (has the welcome been shown), kept as one private entry on your shelf under a name only you
      have. The weaver passes it over: it is no stream. get gives null when there is none yet or it cannot be read. */
-  const selfId = () => me.user.uid + '-self';
-  me.self = { get: async () => { try { const d = await ask(at('weaves', selfId())); return JSON.parse(dec({ mapValue: { fields: d.fields || {} } }).ref || '{}'); } catch (e) { return null; } },
-    set: async o => { const was = (await me.self.get()) || {}; return ask(at('weaves', selfId()), { method: 'PATCH', body: { fields: enc({ owner: me.user.uid, by: '', kind: 'self', ref: JSON.stringify({ ...was, ...o }).slice(0, 600), name: 'me', public: false, home: {}, at: Date.now() }).mapValue.fields } }); },
+  const selfId = () => me.user.uid + '-self', own = async () => { try { const d = await ask(at('weaves', selfId())); return dec({ mapValue: { fields: d.fields || {} } }); } catch (e) { if (code(e) === 404 || code(e) === 403) return null; /* there is none yet */ throw e; } }, keepOwn = (ref, home) => ask(at('weaves', selfId()), { method: 'PATCH', body: { fields: enc({ owner: me.user.uid, by: '', kind: 'self', ref: JSON.stringify(ref).slice(0, 600), name: 'me', public: false, home, at: Date.now() }).mapValue.fields } }), said1 = d => { try { return JSON.parse((d || {}).ref || '{}') || {}; } catch (e) { return {}; } };
+  me.self = { get: async () => { try { const d = await own(); return d && said1(d); } catch (e) { return null; } },
+    set: async o => { const d = await own(); return keepOwn({ ...said1(d), ...o }, (d && d.home) || {}); },
+    /* what avatars remember of you (js/mind.js): a longer text in the same private entry. Without an argument it is read; an error says that it could not be, and then nothing may be written over it */
+    mind: async text => { const d = await own(); if (text === undefined) return ((d && d.home) || {}).made || ''; await keepOwn(said1(d), text ? { ...((d && d.home) || {}), made: text } : {}); return text; },
     drop: () => ask(at('weaves', selfId()), { method: 'DELETE' }).catch(() => {}) };
   me.newId = () => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(20)); return [...r].map(b => a[b % 62]).join(''); };
 

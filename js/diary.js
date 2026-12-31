@@ -193,6 +193,7 @@
     lunch: ['{w} I had lunch at {n}.', 'Lunch at {n}.', '{w} I ate at {n}.'],
     instead: ['{w} I set out for {instead} and stayed at {n}. Some days choose for you.', '{w} I was on my way to {instead}, but {n} was nearer, and I am glad.'],
     told: ['Somebody had told me about {n}, so {w} I went to see for myself.', '{w} I went to {n}, because somebody had told me about it.'],
+    heard: ['We had talked about {topic}, and it would not leave me alone. {w} I went to {n}.', '{w} I went to {n}, because of that talk about {topic}.', 'Since that talk about {topic} I had wanted to go to {n}. {w} I went.'],
     new: ['{w} I wanted to see something I had not seen, and went to {n}.', 'I had never been to {n}. Now I have.', '{w} I went to {n} for the first time.', '{w} I went looking for something new and found {n}.'],
     newgone: ['{gone} days without anything new. That had to stop, so {w} I went to {n}.', '{w} I went to {n}. It was the first new thing in {gone} days.'],
     again: ['{w} I went back to {n}.', '{n} again.', '{w} I went to {n}, because I know how I feel there.', '{w} it was {n} again, and rightly so.', '{w} my feet took me to {n}, as they do when I am not looking.', '{w} I was at {n}. I had been looking forward to it since breakfast.', 'I had told myself I would go somewhere else for once. {w} I went to {n}.', '{w} I went to {n} and was glad that it was still there.'],
@@ -222,6 +223,12 @@
     dance: ['{w} I danced in the kitchen. Nobody saw, so I am writing it down.', '{w} I danced for one song, and the lamp swayed along.'],
     cook: ['{w} I cooked enough for three and was all three of them.', '{w} I cooked, and everything was ready at the same time. I called nobody, but I could have.', '{w} I made soup. I could write a lot about soup.', '{w} I cooked for longer than I ate.', '{w} I burnt the onions, ate them and said nothing.', '{w} I tried a recipe and changed it until it was mine.'],
   };
+  /* what somebody told it that day, and what it made of it (js/mind.js) */
+  const TOLD = {
+    knows: ['Somebody told me something today that I had not known. {t}', 'I learned something from a conversation. {t}', 'I talked with somebody and came home knowing more. {t}', 'Note to myself. {t}'],
+    likes: ['We talked about {t}, and I noticed that I wanted to hear more.', 'Somebody talked to me about {t}. I think I am beginning to like it.', 'I had never given {t} much thought. Since that conversation I do.', 'There was a talk about {t}, and it has followed me home.'],
+    thinks: ['I have been turning something over since we talked. {t}', 'I talked with somebody, and on the way home I had an opinion. {t}', 'Something has settled in my head. {t}'],
+    wonders: ['A question has moved in with me. {t}', 'I took a question home from a conversation. {t}', 'Somebody said something, and now I keep asking myself: {t}'] };
   const CLASS = { park: 'out', view: 'out', play: 'out', run: 'out', cafe: 'sit', food: 'sit', pub: 'sit', lunch: 'sit', library: 'think', museum: 'think', stage: 'think', learn: 'think', other: 'think', shop: 'do', sport: 'do' };
 
   /* ---- hours and lengths as one says them; whoever is orderly looks at the clock ---- */
@@ -322,7 +329,7 @@
       if (e.t === 'run') { box = outs.length > 1 && outs.indexOf(e) > 0 && outs.length > 2 ? P3 : P2; const x = time(e); box.push(fill(one('run', [`{w} I ran ${e.km.toFixed(1)} kilometres.`, `{w} I went for a run, ${e.km.toFixed(1)} kilometres of it.`]), { w: x })); if (e.it.times === 1) box.push('It was my first run here.'); if (e === chief || r('run') < 0.5) box.push(voice('run')); last = { t: 'run', it: e.it }; continue; }
       const it = e.it, s = e.s, k = e.t === 'lunch' ? 'lunch' : s.k, main = e === chief, i = outs.indexOf(e); box = outs.length > 2 && i > 0 && i >= outs.length - 1 ? P3 : P2; if (e.now) { box.push(`I am at ${link(s.n, s, e.m)} as I write this.`); last = e; continue; }
       const gone = it.gone > 2 && it.gone < 60 ? it.gone : 0, why = (it.why === 'new' || it.why === 'folk') && gone && r('gone' + e.m) < 0.6 ? it.why + 'gone' : WHY[it.why] ? it.why : 'whim', x = time(e);
-      box.push(fill(one('y|' + why, WHY[why]), { w: x, n: link(s.n, s, e.m), instead: it.instead || '', gone: cap(num(gone)), wish: a.wish ? cap(a.wish.t) : '', day: WEEK[day] }).replace(/(\S) (Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|No)\b(?= days)/g, (q, b, c) => (/[.!?]/.test(b) ? q : `${b} ${low(c)}`)));
+      box.push(fill(one('y|' + why, WHY[why]), { w: x, n: link(s.n, s, e.m), instead: it.instead || '', topic: it.topic || '', gone: cap(num(gone)), wish: a.wish ? cap(a.wish.t) : '', day: WEEK[day] }).replace(/(\S) (Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|No)\b(?= days)/g, (q, b, c) => (/[.!?]/.test(b) ? q : `${b} ${low(c)}`)));
       /* what it noticed: always at the thing that mattered most, now and then at the others */
       if (main || r('see' + e.m) < (e.t === 'lunch' ? 0.35 : 0.55)) box.push(fill(one('k|' + k, mix('k' + k, V.any[k] || V.any.other, nature.flatMap(n => (V[n] || {})[CLASS[k]] || []))), { long: long(it.to - it.from) }));
       const n = it.times, sits = /^(?:cafe|food|pub|shop|library)$/.test(s.k); if (e.t !== 'lunch' || main || n === 1) box.push(n === 1 ? one('t', it.taste > 0.6 ? LIKED : it.taste < 0.22 ? NOTMINE : SOSO) : n > 7 && sits && r('kn' + e.m) < 0.5 ? one('kn', KNOWN) : n < 11 && it.why !== 'habit' && r('nth' + e.m) < 0.4 ? fill(one('nth', OFTEN), { nth: NTH[n] }) : '');
@@ -336,6 +343,9 @@
     const top = [...home.values()].filter(q => q.n >= 14).sort((x, y) => y.n - x.n), last1 = outs.length ? outs[outs.length - 1].m : work ? work.to : 0, late = top.filter(q => q.last >= Math.max(last1, 1000)), eve = (late.length ? late : over ? top : []).filter(q => q.k !== 'study' || q.about);
     if (eve.length) { const q = eve[0], t = q.last > 1020 ? 'in the evening' : 'at home', x = !first.has(t) ? t : q.last > 1020 ? (first.has('later') ? 'back home' : 'later') : ''; P3.push(fill(one('h|' + q.k, HOME[q.k]), { w: x, l: x || 'at home', about: q.about || '' })); const q2 = eve[1]; if (q2 && q2.n > 25 && !P3.some(s => /cooked|recipe|onions/.test(s)) && r('two') < 0.4) P3.push(fill(one('h|' + q2.k, HOME[q2.k].filter(s => !s.includes('{l}'))), { w: q2.last > q.last ? 'then' : 'before that', about: q2.about || '' })); }
     if (over && (outs.length < 3 || !eve.length) && r('eve') < 0.62) P3.push(voice('eve'));
+
+    /* ---- a talk it had, and what it took from it ---- */
+    const PT = [], heard = (a.learned || []).filter(x => x.d === D); for (const k of ['likes', 'wonders', 'thinks', 'knows']) { const x = heard.filter(y => y.k === k).pop(); if (x && PT.length < 2) PT.push(one('told|' + k, TOLD[k]).replace('{t}', () => (k === 'likes' ? x.t : cap(x.t)))); }
 
     /* ---- something that went through its head, or that it found out ---- */
     const P4 = []; if (!over && (P1.length + P2.length + P3.length < 9)) P4.push(voice('muse')); /* a day that has only begun leaves room for a thought */
@@ -359,13 +369,14 @@
 
     /* ---- the name of the day ---- */
     const short = (n, most = 26) => n.length <= most, c = chief, cn = c && c.t === 'out' ? c.s.n : '', t = [];
+    if (PT.length) t.push([3.8, one('T10', ['A conversation', 'What somebody told me', 'Talked, and listened'])]);
     if (here === 0) t.push([9, 'The first day']); if (here === 365) t.push([9, 'A year here']); if (md === '12-31') t.push([8, 'The last of the year']); if (md === '1-1') t.push([8, 'A new year']); if (p.fled) t.push([6, one('T0', ['A day I took for myself', 'Not at work', 'The day I stayed away'])]);
     if (c && c.t === 'out') { if (c.it.why === 'wish') t.push([5, a.wish.t.length < 30 ? cap(a.wish.t) : 'What I had wanted to do']); if (c.it.why === 'instead') t.push([5, 'Not where I was going']); if (c.it.times === 1 && short(cn, 22)) t.push([c.it.taste > 0.6 ? 4.6 : 3.2, one('T1', [`${cn}, for the first time`, c.it.taste > 0.6 ? `Found: ${cn}` : `A look at ${cn}`])]); if (c.it.why === 'habit') t.push([3, `As on every ${WEEK[day]}`]); if (/^(?:stage|museum|library|learn)$/.test(c.s.k)) t.push([3, one('T2', ['Something to think about', 'A full head', short(cn) ? `An hour or two at ${cn}` : 'An hour or two away', c.s.k === 'stage' ? 'When the lights went down' : 'Quiet, please', c.s.k === 'library' ? 'Four books and no ending' : 'What I understood of it'])]); if (short(cn)) t.push([2.2, one('T3', [cn, `To ${cn} and back`, `${cn} again`].slice(0, c.it.times > 1 ? 3 : 2))]); }
     if (c && c.t === 'run') t.push([2.6, `${c.km.toFixed(1)} kilometres`]); if (air === 'snow') t.push([4.2, 'Snow']); if (air === 'wet') t.push([2.6, one('T4', ['Rain', 'The day it rained'])]); if (air === 'hot') t.push([3.4, `${cap(deg(w.max))} degrees`]); if (air === 'fog') t.push([3.6, 'Fog']); if (km > 7) t.push([3.4, `${Math.round(km)} kilometres on foot`]); if (full) t.push([2.4, 'Full moon']);
     if (over && !outs.length) t.push([3, work ? one('T5', ['Work, and home again', 'A day like a corridor', 'A working day', 'There and back', 'Nothing between two doors']) : one('T6', ['A day indoors', 'The day I did not go out', 'With the door shut'])]); t.push([1.6, p.feel < 0.28 ? one('T7', ['A slow beginning', 'A crumpled day', 'Better than it began', 'Uphill, mostly']) : p.feel > 0.72 ? one('T8', ['A good one', 'A light day', 'One to keep', 'Everything in its pocket', 'Glad, for no reason']) : one('T9', [`An ordinary ${WEEK[day]}`, `${WEEK[day]}, more or less`, 'Nothing much, gladly', `What one calls a ${WEEK[day]}`, 'A page like the others'])]);
     const title = !over ? (here === 0 ? 'The first day, so far' : 'So far') : t.map(([v, s], i) => [v + r('title' + i) * 1.6, s]).sort((x, y) => y[0] - x[0])[0][1];
 
-    const paras = [P1, P0, P2, P3, P4].map(q => q.filter(Boolean).join(' ').trim()).filter(Boolean); if (paras.length > 2 && paras[0].length < 60 && here !== 0) paras.splice(0, 2, paras[0] + ' ' + paras[1]);
+    const paras = [P1, P0, P2, P3, PT, P4].map(q => q.filter(Boolean).join(' ').trim()).filter(Boolean); if (paras.length > 2 && paras[0].length < 60 && here !== 0) paras.splice(0, 2, paras[0] + ' ' + paras[1]);
     return { title, open: !over, km, paras: paras.map(s => s.split(/\u0001(\d+)\u0001/).map((x, i) => (i % 2 ? refs[+x] : x)).filter(x => x !== '')) };
   };
 })();
