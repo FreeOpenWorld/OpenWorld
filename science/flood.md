@@ -72,7 +72,7 @@ Not done yet: a comparison with LISFLOOD-FP itself on the same case, the benchma
 
 ## What a saved run holds
 
-A `.zip` with GeoTIFFs (highest depth, highest speed, time of arrival, depth at the end, ground, Manning's n), `series.csv` (the volumes, minute by minute), `run.json` (every setting, the tiles the ground came from, the error, SHA-256 of every map), `ro-crate-metadata.json`, `cite.bib`, `README.txt` with a paragraph on methods that may be used as it is, and `lisflood-fp/`, the same case for LISFLOOD-FP.
+A `.zip` with GeoTIFFs (highest depth, highest speed, time of arrival, depth at the end, ground, Manning's n), `series.csv` (the volumes, minute by minute, the area under at least 5 cm of water and the deepest spot, both without what is river or lake anyway), `run.json` (every setting, the tiles the ground came from, the error, SHA-256 of every map), `ro-crate-metadata.json`, `cite.bib`, `README.txt` with a paragraph on methods that may be used as it is, and `lisflood-fp/`, the same case for LISFLOOD-FP.
 
 ## How to cite
 
