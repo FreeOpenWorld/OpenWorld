@@ -63,7 +63,7 @@
     try { await d.start(on); if (!on.nears.length && !on.jobs && !on.frames.length && on.note === 'Loading' && !d.quiet) on.say('On'); } catch (e) { console.warn('[layer ' + id + ']', e); on.say(friendly(e), 'warn'); }
   };
   L.turnOff = id => { const on = L.running.get(id); if (!on) return; L.running.delete(id); on.stop(); if (OW.ui) OW.ui.row(id); };
-  L.toggle = id => (L.running.has(id) ? L.turnOff(id) : L.turnOn(id));
+  L.toggle = id => { const on = !L.running.has(id); if (L.hand) L.hand(id, on); /* somebody did that by hand (js/weave.js remembers it for what was woven in) */ return on ? L.turnOn(id) : L.turnOff(id); };
   L.set = (id, k, v) => { const on = L.running.get(id), d = L.byId.get(id); for (const c of d.controls) if (c.id === k) c.value = v; if (on) { on.values[k] = v; if (on.changed) on.changed(k, v); if (OW.ui && OW.ui.dial) OW.ui.dial(id); /* the strip in the bar shows what is set, whoever set it */ } };
   let t = 0;
   L.update = dt => { t += dt; const p = t > 0.35; if (p) t = 0; for (const on of L.running.values()) { for (const f of on.frames) { try { f(dt); } catch (e) { if (!on.warned) { on.warned = 1; console.warn('[layer ' + on.def.id + ']', e); } } } if (p) on.pulse(performance.now()); } };

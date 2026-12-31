@@ -575,9 +575,33 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
     const stood = [...docs.values()].filter(x => x.kind === 'made' && x.home && isFinite(+x.home.lat)).map(x => ({ lat: +x.home.lat, lon: +x.home.lon, r: 9 * (+x.home.size || 1) })), up = [];
     for (const s of l.sort(old)) { if (docs.has('w' + s.id)) continue; try {
       if (s.kind === 'made' && s.home && isFinite(+s.home.lat) && isFinite(+s.home.lon)) { const r = 9 * Math.min(4, +s.home.size || 1), free = (la, lo) => !stood.some(o => G.distance(la, lo, o.lat, o.lon) < o.r + r + 3); let la = +s.home.lat, lo = +s.home.lon; for (let k = 1; k < 60 && !free(la, lo); k++) { const q = G.dest(+s.home.lat, +s.home.lon, k * 137.5, (r + 6) * Math.sqrt(k)); la = q[0]; lo = q[1]; } if (la !== +s.home.lat) s.home = { ...s.home, lat: la, lon: lo, aside: true }; stood.push({ lat: la, lon: lo, r }); }
-      const d = put(s); if (d && s.kind === 'made') up.push(d.id); } catch (e) { console.info('[streams] one entry on the public shelf could not be read and was left out'); } } /* each entry by itself: whatever anybody puts on the shelf, the others still appear */
+      const d = put(s); if (d && s.kind === 'made' && !kept(d.id)) up.push(d.id); } catch (e) { console.info('[streams] one entry on the public shelf could not be read and was left out'); } } /* each entry by itself: whatever anybody puts on the shelf, the others still appear */
     for (const id of up.slice(-40)) { OW.weave.auto.add(id); whenUp(() => { if (!L.running.has(id)) L.turnOn(id); }); } /* auto: what stands by itself is not named in the address you share */
-    const on = [...OW.weave.auto].filter(id => L.running.has(id) || up.includes(id)); if (on.length > 40) for (const id of on.map(id => { const h = (docs.get(id) || {}).home || {}; return [isFinite(+h.lat) ? G.distance(cam.lat, cam.lon, +h.lat, +h.lon) : 1e9, id]; }).sort((x, y) => y[0] - x[0]).slice(0, on.length - 40).map(x => x[1])) { OW.weave.auto.delete(id); whenUp(() => { if (!OW.weave.auto.has(id)) L.turnOff(id); }); } }
+    const on = [...OW.weave.auto].filter(id => (docs.get(id) || {}).kind === 'made' && !isMine(docs.get(id)) && (L.running.has(id) || up.includes(id))); if (on.length > 40) for (const id of on.map(id => { const h = (docs.get(id) || {}).home || {}; return [isFinite(+h.lat) ? G.distance(cam.lat, cam.lon, +h.lat, +h.lon) : 1e9, id]; }).sort((x, y) => y[0] - x[0]).slice(0, on.length - 40).map(x => x[1])) { OW.weave.auto.delete(id); whenUp(() => { if (!OW.weave.auto.has(id)) L.turnOff(id); }); } }
+
+  /* ---- what stands there by itself ----
+     What you kept is there again when you come back: it was yours to set down, and a house that is gone the next morning is no house. What others opened to everybody stands there
+     for whoever comes by: their models and houses, the furniture in them, their pictures. The file of a model is fetched when somebody is near, and let go when he has left. What
+     comes from a service, or from an address that somebody gave, is fetched for its owner and for whoever asks for it: nobody's browser is sent to a stranger's server unasked.
+     What one switches off by hand stays off in this browser until one switches it on again; "All off" is meant for this visit. */
+  const OFFS = 'openworld.off', offs = new Set(), hand = new Set(); let still = false; try { for (const x of (localStorage.getItem(OFFS) || '').split(' ')) if (/^[\w-]{3,64}$/.test(x)) offs.add(x); } catch (e) { /* a private window: then for this visit only */ }
+  const isMine = s => !!(s && me && me.user && s.owner === me.user.uid), kept = id => still || offs.has(id) || hand.has(id);
+  L.hand = (id, on) => { if (id === 'all') { still = true; return; } if (!docs.has(id) && !local().some(s => s.id === id)) return; hand.add(id); OW.weave.auto.delete(id); if (offs.has(id) === !on) return; offs[on ? 'delete' : 'add'](id); try { localStorage.setItem(OFFS, [...offs].slice(-300).join(' ')); } catch (e) { /* then for this visit only */ } };
+  const byItself = id => { if (kept(id) || L.running.has(id) || !L.byId.has(id)) return false; OW.weave.auto.add(id); L.turnOn(id); return true; };
+  /* one's own things as they arrive: at once what costs no fetching, then the newest dozen that a service is asked for, one after the other. Models wait until one is near */
+  const LIGHT = /^(?:marks|made|fit|avatar|sim|path|show|pics)$/, mineUp = l => { const far = []; for (const [id, s] of l) if (LIGHT.test(s.kind)) whenUp(() => byItself(id)); else if (s.kind !== 'model') far.push(id); whenUp(() => far.slice(-12).forEach((id, k) => setTimeout(() => byItself(id), 1200 + k * 900))); };
+  { const TOUCH = matchMedia('(pointer: coarse)').matches ? 0.5 : 1, MINE = 6000, THEIRS = { model: 1500 * TOUCH, show: 500 * TOUCH, fit: 500 * TOUCH }, MOST = 8 /* of other people's, at once */;
+    const far = s => { const h = s.home || {}; return isFinite(+h.lat) && h.lat !== null && isFinite(+h.lon) ? G.distance(cam.lat, cam.lon, +h.lat, +h.lon) : Infinity; }, here = s => s.kind === 'fit' || (s.kind === 'show' ? Array.isArray(s.items) && s.items.length > 0 && s.items.every(i => i && stored(i.img)) : stored(s.ref) && (Array.isArray((s.home || {}).versions) ? s.home.versions : []).every(v => v && stored(v.r))); /* whether all of it lies in our own store */
+    OW.weave.stand = () => { if (still || document.hidden || !(OW.view && OW.view.settled) || cam.flight) return; const auto = OW.weave.auto, want = [], up = [];
+      for (const s of localSeen()) if (s.kind === 'model' && !L.running.has(s.id) && L.byId.has(s.id) && !kept(s.id)) { const d = far(s); if (d < MINE) want.push([d - 1e6, s.id]); }
+      for (const [id, s] of docs) { const own = isMine(s), r = own ? (s.kind === 'model' ? MINE : 0) : s.public && !linked.has(id) && !(cam.speed > 90) /* whoever races past loads nothing */ ? THEIRS[s.kind] || 0 : 0; if (!r) continue; const d = far(s);
+        if (L.running.has(id)) { if (!auto.has(id)) continue; if (d > r * 2.5) { auto.delete(id); L.turnOff(id); } else if (!own) up.push([d, id]); continue; }
+        if (d < r && !kept(id) && L.byId.has(id) && (own || here(s))) want.push([own ? d - 1e6 : d, id]); }
+      want.sort((a, b) => a[0] - b[0]); up.sort((a, b) => b[0] - a[0]); const [d, id] = want[0] || []; if (!id) return; /* one at a time: the nearest */
+      if (d >= 0 && up.length >= MOST) { if (up[0][0] < d * 2 + 50) return; auto.delete(up[0][1]); L.turnOff(up[0][1]); } byItself(id); };
+    /* a model of one's own that stands too far away to be here now, but will be: its switch is on (js/profile.js) */
+    OW.weave.waits = id => { const s = docs.get(id) || local().find(x => x.id === id); return !!s && s.kind === 'model' && !L.running.has(id) && !kept(id) && (docs.has(id) ? isMine(s) : mineHere(s)); };
+    if (me) setInterval(() => OW.weave.stand(), 1300); }
 
   /* ---- what stands round you ----
      Each public thing names the squares of the map it stands in, some six kilometres wide: that of its home, and those of its notes, its
@@ -619,7 +643,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
      again, instead of leaving you without your things until you reload. The page of your things (js/profile.js) is
      told how far that is: '' nobody is signed in, 'asked', 'read', or 'silent' when the last try got no answer. */
   async function readMine(uid, n) { if (!n) readingIs('asked'); let l; try { l = await me.db.mine(); } catch (e) { console.info('[streams] your shelf did not answer:', e.message || e); if (n >= 3 && who === uid) readingIs('silent'); if (n < 3) setTimeout(() => { if (who === uid) readMine(uid, n + 1).then(() => { if (OW.ui && OW.ui.who) OW.ui.who(); if (OW.profile && OW.profile.counts) OW.profile.counts(); }); }, [2500, 8000, 20000][n]); return; }
-    await whole(); if (who !== uid) return; if (OW.files && OW.files.can) setTimeout(() => { if (who === uid) OW.files.tidy(l).catch(() => {}); }, 25000); for (const s of l) if (OW.find && OW.journals && s.public === true && String(s.cells || '') !== String(foundBy(s))) { const cells = foundBy(s); if (cells.length) setTimeout(() => { if (who === uid && docs.get('w' + s.id) === s) me.db.fix('weaves', s.id, { cells }).then(() => { s.cells = cells; }, () => {}); }, 9000); } /* one of the days before things named their squares and their words: that alone is added */ for (const s of l.sort(old)) { let d = null; try { d = put(s); } catch (e) { /* left out */ } if (d && (s.kind === 'marks' || s.kind === 'made' || s.kind === 'fit' || s.kind === 'avatar' || s.kind === 'sim' || s.kind === 'path')) whenUp(() => L.turnOn(d.id)); } /* your own notes stand in your world without being asked for, as other people's public ones do; so does what you had built from words, which costs no fetching */ readingIs('read'); }
+    await whole(); if (who !== uid) return; if (OW.files && OW.files.can) setTimeout(() => { if (who === uid) OW.files.tidy(l).catch(() => {}); }, 25000); for (const s of l) if (OW.find && OW.journals && s.public === true && String(s.cells || '') !== String(foundBy(s))) { const cells = foundBy(s); if (cells.length) setTimeout(() => { if (who === uid && docs.get('w' + s.id) === s) me.db.fix('weaves', s.id, { cells }).then(() => { s.cells = cells; }, () => {}); }, 9000); } /* one of the days before things named their squares and their words: that alone is added */ const mineNow = []; for (const s of l.sort(old)) { let d = null; try { d = put(s); } catch (e) { /* left out */ } if (d) mineNow.push([d.id, s]); } mineUp([...mineNow, ...localSeen().filter(s => L.byId.has(s.id)).map(s => [s.id, s])]); /* they stand in your world without being asked for */ readingIs('read'); }
   const keep = s => { if (s.public === true && H.coverAll) { const f = H.coverAll(s); if (f.length && OW.ui && OW.ui.toast) OW.ui.toast(H.covered(f), 9000); } /* what looks private is covered before a thing stands in public (js/cover.js); the door in js/me.js does it once more for whoever forgets */ const { id, cells, ...d } = s; if (s.public === true) { const l = foundBy(s); if (l.length) d.cells = l; } return me.db.put(id, d); };
 
   const HUNG = { boards: 'in a ring here', room: 'in the gallery before you', wall: 'on the wall before you', walls: 'on the walls of this floor' };
@@ -711,7 +735,7 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
     for (const s of local().filter(x => x.of === uid)) await forget(s.id);
     for (const [id, s] of [...mem]) if (s.of === uid) drop(id);
     if (OW.ai && OW.ai.ready()) OW.ai.forget(); /* the connection to an AI that this browser kept for the account */
-    for (const k of [BY + '.' + uid, 'openworld.read.' + uid, 'openworld.guided.' + uid]) try { localStorage.removeItem(k); } catch (e) { /* fine */ }
+    for (const k of [BY + '.' + uid, 'openworld.read.' + uid, 'openworld.guided.' + uid, OFFS]) try { localStorage.removeItem(k); } catch (e) { /* fine */ }
     await me.remove();
   }
   const forget = async id => { const s = docs.get(id); if (s) { try { await me.db.drop(s.id); } catch (e) { if (OW.ui) OW.ui.note(id, 'That could not be taken out just now. Try again in a moment', 'warn'); return false; } docs.delete(id); const refs = storedIn(s); if (refs.length) OW.files.drop(refs); if (s.kind === 'avatar') unhang(housePics(s).filter(r => /^mine:/.test(r))); /* its files go with it; what a dropped line leaves behind is found again (tidy) */ } else { const q = local().find(x => x.id === id); for (let k = 0; q && k < (q.pics || []).length; k++) { OW.net.remember('mine:' + id + '/' + k, null); const u = picUrls.get(id + '/' + k); if (u) URL.revokeObjectURL(u); picUrls.delete(id + '/' + k); } for (const v of (q && q.versions) || []) OW.net.remember('mine:' + id + '/v' + v.k, null); keepLocal(local().filter(x => x.id !== id)); OW.net.remember('mine:' + id, null); } drop(id); footSay('', 'none'); return true; };
@@ -891,12 +915,11 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
     talk: i => ({ weave: String(i.id).split('/')[0], owner: i.who, by: i.by, about: i.id, title: H.short(i.text, 60), lat: i.lat, lon: i.lon }),
     card: i => ({ title: H.short(i.text, 60), sub: [i.by, H.date(i.at)].filter(Boolean).join(', '), text: i.text.length > 60 ? i.text : '', link: i.link, linkText: 'The link left with it' }) });
 
-  /* Take me to something I have not seen: first among what is switched on (other people's before your own, the nearest
-     first), then by switching on a stream nobody here has opened yet. Stops a little short of it and opens it. */
+  /* Take me to something I have not seen: first among what is switched on, the nearest first, then by switching on a stream nobody here has opened yet. Stops a little short
+     of it and opens it. What is one's own is no news, however many posts one has just brought along. */
   const tried = new Set(), stream = id => { const d = L.byId.get(id); return d && d.group === 'streams' ? d : null; };
   const things = only => { const l = []; for (const [id, on] of L.running) { const d = stream(id); if (d && on.things && (only ? id === only : id !== 'draft')) for (const t of on.things()) l.push({ ...t, own: d.own, src: t }); } return l; };
-  const pick = l => { const f = OW.crowd.fresh(l); return f.find(t => !t.own) || f[0] || null; };
-  const news = () => OW.crowd.fresh(things()).length;
+  const unmet = l => OW.crowd.fresh(l.filter(t => !t.own)), pick = l => unmet(l)[0] || null, news = () => unmet(things()).length;
   async function discover(say = () => {}) {
     let t = pick(things());
     if (!t) { const next = L.list.find(d => d.group === 'streams' && !d.own && !L.running.has(d.id) && !tried.has(d.id)); if (next) { tried.add(next.id); say('Opening ' + next.name); L.turnOn(next.id); for (let k = 0; k < 30 && !t && L.running.has(next.id); k++) { await OW.net.wait(400); t = pick(things(next.id)); } } }

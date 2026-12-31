@@ -124,19 +124,32 @@ void main(){ vec3 up = normalize(iBase - uEarth), e = normalize(cross(abs(up.z) 
     return best;
   }
 
+  /* ---- indoors ----
+     What stands behind a wall has neither sign nor name in a room: whoever sat in his own house read the names of all the animals in the field outside. Round somebody who stands
+     in a house the walls are felt out at the height of the eyes, in seventy-two directions, a third of them at a time and all of them after a few steps. An open door lets the
+     eye through. */
+  const FAN = 72, reach = new Float32Array(FAN).fill(1e9), spotF = [0, 0, 0]; let within = false, turnF = 0;
+  function feel() {
+    const c = OW.cam, on = (c.inside || c.roofed) && c.agl < 60 && !c.flight && c.mode !== 'drive' && !!OW.phys; if (!on) { if (within) reach.fill(1e9); within = false; return; }
+    const all = !within || G.distance(spotF[0], spotF[1], c.lat, c.lon) > 0.8 || Math.abs(spotF[2] - c.h) > 0.8; if (all) { spotF[0] = c.lat; spotF[1] = c.lon; spotF[2] = c.h; } within = true; turnF = (turnF + 1) % 3;
+    for (let i = all ? 0 : turnF; i < FAN; i += all ? 1 : 3) { const a = (i / FAN) * 2 * Math.PI, s = Math.sin(a), k = Math.cos(a); let d = 0.3; while (d < 45) { const q = G.offset(c.lat, c.lon, s * d, k * d); if (!OW.phys.free(q[0], q[1], c.h - 0.15, c.h + 0.05, 0.05)) break; d += d < 8 ? 0.3 : 0.6; } reach[i] = d < 45 ? d : 1e9; }
+  }
+  /* is what stands at this spot of the picture behind a wall of the house one is in? */
+  const walled = (x, z) => { if (!within) return false; const c = OW.view.camera.position, dx = x - c.x, dz = z - c.z; return Math.hypot(dx, dz) > reach[((Math.round((Math.atan2(dx, -dz) / (2 * Math.PI)) * FAN) % FAN) + FAN) % FAN] + 0.6; };
+
   /* ---- names beside the nearest markers ---- */
   const tags = [], lefts = new WeakSet(); let host = null, tick = 0, edge = 0, edgeAt = -1e9;
   /* how far to the right a name may reach: up to the scale of heights and what is written on it, or to the rim of the picture where there is no scale */
   const brink = () => { const n = performance.now(); if (n - edgeAt > 1200) { edgeAt = n; const r = document.getElementById('rail'), b = r && r.getBoundingClientRect(); edge = b && b.width ? b.left - 70 : innerWidth - 8; } return edge; };
   function labels() {
-    const c = OW.view.camera.position, all = []; for (const s of sets) { if (!s.geo || s.o.noLabel || !s.group.visible) continue; const far = s.o.labelRange || 420; for (let i = 0; i < s.items.length; i++) { const it = s.items[i]; if (!it.title || it.hide) continue; const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2], d = Math.hypot(x - c.x, y - c.y, z - c.z); if (d > far && !it.star) continue; all.push([d / far - (it.star || 0), s, i, d]); } }
+    const c = OW.view.camera.position, all = []; for (const s of sets) { if (!s.geo || s.o.noLabel || !s.group.visible) continue; const far = s.o.labelRange || 420; for (let i = 0; i < s.items.length; i++) { const it = s.items[i]; if (!it.title || it.hide) continue; const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2], d = Math.hypot(x - c.x, y - c.y, z - c.z); if ((d > far && !it.star) || walled(x, z)) continue; all.push([d / far - (it.star || 0), s, i, d]); } }
     all.sort((a, b) => a[0] - b[0]); const put = [], out = [];
     for (const [, s, i, d] of all.slice(0, 160)) { if (out.length >= 16) break; const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2], p = project(x, y, z); if (!p || p[0] < -20 || p[0] > innerWidth + 20 || p[1] < 0 || p[1] > innerHeight || hiddenBehindEarth(x, y, z)) continue; const it = s.items[i], h = pxOf(d, it.size || s.o.size || 1), w = Math.min(190, it.title.length * 7.4 + 14), E = brink(), on = E - p[0] - h / 2 - 3, before = p[0] - h / 2 - 9, /* the room on either side of the mark. Its name stands to the right of it, to the left where it would run into the scale, and is cut short where neither will do */ left = on < w + (lefts.has(it) ? 24 : 0) && before > on; lefts[left ? 'add' : 'delete'](it); const long = Math.max(48, Math.min(220, left ? before : on)), r = left ? [p[0] - h / 2 - Math.min(w, long), p[1] - h, p[0] + h / 2, p[1]] : [p[0] - h / 2, p[1] - h, p[0] + h / 2 + Math.min(w, long), p[1]]; if (put.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1])) continue; put.push(r); out.push([s, i, h, left, long]); }
     return out;
   }
   let shown = [];
   OW.pins = {
-    Pins, Boards, sets, under, project, uScale, cell,
+    Pins, Boards, sets, under, project, uScale, cell, walled, feel,
     make: o => new Pins(o), boards: o => new Boards(o),
     update(dt) {
       const cam = OW.cam; uCamA.value = Math.acos(G.R / (G.R + Math.max(0.5, cam.h))); if (dirty) { sheet.needsUpdate = true; dirty = false; }

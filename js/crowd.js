@@ -45,6 +45,7 @@
         const it = A[i]; if (it.size0 === undefined) it.size0 = it.size ?? null; single(it);
         const x = s.pos[i * 3], y = s.pos[i * 3 + 1], z = s.pos[i * 3 + 2], p = OW.pins.project(x, y, z);
         if (!p || p[0] < -40 || p[0] > W + 40 || p[1] < -40 || p[1] > H + 40) { it.hide = false; continue; } // out of the picture: nothing to decide
+        if (OW.pins.walled(x, z)) { all.push({ s, i, it, p, d: 1e9, old: true, hide: true }); continue; } /* somebody is in a house, and this is behind its wall */
         const d = Math.hypot(x - c.x, y - c.y, z - c.z), old = it.key !== undefined && seen.has(it.key), age = it.at ? Math.max(0, (now - it.at) / 86400000) : 400;
         const q = { s, i, it, p, d, old, score: (old ? 0 : 2) + (o.own ? 1.5 : 0) + 1 / (1 + age / 30) + 1.2 / (1 + d / 400) + (it.star ? 0.3 : 0) }, who = it.who || o.by || s;
         let l = by.get(who); if (!l) by.set(who, (l = [])); l.push(q); all.push(q);
@@ -77,5 +78,5 @@
   C.unseen = () => { const l = []; for (const s of sets) if (s.geo) for (const it of s.items) l.push(it); return C.fresh(l); };
 
   let t = 0; const up = OW.pins.update;
-  OW.pins.update = dt => { t += dt; if (t > 0.33 || !dt) { t = 0; if (sets.size) tend(); } up(dt); }; // before the names are placed, so that no name is given to a mark that has stepped back
+  OW.pins.update = dt => { t += dt; if (t > 0.33 || !dt) { t = 0; OW.pins.feel(); if (sets.size) tend(); } up(dt); }; // before the names are placed, so that no name is given to a mark that has stepped back
 })();
