@@ -50,7 +50,7 @@
   /* the last of the fourteen days is a whole one: it ends at midnight, here where the buyer is */
   const last = s => { const d = new Date(s.since + 14 * DAY); d.setHours(23, 59, 59, 999); return +d; }, open = s => !!(s && s.plus && s.since && !s.back && Date.now() <= last(s));
 
-  const ROOM = [['pictures', 'Pictures in one exhibition'], ['models', 'Models from your device'], ['versions', 'Versions of one design'], ['made', 'Things made with words'], ['sims', 'Simulations'], ['paths', 'Paths through a life'], ['avatars', 'Avatars']];
+  const ROOM = [['pictures', 'Pictures in one exhibition'], ['models', 'Models from your device'], ['versions', 'Versions of one design'], ['made', 'Things made with words'], ['paths', 'Paths through a life'], ['avatars', 'Avatars']];
   S.page = box => { const w = el('div', 'account about plus'), sec = (t, ...n) => { const s = el('section'); s.append(el('h3', '', t), ...n); w.append(s); }, act = el('div', 'pair'), note = el('p', 'note'), mind = el('div'); note.setAttribute('role', 'status');
     const paint = () => { if (!w.isConnected && w.parentNode === null && w.dataset.up) return subs.delete(paint); const s = S.now, u = me.user; note.textContent = ''; note.dataset.tone = 'none'; act.replaceChildren();
       if (!u) act.append(btn('Sign in first', () => { OW.profile.close(); OW.weave.enter(() => OW.profile.open('plus')); }));
