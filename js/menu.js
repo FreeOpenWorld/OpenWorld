@@ -12,8 +12,8 @@
 
    What this follows, and which sites it was held against, is in DESIGN.md.
 
-   What you can do      tiles. One opens at a time and says how the thing goes: in steps, or as the exchange it is. Without an
-                        account all of them are there; what works without one can be started, the rest is grey and can be read
+   What you can do      tiles with small pictures, in five groups. The one that is touched is explained beside them, in a pane that
+                        never changes its place; the tiles never move. Without an account all of them are there to be read
    Make it with words   a conversation. Describe an installation and it is built and set down (js/make.js); say what
                         to change and it changes; ask how something is done. Nothing can be written there until
                         the visitor's own OpenRouter account is connected (js/guide.js). Should that AI fail in the
@@ -34,7 +34,7 @@
   /* ---------------------------------------------------------------- the list */
   const dlg = () => $('#profile'), list = () => $('#index'), phone = matchMedia('(max-width: 820px)'), paged = () => dlg().dataset.at === 'page';
   M.items = () => { const u = signed(), own = u ? W().own() : [], k = u && T() ? T().unread : 0, J = OW.journal, stamp = d => +new Date(d.s.at || 0) || 0, last = own.length ? own.reduce((a, b) => (stamp(b) >= stamp(a) ? b : a)) : null, fingers = matchMedia('(pointer: coarse)').matches;
-    return { main: [{ id: 'can', name: 'What you can do', live: () => (u ? 'Leave a note, hang pictures, make an avatar' : 'Four things now, the rest with an account') },
+    return { main: [{ id: 'can', name: 'What you can do', live: () => (u ? 'Bring your posts, build a house, leave a note' : 'Five things now, the rest with an account') },
       ...(u ? [{ id: 'things', name: 'What you wove in', count: own.length ? String(own.length) : '', live: () => (last ? 'The latest: ' + H.short(last.s.name, 34) : ({ read: 'Nothing yet', silent: 'Your shelf does not answer just now' }[W().reading()] || 'Reading what is yours')) }] : []),
       { id: 'journal', name: 'Journals', count: J && J.count() ? String(J.count()) : '', live: () => (J ? J.live() : '') },
       ...(u ? [{ id: 'letters', name: 'Letters', count: k ? k + ' new' : '', hot: k > 0, live: () => (k ? (k === 1 ? 'One waits for you' : 'They wait for you') : 'Nothing new') }] : []), ...(u && T() && T().keeper ? [{ id: 'desk', name: 'The keeper’s desk', live: () => 'What visitors reported' }] : []),
@@ -75,31 +75,22 @@
   /* ---------------------------------------------------------------- what you can do: tiles */
   /* The same from a tile and from an answer to a question: this page steps aside first, or the thing would begin behind it */
   const begin = t => { if (t.id === 'make' || t.id === 'say') return t.go(); P().close(); setTimeout(t.go, 80); };
-  /* Every tile is there for everybody: whoever has no account sees what one would add. What can be done at once begins at a touch, and says
-     so at its foot; what takes several steps unfolds and shows them. Without an account the tiles that need one are grey: they unfold as
-     well, for reading, and end in the way to sign in, which leads back to that very tile. o.tile: the one to open */
+  /* Five groups of tiles, each tile a small picture of what one gets with its name and a few words. A touch chooses a tile, and what there is to know of it is said in the pane:
+     at the side on a large screen, at the lower edge on a phone, always at the same spot and with the button that begins it in the same place. The tiles never move, so that under the
+     finger there is never another one than before. Every tile is there for everybody; one that needs an account ends in the way to sign in, which leads back to that very tile. o.tile: the one to choose */
   M.can = (box, o) => {
-    const G = OW.guide, u = signed(), all = G.things(), plan = OW.plan, wrap = el('div', 'can'), calm = matchMedia('(prefers-reduced-motion: reduce)');
-    const shut = () => { for (const a of wrap.querySelectorAll('.tile.open')) { a.classList.remove('open'); a.firstChild.setAttribute('aria-expanded', 'false'); } };
-    const tile = (t, locked) => {
-      const at1 = !locked && !t.soon && !t.steps && !t.talk, a = el('article', 'tile' + (locked ? ' locked' : '') + (at1 ? ' atonce' : '') + (t.soon ? ' soon' : '')), head = el('button', 'tileHead', `<b>${esc(t.short || t.name)}</b><span>${esc(t.line)}</span>${at1 ? `<em>${esc(t.start || 'Start')}</em>` : '<i class="fold"></i>'}`); head.type = 'button'; a.dataset.tile = t.id; a.append(head);
-      if (at1) { head.onclick = () => begin(t); return a; }
-      const body = el('div', 'tileBody'); head.setAttribute('aria-expanded', 'false'); if (locked) head.setAttribute('aria-describedby', 'withAccount'); a.append(body);
-      const fill = () => {
-        if (t.steps) { const ol = el('ol', 'steps'); for (const s of t.steps) ol.append(el('li', '', esc(s))); body.append(ol); }
-        if (t.talk) { const d = el('div', 'goes'); d.setAttribute('aria-label', 'How it goes back and forth'); for (const [who, text] of t.talk) d.append(el('p', who === 'you' ? 'you' : 'it', `<small>${who === 'you' ? 'You' : 'The world'}</small>${esc(text)}`)); body.append(d); }
-        if (t.soon) return void body.append(el('p', 'fine', 'Not built yet.')); if (typeof t.plus === 'string' && !plan.preview) body.append(el('p', 'fine', `${esc(plan.name)}: ${esc(t.plus)}.`));
-        const acts = el('div', 'pair'); if (!locked) acts.append(btn(t.start || 'Start', () => begin(t), 'ring next')); else if (me && me.can) acts.append(btn('Sign in to do this', () => W().enter(() => P().open('can', { tile: t.id })), 'ring next')); if (acts.firstChild) body.append(acts);
-      };
-      a.unfold = v => { shut(); a.classList.toggle('open', v); head.setAttribute('aria-expanded', v); if (v && !body.childElementCount) fill(); if (v) requestAnimationFrame(() => a.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' })); }; head.onclick = () => a.unfold(!a.classList.contains('open')); return a;
-    };
-    const grid = (l, locked) => { const g = el('div', 'tiles' + (l.length < 6 ? ' few' : '')); g.append(...l.map(t => tile(t, locked))); return g; };
-    if (u) wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'What you add is private until you open it to others.'), grid(all, false));
-    else { const more = el('div', 'withIn', '<div><h3 id="withAccount">With an account</h3><p>Everything here is free. Open a tile to read how it goes.</p></div>'); if (me && me.can) more.append(btn('Sign in', () => W().enter(() => P().open('can')), 'ring next'));
-      wrap.append(el('h2', '', 'What you can do'), el('p', 'lead', 'These four need no account.'), grid(all.filter(t => t.open), false), more, grid(all.filter(t => !t.open), true)); }
-    if (!plan.preview) { const p = el('p', 'fine foot', `Open World is free. For more room there is <em>${esc(plan.name)}</em>, ${esc(plan.price)}. `); if (OW.plus && OW.plus.on) p.append(btn('See what it gives', () => P().open('plus'), 'quiet')); wrap.append(p); }
-    /* the page is written afresh when somebody signs in or out: a tile that was open stays open */
-    const had = box.querySelector('.tile.open'), id = (o && o.tile) || (had && had.dataset.tile); box.replaceChildren(wrap); const want = id && wrap.querySelector(`[data-tile="${CSS.escape(id)}"]`); if (want) { if (want.unfold) want.unfold(true); else { want.firstChild.focus({ preventScroll: true }); want.scrollIntoView({ block: 'center' }); } }
+    const G = OW.guide, u = signed(), all = G.things(), plan = OW.plan, wrap = el('div', 'can'), left = el('div', 'canTiles'), pane = el('aside', 'pane'), slim = () => pane.offsetParent && getComputedStyle(pane).position === 'sticky' && wrap.clientWidth < 720; let on = null; pane.setAttribute('aria-live', 'polite');
+    const locked = t => !u && !t.open, empty = () => { on = null; pane.dataset.on = ''; for (const b of left.querySelectorAll('.tile[aria-pressed=true]')) b.setAttribute('aria-pressed', 'false'); pane.replaceChildren(el('div', 'paneIn', '<p class="lead">Touch a picture to read how it goes.</p><p class="fine">What you add is private until you open it to others.</p>')); };
+    const choose = (t, b) => { if (on === t.id && slim()) return empty(); on = t.id; pane.dataset.on = t.id; for (const x of left.querySelectorAll('.tile[aria-pressed=true]')) x.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-pressed', 'true');
+      const inn = el('div', 'paneIn', `<div class="plate">${OW.plate(t.id)}</div><h3>${esc(t.name)}</h3>`); if (t.tell) inn.append(el('p', '', esc(t.tell))); if (t.steps) { const ol = el('ol', 'steps'); for (const s of t.steps) ol.append(el('li', '', esc(s))); inn.append(ol); }
+      if (t.talk) { const d = el('div', 'goes'); d.setAttribute('aria-label', 'How it goes back and forth'); for (const [who, text] of t.talk) d.append(el('p', who === 'you' ? 'you' : 'it', `<small>${who === 'you' ? 'You' : 'The world'}</small>${esc(text)}`)); inn.append(d); } if (typeof t.plus === 'string' && !plan.preview) inn.append(el('p', 'fine', `${esc(plan.name)}: ${esc(t.plus)}.`));
+      const foot = el('footer'), shut = btn('×', () => { empty(); b.focus({ preventScroll: true }); }, 'ring round paneShut'); shut.setAttribute('aria-label', 'Close'); if (t.soon) foot.append(el('p', 'fine', 'Not built yet.')); else if (!locked(t)) foot.append(btn(t.start || 'Start', () => begin(t), 'ring next')); else if (me && me.can) foot.append(btn('Sign in to do this', () => W().enter(() => P().open('can', { tile: t.id })), 'ring next')); else foot.append(el('p', 'fine', 'This needs an account.')); pane.replaceChildren(shut, inn, foot); };
+    const tile = t => { const b = el('button', 'tile' + (locked(t) ? ' locked' : '') + (t.soon ? ' soon' : ''), `<span class="plate">${OW.plate(t.id)}</span><b>${esc(t.name)}</b><span class="line">${esc(t.line)}</span>`); b.type = 'button'; b.dataset.tile = t.id; b.setAttribute('aria-pressed', 'false'); if (locked(t)) b.title = 'With an account'; b.onclick = () => choose(t, b); return b; };
+    const nav = el('nav', 'groups'); nav.setAttribute('aria-label', 'Groups'); left.append(el('h2', '', 'What you can do'), nav);
+    for (const [id, name, line] of G.groups) { const l = all.filter(t => t.group === id); if (!l.length) continue; const s = el('section', 'group'), h = el('h3', '', esc(name)), g = el('div', 'tiles'); s.dataset.group = id; g.append(...l.map(tile)); s.append(h, el('p', 'lead', esc(!u && !l.every(t => t.open) ? line.replace(/\.$/, '') + (id === 'leave' ? '. You sign in with Google for it.' : '. With an account.') : line)), g); left.append(s); nav.append(btn(name, () => s.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 'pill')); }
+    if (!plan.preview) { const p = el('p', 'fine foot', `Open World is free. For more room there is <em>${esc(plan.name)}</em>, ${esc(plan.price)}. `); if (OW.plus && OW.plus.on) p.append(btn('See what it gives', () => P().open('plus'), 'quiet')); left.append(p); }
+    /* the page is written afresh when somebody signs in or out: what was chosen stays chosen */
+    const had = box.querySelector('.pane'), id = (o && o.tile) || (had && had.dataset.on); wrap.append(left, pane); empty(); box.replaceChildren(wrap); const want = id && left.querySelector(`[data-tile="${CSS.escape(id)}"]`); if (want) { choose(all.find(t => t.id === id), want); want.scrollIntoView({ block: 'center' }); } else if (o && o.group) { const s = left.querySelector(`[data-group="${CSS.escape(o.group)}"]`); if (s) s.scrollIntoView({ block: 'start' }); }
   };
 
   /* ---------------------------------------------------------------- make it with words: a conversation */
