@@ -117,8 +117,8 @@ void main() {
        a track                  a line on the ground
        a text                   one page you can walk up to and read, where it was woven in
        pictures without a place an exhibition: boards in a ring where they were woven in
-       anything else            a butterfly (see above)
-     Whoever wove the stream in can ask for another form (the control "Shown as"). Signs, pages and butterflies take
+       anything else            the shape of its service: an animal, a kite, a tree, a lantern … (js/fauna.js, js/shapes.js), a sign where there is none
+     Whoever wove the stream in can ask for another form (the control "Shown as"). Signs, pages and what moves take
      part in the crowd (js/crowd.js): the picture only ever holds so many, and what you have not seen comes first. */
   const FLY = ['fly', 'butterflies that travel'], FORMS = [['auto', 'in the shape of its service'], ['signs', 'signs standing where it was woven in'], ['boards', 'an exhibition of its pictures'], ['pages', 'pages you can walk up to and read'], ['cloth', 'a cloth woven from its words']];
   const placedOk = i => isFinite(i.lat) && isFinite(i.lon) && Math.abs(i.lat) <= 90 && i.lat !== null && i.lon !== null;
@@ -462,10 +462,10 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
 
   /* A wish in plain words -> how a stream is shown. Nothing clever: it listens for a few words, in English and a little Czech.
      With an AI connected (js/guide.js) a wish it does not understand is passed on to that. */
-  const WISH = [['cloth', /\bcloth|tapestr|textile|fabric|woven|weav|artwork|\bart\b|artist|creativ|abstract|sculpt|látk|tkan|uměn/i, 'a cloth woven from its words'], ['boards', /exhibit|galler|picture|photo|image|board|frame|poster|výstav|obraz|fotk/i, 'an exhibition of its pictures'], ['pages', /\bpage|letter|\bread|\btext|document|sheet|paper|dopis|strán|číst/i, 'pages you can walk up to and read'], ['signs', /\bsign|\bpin|marker|\bstand|\bstay|fixed|\bstill\b|in a (ring|circle)|značk|cedul/i, 'signs standing where it was woven in'], ['fly', /butterfl|\bfly|flying|travel|wander|motýl|letí/i, 'butterflies that travel']];
+  const WISH = [['cloth', /\bcloth|tapestr|textile|fabric|woven|weav|artwork|\bart\b|artist|creativ|abstract|sculpt|látk|tkan|uměn/i, 'a cloth woven from its words'], ['boards', /exhibit|galler|picture|photo|image|board|frame|poster|výstav|obraz|fotk/i, 'an exhibition of its pictures'], ['pages', /\bpage|letter|\bread|\btext|document|sheet|paper|dopis|strán|číst/i, 'pages you can walk up to and read'], ['signs', /\bsign|\bpin|marker|\bstand|\bstay|fixed|\bstill\b|in a (ring|circle)|značk|cedul/i, 'signs standing where it was woven in']];
   function wish(text) {
     const t = String(text || ''), f = WISH.find(w => w[1].test(t)), where = /come to me|around me|follow me|with me|near me|ke mně|kolem mě/i.test(t) ? 'here' : null, vis = /\bpublic|every(one|body)|all (to )?see|veřejn/i.test(t) ? 'all' : /\bprivate|only me|just me|soukrom/i.test(t) ? 'me' : null;
-    return { form: f ? f[0] : null, where, vis, said: [f && f[2], where && 'the butterflies come to you', vis === 'all' && 'open to every visitor', vis === 'me' && 'yours alone'].filter(Boolean).join(', ') };
+    return { form: f ? f[0] : null, where, vis, said: [f && f[2], where && 'they come to you', vis === 'all' && 'open to every visitor', vis === 'me' && 'yours alone'].filter(Boolean).join(', ') };
   }
 
   /* ---------------------------------------------------------------- what people wove in
