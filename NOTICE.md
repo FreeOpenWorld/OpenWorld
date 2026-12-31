@@ -12,7 +12,8 @@ The code and the texts of this repository that Ranaji Deb wrote: everything in `
 
 ## What it does not cover
 
-- `js/vendor-three.js` (three.js, MIT) and `js/vendor-satellite.js` (satellite.js, MIT) keep their own licences.
+- `js/vendor-three.js` (three.js, MIT), `js/vendor-satellite.js` (satellite.js, MIT), `js/vendor-pdf.js` and `js/vendor-pdf-worker.js`
+  (pdf.js by Mozilla, Apache License 2.0) keep their own licences.
 - The typefaces in `fonts/` keep theirs (SIL Open Font License; see `licences/`).
 - The data the world shows is not part of this repository. Every source keeps the licence of whoever publishes it;
   `SOURCES.md` lists them. Some are free for personal or non-commercial use only.

@@ -14,6 +14,8 @@
                 says that giving is being set up. Only an https address is used.
    reports      The address of the small server that takes reports of faults (server/reports/README.md). Empty: the page Report a problem
                 offers mail and GitHub instead.
+   links        The address of the small server that reads the page of a shop for a piece of furniture (server/links/README.md). Empty: a piece
+                can only be made from a photo.
    nominatim    The second search for names, asked only while the first (Photon) is silent. The OpenStreetMap Foundation
                 runs it for small sites and may ask one to stop: then write false here, and it is asked no more.
    firebase     Who may weave, and where their streams are kept: a Firebase project on its no-cost plan (see js/me.js).
@@ -21,7 +23,7 @@
                 the rules of the database (firestore.rules). Leave the block out and the world runs without accounts.
      files      The store for pictures and models that their owners show to others (js/files.js; its rules are
                 store.rules.json). Leave this line out and files stay in the browser they were chosen in. */
-window.OW = { commercial: false, selling: false, support: 'https://buy.stripe.com/bJe5kD8zb5Qq9PEeGh5AQ00', nominatim: true, reports: 'https://openworld-reports.ranaji10.workers.dev',
+window.OW = { commercial: false, selling: false, support: 'https://buy.stripe.com/bJe5kD8zb5Qq9PEeGh5AQ00', nominatim: true, reports: 'https://openworld-reports.ranaji10.workers.dev', links: 'https://openworld-links.ranaji10.workers.dev',
   plus: { server: 'https://openworld-plus.ranaji10.workers.dev', buy: 'https://buy.stripe.com/9B6aEXeXzgv49PEbu55AQ02', terms: '' },
   firebase: { apiKey: 'AIzaSyBj_DhfjHWe4QohenWFtrHzsJPeRk3TEsI', authDomain: 'open-world-earth.firebaseapp.com', projectId: 'open-world-earth', appId: '1:588424615897:web:027ba0041308c0e85d6bc8', files: 'https://open-world-earth-default-rtdb.europe-west1.firebasedatabase.app' } };
 if (window.OW.selling) window.OW.commercial = true; /* whoever sells something is not a private site any more */

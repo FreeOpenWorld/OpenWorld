@@ -130,7 +130,7 @@ What visitors weave in themselves is read from the place it lives, by one of the
 | Dinosaurs of the world | [Paleobiology Database](https://paleobiodb.org) | CC BY 4.0 |
 | Craters from space rocks | [Wikidata](https://www.wikidata.org) | CC0 |
 | River levels | National water agencies, GloFAS, listed below | Open, credited for each country |
-| What if the water rose, Follow a raindrop | The terrain of [Mapterhorn](https://mapterhorn.com/attribution); the rivers and the coast of [OpenStreetMap](https://www.openstreetmap.org/copyright), as [OpenFreeMap](https://openfreemap.org/) serves them | open terrain data; ODbL |
+| A flood, Follow a raindrop | The terrain of [Mapterhorn](https://mapterhorn.com/attribution); the rivers and the coast of [OpenStreetMap](https://www.openstreetmap.org/copyright), as [OpenFreeMap](https://openfreemap.org/) serves them | open terrain data; ODbL |
 | Edges of the continental plates | [Peter Bird, Hugo Ahlenius (Nordpil)](https://github.com/fraxen/tectonicplates) | ODC Attribution 1.0 |
 | The rock below | [Macrostrat](https://macrostrat.org) | CC BY 4.0 |
 | How green the Earth is | [NASA GIBS](https://earthdata.nasa.gov/gibs) | Public domain |
@@ -378,6 +378,7 @@ What a visitor weaves in is read by that visitor's browser, straight from its ho
 |---|---|
 | [three.js](https://threejs.org) r188 | MIT |
 | [satellite.js](https://github.com/shashwatak/satellite-js) | MIT |
+| [pdf.js](https://mozilla.github.io/pdf.js/) 4.10.38 by Mozilla, unchanged but for a line at the top that says so; fetched only when somebody chooses a PDF | Apache License 2.0 |
 | [earcut](https://github.com/mapbox/earcut) | ISC |
 | [Maki](https://github.com/mapbox/maki) and [Temaki](https://github.com/rapideditor/temaki) icons | CC0 |
 | [Old Standard TT](https://fonts.google.com/specimen/Old+Standard+TT) typeface by Alexey Kryukov, and `fonts/openworld-name.woff2`, the name of this site drawn from its letters | SIL Open Font Licence 1.1 |

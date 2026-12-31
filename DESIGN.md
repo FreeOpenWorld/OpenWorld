@@ -130,9 +130,20 @@ on the world itself carries a soft shadow (`--lit`) and sits on a shade in its c
 - **Panel**: glass, a hairline round it, the edge towards the middle in sun. Layers come from the left, a card stands on the
   right, whom to thank opens upward from the bottom line.
 - **Page** (`#profIn`): paper, between the menu and a strip of the world. One page at a time, and no navigation of its own.
-- **Tile** (`.tile`): a name in serif, one line, and either the word that starts it, in sun, or a fold mark. One opens at a
-  time, across the whole row. Everybody sees all of them. What needs an account is grey for whoever has none, with a lock in the
-  place of the fold; it can be opened and read, and ends in *Sign in to do this*, which leads back to that tile.
+- **Tile** (`.tile`): a small drawn picture of what one gets (`js/plates.js`), a name in serif, a few words. A touch chooses it and
+  nothing else happens on the page: **a tile never moves**, so what lies under the pointer stays what it was. What there is to know
+  is said in the **pane** (`.pane`), always at the same spot, beside the tiles or at the lower edge of a phone, with the button that
+  begins it in the same corner each time. Tiles stand in groups under a heading, at most ten to a group. Everybody sees all of
+  them. What needs an account is dimmed for whoever has none, with a lock; it can be read, and ends in *Sign in to do this*, which
+  leads back to that tile. A number on the picture says how many there are of a thing (*What others wove in*).
+- **The small pictures** are drawn in the colours of the page, 160 by 96, the ground at the same height in all of them. Each shows the
+  result, never the act, and no two have the same outline: people find a thing by a picture of its own shape a good third
+  faster than by words alone, and by an icon that says little no faster at all
+  ([Nielsen Norman Group](https://www.nngroup.com/articles/)).
+- **Step by step** (`js/steps.js`, `#making`): for what is made once or twice, not every day. Three to five steps, one question to
+  each, in a panel beside the world; what was chosen stands in the world meanwhile. Back lower left, the next step lower right,
+  always. Any step one has been to can be gone back to. Nothing is kept before the last button. A form that is used often is no
+  place for this: there, steps are only in the way ([study](https://www.nngroup.com/articles/wizards/)).
 - **Steps** (`.steps`): the order you take them in, each number in a ring, a hairline from one to the next.
 - **Shelf** (`js/journals.js`): rows of one kind to choose from, however many there are: a small drawn face, the name in serif, one
   line that tells it from its neighbours. Above it one field and the few ways to order it, below it *Show more*. Never pages with
@@ -168,7 +179,7 @@ because one had to go back to the map to get from one page to another.
 | The page | comes out to the left of the list, which stays | the whole screen; a bar at its foot has the same button on the same side |
 | The way out | × on the very spot of the button, Escape, a click on the strip of world | × on the very spot of the button, a touch beside the sheet, the phone's own Back |
 
-- **Two ranks and no third.** What one comes for stands large, at most four of them (five for the keeper). What is needed now
+- **Two ranks and no third.** What one comes for stands large, at most five of them (six for the keeper). What is needed now
   and then stands small below. No groups, no headings, no list inside a list: every page is one step from every other.
 - **Each large entry says what goes on there at this moment**, in one line: what your avatar is doing, what you added last,
   how many sources are in the picture. That line is what one remembers of this menu. It is never a description that could stand
