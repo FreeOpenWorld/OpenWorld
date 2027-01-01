@@ -260,6 +260,17 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Slovakia | [GKÚ Bratislava, NLC](https://www.skgeodesy.sk/geoportal-en/zbgis/orthophotomosaic), Ortofotomozaika SR | CC BY 4.0, credit "GKÚ Bratislava, NLC" |
 | Brazil: the city of Rio de Janeiro | [Instituto Pereira Passos](https://www.data.rio), mosaic of 2024 | CC BY 4.0 |
 | Italy: Bologna | [Comune di Bologna](https://opendata.comune.bologna.it/explore/dataset/tile-server-ortofoto-comune-di-bologna/), flight of 2026 | ODbL |
+| Italy: Aosta Valley, Piedmont, Lombardy, Veneto, Molise (2024); Trentino, Friuli-Venezia Giulia, Umbria, Lazio, Campania, Basilicata (2023); Liguria, Tuscany, Marche, Abruzzo, Apulia, Sicily, Sardinia (2022) | [AGEA](https://geoportale.agea.gov.it), Agenzia per le Erogazioni in Agricoltura, orthophotos of its flights | CC BY 4.0 |
+| Italy: Genoa | [Comune di Genova](https://mappe.comune.genova.it), orthophoto of 2021, with AGEA's under it | CC BY 4.0 |
+| United Kingdom: the coast of Northern Ireland | [Department of Agriculture, Environment and Rural Affairs (DAERA)](https://opendata-daerani.hub.arcgis.com) and Bluesky, *NI 3D Coastal Survey* of 2021 | Open Government Licence v3.0. Contains public sector information licensed under that licence |
+| United Kingdom: the middle of Hampshire | Hampshire County Council, [flight of 2013](https://lists.openstreetmap.org/pipermail/talk-gb/2014-May/016023.html), handed out by the volunteers of OpenStreetMap in Britain | Open Government Licence; the server belongs to volunteers, so a busy or paid site should hand out the pieces itself |
+| Slovenia | [Geodetska uprava Republike Slovenije](https://www.e-prostor.gov.si), DOF025 | CC BY 4.0 |
+| Luxembourg | [Administration du cadastre et de la topographie](https://map.geoportail.lu), orthophoto of 2025 | CC0 |
+| Faroe Islands | Data from the Faroese Environment Agency, [Umhvørvisstovan](https://www.foroyakort.fo): Myndakort (webservice) | Free for anyone, commercial use included, with this credit. Nothing may look as if the agency recommended the user |
+| San Marino, Vatican City | On the photo of their neighbour: [AGEA](https://geoportale.agea.gov.it), orthophoto of 2023 | CC BY 4.0 |
+| Monaco | On the photo of its neighbour: [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
+| Gibraltar | On the photo of its neighbour: [IGN España, PNOA](https://pnoa.ign.es) | CC BY 4.0, credit "CC BY 4.0 scne.es" |
+| Moldova | © [Agenția Geodezie, Cartografie și Cadastru](https://geoportalinds.gov.md), orthophoto of 2016 | No conditions to access and use |
 | Wherever none of these is open and somebody gave a photo away \* | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence, named with its giver at the bottom of the screen: CC BY, CC BY-SA or CC0, and CC BY-NC, which a site that earns money leaves out |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
 
@@ -292,6 +303,15 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Japan | Aerial photos from 1945 to 1990 | [GSI](https://maps.gsi.go.jp/development/ichiran.html) | GSI terms: free with credit |
 | New Zealand | Aerial photos flight by flight since 1994, put together into the picture of each year | [LINZ Data Service](https://data.linz.govt.nz) | CC BY 4.0 |
 | New York City | Aerial photos of 1924, 1951, 1996, 2001, 2004 and every second year from 2006 to 2022 | [City of New York, Office of Technology and Innovation](https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_AerialImagery.md) | CC BY 4.0 |
+| Lombardy | Aerial photos of 1975 (*Alifoto 1975*) | [Regione Lombardia](https://www.geoportale.regione.lombardia.it) | CC BY 4.0 |
+| Emilia-Romagna | The land of Ferrara in 1814, the Duchy of Modena in 1821, that of Parma and Piacenza in 1828, the whole region at 1:50,000 in 1853, aerial photos of 1976 to 1978 | [Regione Emilia-Romagna](https://geoportale.regione.emilia-romagna.it) | CC BY 4.0 |
+| South Tyrol | The land register of Emperor Francis, 1858; aerial photos of 1982 to 1985, 1992 to 1997, 1999, 2003, 2006, 2008 and 2011 | [Autonomous Province of Bolzano](https://geoportal.buergernetz.bz.it) | CC0; the photos of 2008 and 2011 are AGEA's, CC BY 4.0 |
+| Luxembourg | Aerial photos of 1967, 2001, 2004, 2007, 2010, 2013, 2016, 2018, 2020 and 2022 | [Administration du cadastre et de la topographie](https://map.geoportail.lu) | CC0 |
+| Gothenburg | Aerial photos of 2015, 2017, 2019, 2021 and 2023 | [City of Gothenburg](https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data) | CC0 |
+| Iceland | The US Army's map sheets at 1:50,000 of 1950 (AMS, series C762), and Iceland's own sheets at 1:100,000 as last revised before 1983 | [Náttúrufræðistofnun](https://www.natt.is/en/resources/open-data), Natural Science Institute of Iceland | CC BY 4.0, credit "Historical raster maps by Náttúrufræðistofnun" |
+| Faroe Islands | The Danish staff map at 1:20,000, surveyed from 1895 to 1899 | Data from the Faroese Environment Agency, [Umhvørvisstovan](https://www.foroyakort.fo): Føroyar um 1900 (webservice) | Free for anyone, commercial use included, with this credit |
+| Monaco | The French staff map, 1820 to 1866, and aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) | Licence Ouverte 2.0 |
+| Moldova | The Soviet map at 1:50,000, sheets of 1957 to 1980, and aerial photos of 2007 | © [Agenția Geodezie, Cartografie și Cadastru](https://geoportalinds.gov.md) | No conditions to access and use |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
 House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), in New York from the [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city (NYC Open Data, by law free of any restriction on their use), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
@@ -315,6 +335,11 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Australia: Victoria | [Vicmap Property](https://discover.data.vic.gov.au/dataset/vicmap-property-parcel-polygon-with-parcel-detail), © State of Victoria | CC BY 4.0 |
 | Australia: Tasmania | [the LIST](https://www.thelist.tas.gov.au), © State of Tasmania | CC BY 3.0 AU |
 | Canada: British Columbia | [ParcelMap BC](https://catalogue.data.gov.bc.ca/dataset/parcelmap-bc-parcel-fabric) | Open Government Licence – British Columbia |
+| United Kingdom: England | [HM Land Registry](https://www.planning.data.gov.uk/dataset/title-boundary), title boundaries, through *Planning Data* of the Ministry of Housing, Communities and Local Government | Open Government Licence v3.0. This information is subject to Crown copyright and database rights 2026 and is reproduced with the permission of HM Land Registry. The polygons (including the associated geometry, namely x, y co-ordinates) are subject to Crown copyright and database rights 2026 Ordnance Survey 100026316 |
+| United Kingdom: Scotland | [Registers of Scotland](https://ros-inspire.themapcloud.com), cadastral parcels | Open Government Licence v3.0. © Crown copyright. Reproduced with the permission of Registers of Scotland. Contains OS data. © Crown copyright and database right 2026 |
+| Italy: South Tyrol | [Autonomous Province of Bolzano](https://geoportal.buergernetz.bz.it), land register | CC0 |
+| Luxembourg | [Administration du cadastre et de la topographie](https://map.geoportail.lu), cadastral plan | CC0 |
+| Faroe Islands | Data from the Faroese Environment Agency, [Umhvørvisstovan](https://www.foroyakort.fo): Matriklar (webservice) | Free for anyone, commercial use included, with this credit; whoever needs the parcels for business is asked to turn to the agency's land register first |
 | Germany: North Rhine-Westphalia | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
 | Germany: Hamburg, Rhineland-Palatinate | LGV Hamburg; [GeoBasis-DE / LVermGeoRP](https://lvermgeo.rlp.de) | DL-DE BY 2.0 |
 | Germany: Lower Saxony, Schleswig-Holstein, Thuringia, Bremen | LGLN; GeoBasis-DE/LVermGeo SH; GDI-Th; Landesamt GeoInformation Bremen | CC BY 4.0 |
@@ -339,6 +364,9 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Poland \* | [IMGW-PIB](https://danepubliczne.imgw.pl) | Free for private, non-commercial use, with the institute's own credit; business use needs a contract with it |
 | United States | [USGS](https://waterdata.usgs.gov) | Public domain |
 | Canada | [Environment and Climate Change Canada](https://api.weather.gc.ca) | Open Government Licence, Canada |
+| Italy: Lombardy | [ARPA Lombardia](https://www.dati.lombardia.it/d/647i-nhxk) | CC0 |
+| Italy: Veneto | [ARPAV](https://www.arpa.veneto.it/dati-ambientali/dati-in-diretta/meteo-idro-nivo/variabili_idro) | CC BY 4.0 |
+| Italy: South Tyrol | [Autonomous Province of Bolzano](https://data.civis.bz.it/dataset/misure-meteo-e-idrografiche), Agency for Civil Protection | CC0 |
 | Any river on Earth, by a click \* | [GloFAS](https://www.globalfloods.eu) through [Open-Meteo](https://open-meteo.com/en/docs/flood-api) | CC BY 4.0, free service for non-commercial use |
 
 ### Live cameras

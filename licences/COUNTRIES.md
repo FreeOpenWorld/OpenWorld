@@ -16,70 +16,74 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 | `too slow` | open, but one piece takes longer than ten seconds |
 | `none` | looked for, nothing found |
 
+Seen in the try-out of 1 January 2027 only, not yet in the world itself (the look at it failed twice, GitHub did not say which commit `maps` stands at):
+Moldova, the Faroe Islands' photo and parcels, the Vatican, South Tyrol's parcels and gauges, Lombardy's photos of 1975. Of every other source that is `new`
+one spot was looked at there.
+
 | No. | Code | Place | Aerial photo | Old maps | Parcels | River levels | Read on | Where, and what is said there |
 |---|---|---|---|---|---|---|---|---|
-| 1 | GB | United Kingdom | ? | ? | ? | in | | |
-| 2 | GB-ENG | … England | ? | ? | ? | in | | |
-| 3 | GB-SCT | … Scotland | ? | in work elsewhere | ? | in | | |
-| 4 | GB-WLS | … Wales | ? | ? | ? | ? | | |
-| 5 | GB-NIR | … Northern Ireland | ? | ? | ? | ? | | |
-| 6 | IE | Ireland | ? | ? | ? | ? | | |
-| 7 | IT | Italy | in: South Tyrol, Bologna | in: Sardinia | ? | ? | | |
-| 8 | IT | … Lombardy | ? | ? | ? | ? | | |
-| 9 | IT | … Piedmont | no licence (2026) | ? | ? | ? | | |
-| 10 | IT | … Veneto | ? | ? | ? | ? | | |
-| 11 | IT | … Tuscany | ? | ? | ? | ? | | |
-| 12 | IT | … Lazio and Rome | ? | ? | ? | ? | | |
-| 13 | IT | … Emilia-Romagna | in: Bologna; else no licence (2026) | ? | ? | ? | | |
-| 14 | IT | … Liguria | ? | ? | ? | ? | | |
-| 15 | IT | … Friuli-Venezia Giulia | ? | ? | ? | ? | | |
-| 16 | IT | … Trentino | ? | ? | ? | ? | | |
-| 17 | IT | … South Tyrol | in | ? | ? | ? | | |
-| 18 | IT | … Marche | ? | ? | ? | ? | | |
-| 19 | IT | … Umbria | ? | ? | ? | ? | | |
-| 20 | IT | … Abruzzo | ? | ? | ? | ? | | |
-| 21 | IT | … Molise | ? | ? | ? | ? | | |
-| 22 | IT | … Campania and Naples | ? | ? | ? | ? | | |
-| 23 | IT | … Apulia | ? | ? | ? | ? | | |
-| 24 | IT | … Basilicata | ? | ? | ? | ? | | |
-| 25 | IT | … Calabria | ? | ? | ? | ? | | |
-| 26 | IT | … Sicily | ? | ? | ? | ? | | |
-| 27 | IT | … Sardinia | ? | in | ? | ? | | |
-| 28 | IT | … Aosta Valley | ? | ? | ? | ? | | |
-| 29 | DK | Denmark | ? | ? | ? | ? | | |
-| 30 | SE | Sweden | in: Gothenburg | ? | ? | ? | | |
-| 31 | NO | Norway | in: Svalbard only | in | in | ? | | |
-| 32 | IS | Iceland | ? | ? | ? | ? | | |
-| 33 | SI | Slovenia | ? | ? | in | in | | |
-| 34 | HR | Croatia | ? | ? | ? | ? | | |
-| 35 | HU | Hungary | ? | ? | ? | ? | | |
-| 36 | RO | Romania | ? | ? | ? | ? | | |
-| 37 | BG | Bulgaria | ? | ? | ? | ? | | |
-| 38 | GR | Greece | ? | ? | ? | ? | | |
-| 39 | CY | Cyprus | ? | ? | ? | ? | | |
-| 40 | MT | Malta | ? | ? | ? | ? | | |
-| 41 | LT | Lithuania | ? | ? | ? | ? | | |
-| 42 | LV | Latvia | ? | ? | ? | ? | | |
-| 43 | LU | Luxembourg | ? | ? | ? | ? | | |
-| 44 | RS | Serbia | ? | ? | ? | ? | | |
+| 1 | GB | United Kingdom | new: coast of Northern Ireland, Hampshire | key | new: England, Scotland | in | 1 Jan 2027 | No open photo of the whole country was found. Old maps: see England |
+| 2 | GB-ENG | … England | new: Hampshire | key | new | in | 1 Jan 2027 | Photo: Hampshire County Council, 2013, OGL; the Environment Agency gives its own out as files only; the coast (coastalmonitoring.org) wants a free account. Old maps: National Library of Scotland, most of them CC BY, but a website needs a key of MapTiler (maptiler.com); the Library was asked by letter on 30 Dec; the scans at ooc.openstreetmap.org are for non-commercial use. Parcels: HM Land Registry through planning.data.gov.uk |
+| 3 | GB-SCT | … Scotland | none | in work elsewhere | new | in | 1 Jan 2027 | maps.gov.scot shows only an index of who has which photo. Parcels: Registers of Scotland, OGL |
+| 4 | GB-WLS | … Wales | none | key | no CORS | key | 1 Jan 2027 | datamap.gov.wales lists the flights, not the photos. Old maps: as in England. Parcels: HM Land Registry, OGL. River levels: free key at api-portal.naturalresources.wales, OGL |
+| 5 | GB-NIR | … Northern Ireland | new: the coast | none | none | none | 1 Jan 2027 | Photo: DAERA, 2021, OGL. The six-inch maps of 1829 to 1862 are open (OGL) as files only. River levels: only a page to look at (hydrometcloud.de) |
+| 6 | IE | Ireland | no licence | no licence | none | no CORS | 1 Jan 2027 | Tailte Éireann’s photos and old maps are for licensed users (MapGenie). Parcels: CC BY 4.0, but as raw shapes, not as a map. River levels: waterlevel.ie, CC BY 4.0 |
+| 7 | IT | Italy | in: South Tyrol, Bologna; new: 18 of 20 regions | in: Sardinia; new: Lombardy, Emilia-Romagna, South Tyrol | new: South Tyrol; else no CORS | new: Lombardy, Veneto, South Tyrol | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites. The old photos of the Geoportale Nazionale (1988 to 2012) come only from an address without https |
+| 8 | IT | … Lombardy | new | new: 1975 | no CORS | new | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: Regione Lombardia, CC BY 4.0; 1954 says “copyright”. Levels: ARPA Lombardia, CC0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 9 | IT | … Piedmont | new | no CORS | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: Turin’s map sheets of 1880 to 1969, CC BY 4.0, refused to a browser (geomap.reteunitaria.piemonte.it). Levels: ARPA Piemonte’s map service has rain, wind and warmth only |
+| 10 | IT | … Veneto | new | no licence | no CORS | new | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: the region’s service holds the US Army’s edition of Italian sheets, without terms. Levels: ARPAV, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 11 | IT | … Tuscany | new | too slow | no CORS | no CORS | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: photos of 1954 and 1975 in geodati.gov.it, but www502.regione.toscana.it did not answer three times. Levels: cfr.toscana.it, a page, no terms seen |
+| 12 | IT | … Lazio and Rome | new | no licence | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: 1954, “fonte IGM”, no licence (geoportale.regione.lazio.it); parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 13 | IT | … Emilia-Romagna | in: Bologna; else no licence | new: 1814 to 1978 | no CORS | no CORS | 1 Jan 2027 | Photo: not in AGEA’s service yet, the region’s copy is for restricted use. Old: Regione Emilia-Romagna, CC BY 4.0. Levels: CC BY-NC-SA (read on 28 Dec) |
+| 14 | IT | … Liguria | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0, and the Comune di Genova, CC BY 4.0. Levels: omirl.regione.liguria.it did not answer |
+| 15 | IT | … Friuli-Venezia Giulia | new | too slow | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. serviziogc.regione.fvg.it did not answer three times. Levels: only the places of the gauges are open |
+| 16 | IT | … Trentino | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Parcels: the province’s own server is closed to other websites (28 Dec) |
+| 17 | IT | … South Tyrol | in | new: 1858 to 2011 | new | new | 1 Jan 2027 | Autonomous Province of Bolzano, CC0 |
+| 18 | IT | … Marche | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 19 | IT | … Umbria | new | no licence | no CORS | too slow | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: photos of 1977 and 1997, not to be sold or not for commercial use. Levels: dati.regione.umbria.it did not answer |
+| 20 | IT | … Abruzzo | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: only the plans of the flights; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 21 | IT | … Molise | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 22 | IT | … Campania and Naples | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 23 | IT | … Apulia | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. The region’s photo of 2006 is open (IODL 2.0), but no service was named for it; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 24 | IT | … Basilicata | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0, no finer than about two metres; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 25 | IT | … Calabria | no licence | none | no CORS | none | 1 Jan 2027 | Not in AGEA’s service yet: look again when a flight of 2025 is there. The region has a photo at 1:10,000 of its own, but its record calls the conditions unknown (geodati.gov.it); parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 26 | IT | … Sicily | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 27 | IT | … Sardinia | new | in | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 28 | IT | … Aosta Valley | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 29 | DK | Denmark | key | key | key | none | 1 Jan 2027 | Photo (GeoDanmark), the old staff maps and the parcels: CC BY 4.0, with a free account at dataforsyningen.dk and datafordeler.dk. River levels: vandah.miljoeportal.dk is open, but sends four megabytes for its list and wants a question for each gauge |
+| 30 | SE | Sweden | in: Gothenburg; else key | new: Gothenburg, 2015 to 2023; else key | key | none | 1 Jan 2027 | Lantmäteriet’s photos, its old photos and its parcels want an account (geotorget.lantmateriet.se); the address of its own viewer answers, but names no terms. Stockholm’s photo: all rights reserved (openmap.stockholm.se). SMHI has only about ten level gauges |
+| 31 | NO | Norway | in: Svalbard only; else no licence | in | in | key | 1 Jan 2027 | Photo: Norge i bilder is “Norge digitalt begrenset”, for its partners only (kartkatalog.geonorge.no). River levels: NVE’s HydAPI, NLOD, a free key by e-mail at hydapi.nve.no |
+| 32 | IS | Iceland | none | new: 1950 to 1983 | none | none | 1 Jan 2027 | Old maps: Náttúrufræðistofnun, CC BY 4.0 (natt.is/en/resources/open-data). Its basemap has a layer for a photo, still empty over Reykjavík and Akureyri; the one of Reykjanes is half under clouds and does not say who took it. No service for parcels or gauges found |
+| 33 | SI | Slovenia | new | none | in | in | 1 Jan 2027 | Photo: Geodetska uprava, CC BY 4.0 (podatki.gov.si): its server is quick now. Old: the sheets at 1:5,000 did not come |
+| 34 | HR | Croatia | no CORS | no CORS | too slow | none | 1 Jan 2027 | Državna geodetska uprava, open licence (data.gov.hr). Its photos of 2011 to 2024 and its old base map are closed to other websites; the parcels (api.uredjenazemlja.hr) gave no answer in 45 seconds, twice |
+| 35 | HU | Hungary | no licence | no licence | none | none | 1 Jan 2027 | Photos of 2000 to 2016: given to OpenStreetMap alone (its wiki, Hungary/Ortofotók); the Lechner Centre hands out files and names no licence (lechnerkozpont.hu) |
+| 36 | RO | Romania | none | no licence | none | none | 1 Jan 2027 | The addresses of the land agency’s portal (geoportal.ancpi.ro) have changed, and data.gov.ro does not answer GitHub’s machine: ask again. Old: eHarta of geo-spatial.org, no terms on its page |
+| 37 | BG | Bulgaria | no licence | none | no licence | none | 1 Jan 2027 | Photo: the Ministry of Agriculture’s, given to OpenStreetMap. Parcels: inspire.cadastre.bg answers well, but the agency’s terms say “for one’s own needs” only and there is a fee for the map service (community.openstreetmap.org, 113018) |
+| 38 | GR | Greece | too slow | none | too slow | none | 1 Jan 2027 | The cadastre’s server (gis.ktimanet.gr) gave no answer in 45 seconds, twice, and geodata.gov.gr none at all; so its terms were not read either. River levels: openhi.net is under CC BY-SA 4.0, but the address of its interface was not found |
+| 39 | CY | Cyprus | no CORS | none | key | none | 1 Jan 2027 | Department of Lands and Surveys, CC BY-SA 4.0 (its catalogue at eservices.dls.moi.gov.cy). Its INSPIRE services are closed to other websites. Its cadastral map answers, but whoever wants to use it is asked to write to the portal’s administrator first (portal.dls.moi.gov.cy, APIs Catalogue) |
+| 40 | MT | Malta | no licence | none | none | none | 1 Jan 2027 | Planning Authority, photos of 2012 and 2018 (malta.coverage.wetransform.eu): “no limitations” to access, no licence named (portal.data.gov.mt leaves the field empty); the record of 2012 says “no conditions”. Besides, the server knows degrees and UTM 33 only, not the grid of the web |
+| 41 | LT | Lithuania | no licence | no licence | none | no CORS | 1 Jan 2027 | Photos of 1995 to 2026 (geoportal.lt, NZT) answer well, but say only © Nacionalinė žemės tarnyba; what the portal calls open are files. River levels: api.meteo.lt, CC BY-SA 4.0 |
+| 42 | LV | Latvia | too slow | none | too slow | none | 1 Jan 2027 | Photo (LĢIA, CC0) and parcels come from geoserver.lvmgeo.lv, which gave no answer in 45 seconds |
+| 43 | LU | Luxembourg | new | new: 1967 to 2022 | new | no licence | 1 Jan 2027 | Administration du cadastre et de la topographie, CC0 (geocatalogue.geoportail.lu): its server is back. River levels: heichwaasser.lu names no terms |
+| 44 | RS | Serbia | no licence | none | none | none | 1 Jan 2027 | The photos are given out for a fee, the newest are satellite pictures under an agreement with their seller (rgz.gov.rs, Digital orthophoto). data.gov.rs has nothing under ortofoto, katastar or vodostaj; opendata.geosrbija.rs does not answer GitHub’s machine |
 | 45 | BA | Bosnia & Herzegovina | ? | ? | ? | ? | | |
-| 46 | ME | Montenegro | ? | ? | ? | ? | | |
-| 47 | MK | North Macedonia | ? | ? | ? | ? | | |
-| 48 | AL | Albania | ? | ? | ? | ? | | |
-| 49 | XK | Kosovo | ? | ? | ? | ? | | |
-| 50 | MD | Moldova | ? | ? | ? | ? | | |
-| 51 | UA | Ukraine | ? | ? | ? | ? | | |
-| 52 | AD | Andorra | ? | ? | ? | ? | | |
-| 53 | SM | San Marino | ? | ? | ? | ? | | |
-| 54 | VA | Vatican City | ? | ? | ? | ? | | |
-| 55 | MC | Monaco | ? | ? | ? | ? | | |
-| 56 | GI | Gibraltar | ? | ? | ? | ? | | |
-| 57 | FO | Faroe Islands | ? | ? | ? | ? | | |
-| 58 | GL | Greenland | ? | ? | ? | ? | | |
-| 59 | AX | Åland Islands | ? | ? | ? | ? | | |
-| 60 | IM | Isle of Man | ? | ? | ? | ? | | |
-| 61 | JE | Jersey | ? | ? | ? | ? | | |
-| 62 | GG | Guernsey | ? | ? | ? | ? | | |
+| 46 | ME | Montenegro | ? | ? | ? | ? | | To begin with: geoportal.co.me and data.gov.me do not answer GitHub’s machine |
+| 47 | MK | North Macedonia | ? | ? | ? | ? | | To begin with: katastar.gov.mk does not answer GitHub’s machine |
+| 48 | AL | Albania | ? | ? | ? | ? | | To begin with: geoportal.asig.gov.al/service/…/ows answers other websites and names neither fees nor limits |
+| 49 | XK | Kosovo | ? | ? | ? | ? | | To begin with: geoportal.rks-gov.net does not answer GitHub’s machine |
+| 50 | MD | Moldova | new | new: 1957 to 2007 | no licence | none | 1 Jan 2027 | Photo of 2016, old: Agenția Geodezie, Cartografie și Cadastru, “no conditions to access and use” (geoportalinds.gov.md); newer photos of the middle (2020) and the south (2021) are there as well. The parcels’ record calls the conditions unknown, Chisinau’s own photos are not for commercial use. Gauges: only their places |
+| 51 | UA | Ukraine | ? | ? | ? | ? | | To begin with: photos of Vinnytsia (maps2.vmr.gov.ua/OpenData), Cherkasy, Rivne and Mykolaiv are in the lists of OpenStreetMap’s editors |
+| 52 | AD | Andorra | none | none | none | none | 1 Jan 2027 | The French and the Catalan photo are coarse beyond the border, the Spanish one ends there; ideandorra.ad did not answer |
+| 53 | SM | San Marino | new | none | none | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0: Italy’s flight of 2023 took San Marino along |
+| 54 | VA | Vatican City | new | none | none | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0, flight of 2023 |
+| 55 | MC | Monaco | new | new: 1820 to 1965 | none | none | 1 Jan 2027 | IGN, Licence Ouverte 2.0: France’s photos and staff map do not end at the border |
+| 56 | GI | Gibraltar | new | none | none | none | 1 Jan 2027 | Photo: IGN España, PNOA, CC BY 4.0. Spain’s old sheets leave Gibraltar blank, and its flight of 1956 ends before it |
+| 57 | FO | Faroe Islands | new | new: 1899 | new | none | 1 Jan 2027 | Umhvørvisstovan, free for anyone with credit, commercial use included (foroyakort.fo, Terms and conditions) |
+| 58 | GL | Greenland | key | none | none | none | 1 Jan 2027 | Satellite photos of a part of Greenland: dataforsyningen.dk, with a token of one’s own; their terms are still to be read there. nunagis.gl and kortforsyning.asiaq.gl name no open service |
+| 59 | AX | Åland Islands | in | none | none | in | 1 Jan 2027 | As a part of Finland, which the geocoder takes it for: National Land Survey of Finland, Syke |
+| 60 | IM | Isle of Man | no licence | none | none | none | 1 Jan 2027 | Its photo answers (ppmaps.gov.im), but says © Crown Copyright, all rights reserved |
+| 61 | JE | Jersey | no licence | none | no licence | none | 1 Jan 2027 | The Government of Jersey holds all rights and sells its maps and photos (gov.je, digital map data) |
+| 62 | GG | Guernsey | no licence | no licence | none | none | 1 Jan 2027 | Digimap sells the photos (digimapci.com); a photo of 1945 is there to look at, no terms seen |
 | 63 | PT | Portugal | in: mainland | ? | ? | ? | | |
 | 64 | TR | Türkiye | ? | ? | ? | ? | | |
 | 65 | GE | Georgia | ? | ? | ? | ? | | |
