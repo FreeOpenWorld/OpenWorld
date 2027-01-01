@@ -61,6 +61,7 @@
     { id: 'prague', area: PRAGUE, must: true, source: 'IPR Praha, CC BY 4.0', load: (on, b) => H.arcgis(on, FS('URK_CUR_URK_STARIZASTAVBY_P'), b, 'obdobi,rok', '', 604800), range: p => (p.rok ? [p.rok, p.rok] : PERIOD[p.obdobi]) },
     { id: 'cz', area: CZ, source: 'RÚIAN, ČÚZK, CC BY 4.0', load: (on, b) => H.arcgis(on, 'https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer/3', b, 'dokonceni', '', 604800), range: p => { const y = p.dokonceni && new Date(p.dokonceni).getUTCFullYear(); return y ? [y, y] : null; } },
     { id: 'newyork', area: NYC, source: 'City of New York, NYC Open Data', load: (on, b) => H.socrata(on, 'https://data.cityofnewyork.us/resource/5zhs-2jue', b, 'the_geom', 'construction_year'), range: p => built(p.construction_year, 1600) },
+    { id: 'paris', area: [2.2241, 48.8155, 2.4699, 48.9022], source: 'Apur, ODbL (with DGFiP and the City of Paris)', load: (on, b) => H.arcgis(on, 'https://carto2.apur.org/apur/rest/services/OPENDATA/EMPRISE_BATIE_PARIS/MapServer/0', b, 'an_const,c_perconst', '', 604800), range: p => built(p.an_const) || { 1: [0, 1800], 2: [1801, 1850], 3: [1851, 1914], 5: [1915, 1939], 6: [1940, 1967], 7: [1968, 1975], 8: [1976, 1981], 9: [1982, 1989], 10: [1990, 1999], 11: [2000, NOW], 12: [2008, NOW] }[p.c_perconst] || null },
   ]);
   const registersAt = c => REGISTERS.filter(r => inside(c.lat, c.lon, r.area)), middle = g => (g.type === 'Point' ? g.coordinates : g.type === 'MultiPoint' ? g.coordinates[0] : null);
   const users = new Set();

@@ -150,7 +150,7 @@ What visitors weave in themselves is read from the place it lives, by one of the
 | Layer | Source | Terms |
 |---|---|---|
 | Time machine | National and city archives, Wikimedia Commons, listed below | Open, credited for each place |
-| How old is each house? | [IPR Praha, ČÚZK, OpenStreetMap](https://www.openstreetmap.org/copyright) | CC BY 4.0 and ODbL |
+| How old is each house? | Registers of cities and countries, listed below, and [OpenStreetMap](https://www.openstreetmap.org/copyright) | Open, credited for each place |
 | Rings of growth | [DLR World Settlement Footprint, IPR Praha](https://geoservice.dlr.de/web/datasets/wsf_evo) | CC BY 4.0 |
 | Where the water has been | [EC JRC and Google, NASA, IPR Praha](https://global-surface-water.appspot.com) | Free with credit |
 | Roads of the ancestors | [OpenStreetMap, IPR Praha](https://www.openstreetmap.org/copyright) | ODbL and CC BY 4.0 |
@@ -172,7 +172,7 @@ What visitors weave in themselves is read from the place it lives, by one of the
 | Viewpoints | [OpenStreetMap, IPR Praha](https://www.openstreetmap.org/copyright) | ODbL and CC BY 4.0 |
 | Springs, fountains and drinking water | [OpenStreetMap, IPR Praha](https://www.openstreetmap.org/copyright) | ODbL and CC BY 4.0 |
 | Every mapped tree | [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
-| Prague’s tree register | [IPR Praha](https://geoportalpraha.cz/en) | CC BY 4.0 |
+| The city’s tree register | The cities’ own lists, listed below | Open, credited for each city |
 | Street lamps | [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
 | Power grid | [Open Infrastructure Map](https://openinframap.org) | ODbL (OpenStreetMap) |
 | Pipelines and data cables | [Open Infrastructure Map](https://openinframap.org) | ODbL (OpenStreetMap) |
@@ -392,7 +392,27 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Minnesota \* | The plats of the first land survey, 1848 to 1907 | U.S. General Land Office, laid out by [MnGeo](https://www.mngeo.state.mn.us/chouse/GLO/) and MnDOT | Public domain. The state names no terms for its copy, so a site that earns money leaves it out |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
-House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), in New York from the [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city (NYC Open Data, by law free of any restriction on their use), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
+### When each house was built
+
+Who dates the houses in the time machine and in *How old is each house?*. The rows stand in `layers/time.js` (`OW.registers`), and what was looked at city by city in `licences/CITIES.md`.
+
+| Where | Source | Terms |
+|---|---|---|
+| Prague | [IPR Praha](https://geoportalpraha.cz/en): the year, or one of twelve periods | CC BY 4.0 |
+| The rest of Czechia | The RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) | CC BY 4.0 |
+| New York | The [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city | NYC Open Data, by law free of any restriction on their use |
+| Paris | [Atelier parisien d’urbanisme (Apur)](https://www.arcgis.com/home/search.html?q=EMPRISE_BATIE_PARIS#content), *Emprise bâtie Paris*, with DGFiP and the City of Paris: the year for about half of the houses, the period for all | ODbL |
+| Everywhere else | The `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
+
+### Trees a city looks after
+
+The rows stand in `layers/city.js` (`OW.groves`).
+
+| Where | Source | Terms |
+|---|---|---|
+| Prague | [IPR Praha](https://geoportalpraha.cz/en) | CC BY 4.0 |
+| Paris | [Ville de Paris](https://opendata.paris.fr/explore/dataset/les-arbres/), *Les arbres*: kind, height and girth of each | ODbL |
+| Vienna | [Stadt Wien](https://www.data.gv.at/datasets/c91a4635-8b7d-43fe-9b27-d95dec8392a7), *Baumkataster*: kind, year, height and girth of each | CC BY 4.0, credit “Datenquelle: Stadt Wien – data.wien.gv.at” |
 
 ### Property boundaries
 
