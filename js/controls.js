@@ -1,7 +1,12 @@
 /* Open World: walking, flying, driving, zooming out to orbit, and flying to places.
    Near the ground every move goes through js/phys.js: walls stop you, roofs carry you, and off an edge you fall.
    Driving: a small car that follows the ground anywhere on Earth. W and S for the pedals, A and D to steer, Shift to go
-   faster; you ride behind it and can look round. Houses stop it as they stop you. */
+   faster; you ride behind it and can look round. Houses stop it as they stop you.
+
+   Turning one's head. With a mouse the picture sticks to the pointer. Under a finger that took three to five swipes to look behind oneself, for a phone is narrow and the
+   picture on it shows little more than thirty degrees of the way round (found by Ranaji on 1 January 2027, above all in rooms). So a finger turns further than it goes, as in
+   games for phones: a swipe across the screen is about half a turn, a slow finger turns gently, so that one can still aim, and a quick one further. Whoever lets go in the
+   middle of a swipe sees the picture run on for a moment; a finger that rests before it lifts stops dead, and so does anybody who wants little motion. */
 (function () {
   'use strict';
   const OW = window.OW, G = OW.geo, { clamp, smooth } = OW.sky, EYE = 1.7, END = 90 - 1e-9; // a hair short of the pole, where no direction is north any more
@@ -95,22 +100,32 @@
   C.centre = (lat, lon, o = {}) => { const agl = o.agl ?? cam.agl, pitch = o.pitch ?? (agl > 1e6 ? -89 : cam.pitch), head = o.heading ?? (agl > 1e6 ? 0 : cam.heading), back = ahead(agl, pitch), p = back > 1 ? G.dest(lat, lon, head + 180, back) : [lat, lon]; C.flyTo({ lat: p[0], lon: p[1], agl, pitch, heading: head, time: o.time ?? 1.3 }); };
   /* North up. Whatever is in the middle of the picture stays there, seen at the tilt that suits the height; from orbit that is straight down on it. On foot you only turn. */
   C.level = () => { if (cam.flight) C.stop(); if (cam.mode !== 'fly') { if (cam.mode === 'walk') cam.turnTo = 0; return; } const a = Math.max(2, cam.agl), d = ahead(a, cam.pitch), s = d > 1 ? G.dest(cam.lat, cam.lon, cam.heading, d) : [cam.lat, cam.lon]; C.centre(s[0], s[1], { heading: 0, pitch: a > 1e6 ? -89 : a > 20000 ? -52 : a > 700 ? -34 : a > 30 ? Math.min(cam.pitch, -16) : cam.pitch, time: 1.1 }); };
+  /* degrees to the right and upwards for a finger that has gone dx, dy pixels at v pixels in a millisecond. Never less than what sticks to the finger */
+  const ease01 = x => { const t = clamp(x, 0, 1); return t * t * (3 - 2 * t); };
+  C.swipe = (dx, dy, v, { fov, w, h, pitch }) => { const k = fov / h, g = 0.5 + 0.65 * ease01((v - 0.12) / 0.98); return [-dx * Math.max(k / Math.max(0.35, Math.cos(pitch * G.D2R)), (150 * g) / clamp(w, 300, 620)), dy * Math.max(k, (115 * g) / clamp(h, 300, 900))]; };
+  let spin = null; const calm = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  const turnBy = (a, b) => { spot = null; cam.aim = null; cam.heading = (cam.heading + a + 720) % 360; cam.pitch = clamp(cam.pitch + b, -89, maxPitch(cam.h)); };
+  /* the picture runs on after a flick: at most some forty degrees, and it is over within a second */
+  const run = (C.runOn = dt => { if (!spin) return; if (C.held || cam.flight || keys.size) { spin = null; return; } turnBy(spin[0] * dt, spin[1] * dt); const s = Math.exp(-dt / 0.23); spin[0] *= s; spin[1] *= s; if (Math.hypot(spin[0], spin[1]) < 2) spin = null; });
   C.init = el => {
-    const ptr = new Map(); let down = null, pinch = 0;
+    const ptr = new Map(); let down = null, pinch = 0, quick = 0, at = 0, trail = [];
+    const finger = (e, dx, dy) => { const ms = clamp(e.timeStamp - at || 16, 4, 60); at = e.timeStamp; quick += (Math.hypot(dx, dy) / ms - quick) * 0.4; const t = C.swipe(dx, dy, quick, { fov: cam.fov, w: innerWidth, h: innerHeight, pitch: cam.pitch }); turnBy(t[0], t[1]); trail.push([e.timeStamp, t[0], t[1]]); while (trail.length > 1 && e.timeStamp - trail[0][0] > 90) trail.shift(); };
+    /* let go: how fast it turned during the last moment, and nothing if the finger had come to rest */
+    const fling = e => { const l = trail; trail = []; if (calm.matches || l.length < 3 || e.timeStamp - l[l.length - 1][0] > 55) return; const s = Math.max(24, e.timeStamp - l[0][0]) / 1000, v = [0, 0]; for (const t of l) { v[0] += t[1] / s; v[1] += t[2] / s; } const n = Math.hypot(v[0], v[1]); if (n < 45) return; const f = Math.min(1, 210 / n) * 0.9; spin = [v[0] * f, v[1] * f * 0.4]; };
     const look = (dx, dy) => { spot = null; cam.aim = null; const k = cam.fov / innerHeight; cam.heading = (cam.heading - (dx * k) / Math.max(0.35, Math.cos(cam.pitch * G.D2R)) + 360) % 360; cam.pitch = clamp(cam.pitch + dy * k, -89, maxPitch(cam.h)); };
     const pan = (dx, dy) => { // drag the globe round
       spot = null; const k = (2 * cam.agl * Math.tan((cam.fov * G.D2R) / 2)) / innerHeight, r = cam.heading * G.D2R, e = -dx * k, n = dy * k;
       const s = Math.min(1, (G.R * 1.2) / (cam.agl + 1)), p = G.offset(cam.lat, cam.lon, (e * Math.cos(r) + n * Math.sin(r)) * s, (n * Math.cos(r) - e * Math.sin(r)) * s); if (Math.abs(cam.lat) > 84) cam.heading = (cam.heading + G.turned(cam.lat, cam.lon, p[0], p[1]) + 360) % 360; /* over a pole and on, like a ball under your hand */ cam.lat = clamp(p[0], -END, END); cam.lon = p[1];
     };
-    el.addEventListener('pointerdown', e => { el.focus({ preventScroll: true }); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), far: 0, b: e.button }; C.held = true; C.stop(); });
+    el.addEventListener('pointerdown', e => { el.focus({ preventScroll: true }); try { el.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } ptr.set(e.pointerId, [e.clientX, e.clientY]); spin = null; trail = []; quick = 0; at = e.timeStamp; if (ptr.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), far: 0, b: e.button }; C.held = true; C.stop(); });
     el.addEventListener('pointermove', e => {
       const p = ptr.get(e.pointerId); if (!p) { if (C.onMove) C.onMove(e.clientX, e.clientY); return; }
       const dx = e.clientX - p[0], dy = e.clientY - p[1];
       if (ptr.size === 2) { const o = [...ptr.entries()].find(q => q[0] !== e.pointerId)[1], a = Math.hypot(p[0] - o[0], p[1] - o[1]), b = Math.hypot(e.clientX - o[0], e.clientY - o[1]); zoom -= Math.log(b / Math.max(1, a)) * 1.4; pinch = 1; }
-      else if (down) { down.far += Math.abs(dx) + Math.abs(dy); if (down.far > 4) { if (orbiting() && down.b === 0 && !e.shiftKey && (cam.pitch < -30 || cam.agl > 4e5)) pan(dx, dy); else look(dx, dy); moved = performance.now(); } /* from high up a drag turns the globe under you; with Shift or the other button you look round instead */ }
+      else if (down) { down.far += Math.abs(dx) + Math.abs(dy); if (down.far > 4) { if (orbiting() && down.b === 0 && !e.shiftKey && (cam.pitch < -30 || cam.agl > 4e5)) pan(dx, dy); else if (e.pointerType === 'touch') finger(e, dx, dy); else look(dx, dy); moved = performance.now(); } /* from high up a drag turns the globe under you; with Shift or the other button you look round instead */ }
       p[0] = e.clientX; p[1] = e.clientY;
     });
-    const up = e => { ptr.delete(e.pointerId); if (down && !pinch && down.far <= 6 && performance.now() - down.t < 450 && e.type === 'pointerup' && C.onClick) C.onClick(e.clientX, e.clientY); if (!ptr.size) { down = null; pinch = 0; C.held = false; } };
+    const up = e => { ptr.delete(e.pointerId); if (down && !pinch && down.far <= 6 && performance.now() - down.t < 450 && e.type === 'pointerup' && C.onClick) C.onClick(e.clientX, e.clientY); if (!ptr.size) { if (e.type === 'pointerup' && e.pointerType === 'touch' && down && !pinch) fling(e); down = null; pinch = 0; C.held = false; } };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', e => e.preventDefault());
     el.addEventListener('wheel', e => { e.preventDefault(); C.stop(); zoom += clamp(e.deltaY * (e.deltaMode ? 30 : 1), -240, 240) * 0.0016; moved = performance.now(); }, { passive: false });
     el.addEventListener('dblclick', e => { const p = OW.view.pick(e.clientX, e.clientY); if (!p) return; if (orbiting()) return C.centre(p.lat, p.lon, { agl: Math.max(60000, cam.agl * 0.5) }); /* from orbit: that spot to the middle of the picture, and half as high */ const d = G.distance(cam.lat, cam.lon, p.lat, p.lon), b = G.bearing(cam.lat, cam.lon, p.lat, p.lon), agl = cam.mode === 'walk' ? EYE : clamp(cam.agl * 0.35, 12, 4e6), stop = Math.max(0, d - Math.min(d * 0.4, agl * 1.8)); const q = G.along(cam.lat, cam.lon, p.lat, p.lon, d ? stop / d : 0); C.flyTo({ lat: q[0], lon: q[1], agl, heading: b, pitch: cam.mode === 'walk' ? cam.pitch : clamp(cam.pitch, -50, -14), then: cam.mode === 'walk' ? 'walk' : null }); });
@@ -151,6 +166,7 @@
   }
 
   C.update = dt => {
+    run(dt);
     if (keys.size || touch.x || touch.y || touch.up) moved = performance.now(); /* also the stick on a phone, and for as long as a key is held */
     const W = OW.world, Ph = OW.phys, k = n => (keys.has(n) ? 1 : 0); dt = Math.min(dt, 0.1);
     if (C.ride) { const z = zoom; zoom = 0; if (C.ride(dt, z)) return; C.ride = null; if (OW.ui) OW.ui.mode(); }
