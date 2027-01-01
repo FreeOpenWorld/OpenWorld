@@ -275,7 +275,7 @@ The folder is the website. It lives in the repository [FreeOpenWorld/OpenWorld](
 
 **Reports of faults** go from the page to a small server of ours at Cloudflare, and a job at GitHub makes issues of them (`reports` in `js/config.js`; `server/reports/README.md`). There is no secret in it. In a copy of this world leave `reports` empty, and the page offers mail and GitHub instead.
 
-**Whose an account is.** A thing that names an account at another service is only kept, and only shown to others, with a proof that the account belongs to whoever brought it: a code in his profile there, looked at by a small server of ours, which signs that it was there (`js/proofs.js`; `proofs` in `js/config.js`; `server/proofs/README.md`). So nobody can fill the world with names, by hand or by script. In a copy of this world leave `proofs` empty, and nothing is asked.
+**Whose an account is.** A thing that names an account at another service is only kept, and only shown to others, with a proof that the account belongs to whoever brought it. At Bluesky and at the servers of Mastodon's kind he signs in, in a window with their own page, which tells us the name of the account and nothing else; elsewhere he puts a code into his profile. A small server of ours looks and signs what it found (`js/proofs.js`, `signin.html`; `proofs` in `js/config.js`; `server/proofs/README.md`). So nobody can fill the world with names, by hand or by script. In a copy of this world leave `proofs` empty, and nothing is asked.
 
 **Plus**, more room and the building of houses for a single payment, is built and not on sale (`selling` in `js/config.js`). What it is, what stands ready, and what has to be done before it is sold is in `server/plus/README.md`.
 

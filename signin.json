@@ -1,0 +1,15 @@
+{
+  "client_id": "https://freeopenworld.github.io/OpenWorld/signin.json",
+  "client_name": "Open World",
+  "client_uri": "https://freeopenworld.github.io/OpenWorld/",
+  "logo_uri": "https://freeopenworld.github.io/OpenWorld/apple-touch-icon.png",
+  "tos_uri": "https://freeopenworld.github.io/OpenWorld/terms.html",
+  "policy_uri": "https://freeopenworld.github.io/OpenWorld/privacy.html",
+  "redirect_uris": ["https://freeopenworld.github.io/OpenWorld/signin.html"],
+  "scope": "atproto",
+  "grant_types": ["authorization_code"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none",
+  "application_type": "web",
+  "dpop_bound_access_tokens": true
+}
