@@ -49,12 +49,17 @@ The search of arcgis.com does, asked through `sources.yml`, which costs no web c
 AND (imagery OR aerial OR orthophoto OR "historical map") AND (type:"Map Service" OR type:"Image Service")`, with `"licenseInfo":"[^"]{9,}` to find. Parcels of
 Ontario may not come in: a test wants none there.
 
-For the states of the US that are left: the folder lists of their own servers name what no search finds, and cost no web call through `sources.yml`
-(`…/arcgis/rest/services/<folder>?f=json`, with `"name":"[^"]*(18|19)[0-9][0-9]` to find). Not looked through yet: New York State (orthos.its.ny.gov, `wms/2000` to `wms/2025`; a test wants no old map at Buffalo), Oregon
-(imagery.oregonexplorer.info, `NAIP_1995_WM` and later), Washington State (imagery-public.watech.wa.gov, 1989 to 2000, “Public Information”), New Hampshire (nhgeodata.unh.edu/image),
-Maine (gis.maine.gov/image). Where a page of terms comes empty, its words stand in its item at arcgis.com (`/sharing/rest/content/items/<id>/data?f=json`). The US
-Department of Agriculture has old flights too (apps.geo.fpac.usda.gov/nrcs-imagery, `ortho_imagery`): Hawaii 1962 to 1966 (2 to 6 seconds), Alaska 1978 to 1986 and the whole country 1980 to
-1987, both in infrared (3 to 16 seconds). An archive row closes the old maps that volunteers have pinned at that place, and the tests want none at Newark and Buffalo: so no row for the whole country.
+The states of the US were looked through in two ways, both through `sources.yml`, without a web call. The folder lists of their own servers name what no search finds
+(`…/arcgis/rest/services/<folder>?f=json`, with `"name":"[^"]*(18|19)[0-9][0-9]` to find). And the search of arcgis.com can be asked for an open licence alone:
+`q=(licenseconstraintid:"CC-BY-4.0" OR licenseconstraintid:"CC0-1.0" OR licenseconstraintid:"PDDL-1.0" OR licenseconstraintid:"CC-BY-SA-4.0" OR licenseconstraintid:"ODbL-1.0")
+AND (title:aerial OR title:imagery OR title:orthophoto OR title:historical) AND (type:"Map Service" OR type:"Image Service")&bbox=<west,south,east,north>`, six answers at a time (`num=6&start=1`,
+then 7, 13 and so on; `"id":"[0-9a-f]{32}","owner"` to find). That found Kansas, Boise, Lake Tahoe, Napa, Boulder, Atlanta and Birmingham on the last evening, and would do so for any country.
+Where a page of terms comes empty, its words stand in its item at arcgis.com (`/sharing/rest/content/items/<id>?f=json`, or `…/<id>/data?f=json`).
+
+Many of these servers sleep: the first piece takes 10 to 40 seconds, the next ones about one (Idaho, Maine, New Hampshire, North Dakota, Oregon). Whoever tries one asks twice.
+
+The US Department of Agriculture’s flight over the whole country of 1980 to 1987 is laid only where a row of other old photos stands anyway: an archive row closes the old maps that volunteers
+have pinned at that place, and the tests want none at Newark and Buffalo.
 
 Not touched, because the lists alone may grow here: the words of two layers that count their countries, *Property boundaries* (`layers/city.js`) and
 *River levels* (`layers/nature.js`). They want new numbers when this is published.
@@ -370,54 +375,54 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 307 | CH | Switzerland | in | in | key | in | 1 Jan 2027 | Parcels: the CadastralWebMap answers well (`ch.kantone.cadastralwebmap-farbe`), but its terms of 2012 ask one to register at cadastre.ch/cwm and forbid to sell it |
 | 308 | TW | Taiwan | in | no licence | none | none | 1 Jan 2027 | Old: Academia Sinica’s maps name no terms. Parcels: the pieces were refused. Levels: opendata.wra.gov.tw breaks off |
 | 309 | UY | Uruguay | in | new: 1966 | new | none | 1 Jan 2027 | Old: IDE Uruguay, Licencia de DAG, the whole country. Parcels: Dirección Nacional de Catastro, the same licence. Levels: ambiente.gub.uy names no interface |
-| 310 | US | United States | in | in: New York City; new: Washington, D.C., 1791 to the 1860s; Arkansas, Maryland, Delaware, Massachusetts, Vermont, Connecticut, North Carolina, Kentucky, Rhode Island | new: Massachusetts, North Carolina | in | 1 Jan 2027 | Photo: USGS; the states’ own stand below. Old: topoView of USGS lays its sheets out in no service that a web page can ask; what the states have done with them: see Maryland and Massachusetts. Everything else of the whole country that is open is in `licences/CHECKED.md`, *first round* |
-| 311 | US | … Alabama | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
-| 312 | US | … Alaska | ? | ? | ? | in | | |
-| 313 | US | … Arizona | ? | ? | ? | in | | |
-| 314 | US | … Arkansas | in | new: the first land survey | ? | in |  | Old: plats of the General Land Office, public domain, laid out by the Arkansas GIS Office, not for a paid site. Photos of 1980 to 1986, 1994, 2001 and 2006 stand there too, without terms (1 to 11 seconds). Parcels not looked for yet |
-| 315 | US | … California | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
-| 316 | US | … Colorado | ? | ? | ? | in | | |
+| 310 | US | United States | in | in: New York City; new: Washington, D.C., 1791 to the 1860s, and something in 33 of the states, as it stands below | new: Massachusetts, North Carolina, Texas, Colorado, West Virginia, Hawaii, and single towns and counties in six more | in | 1 Jan 2027 | Photo: USGS; the states’ own stand below. Old: topoView of USGS lays its sheets out in no service that a web page can ask; what the states have done with them: see Maryland, Massachusetts, Maine and Montana. Everything else of the whole country that is open is in `licences/CHECKED.md`, *first round* and *second round* |
+| 311 | US | … Alabama | new: the coast; Jefferson County with Birmingham | new: the coast after the hurricane of 2020 | no licence | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it; Jefferson County, CC BY 4.0 (2 to 3 seconds). Old: NOAA. Parcels: those of Jefferson County and of Mobile name no terms |
+| 312 | US | … Alaska | in | new: 1978 to 1986 | no licence | in | 1 Jan 2027 | Photo: USGS; the state’s own comes from satellite firms. Old: Department of Agriculture, public domain, plants in red. Parcels: Matanuska-Susitna Borough, “copyrighted” |
+| 313 | US | … Arizona | new: Tempe | no licence | no licence | in | 1 Jan 2027 | Photo: City of Tempe, 2026, CC BY 4.0; its flights of 2020, 2024 and 2025 are open too. Old: Scottsdale sells its flights of 1969 to 2026. Parcels: Maricopa’s are for “internal use only”, Pima’s name no terms; Navajo County’s are CC BY 4.0, but the name of its server was not to be found |
+| 314 | US | … Arkansas | in | new: the first land survey | no licence | in | 1 Jan 2027 | Old: plats of the General Land Office, public domain, laid out by the Arkansas GIS Office, not for a paid site. Photos of 1980 to 1986, 1994, 2001 and 2006 stand there too, without terms (1 to 11 seconds). Parcels: the same server, no terms, and in lines hardly to be seen |
+| 315 | US | … California | new: the coast; Napa County, Lake Tahoe | new: Napa County from 1940 on, Lake Tahoe 1940 and 1969, Palisades and Altadena after the fires of 2025 | new: San José | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it; Napa County, PDDL; Tahoe Regional Planning Agency, CC BY 4.0. Mammoth Lakes (gis.mono.ca.gov, `MonoCountyImageryCache`) is quick and sharp, CC BY-SA 4.0 by the county’s word, but was taken by Pictometry: ask the county first. Parcels: CC BY. Los Angeles leaves the licence of its parcels empty. Kern County 2014, CC BY 4.0 (maps.co.kern.ca.us, `Aerial_2014_Kern_1ft_new`), was not tried |
+| 316 | US | … Colorado | new: Boulder | new: Boulder from 1980 on | new | in | 1 Jan 2027 | Photo and old: City of Boulder, CC0; its maps of 1904 to 1971 name no terms. Telluride 2021 (mapping.sanmiguelcountyco.gov, `Aerials2021`), CC BY 4.0, gave no answer in 45 seconds. Parcels: the State of Colorado, commercial use allowed, with its own sentence of credit |
 | 317 | US | … Connecticut | in | new: 2004, 2016, 2019 | none | in | 1 Jan 2027 | Old: CT ECO, CC0. 1934, the whole state, answers in a tenth of a second (cteco.uconn.edu, `Mosaic_1934_MAGIC`), © UConn Library: worth a letter |
 | 318 | US | … Delaware | in | new: 1937 | no licence | in | 1 Jan 2027 | Old: FirstMap, public domain; 1926, 1954, 1961, 1968 and 1992 come as well, but no open licence is stated: worth a line to FirstMap. Parcels: they come in lines hardly to be seen, without terms (enterprise.firstmap.delaware.gov, `DE_StateParcels`) |
-| 319 | US | … Florida | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. The state’s own (ca.dep.state.fl.us) was refused. Old maps and parcels not looked for yet |
-| 320 | US | … Georgia | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
-| 321 | US | … Hawaii | ? | ? | ? | in | | |
-| 322 | US | … Idaho | in | ? | ? | in | | Photo: USGS. The University of Idaho hands out the farm department’s photos of 2004 to 2023, CC BY 4.0 (insideidaho.org, `imagery/idaho_2004` and so on), but takes 5 to 45 seconds. Old maps and parcels not looked for yet |
-| 323 | US | … Illinois | ? | ? | ? | in | | |
+| 319 | US | … Florida | new: the coast; Lakeland | new: Mexico Beach, Fort Myers Beach and the Keys after the hurricanes; else no CORS | new: West Palm Beach | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it; City of Lakeland, 2026, CC BY 4.0. Old: NOAA; the state’s flights of the 1940s, 1994, 1999 and 2004 (ca.dep.state.fl.us) were refused, as its photo of today was. Parcels: CC BY-SA 4.0 |
+| 320 | US | … Georgia | new: the coast; Atlanta with Fulton County | other grid | new: Sandy Springs | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it; the City of Alpharetta gives away the photo of its whole county, 2019, CC BY 4.0. DeKalb County 2024 (dcgis.dekalbcountyga.gov, `Imagery2024`) is CC BY 4.0 by the county’s word and comes well, but was taken by EagleView: ask the county first. Old: Johns Creek, sixteen flights from 1938 to 2021, CC BY 4.0, cut along a grid of its own. Parcels: CC BY 4.0 |
+| 321 | US | … Hawaii | in | new: maps of 1881 to 1938, photos of 1950 to 1977 | new | in | 1 Jan 2027 | Photo: USGS. Old and parcels: Statewide GIS Program, public domain; photos of 1962 to 1966 by the Department of Agriculture |
+| 322 | US | … Idaho | in | new: Boise and its valley from 1938 on | none | in | 1 Jan 2027 | Photo: USGS. Old: University of Idaho Library, CC BY 4.0. Its server sleeps: the first piece takes 10 to 15 seconds, the next 0.3 to 4. The whole state from 2004 to 2023 stands there too (`imagery/idaho_2004` and so on); Pocatello 1959 to 1994 is CC BY-NC-SA |
+| 323 | US | … Illinois | in | no licence | none | in | 1 Jan 2027 | Photo: USGS; the state’s of 2025 is “copyrighted by the Board of Trustees” of its university. Old: so are the photos of 1937 to 1947 (clearinghouse.isgs.illinois.edu): worth a letter |
 | 324 | US | … Indiana | new | none | none | in | 1 Jan 2027 | Photo: IndianaMap, CC0. Parcels: only as shapes |
-| 325 | US | … Iowa | ? | ? | ? | in | | |
-| 326 | US | … Kansas | no licence | ? | ? | in | | Photo: services.kansasgis.org, no open licence (29 Dec). Old maps and parcels not looked for yet |
-| 327 | US | … Kentucky | in | new: 2012, 2018 | ? | in |  | Old: KyFromAbove, CC0. The photos of the 1990s (kyraster.ky.gov, `Ky_DOQ_BW_PHASE1_1M`) are quick, without terms. Parcels not looked for yet |
-| 328 | US | … Louisiana | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
-| 329 | US | … Maine | ? | ? | ? | in | | |
+| 325 | US | … Iowa | in | too slow | none | in | 1 Jan 2027 | Photo: USGS. Old: Iowa State University, 1930s to 2021, CC BY (ortho.gis.iastate.edu, `ortho/ortho_1930` and so on): on two tries no answer after 42 seconds. Try again another day |
+| 326 | US | … Kansas | new | new: 1980 to 2021 | no licence | in | 1 Jan 2027 | Photo and old: Kansas Data Access and Support Center, CC0 (arcgis.com, the items of `KansasGIS`); 1 to 5 seconds, the first piece up to 12. Parcels: Lawrence’s may not be handed on for sale or profit, Butler County’s come “as is” |
+| 327 | US | … Kentucky | in | new: 2012, 2018 | new: Louisville | in | 1 Jan 2027 | Old: KyFromAbove, CC0. The photos of the 1990s (kyraster.ky.gov, `Ky_DOQ_BW_PHASE1_1M`) are quick, without terms. Parcels: LOJIC, PDDL |
+| 328 | US | … Louisiana | new: the coast | new: Grand Isle and Cameron after the hurricanes of 2020 and 2021 | no licence | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it. Old: NOAA. Parcels: East Baton Rouge, “For public use”, for reference only |
+| 329 | US | … Maine | in | new: 1891 to 1965 | none | in | 1 Jan 2027 | Photo: USGS; the state’s own of 2003 to 2022 name no terms. Old: sheets of the Geological Survey, Maine GeoLibrary, no restriction. Its server sleeps: the first piece takes up to 38 seconds, the next one second |
 | 330 | US | … Maryland | in | new: 1865; 1892 to 1930 | none | in | 1 Jan 2027 | Old: MD iMAP; Martenet’s map, and the first sheets of USGS. The flights of 1938, 1952 and 1957 show only a few places. Parcels: open (`MD_ParcelBoundaries`), but drawn in lines so thin and dark that none was seen in the world: taken out again |
 | 331 | US | … Massachusetts | in | new: the coast from the 1890s on; 1995 to 2021 | new | in | 1 Jan 2027 | Old and parcels: MassGIS, for anyone and any purpose (mass.gov). Not laid out as a map: the inland sheets |
-| 332 | US | … Michigan | ? | ? | ? | in | | |
-| 333 | US | … Minnesota | no licence | ? | ? | in | | Photo: imageserver.gisdata.mn.gov (`mncomp`), quick and sharp; the page with its terms (mngeo.state.mn.us) was not read yet. Old maps and parcels not looked for yet |
-| 334 | US | … Mississippi | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
-| 335 | US | … Missouri | ? | ? | ? | in | | |
-| 336 | US | … Montana | ? | ? | ? | in | | |
-| 337 | US | … Nebraska | ? | ? | ? | in | | |
-| 338 | US | … Nevada | ? | ? | ? | in | | |
-| 339 | US | … New Hampshire | ? | ? | ? | in | | |
+| 332 | US | … Michigan | new: Ottawa County | new: Ottawa County from 1962 on | new: Ottawa County | in | 1 Jan 2027 | All by the county, free for any purpose, with its credit. Oakland County has an access policy of its own |
+| 333 | US | … Minnesota | no licence | new: the first land survey | no CORS | in | 1 Jan 2027 | Photo: imageserver.gisdata.mn.gov (`mncomp`), quick and sharp, no open licence found. Old: plats of the General Land Office, public domain, laid out by MnGeo, not for a paid site. Parcels: Crow Wing County’s, CC BY 4.0, were refused; Hennepin’s come “AS IS”, Ramsey’s without a word |
+| 334 | US | … Mississippi | new: the coast | new: Bay St. Louis after the hurricane of 2020 | no licence | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it. Old: NOAA. Parcels: MARIS, no terms |
+| 335 | US | … Missouri | in | no CORS | none | in | 1 Jan 2027 | Photo: USGS. Old: St. Louis (maps8.stlouis-mo.gov, `ORTHO`) was refused |
+| 336 | US | … Montana | in | new: the last printed sheets; 1990 to 2003 | too slow | in | 1 Jan 2027 | Photo: USGS. Old: Geological Survey, laid out by the Montana State Library without terms, not for a paid site; the photos of 1946 to 1977 are CC BY-NC. Parcels: gisservicemt.gov gave no answer |
+| 337 | US | … Nebraska | in | new: Sarpy County from 1955 on | no licence | in | 1 Jan 2027 | Photo: USGS. Old: Sarpy County beside Omaha, CC0. Parcels: those of the whole state name no terms |
+| 338 | US | … Nevada | new: Lake Tahoe | new: Lake Tahoe 1969 | no licence | in | 1 Jan 2027 | Photo and old: Tahoe Regional Planning Agency, CC BY 4.0; USGS elsewhere. Parcels: “cannot be downloaded per NRS 250” |
+| 339 | US | … New Hampshire | no licence | new: 1992 to 1998 | no licence | in | 1 Jan 2027 | Photo: NH GRANIT 2021 and 2022 (nhgeodata.unh.edu/image), sharp and quick, without terms, as those of 1962 and 1974: worth a letter. Old: Geological Survey, laid out by GRANIT, not for a paid site; the first piece takes 11 seconds. Parcels: no terms |
 | 340 | US | … New Jersey | in | no licence | no licence | in | 1 Jan 2027 | Old: the whole state in 1930, quick and sharp (img.nj.gov, `BlackWhite1930`), terms “determined by the steward(s)” and not found: worth a letter. A test wants no row of old maps over Newark |
-| 341 | US | … New Mexico | ? | ? | ? | in | | |
-| 342 | US | … New York | in | in: New York City | ? | in | | |
+| 341 | US | … New Mexico | in | no licence | none | in | 1 Jan 2027 | Photo: USGS. Old: Albuquerque 1935 to 2020 (coageo.cabq.gov), “All Rights Reserved” |
+| 342 | US | … New York | in | in: New York City; new: the state from 2000 on, without Buffalo | none | in | 1 Jan 2027 | Photo and old: NYS ITS Geospatial Services, no limit on the use. A test wants no old map at Buffalo. Parcels: only as shapes, and the map of them was refused |
 | 343 | US | … North Carolina | new | new: 1993, 2010 to 2019 | new | in | 1 Jan 2027 | All by NC OneMap, “free and unrestricted use” (nconemap.gov/pages/terms). Its flights of 1995 to 2009 show single counties (`Orthoimagery_1995` and so on) |
-| 344 | US | … North Dakota | ? | ? | ? | in | | |
-| 345 | US | … Ohio | no licence | ? | ? | in | | Photo: maps.ohio.gov (`osip_most_current_cache`), quick and sharp, “available for public use at the user’s own risk”. Old maps and parcels not looked for yet |
-| 346 | US | … Oklahoma | ? | ? | ? | in | | |
-| 347 | US | … Oregon | in | ? | ? | in | | |
-| 348 | US | … Pennsylvania | too slow | ? | ? | in | | Photo: pasda.psu.edu, 16 seconds. Old maps and parcels not looked for yet |
-| 349 | US | … Rhode Island | in | new: 2011, 2018 | ? | in |  | Old: RIGIS, CC BY 4.0; 2003 answers in six seconds, no terms found. Parcels not looked for yet |
-| 350 | US | … South Carolina | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
-| 351 | US | … South Dakota | ? | ? | ? | in | | |
-| 352 | US | … Tennessee | no licence | ? | ? | in | | Photo: tnmap.tn.gov, quick and sharp, but its terms have to be accepted first. Old maps and parcels not looked for yet |
-| 353 | US | … Texas | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
-| 354 | US | … Utah | ? | ? | ? | in | | |
+| 344 | US | … North Dakota | in | new: 1957 to 1962, 1995 to 1998 | none | in | 1 Jan 2027 | Photo: USGS. Old: Department of Agriculture and Geological Survey, laid out by the GIS Hub without terms, not for a paid site. Its server sleeps: 8 to 20 seconds at first, then one |
+| 345 | US | … Ohio | no licence | no licence | no licence | in | 1 Jan 2027 | Photo: maps.ohio.gov (`osip_most_current_cache`), quick and sharp, “available for public use at the user’s own risk”; Columbus 2023, CC0, was refused. Old: Cincinnati 1932 to 1990, no terms. Parcels: as the photo |
+| 346 | US | … Oklahoma | in | no licence | none | in | 1 Jan 2027 | Photo: USGS. Old: Tulsa 1943, © INCOG |
+| 347 | US | … Oregon | in | new: 1980 to 2012 | no licence | in | 1 Jan 2027 | Old: Oregon Statewide Imagery Program, no restrictions; the first piece takes 10 to 25 seconds, the next one or two. Parcels: Portland’s name no licence, nor do its photos since 1948 |
+| 348 | US | … Pennsylvania | too slow | no licence | no licence | in | 1 Jan 2027 | Photo: pasda.psu.edu, 16 seconds. Old: Philadelphia’s atlases of 1860 to 1910 and photos since 1996; the city “reserves all rights in the database”: worth a letter. Parcels: Montgomery County’s come well (gis.montcopa.org, `Montgomery_County_Parcels`, layer 10) and are “a free and open resource”, without a word on commercial use: ask; Allegheny County: “License not specified” |
+| 349 | US | … Rhode Island | in | new: 1939 to 2018 | none | in | 1 Jan 2027 | Old: University of Rhode Island, RIGIS, CC BY 4.0. The new row stands before the one of 2011 and 2018 and holds both its flights: the old row may go. 2003 answers in six seconds, no terms found |
+| 350 | US | … South Carolina | new: the coast | new: Charleston, 1844 to 1979 | none | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it. Old: laid out by the City of Charleston without terms, not for a paid site |
+| 351 | US | … South Dakota | in | other grid | new: Sioux Falls | in | 1 Jan 2027 | Photo: USGS; Rapid City 2021 (gis.rcgov.org, `Orthos2021`), CC BY 4.0, was refused. Old: Sioux Falls 1998 to 2014, CC BY 4.0, cut along a grid of its own. Parcels: CC BY 4.0 |
+| 352 | US | … Tennessee | no licence | new: Nashville after the tornado of 2020; else no licence | no licence | in | 1 Jan 2027 | Photo: tnmap.tn.gov, quick and sharp, but its terms have to be accepted first. Old: NOAA; Nashville’s maps of 1864 to 1934 and photos since 1996 are “for informational purposes only”, as its parcels are: worth a letter |
+| 353 | US | … Texas | new: the coast | new: 1940 to 2016 | new | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it. Old and parcels: Texas Geographic Information Office, CC0. Its flight of 2008 takes 7 to 16 seconds: left out |
+| 354 | US | … Utah | in | none | none | in | 1 Jan 2027 | Photo: USGS. Parcels: CC BY 4.0, but only as shapes |
 | 355 | US | … Vermont | in | new: 1974 to 1992 | none | in | 1 Jan 2027 | Old: VCGI, public domain |
-| 356 | US | … Virginia | new: the coast; else no licence | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. The state’s own is quick and sharp (vginmaps.vdem.virginia.gov, `MostRecentImagery_WGS`), its parcels too (`VA_Parcels`): no licence stated, worth a letter. Old maps not looked for yet |
-| 357 | US | … Washington | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
-| 358 | US | … West Virginia | ? | ? | ? | in | | |
-| 359 | US | … Wisconsin | no licence | ? | ? | in | | Photo: dnrmaps.wi.gov (`EN_Image_Basemap_Latest_Leaf_Off`), no open licence stated. Old maps and parcels not looked for yet |
-| 360 | US | … Wyoming | ? | ? | ? | in | | |
+| 356 | US | … Virginia | new: the coast; else no licence | no licence | no licence | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it. The state’s own is quick and sharp (vginmaps.vdem.virginia.gov, `MostRecentImagery_WGS`), its parcels too (`VA_Parcels`): no licence stated, worth a letter. Winchester 2019 (gis.winchesterva.gov, `2019Orthos`) is CC BY 4.0 by the city’s word and quick, but was taken by Pictometry: ask first. Old: Fairfax 1937 to 1990 “for internal or personal use”, Arlington 1865 to 1983 not to be copied. Roanoke County’s parcels, open by their item, were refused |
+| 357 | US | … Washington | new: the coast | new: 1980 to 2000 | no licence | in | 1 Jan 2027 | Photo: NOAA along the coast, public domain; USGS beside it. Old: State of Washington, ODbL. King County 1936 may be used, but not sold without an agreement, and so its parcels: worth a letter. Yakima 1994 to 2021, CC BY 4.0, is cut along a grid of its own |
+| 358 | US | … West Virginia | in | no licence | new | in | 1 Jan 2027 | Photo: USGS, as a test wants it at Charleston. Old: the flight of 2003 is for the work of the government alone. Parcels: WV GIS Technical Center, anyone may copy and hand on |
+| 359 | US | … Wisconsin | no licence | no licence | too slow | in | 1 Jan 2027 | Photo: dnrmaps.wi.gov (`EN_Image_Basemap_Latest_Leaf_Off`), no open licence stated. Old: Milwaukee since 1937, “for reference purposes only”. Parcels: the state’s only as shapes; Columbia County’s, free of restrictions, take 3 to 14 seconds |
+| 360 | US | … Wyoming | in | none | none | in | 1 Jan 2027 | Photo: USGS |
