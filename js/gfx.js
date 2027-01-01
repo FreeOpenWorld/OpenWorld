@@ -140,7 +140,7 @@ vec3 litBy(vec3 n, vec3 up, float sh) { // sh: how much of the sun or moon gets 
 }
 vec3 lit(vec3 n, vec3 up, vec3 p) { return litBy(n, up, shade(p, n)); }
 /* how much of the day's snow stays on something. On the drawn map all of it. On a photo from a plane it lies thin, and thinnest on what is dark, so that streets, roofs and trees show through: until 1 January 2027 it hid the photo altogether */
-float lies(vec3 a, float flown) { return mix(1., mix(.05, .65, smoothstep(.015, .30, dot(a, vec3(.3, .59, .11)))), flown); }
+float lies(vec3 a, float flown) { return mix(1., mix(.04, .58, smoothstep(.02, .36, dot(a, vec3(.3, .59, .11)))), flown); }
 /* A photo was taken in sunlight already. Lit once more by a high summer sun it would bleach, so strong light is taken back on it. */
 vec3 once(vec3 l) { float x = dot(l, vec3(.3, .55, .15)) * uExp * .8; return x > .75 ? l * (.75 + .2 * (x - .75)) / x : l; }
 vec3 veil(vec3 c) { return c * vTr + vIn; }
