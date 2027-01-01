@@ -85,6 +85,8 @@
     ...[['SM', [12.39, 43.88, 12.53, 44.0]], ['VA', [12.35, 41.85, 12.55, 41.95]]].map(([cc, box]) => [cc, null, 'AGEA, Italy’s agency for payments to farmers, flight of 2023', 'https://geoportale.agea.gov.it', box, AGEA(2023)]),
     ['MC', null, 'IGN', 'https://geoservices.ign.fr', [7.35, 43.7, 7.5, 43.8], air('https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}')],
     ['GI', null, 'IGN España, PNOA', 'https://pnoa.ign.es', [-5.45, 36.08, -5.3, 36.2], air('https://www.ign.es/wmts/pnoa-ma?layer=OI.OrthoimageCoverage&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}')],
+    /* Moldova without the land beyond the Dniester, which the flight left white */
+    ['MD', null, 'Agenția Geodezie, Cartografie și Cadastru, flight of 2016', 'https://geoportalinds.gov.md', [26.6, 45.45, 30.18, 48.5], airWms('https://geodata.gov.md/geoserver/ows', 'orthophoto:Ortofoto_2016_RM', { ends: 'white', max: 20 }), true],
   ];
   /* Photos that people flew themselves, most of them with a drone, or took from a satellite after a disaster, and gave away: a town in Nepal, an island off Tanzania. OpenAerialMap (HOT) knows where
      they are and hands them out piece by piece. Of what it knows about a place only what may be shown here is taken: CC BY, CC BY-SA, CC0, and CC BY-NC as long as the site earns nothing (paid); sharper than

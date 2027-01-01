@@ -270,6 +270,7 @@ Some layers use the best open source of whichever country or city you are in. Th
 | San Marino, Vatican City | On the photo of their neighbour: [AGEA](https://geoportale.agea.gov.it), orthophoto of 2023 | CC BY 4.0 |
 | Monaco | On the photo of its neighbour: [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
 | Gibraltar | On the photo of its neighbour: [IGN España, PNOA](https://pnoa.ign.es) | CC BY 4.0, credit "CC BY 4.0 scne.es" |
+| Moldova | © [Agenția Geodezie, Cartografie și Cadastru](https://geoportalinds.gov.md), orthophoto of 2016 | No conditions to access and use |
 | Wherever none of these is open and somebody gave a photo away \* | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence, named with its giver at the bottom of the screen: CC BY, CC BY-SA or CC0, and CC BY-NC, which a site that earns money leaves out |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
 
@@ -310,6 +311,7 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Iceland | The US Army's map sheets at 1:50,000 of 1950 (AMS, series C762), and Iceland's own sheets at 1:100,000 as last revised before 1983 | [Náttúrufræðistofnun](https://www.natt.is/en/resources/open-data), Natural Science Institute of Iceland | CC BY 4.0, credit "Historical raster maps by Náttúrufræðistofnun" |
 | Faroe Islands | The Danish staff map at 1:20,000, surveyed from 1895 to 1899 | Data from the Faroese Environment Agency, [Umhvørvisstovan](https://www.foroyakort.fo): Føroyar um 1900 (webservice) | Free for anyone, commercial use included, with this credit |
 | Monaco | The French staff map, 1820 to 1866, and aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) | Licence Ouverte 2.0 |
+| Moldova | The Soviet map at 1:50,000, sheets of 1957 to 1980, and aerial photos of 2007 | © [Agenția Geodezie, Cartografie și Cadastru](https://geoportalinds.gov.md) | No conditions to access and use |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
 House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), in New York from the [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city (NYC Open Data, by law free of any restriction on their use), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).

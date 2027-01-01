@@ -61,14 +61,14 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 | 41 | LT | Lithuania | no licence | no licence | none | no CORS | 1 Jan 2027 | Photos of 1995 to 2026 (geoportal.lt, NZT) answer well, but say only © Nacionalinė žemės tarnyba; what the portal calls open are files. River levels: api.meteo.lt, CC BY-SA 4.0 |
 | 42 | LV | Latvia | too slow | none | too slow | none | 1 Jan 2027 | Photo (LĢIA, CC0) and parcels come from geoserver.lvmgeo.lv, which gave no answer in 45 seconds |
 | 43 | LU | Luxembourg | new | new: 1967 to 2022 | new | no licence | 1 Jan 2027 | Administration du cadastre et de la topographie, CC0 (geocatalogue.geoportail.lu): its server is back. River levels: heichwaasser.lu names no terms |
-| 44 | RS | Serbia | ? | ? | ? | ? | | |
+| 44 | RS | Serbia | no licence | none | none | none | 1 Jan 2027 | The photos are given out for a fee, the newest are satellite pictures under an agreement with their seller (rgz.gov.rs, Digital orthophoto). data.gov.rs has nothing under ortofoto, katastar or vodostaj; opendata.geosrbija.rs does not answer GitHub’s machine |
 | 45 | BA | Bosnia & Herzegovina | ? | ? | ? | ? | | |
-| 46 | ME | Montenegro | ? | ? | ? | ? | | |
-| 47 | MK | North Macedonia | ? | ? | ? | ? | | |
-| 48 | AL | Albania | ? | ? | ? | ? | | |
-| 49 | XK | Kosovo | ? | ? | ? | ? | | |
-| 50 | MD | Moldova | no licence | ? | ? | ? | | Photos of Chisinau, 2000 to 2014: not for commercial use (geoportalinds.gov.md) |
-| 51 | UA | Ukraine | ? | ? | ? | ? | | |
+| 46 | ME | Montenegro | ? | ? | ? | ? | | To begin with: geoportal.co.me and data.gov.me do not answer GitHub’s machine |
+| 47 | MK | North Macedonia | ? | ? | ? | ? | | To begin with: katastar.gov.mk does not answer GitHub’s machine |
+| 48 | AL | Albania | ? | ? | ? | ? | | To begin with: geoportal.asig.gov.al/service/…/ows answers other websites and names neither fees nor limits |
+| 49 | XK | Kosovo | ? | ? | ? | ? | | To begin with: geoportal.rks-gov.net does not answer GitHub’s machine |
+| 50 | MD | Moldova | new | new: 1957 to 2007 | no licence | none | 1 Jan 2027 | Photo of 2016, old: Agenția Geodezie, Cartografie și Cadastru, “no conditions to access and use” (geoportalinds.gov.md); newer photos of the middle (2020) and the south (2021) are there as well. The parcels’ record calls the conditions unknown, Chisinau’s own photos are not for commercial use. Gauges: only their places |
+| 51 | UA | Ukraine | ? | ? | ? | ? | | To begin with: photos of Vinnytsia (maps2.vmr.gov.ua/OpenData), Cherkasy, Rivne and Mykolaiv are in the lists of OpenStreetMap’s editors |
 | 52 | AD | Andorra | none | none | none | none | 1 Jan 2027 | The French and the Catalan photo are coarse beyond the border, the Spanish one ends there; ideandorra.ad did not answer |
 | 53 | SM | San Marino | new | none | none | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0: Italy’s flight of 2023 took San Marino along |
 | 54 | VA | Vatican City | new | none | none | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0, flight of 2023 |

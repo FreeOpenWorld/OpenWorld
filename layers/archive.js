@@ -35,6 +35,7 @@
   const bozen = layer => wms('https://geoservices.buergernetz.bz.it/mapproxy/p_bz-Orthoimagery/wms', layer, { min: 10, max: 17, from: 10, roofs: true });
   const lux = (year, ends = 'white') => xyz(`https://wmts1.geoportail.lu/opendata/wmts/ortho_${year}/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg`, { min: 10, max: 18, from: 10, roofs: true, ends });
   const goteborg = year => wms('https://opengeodata.goteborg.se/services/ortofoto/wms/v1', 'orto_' + year, { min: 10, max: 18, from: 10, roofs: true });
+  const moldova = (layer, o) => wms('https://geodata.gov.md/geoserver/ows', layer, { min: 9, max: 18, from: 9, ...o });
   const iceland = layer => wms('https://gis.lmi.is/mapcache/web-mercator/wms', layer, { min: 8, max: 15, from: 8 });
   const eesti = (layer, max) => xyz(`https://kaart.maaamet.ee/wms/ajalooline?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${layer}&STYLES=&SRS=EPSG:3301&BBOX={bbox}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true`, { grid: ['lest', 300000, 6700000, 2048, 512], min: 4, max, from: 9, parallel: 4, timeout: 45000 });
   const toronto = id => xyz(`https://gis.toronto.ca/arcgis/rest/services/basemap/cot_${id}/MapServer/tile/{z}/{y}/{x}`, { min: 10, max: 20, from: 10, roofs: true });
@@ -104,6 +105,8 @@
     { id: 'faroes', from: 1899, until: 1950, area: [-7.75, 61.35, -6.2, 62.42], at: land('FO'), source: ['Umhvørvisstovan', 'https://www.foroyakort.fo'], credit: 'Data from the Faroese Environment Agency, Umhvørvisstovan: Føroyar um 1900 (webservice)',
       pick: steps([[1899, 1950, 'The Faroe Islands on the Danish staff map, surveyed from 1895 to 1899', arc('https://gis.us.fo/arcgis/rest/services/f20_1900/f20_f1900/MapServer', { min: 9, max: 17, from: 9 })]]) },
     { id: 'monaco', from: 1820, until: 1966, area: [7.35, 43.7, 7.5, 43.8], at: land('MC'), source: ['IGN', 'https://geoservices.ign.fr'], credit: 'IGN-F / Géoplateforme',
-      pick: steps([[1820, 1950, 'French staff map, 1820 to 1866', ign('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40', 'jpeg', { max: 15 })], [1950, 1966, 'Monaco from the air, 1950 to 1965', ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'png', { max: 18, roofs: true })]]) }
+      pick: steps([[1820, 1950, 'French staff map, 1820 to 1866', ign('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40', 'jpeg', { max: 15 })], [1950, 1966, 'Monaco from the air, 1950 to 1965', ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'png', { max: 18, roofs: true })]]) },
+    { id: 'moldova', from: 1957, until: 2016, area: [26.6, 45.45, 30.18, 48.5], at: land('MD'), source: ['Agenția Geodezie, Cartografie și Cadastru', 'https://geoportalinds.gov.md'], credit: '© Agenția Geodezie, Cartografie și Cadastru',
+      pick: steps([[1957, 2007, 'Moldova on the Soviet map at 1:50,000, 1957 to 1980', moldova('maps:harta_topografica_50k_1982', { max: 16 })], [2007, 2016, 'Moldova from the air, 2007', moldova('orthophoto:Ortofoto_2007', { roofs: true })]]) }
   );
 })();
