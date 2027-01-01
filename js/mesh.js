@@ -15,7 +15,8 @@
    - Pieces not looked at for a while are forgotten, so the memory of the graphics card stays within bounds.
 
    A city is one line in CITIES below. Some hand out their model in parts that lie side by side: then url is a list of them, and they
-   are shown as one. Of the lines within some forty kilometres only the first is shown. Two kinds of source are read: Esri I3S scene services holding an integrated mesh
+   are shown as one. Of the lines within some forty kilometres only the first is shown. Heights count from the sea; where a model
+   counts them from the ellipsoid, geoid says how far that lies below the sea at the four corners of box (js/tiles.js). Two kinds of source are read: Esri I3S scene services holding an integrated mesh
    (version 1.7 and later; here), and trees of 3D Tiles (tiles: true; js/tiles.js, which also says what such a line holds).
    Some models are one surface with the ground in it (Prague, Helsinki). Others hold the houses alone (land: false, the
    cities of Japan): those stand on this world's own ground, and only the drawn houses make way for them. They do so only
@@ -35,10 +36,22 @@
     { id: 'rotterdam', name: 'Rotterdam', year: 0, tiles: true, url: 'https://www.3drotterdam.nl/datasource-data/a6aee273-9406-41c4-a504-de2a59f7d514/tileset.json', box: [3.966, 51.844, 4.604, 51.999], land: false, complete: true, fine: 300, aim: 75, top: 9000, by: ['Rotterdam 3D, Gemeente Rotterdam', 'https://www.rotterdam.nl/rotterdam-in-3d'], licence: 'Public Domain Mark 1.0' },
     { id: 'riga', name: 'Riga', year: 2022, url: 'https://tiles-eu1.arcgis.com/JzVauvrMa89dBJ9D/arcgis/rest/services/region_4_11122023_WGS/SceneServer/layers/0', box: [24.1088, 56.9364, 24.1305, 56.9512], by: ['Rīgas realitātes modelis 2022 © Rīgas valstspilsētas pašvaldība', 'https://georiga.eu/atvertie-dati/'], licence: 'CC BY 4.0' },
     { id: 'melbourne', name: 'Melbourne', year: 2018, url: 'https://tiles.arcgis.com/tiles/KGdHCCUjGBpOPPac/arcgis/rest/services/city_of_melbourne_may_2018_mga2020-55_4326/SceneServer/layers/0', box: [144.8832, -37.862, 145.0056, -37.7644], by: ['3D Textured Mesh 2018 © City of Melbourne', 'https://data.melbourne.vic.gov.au/explore/dataset/city-of-melbourne-3d-textured-mesh-photomesh-2018/information/'], licence: 'CC BY' },
+    { id: 'auckland', name: 'Auckland', year: 2023, url: ['1A', '1B', '2', '3A', '3B'].map(k => `https://tiles.arcgis.com/tiles/n4yPwebTjJCmXB6W/arcgis/rest/services/Akl_CBD_to_Airport_3D_Mesh_Zone${k}/SceneServer/layers/0`), box: [174.7, -37.022, 174.836, -36.826], by: ['3D mesh of 2023 © Auckland Council', 'https://www.arcgis.com/home/item.html?id=77752db6dec44711b382c6da01cc41be'], licence: 'CC BY 4.0' },
     /* The Ministry of Land, Infrastructure, Transport and Tourism of Japan has the houses of some three hundred cities and wards photographed. One address lists them all, always in their newest version */
     { id: 'japan', name: 'Japan', tiles: true, sets: 'https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/all-bldg-lod2-texture-latest/tileset.json', box: [127, 26, 145.9, 45.6], geoid: 'geoid-japan', land: false, fine: 250, top: 9000, by: ['3D city models © Project PLATEAU, MLIT Japan', 'https://www.mlit.go.jp/plateau/'], licence: 'CC BY 4.0 (PLATEAU site policy)' },
   ];
   OW.meshCities = CITIES;
+
+  /* Most surveys of the world count in metres along one meridian (a transverse Mercator): UTM, New Zealand, Australia, Poland, Finland, Sweden. Such a grid is [its meridian, its scale, metres east there, metres north at the
+     equator], by its number at EPSG. Grids of another make (Switzerland, the Netherlands, France, the States of the US in feet) are not read */
+  const GRID = wk => { const utm = (z, n = 0) => [z * 6 - 183, 0.9996, 5e5, n]; return wk === 2193 ? [173, 0.9996, 16e5, 1e7] : wk === 2180 ? [19, 0.9993, 5e5, -53e5] : wk === 3067 ? [27, 0.9996, 5e5, 0] : wk === 3006 ? [15, 0.9996, 5e5, 0] : wk > 32600 && wk <= 32660 ? utm(wk - 32600) : wk > 32700 && wk <= 32760 ? utm(wk - 32700, 1e7) : wk >= 25828 && wk <= 25838 ? utm(wk - 25800) : wk > 26900 && wk <= 26923 ? utm(wk - 26900) : wk >= 28348 && wk <= 28358 ? utm(wk - 28300, 1e7) : wk >= 7846 && wk <= 7859 ? utm(wk - 7800, 1e7) : null; };
+  /* From such a grid back to latitude and longitude, in radians: Krüger's series, good to a millimetre. It stands alone, for the worker below gets its text */
+  function fromGrid(g, E, N) {
+    const f = 1 / 298.257223563, n = f / (2 - f), k = (g[1] * 6378137 * (1 + n * n / 4 + n ** 4 / 64)) / (1 + n), x = (N - g[3]) / k, y = (E - g[2]) / k, B = [n / 2 - (2 * n * n) / 3 + (37 * n ** 3) / 96, (n * n) / 48 + n ** 3 / 15, (17 * n ** 3) / 480], C = [2 * n - (2 * n * n) / 3 - 2 * n ** 3, (7 * n * n) / 3 - (8 * n ** 3) / 5, (56 * n ** 3) / 15];
+    let s = x, t = y; for (let j = 1; j < 4; j++) { s -= B[j - 1] * Math.sin(2 * j * x) * Math.cosh(2 * j * y); t -= B[j - 1] * Math.cos(2 * j * x) * Math.sinh(2 * j * y); } const q = Math.asin(Math.sin(s) / Math.cosh(t)); let la = q; for (let j = 1; j < 4; j++) la += C[j - 1] * Math.sin(2 * j * q);
+    return [la, (g[0] * Math.PI) / 180 + Math.atan2(Math.sinh(t), Math.cos(s))];
+  }
+  OW.meshGrid = { GRID, fromGrid };
 
   /* ---- the worker: fetches one piece, turns its corners into metres around the middle of the piece, decodes its photo ---- */
   OW.meshWorker = function () {
@@ -53,11 +66,11 @@
         for (const [k, t, c] of m.layout) { if (k === 'position') po = o; else if (k === 'uv0') uo = o; o += SIZE[t] * c * n; }
         if (po < 0 || gb.byteLength < po + n * 12) throw new Error('not a mesh');
         const src = new Float32Array(gb.slice(po, po + n * 12)), pos = new Float32Array(n * 3), uv = uo < 0 ? new Float32Array(n * 2) : new Float32Array(gb.slice(uo, uo + n * 8)), [cx, cy, cz] = m.c, deg = m.deg;
-        const lat0 = deg ? cy * D : 2 * Math.atan(Math.exp(cy / A)) - Math.PI / 2, sc = Math.sin(lat0), cc = Math.cos(lat0); let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+        const grid = m.grid, mid = grid && fromGrid(grid, cx, cy), lat0 = grid ? mid[0] : deg ? cy * D : 2 * Math.atan(Math.exp(cy / A)) - Math.PI / 2, sc = Math.sin(lat0), cc = Math.cos(lat0); let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
         /* each corner: where on Earth it is, then where that lies on the flat patch round the middle of the piece (east, up, south).
            Worked out on the round Earth, so that a piece twenty kilometres wide still lies on the ground at its edges. */
         for (let i = 0; i < n; i++) {
-          const dl = deg ? src[i * 3] * D : src[i * 3] / A, p = deg ? (cy + src[i * 3 + 1]) * D : 2 * Math.atan(Math.exp((cy + src[i * 3 + 1]) / A)) - Math.PI / 2, cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(dl), r = R + cz + src[i * 3 + 2];
+          const q = grid && fromGrid(grid, cx + src[i * 3], cy + src[i * 3 + 1]), dl = grid ? q[1] - mid[1] : deg ? src[i * 3] * D : src[i * 3] / A, p = grid ? q[0] : deg ? (cy + src[i * 3 + 1]) * D : 2 * Math.atan(Math.exp((cy + src[i * 3 + 1]) / A)) - Math.PI / 2, cp = Math.cos(p), sp = Math.sin(p), cl = Math.cos(dl), r = R + cz + src[i * 3 + 2];
           const x = r * cp * Math.sin(dl), y = r * (cp * cl * cc + sp * sc) - R, z = r * (cp * cl * sc - sp * cc); pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
           if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z;
         }
@@ -94,20 +107,21 @@
   const i3s = (def, on, nodes) => {
     /* A model in parts: each numbers its pieces from nought, so the second part's begin with a million, the third's with two, and so on. Above them stands one piece without a picture, which only leads to them */
     const MILLION = 1e6, parts = [].concat(def.url).map((url, k) => ({ url, from: Array.isArray(def.url) ? (k + 1) * MILLION : 0, pages: new Map(), info: null })), partOf = i => parts[Array.isArray(def.url) ? Math.floor(i / MILLION) - 1 : 0];
+    const sea = (lat, lon) => { const g = def.geoid; if (!Array.isArray(g)) return 0; const [w, s, e, n] = def.box, u = Math.max(0, Math.min(1, (lon - w) / (e - w))), v = Math.max(0, Math.min(1, (lat - s) / (n - s))); return (g[0] * (1 - u) + g[1] * u) * (1 - v) + (g[2] * (1 - u) + g[3] * u) * v; };
     /* the list of pieces comes in pages of 64, each fetched once when the walk first needs it */
-    const page = (part, p) => { const { pages, info, from } = part; let q = pages.get(p); if (!q) { q = OW.net.json(`${part.url}/nodepages/${p}`, { signal: on.signal, keep: 259200, parallel: 6 }).then(j => { for (const r of j.nodes) { const c = r.obb.center, lat = info.deg ? c[1] : mlat(c[1]), k = info.deg ? 1 : Math.cos(lat * G.D2R) * (G.R / A), h = r.obb.halfSize, m = r.mesh, geo = m && m.geometry, mat = m && m.material; nodes.set(from + r.index, { i: from + r.index, part, kids: from ? (r.children || []).map(k => from + k) : r.children || [], th: Math.max(def.fine || 0, info.sq ? Math.sqrt(((r.lodThreshold || 0) * 4) / Math.PI) : r.lodThreshold || 0), c, lat, lon: info.deg ? c[0] : (c[0] / A) * G.R2D, r: info.deg ? Math.hypot(h[0], h[1], h[2]) : k * Math.hypot(h[0], h[1], h[2]), /* half sizes are metres also where the middle is given in degrees */ res: geo ? geo.resource : null, gdef: geo ? geo.definition || 0 : 0, tex: mat && mat.resource !== undefined ? mat.resource : null, state: 0, used: 0, mesh: null }); } q.done = true; }, e => { pages.delete(p); if (!on.signal.aborted) console.info('[mesh] a page of pieces did not arrive:', e.message || e); }); pages.set(p, q); } return q; };
+    const page = (part, p) => { const { pages, info, from } = part; let q = pages.get(p); if (!q) { q = OW.net.json(`${part.url}/nodepages/${p}`, { signal: on.signal, keep: 259200, parallel: 6 }).then(j => { for (const r of j.nodes) { const c = [...r.obb.center], g = info.grid && fromGrid(info.grid, c[0], c[1]), lat = g ? g[0] * G.R2D : info.deg ? c[1] : mlat(c[1]), lon = g ? g[1] * G.R2D : info.deg ? c[0] : (c[0] / A) * G.R2D, k = info.deg || g ? 1 : Math.cos(lat * G.D2R) * (G.R / A), h = r.obb.halfSize, m = r.mesh; c[2] -= sea(lat, lon); const geo = m && m.geometry, mat = m && m.material; nodes.set(from + r.index, { i: from + r.index, part, kids: from ? (r.children || []).map(k => from + k) : r.children || [], th: Math.max(def.fine || 0, info.sq ? Math.sqrt(((r.lodThreshold || 0) * 4) / Math.PI) : r.lodThreshold || 0), c, lat, lon, r: info.deg || g ? Math.hypot(h[0], h[1], h[2]) : k * Math.hypot(h[0], h[1], h[2]), /* half sizes are metres also where the middle is given in degrees */ res: geo ? geo.resource : null, gdef: geo ? geo.definition || 0 : 0, tex: mat && mat.resource !== undefined ? mat.resource : null, state: 0, used: 0, mesh: null }); } q.done = true; }, e => { pages.delete(p); if (!on.signal.aborted) console.info('[mesh] a page of pieces did not arrive:', e.message || e); }); pages.set(p, q); } return q; };
     return { worker: OW.meshWorker, town: () => null, near: () => true,
       kids: n => { let all = true; for (const i of n.kids) if (!nodes.has(i)) { all = false; const q = partOf(i); page(q, Math.floor((i - q.from) / q.info.per)); } return all; },
-      job: n => { const { url, info } = n.part, lay = info.layouts[n.gdef] || info.layouts[0]; return { geo: `${url}/nodes/${n.res}/geometries/0`, tex: info.tex !== null && n.tex !== null ? `${url}/nodes/${n.tex}/textures/${info.tex}` : null, c: n.c, deg: info.deg, offset: lay.offset, layout: lay.layout, half: lean() || n.r > 45 }; }, // only the pieces the size of a house keep their photo at full size: the others are seen from afar, and at half size cost a quarter of the memory
+      job: n => { const { url, info } = n.part, lay = info.layouts[n.gdef] || info.layouts[0]; return { geo: `${url}/nodes/${n.res}/geometries/0`, tex: info.tex !== null && n.tex !== null ? `${url}/nodes/${n.tex}/textures/${info.tex}` : null, c: n.c, deg: info.deg, grid: info.grid, offset: lay.offset, layout: lay.layout, half: lean() || n.r > 45 }; }, // only the pieces the size of a house keep their photo at full size: the others are seen from afar, and at half size cost a quarter of the memory
       async start() {
-      await Promise.all(parts.map(begin)); if (!parts[0].from) return '';
-      const [w, s, e, n] = def.box, lat = (s + n) / 2, lon = (w + e) / 2; nodes.set(0, { i: 0, kids: parts.map(q => q.from), th: 0, c: [lon, lat, 0], lat, lon, r: G.distance(s, w, n, e) / 2, res: null, tex: null, state: 0, used: 0, mesh: null }); return '';
+      await Promise.all(parts.map(begin)); const code = parts.some(q => q.info.grid) ? fromGrid.toString() : ''; if (!parts[0].from) return code;
+      const [w, s, e, n] = def.box, lat = (s + n) / 2, lon = (w + e) / 2; nodes.set(0, { i: 0, kids: parts.map(q => q.from), th: 0, c: [lon, lat, 0], lat, lon, r: G.distance(s, w, n, e) / 2, res: null, tex: null, state: 0, used: 0, mesh: null }); return code;
       } };
     async function begin(part) {
-      const j = await OW.net.json(part.url, { signal: on.signal, keep: 86400 }), wk = (j.spatialReference || {}).latestWkid || (j.spatialReference || {}).wkid, deg = wk === 4326 || wk === 4490;
-      if (j.layerType !== 'IntegratedMesh' || !j.nodePages || !(deg || wk === 3857 || wk === 102100)) throw new Error('a kind of model this page cannot read yet');
+      const j = await OW.net.json(part.url, { signal: on.signal, keep: 86400 }), wk = (j.spatialReference || {}).latestWkid || (j.spatialReference || {}).wkid, deg = wk === 4326 || wk === 4490, grid = GRID(wk);
+      if (j.layerType !== 'IntegratedMesh' || !j.nodePages || !(deg || grid || wk === 3857 || wk === 102100)) throw new Error('a kind of model this page cannot read yet');
       const fmt = ((j.textureSetDefinitions || [])[0] || { formats: [] }).formats.find(f => /^jpe?g$|^png$/.test(f.format));
-      part.info = { deg, per: j.nodePages.nodesPerPage || 64, sq: /SQ$/.test(j.nodePages.lodSelectionMetricType || ''), tex: fmt ? fmt.name : null, layouts: (j.geometryDefinitions || []).map(d => { const b = d.geometryBuffers[0]; return { offset: b.offset || 8, layout: Object.entries(b).filter(([k, v]) => v && v.type && v.binding !== 'per-feature').map(([k, v]) => [k, v.type, v.component]) }; }) };
+      part.info = { deg, grid, per: j.nodePages.nodesPerPage || 64, sq: /SQ$/.test(j.nodePages.lodSelectionMetricType || ''), tex: fmt ? fmt.name : null, layouts: (j.geometryDefinitions || []).map(d => { const b = d.geometryBuffers[0]; return { offset: b.offset || 8, layout: Object.entries(b).filter(([k, v]) => v && v.type && v.binding !== 'per-feature').map(([k, v]) => [k, v.type, v.component]) }; }) };
       await page(part, 0);
     }
   };
