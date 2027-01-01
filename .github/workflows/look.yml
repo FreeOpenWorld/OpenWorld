@@ -36,8 +36,8 @@ on:
         default: chrome
 permissions:
   contents: read
-concurrency:
-  group: look
+concurrency: # one look at a time at one spot; looks at different spots may go side by side, four or so, for each asks servers of its own
+  group: look ${{ inputs.at }}
   cancel-in-progress: false
 jobs:
   look:
