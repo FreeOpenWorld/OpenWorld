@@ -1,8 +1,8 @@
 rules_version = '2';
 
-// The rules of Open World's database, as published in the Firebase console on 29 December 2026, with the squares of the map a
-// public thing stands in. This file is the copy; the rules that count are the ones in the console. Before changing them: edit
-// tests/rules/firestore.proposed.rules, run the tests (cd tests && npm run test:rules), publish, and copy here.
+// The rules of Open World's database, as published in the Firebase console on 1 January 2027, with the proof that an account at
+// another service is its owner's. This file is the copy; the rules that count are the ones in the console. Before changing them:
+// edit tests/rules/firestore.proposed.rules, run the tests (cd tests && npm run test:rules), publish, and copy here.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -47,7 +47,7 @@ service cloud.firestore {
           && (!('versions' in h) || (h.versions is list && h.versions.size() <= 12));
       }
       function sound(d) {
-        return d.keys().hasOnly(['owner', 'by', 'kind', 'ref', 'name', 'public', 'link', 'home', 'items', 'at', 'cells'])
+        return d.keys().hasOnly(['owner', 'by', 'kind', 'ref', 'name', 'public', 'link', 'home', 'items', 'at', 'cells', 'proof'])
           && d.owner == request.auth.uid
           && d.by is string && d.by.size() <= 40
           && d.kind is string && d.kind.size() <= 12
@@ -58,9 +58,20 @@ service cloud.firestore {
           && d.home is map && placed(d.home)
           && d.at is number && d.at > 0 && d.at < request.time.toMillis() + 86400000
           && (!('items' in d) || (d.items is list && d.items.size() <= 300))
+          // since 1 January 2027: that an account at another service is really its owner's (server/proofs). Whether it holds is
+          // checked by every page that shows the thing; here it only has to be there
+          && (!('proof' in d) || (d.proof is string && d.proof.size() >= 100 && d.proof.size() <= 1100))
           // since 29 December 2026: the squares of the map a public thing stands in, so that whoever comes by can ask for what
           // stands round them instead of reading the whole shelf
           && (!('cells' in d) || (d.cells is list && d.cells.size() <= 300));
+      }
+      // a thing that names an account somewhere else is only kept with a proof. What was kept before there were any may be
+      // moved and renamed, but not made into another account, and not opened to everybody
+      function foreign(d) { return d.kind in ['bsky', 'masto', 'github', 'inat', 'osm', 'listen', 'commons', 'wiki', 'feed']; }
+      function theirs(d) { return !foreign(d) || 'proof' in d; }
+      function asbefore(d) {
+        return resource.data.kind == d.kind && resource.data.ref == d.ref
+          && (d.public == false || resource.data.public == true) && (d.get('link', false) == false || linked());
       }
       // the name of a new entry is plain letters, digits, dash and underscore, so that it can never
       // be mistaken for part of an address; and only its owner can take the name "<their id>-self", which the
@@ -97,8 +108,8 @@ service cloud.firestore {
       function counted(step) { return existsAfter(tally()) && getAfter(tally()).data.n == had() + step && getAfter(tally()).data.last == id; }
       function uncounted() { return had() == 0 && (!existsAfter(tally()) || getAfter(tally()).data.n == 0); }
       function settings() { return id == request.auth.uid + '-self'; }
-      allow create: if request.auth != null && named() && sound(request.resource.data) && (settings() || counted(1));
-      allow update: if (mine() && sound(request.resource.data)) || tidied();
+      allow create: if request.auth != null && named() && sound(request.resource.data) && theirs(request.resource.data) && (settings() || counted(1));
+      allow update: if (mine() && sound(request.resource.data) && (theirs(request.resource.data) || asbefore(request.resource.data))) || tidied();
       allow delete: if mine() && (settings() || counted(-1) || uncounted());
     }
 

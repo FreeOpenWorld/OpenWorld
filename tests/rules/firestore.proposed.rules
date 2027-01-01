@@ -2,7 +2,7 @@ rules_version = '2';
 
 // PROPOSED rules for Open World: the place to try a change before it is published. The rules that count are the ones
 // in the Firebase console, of which firestore.rules in the top folder is the copy. Everything here is published since
-// 29 December 2026. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
+// 1 January 2027. To change the rules: edit here, run tests/rules against it (npm run test:rules), publish in the
 // console, and copy to firestore.rules.
 
 service cloud.firestore {
