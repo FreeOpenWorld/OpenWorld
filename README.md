@@ -275,7 +275,9 @@ The folder is the website. It lives in the repository [FreeOpenWorld/OpenWorld](
 
 **Reports of faults** go from the page to a small server of ours at Cloudflare, and a job at GitHub makes issues of them (`reports` in `js/config.js`; `server/reports/README.md`). There is no secret in it. In a copy of this world leave `reports` empty, and the page offers mail and GitHub instead.
 
-**Plus**, more room for a small sum a month, is built and not on sale (`selling` in `js/config.js`). What it is, what stands ready, and what has to be done before it is sold is in `server/plus/README.md`.
+**Whose an account is.** A thing that names an account at another service is only kept, and only shown to others, with a proof that the account belongs to whoever brought it: a code in his profile there, looked at by a small server of ours, which signs that it was there (`js/proofs.js`; `proofs` in `js/config.js`; `server/proofs/README.md`). So nobody can fill the world with names, by hand or by script. In a copy of this world leave `proofs` empty, and nothing is asked.
+
+**Plus**, more room and the building of houses for a single payment, is built and not on sale (`selling` in `js/config.js`). What it is, what stands ready, and what has to be done before it is sold is in `server/plus/README.md`.
 
 **Before you earn money from it**, open `js/config.js` and change `commercial: false` to `commercial: true` (`selling: true` does it by itself). That hides the seven layers whose sources are for personal or non-commercial use only, leaves out the river levels of Poland and the aerial photo of Queensland, and takes the weather from a service that allows paid use. *Before anything is sold* in `licences/CHECKED.md` says whom to ask first:
 
@@ -360,6 +362,7 @@ the tool that compares it is under the MIT License (`licences/OpenWorldFlood-MIT
 | `js/seek.js` | where a name or an address is: Photon, then Wikidata (and Nominatim while Photon is silent) |
 | `js/osm.js`, `js/indoor.js`, `js/stairs.js`, `js/bridges.js` | where roofs and rooms come from; houses you can walk into, their stairs; bridges you can walk across |
 | `js/mesh.js`, `js/crowd.js`, `js/model.js`, `js/guide.js` | a city as photographed in 3D; the curator that keeps woven things from crowding and remembers what you have seen; 3D models people bring; the welcome, Plus and the AI |
+| `js/proofs.js`, `server/proofs/` | whether an account at another service is really its owner's: the step that asks, the check in every browser, and the small server that looks |
 | `js/plus.js`, `server/plus/` | Plus, which is not on sale: what the page knows of it, and the one small server that will know who has it |
 | `js/talk.js` | what people say to each other about a thing that was woven in: words beside it, letters, reports, and the keeper's desk |
 | `js/menu.js`, `js/profile.js`, `js/back.js` | the menu and the pages behind it: what you can do, making things with words, how to move, about; what you wove in, letters and account; and the Back of a phone, which closes what is open |

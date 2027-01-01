@@ -213,6 +213,7 @@ Bran Castle|where Dracula never lived
 Menorca|with stone tables 3,000 years old
 Kangchenjunga|climbed, but never quite to the top
 Prague astronomical clock|ticking since 1410
+Prague Castle|held to be the largest ancient castle there is
 Charles Bridge|begun at 5:31 in the morning
 St. Vitus Cathedral|begun in 1344, finished in 1929
 Sedlec Ossuary|with a chandelier of bones
@@ -227,6 +228,8 @@ Trosky Castle|two towers on two volcanoes
 Karlštejn|built to guard crown jewels
 Wenceslas Square|once the horse market
 Old Town Square|with Prague’s own meridian in its stones
+National Museum|with the shots of 1968 still in its columns
+Fortuna Arena|where Bayern beat Chelsea on penalties in 2013
 Lennon Wall|painted anew every day
 Church of Our Lady before Týn|where Tycho Brahe lies
 Bohemian Paradise|for towns made of sandstone

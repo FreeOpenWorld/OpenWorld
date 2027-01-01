@@ -45,8 +45,8 @@
   const plain = s => K().words(s).join(' ');
   if (OW.icons) Object.assign(OW.icons, { tower: '!M4 1.2H5.6V2.6H6.7V1.2H8.3V2.6H9.4V1.2H11V4.7H10.1L11 13H12V14H3V13H4L4.9 4.7H4ZM6.6 13H8.4V10.5A.9.9 0 0 0 6.6 10.5Z', bridge: '!M0 4.5H15V6.5H14V12.5H12.5V11.3A2.3 2.3 0 0 0 7.9 11.3V12.5H7.1V11.3A2.3 2.3 0 0 0 2.5 11.3V12.5H1V6.5H0Z' });
   F.read = (D, told = '') => {
-    const line = new Map(String(told || '').split('\n').map(l => l.split('|')).filter(l => l.length === 2));
-    sights = D.rows.split('\n').filter(Boolean).map(l => { const [name, la, lo, k, v, cc, h] = l.split('|'), [kind, g] = D.kinds[+k]; return { name, lat: +la, lon: +lo, kind, g, v: +v, cc: cc || '', h: +h || D.usual[g], line: line.get(name) || '', p: '' }; });
+    const line = new Map(String(told || '').split('\n').map(l => l.split('|')).filter(l => l.length === 2)), says = name => { const t = line.get(name) || ''; line.delete(name); return t; }; /* the best known of a name, which comes first: the White House in Moscow is another one */
+    sights = D.rows.split('\n').filter(Boolean).map(l => { const [name, la, lo, k, v, cc, h] = l.split('|'), [kind, g] = D.kinds[+k]; return { name, lat: +la, lon: +lo, kind, g, v: +v, cc: cc || '', h: +h || D.usual[g], line: says(name), p: '' }; });
     homes = D.homes.split('\n').filter(Boolean).map(l => { const [name, la, lo, n, what, v] = l.split('|'); const o = { name, lat: +la, lon: +lo, n: +n, what: what ? D.what[+what] : '', v: +v || 0, p: '' }; o.g = F.sortOf(o); return o; });
     /* a house that is written down twice, once with the word for what it is and once without, stands here once */ { const had = new Map(), out = []; for (const h of homes) { const k = h.name.toLowerCase(), l = had.get(k), twin = l && l.find(o => Math.abs(o.lat - h.lat) < 0.004 && Math.abs(o.lon - h.lon) < 0.006); if (twin) { if (!twin.what && h.what) { twin.what = h.what; twin.g = h.g; } twin.n = Math.max(twin.n, h.n); twin.v = Math.max(twin.v, h.v); continue; } if (l) l.push(h); else had.set(k, [h]); out.push(h); } homes = out; } flat = false;
   };

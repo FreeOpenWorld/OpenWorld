@@ -8,7 +8,7 @@
    OW.steps.open({
      name,                    what is made, for the line at the top: "A model"
      steps: [{ t: its title, lead: a sentence under it, draw(box, W): puts in what is asked, ready(): true, or what is still missing (said when Next is pressed),
-               next: the word on the button, enter(), leave(), skip(): it is not needed this time, and is passed over; back(): where Back leads from here }],
+               next: the word on the button, or what gives it, enter(), leave(), skip(): it is not needed this time, and is passed over; back(): where Back leads from here }],
      keep: async W => text    the last button: does it, and says what has been done
      end(kept)                the panel is closed: whatever was only for looking at leaves the picture
    })
@@ -46,7 +46,7 @@
     const nav = el('nav', 'dots'); shown().forEach((i, n) => { const q = o.steps[i], b = btn(String(n + 1), () => W.to(i), 'dot'); b.title = q.t; b.setAttribute('aria-label', `${n + 1}: ${q.t}`); if (i === k) b.setAttribute('aria-current', 'step'); b.disabled = i > seen; nav.append(b); });
     const h = el('h2', '', s.t); h.tabIndex = -1; top.append(line, h, nav);
     const body = el('div', 'body one'); body.dataset.step = k; if (s.lead) body.append(el('p', 'lead', typeof s.lead === 'function' ? s.lead() : s.lead)); s.draw(body, W); W.note ||= el('p', 'note'); W.note.setAttribute('role', 'status');
-    const foot = el('footer'), last = k === o.steps.length - 1; if (k) foot.append(btn('Back', () => W.to(past(-1)), 'quiet')); else if (p.from) foot.append(btn('Back', () => OW.back.step(), 'quiet')); const go = btn(s.next || (last ? 'Set it down' : 'Next'), () => W.go(), 'ring next'); go.disabled = W.busy; foot.append(go);
+    const foot = el('footer'), last = k === o.steps.length - 1; if (k) foot.append(btn('Back', () => W.to(past(-1)), 'quiet')); else if (p.from) foot.append(btn('Back', () => OW.back.step(), 'quiet')); const go = btn((typeof s.next === 'function' ? s.next() : s.next) || (last ? 'Set it down' : 'Next'), () => W.go(), 'ring next'); go.disabled = W.busy; foot.append(go);
     p.setAttribute('aria-label', o.name); p.replaceChildren(top, body, W.note, foot); body.scrollTop = y; if (had) { const e = p.querySelector(`[data-keep="${had}"]`); if (e) e.focus({ preventScroll: true }); }
   });
   W.to = k => { if (!o || W.busy) return; const was = o.steps[W.step]; if (was && was.leave && k !== W.step) was.leave(W); W.step = Math.max(0, Math.min(o.steps.length - 1, k)); seen = Math.max(seen, W.step); W.tell(''); const s = o.steps[W.step]; if (s.enter) s.enter(W); paint(); const h = panel().querySelector('h2'); if (h) h.focus({ preventScroll: true }); if (OW.back) OW.back.look(); };
