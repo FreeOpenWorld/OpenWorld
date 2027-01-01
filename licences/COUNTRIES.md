@@ -14,12 +14,14 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 | `no CORS` | open, but its server lets no other website read it |
 | `no licence` | there is one, but no open licence is stated for it |
 | `too slow` | open, but one piece takes longer than ten seconds |
+| `other grid` | open, but cut along a map grid of its own that this world does not know yet (GRIDS in `js/worker.js`) |
 | `none` | looked for, nothing found |
 
 Seen in the try-out of 1 January 2027 only, not yet in the world itself: the Faroe Islands' photo and South Tyrol's parcels (neither had come in when the
-picture was taken, some ten seconds after arriving), and Moldova's photo of 2007. The Faroe Islands' parcels do come, but their lines and numbers are so pale
-that they hardly show on snow. Of every other source that is `new` one spot was looked at in the world itself; of Colombia's gauges the marks, not the
-readings. Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which one `maps` stands at.
+picture was taken, some ten seconds after arriving), Moldova's photo of 2007, and Sydney and Wollongong, which came last. The Faroe Islands' parcels do
+come, but their lines and numbers are so pale that they hardly show on snow. Of every other source that is `new` one spot was looked at in the world
+itself; of Colombia's gauges the marks, not the readings. Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which
+one `maps` stands at.
 
 Not touched, because the lists alone may grow here: the words of two layers that count their countries, *Property boundaries* (`layers/city.js`) and
 *River levels* (`layers/nature.js`). They want new numbers when this is published.
@@ -175,10 +177,10 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 147 | MN | Mongolia | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 148 | CN | China | none | no licence | none | none | 1 Jan 2027 | Old: Academia Sinica’s historical maps of China (gis.sinica.edu.tw/ccts), no terms seen |
 | 149 | MO | Macao SAR China | none | no licence | none | none | 1 Jan 2027 | Old: Academia Sinica’s hundred years of Macao, 1900s to 2005 (gis.sinica.edu.tw/macau), no terms seen |
-| 150 | AU | Australia | in: see below | ? | in: see below | ? | | |
-| 151 | AU | … New South Wales | in | ? | in | ? | | |
-| 152 | AU | … Queensland | in | ? | in | ? | | |
-| 153 | AU | … Victoria | no CORS (2026) | ? | in | ? | | |
+| 150 | AU | Australia | in: see below | new: Sydney, Wollongong | in: see below | none | 1 Jan 2027 | Old: see the states; nothing for the whole country was found. River levels: the Bureau of Meteorology gathers all states’ (Water Data Online, CC BY), but bom.gov.au turns GitHub’s machine away |
+| 151 | AU | … New South Wales | in | new: Sydney, 1826 to 2005; Wollongong, 1955 and 2005 | in | none | 1 Jan 2027 | Old: Spatial Services, CC BY 4.0 (portal.spatial.nsw.gov.au, spatial.nsw.gov.au/copyright). Some thirty flights stand there: 1966 covers Newcastle and has the same licence, not added yet; 1943, 1986, 1991 and 1994 cover Sydney, but say “Creative Commons” and not which: worth a letter. River levels: WaterNSW (realtimedata.waternsw.com.au) turns GitHub’s machine away |
+| 152 | AU | … Queensland | in | other grid | in | no CORS | 1 Jan 2027 | Old: Brisbane from the air in 1946, CC BY 4.0 (data.qld.gov.au; the name of the service stands in CHECKED.md), in the grid MGA zone 56; the state’s own photos since 1930 are CC BY-NC, its printed maps come as files. River levels: water-monitoring.information.qld.gov.au, CC BY 4.0 |
+| 153 | AU | … Victoria | no CORS (2026) | no licence | in | no CORS | 1 Jan 2027 | Old: Melbourne from the air in 1945 (1945.melbourne, maps-collection.library.unimelb.edu.au), no licence named. River levels: data.water.vic.gov.au, CC BY 4.0 |
 | 154 | AU | … Tasmania | ? | ? | in | ? | | |
 | 155 | AU | … South Australia | ? | ? | ? | ? | | |
 | 156 | AU | … Western Australia | ? | ? | ? | ? | | |
