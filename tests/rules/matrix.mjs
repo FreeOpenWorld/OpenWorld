@@ -94,6 +94,16 @@ export function suite(file, { strict }) {
       test('a floor and solid walls can be kept, within bounds', lk, async () => { const h = { lat: 1, lon: 2 }; await assertSucceeds(put(C, 'weaves/newLevel', weave(C, { public: false, home: { ...h, level: 3, solid: false } }))); await assertFails(put(C, 'weaves/newLevel2', weave(C, { public: false, home: { ...h, level: 1e6 } }))); await assertFails(put(C, 'weaves/newLevel3', weave(C, { public: false, home: { ...h, solid: 'yes' } }))); });
     });
 
+    describe('an account at another service is only kept with a proof that it is one\'s own', () => {
+      const pr = /function foreign\(/.test(rules) ? {} : { todo: 'proofs are proposed, not published: these rules take any name' }, proof = 'x'.repeat(200) + '.' + 'y'.repeat(86), away = (who, more = {}) => { const d = weave(who, { kind: 'bsky', ref: 'synthetic.bsky.social', name: 'Synthetic', ...more }); delete d.items; return d; }, old = (id, d) => env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'weaves/' + id), d));
+      for (const kind of ['bsky', 'masto', 'github', 'inat', 'osm', 'listen', 'commons', 'wiki', 'feed']) test(`${kind}: without a proof it is not kept, be it ever so private`, pr, async () => { await assertFails(put(C, 'weaves/newC', away(C, { kind, public: false }))); await assertFails(put(C, 'weaves/newC', away(C, { kind }))); });
+      test('with one it is, and may be opened and changed', pr, async () => { await assertSucceeds(put(C, 'weaves/newC', away(C, { proof }))); await assertSucceeds(updateDoc(doc(as(C), 'weaves/newC'), { name: 'Another name' })); });
+      test('a proof is a text of a proof\'s length', pr, async () => { for (const bad of ['', 'short', 5, true, ['x'.repeat(200)], 'x'.repeat(1101)]) await assertFails(put(C, 'weaves/newC', away(C, { proof: bad }))); });
+      test('what was kept before there were proofs may be moved and closed, but not opened, and not made into another account', pr, async () => { await old('oldC', away(C, { public: false })); const d = doc(as(C), 'weaves/oldC'); await assertSucceeds(updateDoc(d, { name: 'Moved' })); await assertFails(updateDoc(d, { public: true })); await assertFails(updateDoc(d, { link: true })); await assertFails(updateDoc(d, { ref: 'somebody.else' })); await assertSucceeds(updateDoc(d, { public: true, proof })); });
+      test('nor can something else be turned into an account', pr, async () => { await old('noteC', weave(C, { public: false })); await assertFails(updateDoc(doc(as(C), 'weaves/noteC'), { kind: 'bsky', ref: 'synthetic.bsky.social' })); });
+      test('what names nobody needs none', async () => { await assertSucceeds(put(C, 'weaves/newC', weave(C))); });
+    });
+
     describe('how many things one account may keep (the cap)', () => {
       const cap = capped ? {} : { todo: 'the cap is proposed, not published: these rules have none' };
       test('a thing cannot be made without being counted', cap, () => assertFails(bare(C, 'weaves/newC', weave(C))));

@@ -1,0 +1,37 @@
+/* Open World: whose is it?
+
+   Somebody who brings his posts, his photos or his projects from another service names an account there. Until 1 January 2027 that was all, and anybody could name anybody. Now a thing of that
+   kind is only kept if its owner has shown once that the account is his. He gets a short code, puts it where nobody but he can write, such as the description of his profile, and presses a
+   button. A small server (server/proofs) looks whether it stands there and hands out a proof, signed with a key of its own. It is kept with the thing. The code can go again at once.
+
+   Whoever comes by gets to see things of that kind from others only with a proof that holds: each is checked here, in the browser of whoever looks, with the public half of the key. So names
+   that a script writes into the database are seen by nobody. Who only wants to look at an account that is not his can do that: it stands there for this visit, for him alone, and nothing is kept.
+
+     OW.proofs.on               is it asked for? Only with a server and a key in js/config.js
+     OW.proofs.needs(kind)      is it a kind that names an account?
+     OW.proofs.sure(s)          promises whether the proof of a thing holds
+     OW.proofs.only(list)       promises those of a list that may be shown: one's own, those that name nobody, and those with a proof
+     OW.proofs.step(w, st, go)  the step in which one shows it, for OW.steps. st: { ref, proof }. go(): one only wants to look
+     OW.proofs.late(id)         the same by itself, for a thing that was brought before there were proofs                                                                            */
+(function () {
+  'use strict';
+  const OW = window.OW, me = OW.me, H = OW.help, cfg = OW.proofs && typeof OW.proofs === 'object' ? OW.proofs : {}, server = H.web(cfg.server || '').replace(/\/$/, '');
+  /* where only the owner can write: [what one does there, its address] */
+  const WHERE = { bsky: ['the description of your Bluesky profile', r => 'https://bsky.app/profile/' + encodeURIComponent(r)], masto: ['the bio of your profile', r => { const [u, h] = r.split('@'); return h === 'threads.net' ? 'https://www.threads.com/@' + encodeURIComponent(u) : `https://${h}/@${encodeURIComponent(u)}`; }], github: ['the bio of your GitHub profile', () => 'https://github.com/settings/profile'], inat: ['the text about you on iNaturalist', () => 'https://www.inaturalist.org/users/edit'], osm: ['your profile description on OpenStreetMap', () => 'https://www.openstreetmap.org/profile/edit'],
+    listen: ['the title of a public playlist on ListenBrainz; make an empty one for it', r => `https://listenbrainz.org/user/${encodeURIComponent(r)}/playlists/`], commons: ['your user page on Wikimedia Commons', r => 'https://commons.wikimedia.org/wiki/User:' + encodeURIComponent(r.replace(/ /g, '_'))], wiki: ['your user page in Wikipedia', r => { const i = r.indexOf(':'); return `https://${r.slice(0, i)}.wikipedia.org/wiki/User:${encodeURIComponent(r.slice(i + 1).replace(/ /g, '_'))}`; }], feed: ['what stands at that address: an entry, a cell, a line', r => r] };
+  const P = (OW.proofs = { on: !!(server && cfg.key && cfg.key.x && me && me.can), needs: k => Object.prototype.hasOwnProperty.call(WHERE, k) }), dec = new TextDecoder(), bytes = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  /* ---- does it hold? ---- */
+  let key = null; const known = new Map(), pub = () => (key ||= crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: cfg.key.x, y: cfg.key.y, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']));
+  const holds = async t => { const m = /^([\w-]{20,900})\.([\w-]{80,100})$/.exec(t); if (!m) return null; if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, await pub(), bytes(m[2]), new TextEncoder().encode(m[1])))) return null; const j = JSON.parse(dec.decode(bytes(m[1]))); return j && j.v === 1 ? j : null; };
+  P.sure = async s => { if (!s || typeof s.proof !== 'string') return false; let q = known.get(s.proof); if (!q) { q = holds(s.proof).catch(() => null); known.set(s.proof, q); if (known.size > 900) known.delete(known.keys().next().value); } const j = await q; return !!j && j.k === s.kind && j.r === s.ref && j.u === s.owner; };
+  const mine = s => !!(me && me.user && s.owner === me.user.uid);
+  P.only = async l => { if (!P.on) return l; const ok = await Promise.all(l.map(s => !s || !P.needs(s.kind) || mine(s) || P.sure(s))); return l.filter((s, i) => ok[i]); };
+  /* ---- showing it ---- */
+  const ask = async (path, body) => { const t = await me.token(); if (!t) throw new Error('signed-out'); const r = await fetch(server + path, { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(50000), cache: 'no-store' }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error('HTTP ' + r.status); return j; };
+  P.code = (kind, ref) => ask('/code', { kind, ref }).then(j => j.code); P.check = (kind, ref) => ask('/check', { kind, ref });
+  P.step = (w, st, look) => ({ t: 'Is it yours?', skip: () => !!st.proof, draw: (box, W) => { const [where, link] = WHERE[w.id], a = W.el('a', 'act', 'Open it'), code = W.el('b', 'code', st.code || '…'), l = W.el('ol', 'steps'), copy = W.btn('Copy the code', async () => { if (!st.code) return; try { await navigator.clipboard.writeText(st.code); copy.textContent = 'Copied'; } catch (e) { const r = document.createRange(); r.selectNodeContents(code); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } });
+      box.append(W.el('p', 'lead', 'Show once that this account is yours. So nobody can stand here under your name, and nobody can fill the world with names.')); a.href = link(st.ref); a.target = '_blank'; a.rel = 'noopener noreferrer'; for (const n of [['Take this code. ', code, ' ', copy], [`Put it into ${where}. `, a], ['Come back here and press Check. Then you can take it out again.']]) { const li = W.el('li'); li.append(...n); l.append(li); } box.append(l); if (w.id === 'masto' && /@threads\.net$/.test(st.ref)) box.append(W.el('p', 'fine', 'Your Threads profile has to be shared to the fediverse, and it can take some hours until a change is seen there.'));
+      if (look) box.append(W.el('p', '', 'Is it not yours?'), W.btn('Only look at it', look, 'quiet'), W.el('p', 'fine', 'Then it stands here for this visit, for you alone, and nothing of it is kept.')); const at = st.ref; if (!st.code || st.codeOf !== at) P.code(w.id, at).then(c => { st.code = c; st.codeOf = at; if (code.isConnected) code.textContent = c; }, () => W.tell('The code does not come just now. Try again in a moment', 'warn')); },
+    next: 'Check', wait: 'Looking whether it stands there', done: async () => { const r = await P.check(w.id, st.ref); if (!r.proof) throw new Error('say:' + (r.why || 'The code does not stand there yet')); st.proof = r.proof; } });
+  P.late = id => { const V = OW.weave, s = V.own().map(c => c.s).find(x => x && x.id === id), w = s && V.WAY[s.kind]; if (!w || !P.on) return; const st = { ref: s.ref, proof: '' }; OW.steps.open({ id: 'proof', name: H.short(s.name, 30), steps: [{ ...P.step(w, st, null), skip: undefined }], wait: 'Keeping it', keep: async () => { await V.change(id, { proof: st.proof }); return 'It is shown to be yours. Others can see it now, if you have opened it to them'; }, end: () => {} }); };
+})();
