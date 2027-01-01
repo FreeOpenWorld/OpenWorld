@@ -412,7 +412,6 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | Nine counties of Utah: Salt Lake, Davis, Weber, Wasatch, Utah, Cache, Box Elder, Washington, Iron | [Utah Geospatial Resource Center](https://www.arcgis.com/home/item.html?id=6f900727e16d4ce1a83f2a1ec1d82e60) and the counties, *Parcels LIR* | CC BY 4.0 |
 | Jackson County, Oregon: Medford, Ashland | [Jackson County GIS](https://www.arcgis.com/home/item.html?id=58ae5e6d9699445bad7ad78528785690), *Tax Lots* | CC BY 4.0 |
 | Las Palmas | [Dirección General del Catastro](https://www.arcgis.com/home/item.html?id=c64b62c27c1043b29518b9ae75257a62), *Edificios de catastro*, laid out by the city | CC BY 4.0, credit “© Dirección General del Catastro” |
-| Manlleu | [Ajuntament de Manlleu](https://www.arcgis.com/home/item.html?id=d82494073cbe411990652c3bce5a0126), *Edat dels edificis 2021* | CC BY 4.0 |
 | Helsinki | [City of Helsinki](https://hri.fi/data/en/dataset/helsingin-rakennukset), *Buildings in Helsinki* | CC BY 4.0 |
 | Tampere | [City of Tampere](https://data.tampere.fi/data/en/dataset/tampereen-rakennukset), *Buildings in Tampere*: a point for each | CC BY 4.0 |
 | Paderborn | [Stadt Paderborn](https://opendatapaderborn.opendatasoft.com/explore/dataset/baujahrsklasse-auf-gebaeudeebene/), *Baujahrsklasse auf Gebäudeebene*: one of a dozen periods for each house | dl-de/zero-2-0 |
