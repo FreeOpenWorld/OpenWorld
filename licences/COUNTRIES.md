@@ -32,11 +32,17 @@ Wichita, South Lake Tahoe, Tempe, Lakeland, Boulder, Napa and Holland in Michiga
 Papillion (1955), Fargo (1957), South Lake Tahoe (1969), Wichita (1991), Albany (2001), Napa (1940) and Mexico Beach (the day after the hurricane of 2018); Honolulu on the map of 1881, Minneapolis on the plats
 of the first land survey; the parcels of Denver, Louisville, Honolulu, San José, Sioux Falls, Sandy Springs and Holland, and, thinner or paler but to be seen, of Dallas, West Palm Beach and Charleston in West
 Virginia. Two did not show and came out again: the sheets of Maine, and the old maps of Charleston in South Carolina (their rows below say why).
-Not looked at yet: the photo of the Northwest Territories, the parcels of Yukon, the earlier years of Kentucky, North Carolina, Texas, Alaska, Oregon, Washington State, New Hampshire, Montana, Ottawa County,
-Boulder and Maui, and the other places after a storm or a fire.
+On the evening of the same day, before it was published, every place was looked at that had been left: the photo of the Northwest Territories, of Raleigh, Saint-Denis, Mamoudzou, Saint-Pierre and Barro Colorado, and the coasts from Virginia to
+Washington State; the earlier years of Kentucky, North Carolina, all of Texas and seven of its counties, Alaska, Oregon, Washington State, New Hampshire, Montana, Ottawa County, Boulder, Maui, Hilo, San Juan, Cayenne and others; the ten places after a storm or a
+fire. All of it came and lay right but for these, which are mended: the flight over **Gulf Shores** did not touch its beach (another one does), the one over **Cameron** was full of holes (the one of the next day is whole), **Montana** gave the gaps between its sheets in
+black (`void` in `layers/archive.js`), the parcels of **Yukon** were black hairlines (now yellow), and the gauges of **Austria** were refused: their server keeps an answer together with the leave that the first who asked was given, so the address now changes every
+quarter of an hour. Of the 221 new sheets each was asked for once at a town that has to be on it.
 
-Boston has lost some single plates of insurance maps that volunteers had pinned there, for a row of the archive closes them; it has the sheets of the 1890s and five flights instead.
-The same may have happened in the states that now have a row of their own as a whole (Kansas, Texas, Oregon, Washington, Montana, North Dakota, New Hampshire, Minnesota, New York State).
+**Who lets nobody in from abroad.** GitHub's machine stands in the United States, so a trial there does not show it. Asked from Prague on 1 January 2027, these answered nothing or refused: the US Department of Agriculture's pictures (`apps.geo.fpac.usda.gov`, so every
+flight of the 1980s, and Alaska, Puerto Rico, the Virgin Islands and the Marianas), North Dakota, Napa County, Lake Tahoe, Boulder, Indiana, Jefferson County in Alabama, Lakeland; and the parcels of Colorado, Louisville, San José, Sandy Springs, Sioux Falls and West Palm
+Beach. They stay, for whoever is in the United States sees them. Everybody else gets what lies underneath, the maps of volunteers, or a line that says who does not answer (`silent` in `js/net.js`, `doors` in `js/worker.js`).
+
+What volunteers have pinned is no longer closed by a row of its own: where the row says `pins: true`, as all of the United States do, their maps fill the years before its first sheet and after its last one.
 
 Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which one `maps` stands at. Where the day's snow lies on the
 ground, it lies on the photos of today and on lots (no longer on the maps and photos of other years); `await js(() => { OW.sky.want.depth = 0; OW.sky.now.depth = 0; })`
@@ -68,9 +74,6 @@ Many of these servers sleep: the first piece takes 10 to 40 seconds, the next on
 
 The US Department of Agriculture’s flight over the whole country of 1980 to 1987 is laid only where a row of other old photos stands anyway: an archive row closes the old maps that volunteers
 have pinned at that place, and the tests want none at Newark and Buffalo.
-
-Not touched, because the lists alone may grow here: the words of two layers that count their countries, *Property boundaries* (`layers/city.js`) and
-*River levels* (`layers/nature.js`). They want new numbers when this is published.
 
 | No. | Code | Place | Aerial photo | Old maps | Parcels | River levels | Read on | Where, and what is said there |
 |---|---|---|---|---|---|---|---|---|
