@@ -4,8 +4,8 @@
    town or of a castle, of somebody who lives here, a word out of a note, a layer, or a page of the menu. Nobody has to say first which
    of these it is. Filters come afterwards, on the page, when there is something to filter.
 
-     nothing typed yet       the field proposes. Near here: some of the best known sights round the spot one is at, drawn by lot, the better known
-                             the more often; a house one can walk into; somebody who lives near, and what he does just now; something a visitor
+     nothing typed yet       the field proposes. Each sight comes with a line that makes one want to see it (data/lines.js). Near here: some of the best known sights round the spot
+                             one is at, drawn by lot, the better known the more often; a house one can walk into; somebody who lives near, and what he does just now; something a visitor
                              left. Somewhere else: places all over the world. What was proposed a moment ago comes less often the next time
      something typed         places are asked for at Photon (OW.path.ask). Everything else is looked for here, and what people left in the
                              database as well. The list is drawn once, when Photon has answered or a second is over; what comes later stands below it
@@ -14,6 +14,7 @@
    How well known a sight is, nobody here has to count. QRank adds up how often the articles about each thing were opened within a year, in all
    languages of Wikipedia. That stands with every sight in data/sights.js (made by tests/tools/make-sights.mjs), which is fetched once the world
    stands, or when somebody goes to the field before that. So nobody else is asked while one searches, and nobody learns what was proposed to whom.
+   That number only decides the order and the lot. It is shown nowhere: for a day, until 1 January 2027, each sight said how often one reads about it, and that made nobody curious.
 
    What people left can only be found by whole words that were written down beforehand; the database can do no more. So with every public thing the
    beginnings of its words are kept, in the field "cells", beside the squares it stands in: the first three letters of each word, and the first
@@ -43,12 +44,13 @@
   const MARK = (/\?v=[\w-]+/.exec((document.currentScript || {}).src || '') || [''])[0]; let sights = [], homes = [], coming = null, flat = false;
   const plain = s => K().words(s).join(' ');
   if (OW.icons) Object.assign(OW.icons, { tower: '!M4 1.2H5.6V2.6H6.7V1.2H8.3V2.6H9.4V1.2H11V4.7H10.1L11 13H12V14H3V13H4L4.9 4.7H4ZM6.6 13H8.4V10.5A.9.9 0 0 0 6.6 10.5Z', bridge: '!M0 4.5H15V6.5H14V12.5H12.5V11.3A2.3 2.3 0 0 0 7.9 11.3V12.5H7.1V11.3A2.3 2.3 0 0 0 2.5 11.3V12.5H1V6.5H0Z' });
-  F.read = D => {
-    sights = D.rows.split('\n').filter(Boolean).map(l => { const [name, la, lo, k, v, cc, h] = l.split('|'), [kind, g] = D.kinds[+k]; return { name, lat: +la, lon: +lo, kind, g, v: +v, cc: cc || '', h: +h || D.usual[g], p: '' }; });
+  F.read = (D, told = '') => {
+    const line = new Map(String(told || '').split('\n').map(l => l.split('|')).filter(l => l.length === 2));
+    sights = D.rows.split('\n').filter(Boolean).map(l => { const [name, la, lo, k, v, cc, h] = l.split('|'), [kind, g] = D.kinds[+k]; return { name, lat: +la, lon: +lo, kind, g, v: +v, cc: cc || '', h: +h || D.usual[g], line: line.get(name) || '', p: '' }; });
     homes = D.homes.split('\n').filter(Boolean).map(l => { const [name, la, lo, n, what, v] = l.split('|'); const o = { name, lat: +la, lon: +lo, n: +n, what: what ? D.what[+what] : '', v: +v || 0, p: '' }; o.g = F.sortOf(o); return o; });
     /* a house that is written down twice, once with the word for what it is and once without, stands here once */ { const had = new Map(), out = []; for (const h of homes) { const k = h.name.toLowerCase(), l = had.get(k), twin = l && l.find(o => Math.abs(o.lat - h.lat) < 0.004 && Math.abs(o.lon - h.lon) < 0.006); if (twin) { if (!twin.what && h.what) { twin.what = h.what; twin.g = h.g; } twin.n = Math.max(twin.n, h.n); twin.v = Math.max(twin.v, h.v); continue; } if (l) l.push(h); else had.set(k, [h]); out.push(h); } homes = out; } flat = false;
   };
-  F.load = () => coming || (coming = H.script('data/sights.js' + MARK).then(() => F.read(OW.SIGHTS), e => { coming = null; throw e; })); F.there = () => sights.length > 0;
+  F.load = () => coming || (coming = Promise.all([H.script('data/sights.js' + MARK), H.script('data/lines.js' + MARK).catch(() => {}) /* without the lines a sight says what it is */]).then(() => F.read(OW.SIGHTS, OW.LINES), e => { coming = null; throw e; })); F.there = () => sights.length > 0;
   /* when the world stands and nothing else is to be fetched; on a line that is paid for by the byte only when somebody searches */
   const idle = () => { if (coming || (navigator.connection && navigator.connection.saveData)) return; if (document.hidden || cam.flight || !(OW.view && OW.view.settled)) return void setTimeout(idle, 5000); F.load().catch(() => {}); }; setTimeout(idle, 12000);
   /* their names in small letters without accents, made when somebody types for the first time */
@@ -61,9 +63,9 @@
   F.sortOf = h => OFWHAT[h.what] || (BYNAME.find(b => b[1].test(h.name)) || ['other'])[0]; F.HOUSES = HOUSES;
 
   /* ---- in words ---- */
-  const often = v => (v >= 995 ? (v / 1000).toFixed(v < 9950 ? 1 : 0).replace(/\.0$/, '') + ' million' : v + ',000'); let lands = null;
+  let lands = null;
   /* the countries a sight lies in: a mountain on a border has two. More than three say nothing any more */ const land = cc => { if (!cc) return ''; try { lands ||= new Intl.DisplayNames(['en'], { type: 'region' }); const l = cc.split(' ').map(c => [c, lands.of(c)]).filter(x => x[0] !== x[1]).map(x => x[1]); return l.length > 3 ? '' : l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || ''; } catch (e) { return ''; } };
-  const what = r => cap(r.kind), read = v => (v ? `Read about ${often(v)} times a year` : '');
+  const what = r => cap(r.kind);
   const day = t => (t ? new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }) : '');
 
   /* ---- how one gets to each ----
@@ -85,7 +87,7 @@
 
   /* ---- rows: what is shown of each ---- */
   const rowOf = {
-    sight: (r, abroad) => ({ is: 'sight', key: 's' + r.name + r.lat, name: r.name, why: `${what(r)}${abroad && land(r.cc) ? ', ' + land(r.cc) : ''}. ${read(r.v)}`, lat: r.lat, lon: r.lon, r, go: () => toSight(r) }),
+    sight: (r, abroad) => ({ is: 'sight', key: 's' + r.name + r.lat, name: r.name, why: r.line ? cap(r.line) : [what(r), abroad ? land(r.cc) : ''].filter(Boolean).join(', '), lat: r.lat, lon: r.lon, r, go: () => toSight(r) }),
     house: h => ({ is: 'house', key: 'h' + h.name + h.lat, name: h.name, why: `${h.what ? cap(h.what) + ', y' : 'Y'}ou can walk in${h.n ? `. ${h.n} rooms are mapped` : ''}`, lat: h.lat, lon: h.lon, r: h, go: () => toHouse(h) }),
     person: (x, now) => ({ is: 'person', key: x.id, name: x.name, why: now || [x.own ? 'Yours' : 'Lives there', x.town].filter(Boolean).join(', '), lat: x.lat, lon: x.lon, r: x, go: () => toThing(x.id.replace(/^w/, '')) }),
     left: t => ({ is: 'left', key: t.id + '/' + t.item, name: t.title, why: [t.sort, t.town, day(t.at)].filter(Boolean).join(', '), lat: t.lat, lon: t.lon, r: t, go: () => toThing(t.id, t.item) }),
@@ -149,7 +151,7 @@
   /* A question for a kind, answered: { title, rows, later the rest once the map has told of it, whole all of it (for the page), none the sentence when there is nothing } */
   F.kind = async (k, typing, most = 8) => {
     const s = k.place ? await spot(k.place, typing) : null, at = s ? `${k.near ? 'near' : 'in'} ${s.name}` : 'near here', high = !s && cam.agl > HIGH, title = `${cap(k.label)} ${at}`, up = `From so high up there is no here. Come down first, or say near which town.`; if (k.place && !s) return { title: '', rows: [], none: `No place called ${H.short(k.place, 40)} was found.` };
-    if (k.of) { const l = sights.filter(r => k.of.includes(r.kind)), got = s ? inside(l, s, k.near) : high ? [] : round(l, 4, reach(), k.tags ? 1 : 3 /* the map tells the others that are near */).sort((a, b) => far(a) / Math.sqrt(a.v) - far(b) / Math.sqrt(b.v)), told = got.slice(0, 40).map(r => (s && k.near ? { ...rowOf.sight(r), why: `${what(r)}, ${from(r, s)}. ${read(r.v)}` } : rowOf.sight(r))), map = high ? Promise.resolve([]) : onMap(k, s, got);
+    if (k.of) { const l = sights.filter(r => k.of.includes(r.kind)), got = s ? inside(l, s, k.near) : high ? [] : round(l, 4, reach(), k.tags ? 1 : 3 /* the map tells the others that are near */).sort((a, b) => far(a) / Math.sqrt(a.v) - far(b) / Math.sqrt(b.v)), told = got.slice(0, 40).map(r => (s && k.near ? { ...rowOf.sight(r), why: `${what(r)}, ${from(r, s)}${r.line ? '. ' + cap(r.line) : ''}` } : rowOf.sight(r))), map = high ? Promise.resolve([]) : onMap(k, s, got);
       if (told.length) return { title, rows: told.slice(0, high || across(s) > WIDE ? most : 6), later: map.then(m => ({ title: 'The nearest on the map', rows: m.slice(0, most - 1) })), whole: map.then(m => [...told, ...m]) };
       const m = await map; if (!m.length && !s) return { title: `The best known ${k.label}`, rows: l.slice(0, most).map(r => rowOf.sight(r, true)), whole: l.map(r => rowOf.sight(r, true)) }; /* none is near, or one looks from so high up that nothing is */ return { title, rows: m.slice(0, most), whole: m, none: `None of the ${k.label} that are known here is ${at}.` }; }
     if (k.daily) { const l = high ? [] : await onMap(k, s); return { title, rows: l.slice(0, 10), whole: l, none: high ? up : `The map knows no ${k.label} ${at}.` }; }
@@ -197,14 +199,14 @@
   F.suggest = (rnd = Math.random) => {
     const near = [], high = cam.agl > HIGH, { POOL = [], HOME, ORBIT } = OW.places || {};
     if (!high) {
-      const l = round(sights, 5, reach()).filter(r => far(r) > 130 || cam.agl > 400).slice(0, 16); near.push(...F.lot(l, r => Math.sqrt(r.v) / (1 + (far(r) / (12000 + cam.agl * 2)) ** 1.5), 3, rnd).map(r => rowOf.sight(r)));
+      const l = round(sights, 5, reach()).filter(r => far(r) > 130 || cam.agl > 400).slice(0, 16); near.push(...F.lot(l, r => (Math.sqrt(r.v) * (r.line ? 2.5 : 1)) / (1 + (far(r) / (12000 + cam.agl * 2)) ** 1.5), 3, rnd).map(r => { const q = rowOf.sight(r); return r.line ? q : { ...q, why: `${q.why}, ${say(far(r))} from here` }; }));
       const doors = standing().filter(s => s.name && far(s.w) < 3000).map(s => ({ name: s.name, lat: s.w.lat, lon: s.w.lon, w: s.w, n: (homes.find(h => h.name === s.name && G.distance(h.lat, h.lon, s.w.lat, s.w.lon) < 600) || {}).n })), house = F.lot([...doors, ...round(homes, 1, reach()).filter(h => far(h) < 15000 && !doors.some(d => d.name === h.name))], h => (h.n ? Math.sqrt(h.n) : 2) / (1 + far(h) / 3000), 1, rnd)[0];
       if (house && !near.some(r => r.name === house.name)) near.push(house.w ? { ...rowOf.house(house), go: () => toDoor(house.w) } : rowOf.house(house));
       const folk = OW.folk ? [...OW.folk.all.values()].filter(q => q.id !== 'draft' && q.o && far(q.a) < 6000) : [], one = F.lot(folk.map(q => ({ name: q.o.name, q, own: q.o.own })), x => (x.own ? 0.3 : 1) / (1 + far(x.q.a) / 800), 1, rnd)[0]; if (one) near.push({ ...rowOf.person({ id: one.q.id, name: one.q.o.name, lat: one.q.a.lat, lon: one.q.a.lon, own: one.q.o.own, town: one.q.o.town }), why: ['Lives here', doing(one.q)].filter(Boolean).join('. ') });
       const thing = F.lot(known().filter(s => s.public && SORT.has(s.kind) && s.kind !== 'feed').flatMap(things).filter(t => far(t) < 15000 && far(t) > 5).map(t => ({ ...t, name: t.title })), t => (t.own ? 0.2 : 1) / (1 + far(t) / 1500), 1, rnd)[0]; if (thing) near.push(rowOf.left(thing));
     }
     const away = p => !p.at || G.distance(cam.lat, cam.lon, p.at[0], p.at[1]) > 40000, views = F.lot(POOL.filter(away), () => 1, high ? 5 : 3, rnd).map(p => ({ is: 'view', key: 'v' + p.name, name: p.name, why: p.why, lat: p.lat, lon: p.lon, go: () => OW.go(p) }));
-    const world = F.lot(sights.slice(0, 260).filter(r => far(r) > 60000 && !['stage', 'station', 'street'].includes(r.g) && !pooled(r)), r => Math.sqrt(r.v), high ? 4 : 2, rnd).map(r => rowOf.sight(r, true)), out = [];
+    const world = F.lot(sights.filter(r => r.line && far(r) > 60000 && !['stage', 'station', 'street'].includes(r.g) && !pooled(r)), r => Math.sqrt(r.v), high ? 4 : 2, rnd).map(r => rowOf.sight(r, true)), out = [];
     near.sort((a, b) => far(a) - far(b)); const mixed = []; for (let i = 0; i < 5; i++) { if (views[i]) mixed.push(views[i]); if (world[i]) mixed.push(world[i]); }
     if (HOME && far(HOME) > 5000) mixed.push({ is: 'view', key: 'home', name: HOME.name, why: HOME.why, lat: HOME.lat, lon: HOME.lon, go: () => OW.go(HOME) }); if (ORBIT && cam.agl < 2e6) mixed.push({ is: 'view', key: 'orbit', name: ORBIT.name, why: ORBIT.why, lat: ORBIT.lat, lon: ORBIT.lon, go: () => OW.go(ORBIT) });
     if (near.length) out.push({ title: 'Near here', rows: near }); out.push({ title: near.length ? 'Somewhere else' : '', rows: mixed }); remember([...near, ...mixed]); return out;
@@ -219,7 +221,7 @@
      lists below the tiles spoke another language, of round icons. Everything else, sights and places and layers, has its icon */
   const PLATE = { marks: 'note', show: 'show', model: 'model', made: 'make', fit: 'fit', sim: 'flood', path: 'path', feed: 'feed' };
   const face = r => { if (OW.plate && (r.is === 'person' || r.is === 'left')) { const s = document.createElement('span'), t = r.r; s.className = 'plate'; if (r.is === 'person' && t.f && OW.plate.who) s.innerHTML = OW.plate.who(K().face(t.f).innerHTML); else s.innerHTML = OW.plate(r.is === 'person' ? 'avatar' : t.kind === 'posts' ? t.plate || 'bsky' : PLATE[t.kind] || 'note'); return s; } if (r.is === 'person' && r.r.f) return K().face(r.r.f); const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'), p = document.createElementNS(NS, 'path'), d = (OW.icons || {})[SIGN[r.is === 'sight' ? r.r.g : r.is === 'left' || r.is === 'own' ? r.r.kind : r.is] || 'dot'] || (OW.icons || {}).dot || ''; s.setAttribute('viewBox', '0 0 15 15'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'face of'); if (d[0] === '!') p.setAttribute('fill-rule', 'evenodd'); p.setAttribute('d', d.replace(/^!/, '')); s.append(p); return s; };
-  const lines = r => { const d = r.lat === undefined ? '' : `${say(far(r))} from here`; if (r.is === 'sight') return [[what(r.r), land(r.r.cc), d].filter(Boolean).join(', '), read(r.r.v)]; if (r.is === 'house') return [[r.r.what && cap(r.r.what), d].filter(Boolean).join(', '), r.r.n ? `${r.r.n} rooms are mapped` : '']; /* somebody, or something that was woven in: first what, then where, one line for each, so that all these rows are of one height */ if (r.is === 'person') return [busy(r.r), [r.r.own ? 'Yours' : '', /^\d/.test(r.r.town || '') ? '' : r.r.town, d].filter(Boolean).join(', ')]; if (r.is === 'left') return [[r.r.sort, day(r.r.at)].filter(Boolean).join(', '), [r.r.town, d].filter(Boolean).join(', ')]; if (r.is === 'layer') return ['Layer', H.short(String(r.r.about || ''), 120)]; return [[r.why, d].filter(Boolean).join(', '), '']; };
+  const lines = r => { const d = r.lat === undefined ? '' : `${say(far(r))} from here`; if (r.is === 'sight') return [[what(r.r), land(r.r.cc), d].filter(Boolean).join(', '), r.r.line ? cap(r.r.line) : '']; if (r.is === 'house') return [[r.r.what && cap(r.r.what), d].filter(Boolean).join(', '), r.r.n ? `${r.r.n} rooms are mapped` : '']; /* somebody, or something that was woven in: first what, then where, one line for each, so that all these rows are of one height */ if (r.is === 'person') return [busy(r.r), [r.r.own ? 'Yours' : '', /^\d/.test(r.r.town || '') ? '' : r.r.town, d].filter(Boolean).join(', ')]; if (r.is === 'left') return [[r.r.sort, day(r.r.at)].filter(Boolean).join(', '), [r.r.town, d].filter(Boolean).join(', ')]; if (r.is === 'layer') return ['Layer', H.short(String(r.r.about || ''), 120)]; return [[r.why, d].filter(Boolean).join(', '), '']; };
   const rows = (l, box) => { const out = box || el('ol', 'readers'); for (const r of l) { const b = el('button', 'reader'), t = el('span'), [x, y] = lines(r), li = el('li'); b.type = 'button'; t.append(el('b', '', r.name), el('i', '', x), el('i', '', y)); const pic = face(r); if (pic.className === 'plate') b.classList.add('pictured'); b.append(pic, t); b.onclick = () => { if (r.is !== 'page') OW.profile.leave(); r.go(); }; li.append(b); out.append(li); } return out; };
   const PAGE = 24, WEEK = 6048e5, thingsOf = things;
   /* ways through a list: more() promises the next rows, done says that there are no others */
