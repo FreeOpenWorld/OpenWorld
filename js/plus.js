@@ -11,9 +11,9 @@
    signed in, with the pass Google signed for this browser. The answer is kept in this browser: a server that does not answer takes
    nothing away from anybody who has paid.
 
-   Plus is more room, and nothing else (PLAN in js/guide.js holds how much, and the price). It is counted in the page and not enforced: what the
-   database itself refuses is only the 150 things of one account. Nobody is ever locked out of what they have made: whoever takes the
-   contract back keeps all of it, and can only not add to it while it is more than the free room.
+   Plus is the group Build, a copy of one's data, and more room (PLAN in js/guide.js holds what and how much, and the price; decided by Ranaji on 1 January 2027, until
+   then it was room alone). It is counted in the page and not enforced: what the database itself refuses is only the 150 things of one account. Nobody is ever
+   locked out of what they have made: whoever takes the contract back keeps all of it and can change it, and can only not add to it.
 
    For fourteen days whoever has bought it can take the contract back, on this very page and without a reason. The law asks for that
    button from 2027 on; the money goes back by the keeper's hand, who finds it on his desk.
@@ -50,19 +50,20 @@
   /* the last of the fourteen days is a whole one: it ends at midnight, here where the buyer is */
   const last = s => { const d = new Date(s.since + 14 * DAY); d.setHours(23, 59, 59, 999); return +d; }, open = s => !!(s && s.plus && s.since && !s.back && Date.now() <= last(s));
 
-  const ROOM = [['pictures', 'Pictures in one exhibition'], ['models', 'Models from your device'], ['versions', 'Versions of one design'], ['made', 'Things made with words'], ['paths', 'Paths through a life'], ['avatars', 'Avatars']];
+  const ROOM = [['shows', 'Exhibitions'], ['pictures', 'Pictures in each of them'], ['made', 'Things made of words'], ['paths', 'Paths through a life'], ['avatars', 'Avatars'], ['sims', 'Simulations'], ['models', 'Houses and models'], ['versions', 'Versions of each']];
   S.page = box => { const w = el('div', 'account about plus'), sec = (t, ...n) => { const s = el('section'); s.append(el('h3', '', t), ...n); w.append(s); }, act = el('div', 'pair'), note = el('p', 'note'), mind = el('div'); note.setAttribute('role', 'status');
     const paint = () => { if (!w.isConnected && w.parentNode === null && w.dataset.up) return subs.delete(paint); const s = S.now, u = me.user; note.textContent = ''; note.dataset.tone = 'none'; act.replaceChildren();
       if (!u) act.append(btn('Sign in first', () => { OW.profile.close(); OW.weave.enter(() => OW.profile.open('plus')); }));
       else if (s && s.plus) { note.textContent = state(s); note.dataset.tone = ''; }
       else { act.append(buyLink()); if (waiting) { note.textContent = 'Waiting for Stripe. This page notices by itself when it is done'; note.dataset.tone = 'load'; } } act.hidden = !act.firstChild; if (!mind.querySelector('form') && !mind.querySelector('.took')) mind.replaceChildren(...regret(s, paint)); };
-    w.append(el('h2', '', PLAN.name), el('p', 'lead', `More room, for ${PLAN.price}. Everything here stays free without it.`));
-    const t = el('table', 'room'), row = (tag, ...c) => { const r = el('tr'); for (const x of c) r.append(el(tag, '', String(x))); t.append(r); }; row('th', 'Room for', 'Free', PLAN.name); for (const [k, n] of ROOM) row('td', n, PLAN.limits.free[k], PLAN.limits.plus[k]); w.append(t, note, act);
+    w.append(el('h2', '', PLAN.name), el('p', 'lead', `Build, bring a copy of your data, and have more room, for ${PLAN.price}.`), el('p', '', 'The world and all its layers are free for everybody and stay so, without an account.'));
+    { const l = el('ul', 'readlist'); for (const [a, b] of [['Build', 'Houses straight from the architect’s PDF, furniture in their rooms, 3D models, Minecraft builds, cities from Skylines.'], ['A copy of your data', 'What Instagram, Facebook, TikTok, LinkedIn or Spotify hand out about you, as exhibitions, pages, a path and an avatar.'], ['More room', 'For everything you make.']]) { const li = el('li'); li.append(el('b', '', a), ' ' + b); l.append(li); } w.append(l); }
+    const t = el('table', 'room'), row = (tag, ...c) => { const r = el('tr'); for (const x of c) r.append(el(tag, '', String(x))); t.append(r); }; row('th', 'Room for', 'Free', PLAN.name); for (const [k, n] of ROOM) row('td', n, k === 'versions' && !PLAN.limits.free.models ? 'None' : PLAN.limits.free[k] || 'None', PLAN.limits.plus[k]); w.append(t, note, act);
     sec('How it goes', el('p', '', `${PLAN.price}, tax included. It is no subscription: nothing renews, and there is nothing to cancel. You have it for as long as Open World exists. It belongs to the account you are signed in with.`));
     sec('If you change your mind', mind);
     { const p = el('p', 'fine', 'Stripe takes the payment; Open World never gets your card number. '), link = (t, u) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }; if (cfg.terms) p.append(link('Terms and who sells it', cfg.terms), '. '); p.append(link('What is kept about you', H.privacy()), '.'); w.append(p); }
     paint(); subs.add(paint); box.replaceChildren(w); w.dataset.up = '1'; if (me.user && !S.now) S.ask(); };
-  S.part = () => { const s = S.now; return s && s.plus ? [el('p', '', state(s)), el('p', 'fine', 'It belongs to this account. If you delete the account, it is gone with it.'), ...(open(s) ? [btn('If you change your mind', () => OW.profile.open('plus'), 'quiet')] : [])] : [el('p', '', `More room, for ${PLAN.price}.`), btn('See what it gives', () => OW.profile.open('plus'), 'quiet')]; };
+  S.part = () => { const s = S.now; return s && s.plus ? [el('p', '', state(s)), el('p', 'fine', 'It belongs to this account. If you delete the account, it is gone with it.'), ...(open(s) ? [btn('If you change your mind', () => OW.profile.open('plus'), 'quiet')] : [])] : [el('p', '', `Build, bring a copy of your data, and have more room, for ${PLAN.price}.`), btn('See what it gives', () => OW.profile.open('plus'), 'quiet')]; };
 
   /* ---- taking the contract back ----
      Two presses, as the law has it: one that says what this is, then one that confirms, with the name and the address the answer is to go to. What was sent stands

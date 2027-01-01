@@ -9,6 +9,10 @@ up and comes back when one likes: whoever has brought his things in within the f
 server still understands subscriptions, should there ever be something worth paying for every month. The price stands in two places, `PLAN` in
 `js/guide.js` and `PRICE` in `worker.js`, and a test holds them together.
 
+**What it gives** (decided on 1 January 2027): the whole group *Build*, *A copy of your data*, and more room. Without it an account has room for 5
+exhibitions of 24 pictures, 5 things made of words, 1 path through a life, 1 avatar and 3 simulations. The world and all its layers are free, without an
+account, and stay so. The lock falls together with the sale: as long as `selling` is `false`, everything is open to everybody.
+
 **It is set up and Plus is not on sale.** `selling` in `js/config.js` is `false`: nobody is offered Plus, nobody is asked about it, and
 everything that works is open to everybody.
 
@@ -34,6 +38,26 @@ everything that works is open to everybody.
 It has to hear of: `checkout.session.completed`, `checkout.session.async_payment_succeeded` (some ways of paying take days), `charge.refunded`,
 `charge.dispute.closed`. And, should there ever be a subscription, of `customer.subscription.created`, `customer.subscription.updated`,
 `customer.subscription.deleted`.
+
+## How much room
+
+Worked out on 1 January 2027 from what this runs on, to answer how much one *can* give for ten euros once, and how much one *should*.
+
+| What is scarce | How much there is | What one account may take | So there is room for |
+|---|---|---|---|
+| Files others may see: pictures, houses, models (Realtime Database, free plan) | 1 GB, of which the rules let 900 MB be filled | 28 MB, about 21 MB of files | 32 accounts that fill theirs, or about 75 that use 12 MB as one would expect: three exhibitions, two houses, a model |
+| What is sent out of it | 10 GB a month | no limit for one account | some 2,000 visits a month that look at an exhibition of 5 MB |
+| Things (Firestore, free plan) | 1 GiB, 50,000 reads a day | 150 things, mostly 3 KB each | more than 2,000 accounts |
+
+- **Private things cost nothing:** they stay in the browser of whoever made them. So the numbers of *Plus* only have to fit into the 150 places of an account:
+  30 exhibitions, 30 things made of words, 20 houses and models, 20 simulations, 6 paths and 6 avatars are 112, and leave room for notes, walks and accounts of other services.
+- **What decides is the files.** As it stands, about 75 members of *Plus* fit in: 750 euros, before Stripe's share and tax.
+- **When 600 MB are full** (the keeper's desk says how much is), the files have to move. Staying with Firebase would mean to pay: $5 a month for each GB kept and $1 for
+  each GB sent. An account that fills its 28 MB would then cost $1.60 a year, and one exhibition that many people look at more than that: ten euros would be used up in a few years, and
+  *Plus* is for ever. Cloudflare R2 keeps 10 GB for nothing and takes $0.015 a month for each further GB, and nothing for what is sent: the same account costs less than a cent a year.
+  Then 200 MB for each member would do no harm. R2 wants a payment card in the keeper's account, so it waits for him.
+
+Prices as read on 1 January 2027: [Firebase](https://firebase.google.com/docs/database/usage/billing), [R2](https://developers.cloudflare.com/r2/pricing/).
 
 ## Giving it away
 
