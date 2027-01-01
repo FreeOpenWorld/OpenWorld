@@ -40,6 +40,13 @@ The search of arcgis.com does, asked through `sources.yml`, which costs no web c
 AND (imagery OR aerial OR orthophoto OR "historical map") AND (type:"Map Service" OR type:"Image Service")`, with `"licenseInfo":"[^"]{9,}` to find. Parcels of
 Ontario may not come in: a test wants none there.
 
+For the states of the US that are left: the folder lists of their own servers name what no search finds, and cost no web call through `sources.yml`
+(`…/arcgis/rest/services/<folder>?f=json`, with `"name":"[^"]*(18|19)[0-9][0-9]` to find). Not looked through yet: Kentucky (kyraster.ky.gov, `ImageServices`), Arkansas
+(gis.arkansas.gov, `ImageServices`: 1980 to 2006, and the first land survey, `GLO`), New York State (orthos.its.ny.gov, `wms/2000` to `wms/2025`; a test wants no old map at Buffalo), Oregon
+(imagery.oregonexplorer.info, `NAIP_1995` and later), Washington State (imagery-public.watech.wa.gov, 1989 to 2000, “Public Information”), Rhode Island (maps.edc.uri.edu, `IMG`, since 2003). The US
+Department of Agriculture has old flights too (apps.geo.fpac.usda.gov/nrcs-imagery, `ortho_imagery`): Hawaii 1962 to 1966 (2 to 6 seconds), Alaska 1978 to 1986 and the whole country 1980 to
+1987, both in infrared (3 to 16 seconds). An archive row closes the old maps that volunteers have pinned at that place, and the tests want none at Newark and Buffalo: so no row for the whole country.
+
 Not touched, because the lists alone may grow here: the words of two layers that count their countries, *Property boundaries* (`layers/city.js`) and
 *River levels* (`layers/nature.js`). They want new numbers when this is published.
 
@@ -328,80 +335,80 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 281 | ZM | Zambia | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 282 | ZW | Zimbabwe | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 283 | AT | Austria | in | in: Vienna, Tyrol | in | new | 1 Jan 2027 | Levels: Hydrographischer Dienst in Österreich, CC BY 4.0, all nine states in one answer (gis.lfrz.gv.at) |
-| 284 | BE | Belgium | in | in | in | ? | | |
-| 285 | CZ | Czechia | in | in | in | ? | | |
-| 286 | EE | Estonia | in | in | ? | ? | | |
+| 284 | BE | Belgium | in | in | in | no licence | 1 Jan 2027 | Levels: Flanders’ are closed to other websites (27 Dec). Wallonia’s server lets them in (hydrometrie.wallonie.be, `KiWIS`), but no terms for its levels were found |
+| 285 | CZ | Czechia | in | in | in | no CORS | 1 Jan 2027 | Levels: as read on 27 Dec |
+| 286 | EE | Estonia | in | in | no CORS | none | 1 Jan 2027 | Parcels: kaart.maaamet.ee (`alus-geo`, `TOPOYKSUS_6569`) was refused to a browser in both map grids. Levels: no interface found |
 | 287 | FI | Finland | in | new: Helsinki, 1749 to 1999; Tampere, 1946 to 1987 | none | in | 1 Jan 2027 | Old: City of Helsinki and City of Tampere, CC BY 4.0. Helsinki’s photos of 1932 to 1988 are sharp and quick as well (`Ortoilmakuva_1932` and so on), but marked as the army’s and a firm’s: one page for the keeper to read, hri.fi, *Orthophotographs of Helsinki*. Parcels: Kapsi’s copy (`kiinteistorajat`) shows hardly anything |
 | 288 | FR | France | in | in | in | in | | |
 | 289 | GF | French Guiana | new | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 290 | DE | Germany | in | in: 7 states | in: 15 states | in | | |
 | 291 | GP | Guadeloupe | new | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
-| 292 | HK | Hong Kong SAR China | in | ? | ? | ? | | |
-| 293 | JP | Japan | in | in | ? | ? | | |
-| 294 | LI | Liechtenstein | in | in | ? | ? | | |
+| 292 | HK | Hong Kong SAR China | in | none | none | none | 1 Jan 2027 | Nothing found by search; data.gov.hk’s terms allow everything, commercial use too, so whoever finds a service there may use it |
+| 293 | JP | Japan | in | in | key | no CORS | 1 Jan 2027 | Parcels: the land register’s maps are at geospatial.jp, which wants an account. Levels: river.go.jp turns GitHub’s machine away |
+| 294 | LI | Liechtenstein | in | in | key | none | 1 Jan 2027 | Parcels: as in Switzerland |
 | 295 | MQ | Martinique | new | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 296 | YT | Mayotte | new | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau is a day late there. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
-| 297 | NL | Netherlands | in | in | in | ? | | |
-| 298 | NZ | New Zealand | in | in | ? | ? | | |
-| 299 | PL | Poland | in | ? | in | in | | |
+| 297 | NL | Netherlands | in | in | in | no CORS | 1 Jan 2027 | Levels: as read on 27 Dec |
+| 298 | NZ | New Zealand | in | in | none | none | 1 Jan 2027 | Parcels: LINZ’s are CC BY 4.0 and come with the key this world has (data.linz.govt.nz, layer 50772), but only as a grey fill over everything: work for the code. Levels: every region has its own interface; those of Hawke’s Bay and Canterbury did not answer |
+| 299 | PL | Poland | in | too slow | in | in | 1 Jan 2027 | Old: geoportal.gov.pl (`StandardResolutionTime`) did not answer in 45 seconds |
 | 300 | RE | Réunion | new | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau names gauges, but gives no values. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
-| 301 | SK | Slovakia | in | ? | ? | ? | | |
-| 302 | ES | Spain | in | in | in | ? | | |
+| 301 | SK | Slovakia | in | none | too slow | none | 1 Jan 2027 | Parcels: kataster.skgeodesy.sk stayed silent |
+| 302 | ES | Spain | in | in | in | none | 1 Jan 2027 | Levels: each river basin has a page of its own, no interface found |
 | 303 | BL | St. Barthélemy | new | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 304 | MF | St. Martin | new | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 305 | PM | St. Pierre & Miquelon | new | new: 1950 to 1965 | none | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN has none of these islands. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
-| 306 | SJ | Svalbard & Jan Mayen | in | ? | ? | ? | | |
-| 307 | CH | Switzerland | in | in | ? | in | | |
-| 308 | TW | Taiwan | in | ? | ? | ? | | |
+| 306 | SJ | Svalbard & Jan Mayen | in | none | none | key | 1 Jan 2027 | Levels: NVE’s interface, as in Norway: free key at hydapi.nve.no, NLOD |
+| 307 | CH | Switzerland | in | in | key | in | 1 Jan 2027 | Parcels: the CadastralWebMap answers well (`ch.kantone.cadastralwebmap-farbe`), but its terms of 2012 ask one to register at cadastre.ch/cwm and forbid to sell it |
+| 308 | TW | Taiwan | in | no licence | none | none | 1 Jan 2027 | Old: Academia Sinica’s maps name no terms. Parcels: the pieces were refused. Levels: opendata.wra.gov.tw breaks off |
 | 309 | UY | Uruguay | in | new: 1966 | new | none | 1 Jan 2027 | Old: IDE Uruguay, Licencia de DAG, the whole country. Parcels: Dirección Nacional de Catastro, the same licence. Levels: ambiente.gub.uy names no interface |
-| 310 | US | United States | in | in: New York City | ? | in | | |
-| 311 | US | … Alabama | ? | ? | ? | in | | |
+| 310 | US | United States | in | in: New York City; new: Washington, D.C., 1791 to the 1860s; Maryland, Delaware, Massachusetts, Vermont, Connecticut | new: Maryland, Massachusetts | in | 1 Jan 2027 | Photo: USGS; the states’ own stand below. Old: topoView of USGS lays its sheets out in no service that a web page can ask; what the states have done with them: see Maryland and Massachusetts. Everything else of the whole country that is open is in `licences/CHECKED.md`, *first round* |
+| 311 | US | … Alabama | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 312 | US | … Alaska | ? | ? | ? | in | | |
 | 313 | US | … Arizona | ? | ? | ? | in | | |
 | 314 | US | … Arkansas | in | ? | ? | in | | |
-| 315 | US | … California | ? | ? | ? | in | | |
+| 315 | US | … California | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 316 | US | … Colorado | ? | ? | ? | in | | |
-| 317 | US | … Connecticut | in | ? | ? | in | | |
-| 318 | US | … Delaware | in | ? | ? | in | | |
-| 319 | US | … Florida | ? | ? | ? | in | | |
-| 320 | US | … Georgia | ? | ? | ? | in | | |
+| 317 | US | … Connecticut | in | new: 2004, 2016, 2019 | none | in | 1 Jan 2027 | Old: CT ECO, CC0. 1934, the whole state, answers in a tenth of a second (cteco.uconn.edu, `Mosaic_1934_MAGIC`), © UConn Library: worth a letter |
+| 318 | US | … Delaware | in | new: 1937 | no licence | in | 1 Jan 2027 | Old: FirstMap, public domain; 1926, 1954, 1961, 1968 and 1992 come as well, but no open licence is stated: worth a line to FirstMap. Parcels: they come in lines hardly to be seen, without terms (enterprise.firstmap.delaware.gov, `DE_StateParcels`) |
+| 319 | US | … Florida | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. The state’s own (ca.dep.state.fl.us) was refused. Old maps and parcels not looked for yet |
+| 320 | US | … Georgia | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 321 | US | … Hawaii | ? | ? | ? | in | | |
-| 322 | US | … Idaho | ? | ? | ? | in | | |
+| 322 | US | … Idaho | in | ? | ? | in | | Photo: USGS. The University of Idaho hands out the farm department’s photos of 2004 to 2023, CC BY 4.0 (insideidaho.org, `imagery/idaho_2004` and so on), but takes 5 to 45 seconds. Old maps and parcels not looked for yet |
 | 323 | US | … Illinois | ? | ? | ? | in | | |
-| 324 | US | … Indiana | ? | ? | ? | in | | |
+| 324 | US | … Indiana | new | none | none | in | 1 Jan 2027 | Photo: IndianaMap, CC0. Parcels: only as shapes |
 | 325 | US | … Iowa | ? | ? | ? | in | | |
-| 326 | US | … Kansas | ? | ? | ? | in | | |
+| 326 | US | … Kansas | no licence | ? | ? | in | | Photo: services.kansasgis.org, no open licence (29 Dec). Old maps and parcels not looked for yet |
 | 327 | US | … Kentucky | in | ? | ? | in | | |
-| 328 | US | … Louisiana | ? | ? | ? | in | | |
+| 328 | US | … Louisiana | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 329 | US | … Maine | ? | ? | ? | in | | |
-| 330 | US | … Maryland | in | ? | ? | in | | |
-| 331 | US | … Massachusetts | in | ? | ? | in | | |
+| 330 | US | … Maryland | in | new: 1865; 1892 to 1930 | new | in | 1 Jan 2027 | Old: MD iMAP; Martenet’s map, and the first sheets of USGS. The flights of 1938, 1952 and 1957 show only a few places. Parcels: MD iMAP, in thin grey lines |
+| 331 | US | … Massachusetts | in | new: the coast from the 1890s on; 1995 to 2021 | new | in | 1 Jan 2027 | Old and parcels: MassGIS, for anyone and any purpose (mass.gov). Not laid out as a map: the inland sheets |
 | 332 | US | … Michigan | ? | ? | ? | in | | |
-| 333 | US | … Minnesota | ? | ? | ? | in | | |
-| 334 | US | … Mississippi | ? | ? | ? | in | | |
+| 333 | US | … Minnesota | no licence | ? | ? | in | | Photo: imageserver.gisdata.mn.gov (`mncomp`), quick and sharp; the page with its terms (mngeo.state.mn.us) was not read yet. Old maps and parcels not looked for yet |
+| 334 | US | … Mississippi | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 335 | US | … Missouri | ? | ? | ? | in | | |
 | 336 | US | … Montana | ? | ? | ? | in | | |
 | 337 | US | … Nebraska | ? | ? | ? | in | | |
 | 338 | US | … Nevada | ? | ? | ? | in | | |
 | 339 | US | … New Hampshire | ? | ? | ? | in | | |
-| 340 | US | … New Jersey | in | ? | ? | in | | |
+| 340 | US | … New Jersey | in | no licence | no licence | in | 1 Jan 2027 | Old: the whole state in 1930, quick and sharp (img.nj.gov, `BlackWhite1930`), terms “determined by the steward(s)” and not found: worth a letter. A test wants no row of old maps over Newark |
 | 341 | US | … New Mexico | ? | ? | ? | in | | |
 | 342 | US | … New York | in | in: New York City | ? | in | | |
-| 343 | US | … North Carolina | ? | ? | ? | in | | |
+| 343 | US | … North Carolina | new: the coast; else no licence | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. The state’s own is quick and sharp (services.nconemap.gov), no open licence (29 Dec). Old maps and parcels not looked for yet |
 | 344 | US | … North Dakota | ? | ? | ? | in | | |
-| 345 | US | … Ohio | ? | ? | ? | in | | |
+| 345 | US | … Ohio | no licence | ? | ? | in | | Photo: maps.ohio.gov (`osip_most_current_cache`), quick and sharp, “available for public use at the user’s own risk”. Old maps and parcels not looked for yet |
 | 346 | US | … Oklahoma | ? | ? | ? | in | | |
 | 347 | US | … Oregon | in | ? | ? | in | | |
-| 348 | US | … Pennsylvania | ? | ? | ? | in | | |
+| 348 | US | … Pennsylvania | too slow | ? | ? | in | | Photo: pasda.psu.edu, 16 seconds. Old maps and parcels not looked for yet |
 | 349 | US | … Rhode Island | in | ? | ? | in | | |
-| 350 | US | … South Carolina | ? | ? | ? | in | | |
+| 350 | US | … South Carolina | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 351 | US | … South Dakota | ? | ? | ? | in | | |
-| 352 | US | … Tennessee | ? | ? | ? | in | | |
-| 353 | US | … Texas | ? | ? | ? | in | | |
+| 352 | US | … Tennessee | no licence | ? | ? | in | | Photo: tnmap.tn.gov, quick and sharp, but its terms have to be accepted first. Old maps and parcels not looked for yet |
+| 353 | US | … Texas | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 354 | US | … Utah | ? | ? | ? | in | | |
-| 355 | US | … Vermont | in | ? | ? | in | | |
-| 356 | US | … Virginia | ? | ? | ? | in | | |
-| 357 | US | … Washington | ? | ? | ? | in | | |
+| 355 | US | … Vermont | in | new: 1974 to 1992 | none | in | 1 Jan 2027 | Old: VCGI, public domain |
+| 356 | US | … Virginia | new: the coast; else no licence | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. The state’s own is quick and sharp (vginmaps.vdem.virginia.gov, `MostRecentImagery_WGS`), its parcels too (`VA_Parcels`): no licence stated, worth a letter. Old maps not looked for yet |
+| 357 | US | … Washington | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 358 | US | … West Virginia | ? | ? | ? | in | | |
-| 359 | US | … Wisconsin | ? | ? | ? | in | | |
+| 359 | US | … Wisconsin | no licence | ? | ? | in | | Photo: dnrmaps.wi.gov (`EN_Image_Basemap_Latest_Leaf_Off`), no open licence stated. Old maps and parcels not looked for yet |
 | 360 | US | … Wyoming | ? | ? | ? | in | | |
