@@ -17,17 +17,16 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 | `other grid` | open, but cut along a map grid of its own that this world does not know yet (GRIDS in `js/worker.js`) |
 | `none` | looked for, nothing found |
 
-Seen in the try-out of 1 January 2027 only, not yet in the world itself: the Faroe Islands' photo and South Tyrol's parcels (neither had come in when the
-picture was taken, some ten seconds after arriving), Moldova's photo of 2007, and Sydney, Newcastle and Wollongong, which came last. The Faroe Islands' parcels do
-come, but their lines and numbers are so pale that they hardly show on snow. Of every other source that is `new` one spot was looked at in the world
-itself; of Colombia's gauges the marks, not the readings. Of what came with Canada, Canberra and Adelaide later that day five spots were looked at: Pitt
-Meadows, where the photos of Maple Ridge, Port Coquitlam and Coquitlam meet, Langley in 2019, Vancouver in 1960, the photo and the lots of Regina, and
-Niagara Falls in 1830, 1870 and 1940. All of it came and lay right; only Hall's map of 1818 lies some hundred metres beside the river and is to be read from
-five kilometres up. Not looked at yet: the photos of today of Vancouver, Surrey, Langley, Kelowna, Strathcona County and Grande Prairie, and the old ones of
-Coquitlam, Victoria, the Okanagan, Grande Prairie, Regina, Kingston, Markham, Ottawa, Halifax, Tuktoyaktuk, Canberra and Adelaide.
+Looked at in the world itself on 1 January 2027: one spot at least of everything that is `new` down to No. 164. All of it came and lay right, but for these: the
+photo of the Faroe Islands came and lay under the snow of that day, as the lines and numbers of their parcels did, which are pale besides; of Colombia's gauges the
+marks were seen, not the readings; and Hall's map of Niagara of 1818 lies some hundred metres beside the river and is to be read from five kilometres up.
 
 Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which one `maps` stands at. Where the day's snow lies on the
-ground, it lies on photos and lots alike; `await js(() => { OW.sky.want.depth = 0; OW.sky.now.depth = 0; })` takes it off for a look.
+ground, it lies on the photos of today and on lots (no longer on the maps and photos of other years); `await js(() => { OW.sky.want.depth = 0; OW.sky.now.depth = 0; })`
+right before the picture takes it off for a look.
+
+Where the boxes of two rows overlap, the one that stands first in its list is taken. So Toronto's box had hidden Markham's photos of 1960 and 1974: whoever adds a town
+beside one that is there already looks at a spot between them.
 
 For the next places: no web search names the towns and universities that lay their own photos and maps out (Kingston, Niagara, Grande Prairie, Squamish).
 The search of arcgis.com does, asked through `sources.yml`, which costs no web call: `https://www.arcgis.com/sharing/rest/search?f=json&num=40&q=(<towns>)
