@@ -20,8 +20,19 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 Seen in the try-out of 1 January 2027 only, not yet in the world itself: the Faroe Islands' photo and South Tyrol's parcels (neither had come in when the
 picture was taken, some ten seconds after arriving), Moldova's photo of 2007, and Sydney, Newcastle and Wollongong, which came last. The Faroe Islands' parcels do
 come, but their lines and numbers are so pale that they hardly show on snow. Of every other source that is `new` one spot was looked at in the world
-itself; of Colombia's gauges the marks, not the readings. What came with Canada, Canberra and Adelaide later that day was not looked at in the world itself yet. Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which
-one `maps` stands at.
+itself; of Colombia's gauges the marks, not the readings. Of what came with Canada, Canberra and Adelaide later that day five spots were looked at: Pitt
+Meadows, where the photos of Maple Ridge, Port Coquitlam and Coquitlam meet, Langley in 2019, Vancouver in 1960, the photo and the lots of Regina, and
+Niagara Falls in 1830, 1870 and 1940. All of it came and lay right; only Hall's map of 1818 lies some hundred metres beside the river and is to be read from
+five kilometres up. Not looked at yet: the photos of today of Vancouver, Surrey, Langley, Kelowna, Strathcona County and Grande Prairie, and the old ones of
+Coquitlam, Victoria, the Okanagan, Grande Prairie, Regina, Kingston, Markham, Ottawa, Halifax, Tuktoyaktuk, Canberra and Adelaide.
+
+Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which one `maps` stands at. Where the day's snow lies on the
+ground, it lies on photos and lots alike; `await js(() => { OW.sky.want.depth = 0; OW.sky.now.depth = 0; })` takes it off for a look.
+
+For the next places: no web search names the towns and universities that lay their own photos and maps out (Kingston, Niagara, Grande Prairie, Squamish).
+The search of arcgis.com does, asked through `sources.yml`, which costs no web call: `https://www.arcgis.com/sharing/rest/search?f=json&num=40&q=(<towns>)
+AND (imagery OR aerial OR orthophoto OR "historical map") AND (type:"Map Service" OR type:"Image Service")`, with `"licenseInfo":"[^"]{9,}` to find. Parcels of
+Ontario may not come in: a test wants none there.
 
 Not touched, because the lists alone may grow here: the words of two layers that count their countries, *Property boundaries* (`layers/city.js`) and
 *River levels* (`layers/nature.js`). They want new numbers when this is published.
