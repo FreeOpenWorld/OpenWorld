@@ -86,17 +86,17 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 4 | Berlin | DE · Berlin | 52.520, 13.405 | ? | ? (Geoportal Berlin) | in: since 1902 | ? | ? | | |
 | 5 | Vienna | AT · Vienna | 48.208, 16.373 | ? | ? (basemap.at) | in: since 1938 | ? | in | | |
 | 6 | Zurich | CH · Zurich | 47.377, 8.541 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
-| 7 | Basel | CH · Basel-City | 47.557, 7.593 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
+| 7 | Basel | CH · Basel-City | 47.557, 7.593 | ? | ? (swisstopo) | ? (since 1844) | ? | new | | Trees: 32,813, kind and day of planting, CC BY 4.0 |
 | 8 | Geneva | CH · Geneva | 46.204, 6.143 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
 | 9 | Bern | CH · Bern | 46.948, 7.447 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
 | 10 | Lausanne | CH · Vaud | 46.520, 6.633 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
 | 11 | Paris | FR · Ile-de-France | 48.857, 2.352 | ? | ? (IGN) | ? (since 1756) | in | in | | |
 | 12 | Lyon | FR · Auvergne-Rhône-Alpes | 45.760, 4.836 | in | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 13 | Nantes | FR · Pays de la Loire | 47.218, -1.554 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 14 | Toulouse | FR · Occitania | 43.604, 1.444 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 15 | Bordeaux | FR · Nouvelle-Aquitaine | 44.838, -0.579 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 16 | Strasbourg | FR · Grand Est | 48.573, 7.752 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 17 | Rennes | FR · Brittany | 48.117, -1.678 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 13 | Nantes | FR · Pays de la Loire | 47.218, -1.554 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 123,837 of the whole Métropole, kind, height class, trunk, Licence Ouverte |
+| 14 | Toulouse | FR · Occitania | 43.604, 1.444 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 124,214, kind, height class, year, Licence Ouverte 2.0 |
+| 15 | Bordeaux | FR · Nouvelle-Aquitaine | 44.838, -0.579 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 86,361 of the Métropole, kind, height, girth, year, Licence Ouverte |
+| 16 | Strasbourg | FR · Grand Est | 48.573, 7.752 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 84,426 of the Eurométropole, kind, height, trunk, Licence Ouverte 2.0 |
+| 17 | Rennes | FR · Brittany | 48.117, -1.678 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 191,745 of the Métropole, kind, height, girth, ODbL |
 | 18 | Lille | FR · Hauts-de-France | 50.637, 3.063 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
 | 19 | Marseille | FR · Provence-Alpes-Côte d'Azur | 43.296, 5.370 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
 | 20 | Montpellier | FR · Occitania | 43.611, 3.877 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
@@ -106,20 +106,20 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 24 | Rotterdam | NL · South Holland | 51.922, 4.479 | in | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
 | 25 | The Hague | NL · South Holland | 52.079, 4.312 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
 | 26 | Utrecht | NL · Utrecht | 52.091, 5.122 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
-| 27 | Eindhoven | NL · North Brabant | 51.441, 5.478 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
+| 27 | Eindhoven | NL · North Brabant | 51.441, 5.478 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: 127,859, kind, height class, year, public domain |
 | 28 | Groningen | NL · Groningen | 53.219, 6.567 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
-| 29 | Brussels | BE · Brussels-Capital | 50.847, 4.352 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | ? | | |
+| 29 | Brussels | BE · Brussels-Capital | 50.847, 4.352 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | new | | Trees: 31,695 within the City of Brussels (not the other 18 communes), kind, CC BY 4.0 |
 | 30 | Antwerp | BE · Antwerp | 51.221, 4.400 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | ? | | |
-| 31 | Ghent | BE · East Flanders | 51.054, 3.725 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | ? | | |
+| 31 | Ghent | BE · East Flanders | 51.054, 3.725 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | new | | Trees: 68,240, kind, girth, year, free reuse |
 | 32 | Bruges | BE · West Flanders | 51.209, 3.225 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | ? | | |
 | 33 | Liège | BE · Liège | 50.645, 5.573 | ? | ? (Service public de Wallonie) | ? (since 1770) | ? | ? | | |
-| 34 | Namur | BE · Namur | 50.467, 4.867 | ? | ? (Service public de Wallonie) | ? (since 1770) | ? | ? | | |
+| 34 | Namur | BE · Namur | 50.467, 4.867 | ? | ? (Service public de Wallonie) | ? (since 1770) | ? | new | | Trees: 12,261, kind, CC BY |
 | 35 | Luxembourg | LU | 49.611, 6.130 | ? | ? (Administration du cadastre et de la topographie) | in: since 1967 | ? | ? | | |
 | 36 | Cologne | DE · North Rhine-Westphalia | 50.938, 6.960 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
 | 37 | Düsseldorf | DE · North Rhine-Westphalia | 51.225, 6.776 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
-| 38 | Dortmund | DE · North Rhine-Westphalia | 51.514, 7.465 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 38 | Dortmund | DE · North Rhine-Westphalia | 51.514, 7.465 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | new | | Trees: 155,592, kind, height, girth, year, dl-de/zero |
 | 39 | Essen | DE · North Rhine-Westphalia | 51.456, 7.012 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
-| 40 | Bonn | DE · North Rhine-Westphalia | 50.735, 7.102 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 40 | Bonn | DE · North Rhine-Westphalia | 50.735, 7.102 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | new | | Trees: 65,663, kind, CC0, in the copy Esri Deutschland laid out (the city’s own is one file); some of its umlauts are broken |
 | 41 | Münster | DE · North Rhine-Westphalia | 51.962, 7.626 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
 | 42 | Aachen | DE · North Rhine-Westphalia | 50.776, 6.084 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
 | 43 | Munich | DE · Bavaria | 48.137, 11.575 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
@@ -141,7 +141,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 59 | Braunschweig | DE · Lower Saxony | 52.264, 10.523 | ? | ? (LGLN) | ? (none) | ? | ? | | |
 | 60 | Rostock | DE · Mecklenburg-Western Pomerania | 54.092, 12.131 | ? | ? (GeoBasis-DE / MV) | ? (none) | ? | ? | | |
 | 61 | Kiel | DE · Schleswig-Holstein | 54.323, 10.135 | ? | ? (GeoBasis-DE / LVermGeo SH) | ? (since 1878) | ? | ? | | |
-| 62 | Potsdam | DE · Brandenburg | 52.396, 13.058 | in | ? (GeoBasis-DE / LGB) | ? (since 1902) | ? | ? | | |
+| 62 | Potsdam | DE · Brandenburg | 52.396, 13.058 | in | ? (GeoBasis-DE / LGB) | ? (since 1902) | ? | new | | Trees: 283,699 in three lists, every tree of the town map, leaf or needle only, dl-de/zero |
 | 63 | Magdeburg | DE · Saxony-Anhalt | 52.131, 11.629 | ? | ? (GeoBasis-DE / LVermGeo LSA) | ? (none) | ? | ? | | |
 | 64 | Halle | DE · Saxony-Anhalt | 51.482, 11.970 | ? | ? (GeoBasis-DE / LVermGeo LSA) | ? (none) | ? | ? | | |
 | 65 | Erfurt | DE · Thuringia | 50.978, 11.029 | ? | ? (GDI-Th) | ? (none) | ? | ? | | |
@@ -152,12 +152,12 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 70 | Linz | AT · Upper Austria | 48.306, 14.286 | ? | ? (basemap.at) | ? (none) | ? | ? | | |
 | 71 | Salzburg | AT · Salzburg | 47.800, 13.045 | ? | ? (basemap.at) | ? (none) | ? | ? | | |
 | 72 | Innsbruck | AT · Tyrol | 47.269, 11.393 | ? | ? (basemap.at) | ? (since 1940) | ? | ? | | |
-| 73 | Brno | CZ · Southeast | 49.195, 16.608 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
+| 73 | Brno | CZ · Southeast | 49.195, 16.608 | ? | ? (ČÚZK) | ? (since 1950) | in | new | | Trees: 144,477 with bushes and stumps, which are left out, kind, CC BY |
 | 74 | Ostrava | CZ · Moravian-Silesian Region | 49.835, 18.282 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
 | 75 | Plzeň | CZ · Southwest | 49.747, 13.378 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
 | 76 | Olomouc | CZ · Central Moravia | 49.594, 17.251 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
 | 77 | Liberec | CZ · Northeast | 50.767, 15.056 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
-| 78 | Bratislava | SK · Bratislava Region | 48.144, 17.110 | ? | ? (GKÚ Bratislava) | ? (none) | ? | ? | | |
+| 78 | Bratislava | SK · Bratislava Region | 48.144, 17.110 | ? | ? (GKÚ Bratislava) | ? (none) | ? | a part: Petržalka | | Trees: Petržalka south of the river, 9,397, kind and girth, CC BY 4.0 |
 | 79 | Košice | SK · Košice Region | 48.717, 21.261 | ? | ? (GKÚ Bratislava) | ? (none) | ? | ? | | |
 | 80 | Copenhagen | DK · Capital Region of Denmark | 55.676, 12.568 | ? | ? (none) | ? (none) | ? | ? | | |
 | 81 | Aarhus | DK · Central Denmark Region | 56.157, 10.211 | ? | ? (none) | ? (none) | ? | ? | | |
@@ -190,19 +190,19 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 108 | Lublin | PL · Lublin Voivodeship | 51.247, 22.568 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
 | 109 | Katowice | PL · Silesian Voivodeship | 50.259, 19.022 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
 | 110 | Bydgoszcz | PL · Kuyavian-Pomeranian Voivodeship | 53.123, 18.008 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
-| 111 | London | GB · England | 51.507, -0.128 | ? | ? (none) | ? (none) | ? | ? | | |
+| 111 | London | GB · England | 51.507, -0.128 | ? | ? (none) | ? (none) | ? | two boroughs: Camden, Lambeth | | Trees: Camden (kind, height, trunk) and Lambeth (kind), OGL 3.0. The list of all boroughs together at the London Datastore is a file |
 | 112 | Manchester | GB · England | 53.480, -2.243 | ? | ? (none) | ? (none) | ? | ? | | |
 | 113 | Birmingham | GB · England | 52.480, -1.903 | ? | ? (none) | ? (none) | ? | ? | | |
 | 114 | Leeds | GB · England | 53.800, -1.549 | ? | ? (none) | ? (none) | ? | ? | | |
 | 115 | Liverpool | GB · England | 53.408, -2.991 | ? | ? (none) | ? (none) | ? | ? | | |
-| 116 | Bristol | GB · England | 51.455, -2.588 | ? | ? (none) | ? (none) | ? | ? | | |
+| 116 | Bristol | GB · England | 51.455, -2.588 | ? | ? (none) | ? (none) | ? | new | | Trees: 56,435, kind, height, trunk, OGL 3.0 |
 | 117 | Newcastle | GB · England | 54.978, -1.617 | ? | ? (none) | ? (none) | ? | ? | | |
 | 118 | Sheffield | GB · England | 53.381, -1.470 | ? | ? (none) | ? (none) | ? | ? | | |
 | 119 | Cambridge | GB · England | 52.205, 0.122 | ? | ? (none) | ? (none) | ? | ? | | |
 | 120 | Oxford | GB · England | 51.752, -1.258 | ? | ? (none) | ? (none) | ? | ? | | |
 | 121 | York | GB · England | 53.959, -1.082 | ? | ? (none) | ? (none) | ? | ? | | |
 | 122 | Bath | GB · England | 51.381, -2.359 | ? | ? (none) | ? (none) | ? | ? | | |
-| 123 | Edinburgh | GB · Scotland | 55.953, -3.188 | ? | ? (none) | ? (none) | ? | ? | | |
+| 123 | Edinburgh | GB · Scotland | 55.953, -3.188 | ? | ? (none) | ? (none) | ? | new | | Trees: 50,400, kind, height class, OGL 3.0 |
 | 124 | Glasgow | GB · Scotland | 55.861, -4.250 | ? | ? (none) | ? (none) | ? | ? | | |
 | 125 | Aberdeen | GB · Scotland | 57.149, -2.094 | ? | ? (none) | ? (none) | ? | ? | | |
 | 126 | Cardiff | GB · Wales | 51.481, -3.179 | ? | ? (none) | ? (none) | ? | ? | | |
@@ -220,7 +220,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 138 | San Sebastián | ES · Basque Country | 43.318, -1.981 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
 | 139 | Pamplona | ES · Navarre | 42.817, -1.643 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
 | 140 | Palma | ES · Balearic Islands | 39.570, 2.650 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
-| 141 | Las Palmas | ES · Canary Islands | 28.124, -15.436 | ? | ? (IGN España) | ? (none) | ? | ? | | |
+| 141 | Las Palmas | ES · Canary Islands | 28.124, -15.436 | ? | ? (IGN España) | ? (none) | new | ? | | Ages: the houses of the cadastre, CC BY 4.0 |
 | 142 | Girona | ES · Catalonia | 41.983, 2.824 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
 | 143 | Santiago de Compostela | ES · Galicia | 42.880, -8.545 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
 | 144 | Granada | ES · Andalusia | 37.177, -3.599 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
@@ -230,7 +230,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 148 | Milan | IT · Lombardy | 45.464, 9.190 | ? | ? (AGEA) | ? (since 1975) | ? | ? | | |
 | 149 | Rome | IT · Lazio | 41.903, 12.496 | ? | ? (AGEA) | ? (none) | ? | ? | | |
 | 150 | Turin | IT · Piedmont | 45.070, 7.687 | ? | ? (AGEA) | ? (none) | ? | ? | | |
-| 151 | Bologna | IT · Emilia-Romagna | 44.494, 11.343 | ? | in: Comune di Bologna | ? (since 1853) | ? | ? | | |
+| 151 | Bologna | IT · Emilia-Romagna | 44.494, 11.343 | ? | in: Comune di Bologna | ? (since 1853) | ? | new | | Trees: 87,285, kind, height class, CC BY 4.0 |
 | 152 | Florence | IT · Tuscany | 43.769, 11.256 | ? | ? (AGEA) | ? (none) | ? | ? | | |
 | 153 | Venice | IT · Veneto | 45.438, 12.327 | ? | ? (AGEA) | ? (none) | ? | ? | | |
 | 154 | Genoa | IT · Liguria | 44.406, 8.934 | ? | in: Comune di Genova | ? (none) | ? | ? | | |
@@ -267,30 +267,30 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 185 | Lviv | UA · Lviv Oblast | 49.842, 24.032 | ? | ? (none) | ? (none) | ? | ? | | |
 | 186 | Istanbul | TR · Istanbul | 41.013, 28.955 | ? | ? (none) | ? (none) | ? | ? | | |
 | 187 | Izmir | TR · Izmir | 38.419, 27.129 | ? | ? (none) | ? (none) | ? | ? | | |
-| 188 | New York | US · New York | 40.713, -74.006 | ? | in: City of New York | in: since 1924 | in | ? | | |
-| 189 | Washington | US · District of Columbia | 38.899, -77.037 | ? | ? (DC GIS) | in: since 1791 | ? | ? | | |
+| 188 | New York | US · New York | 40.713, -74.006 | ? | in: City of New York | in: since 1924 | in | new | | Trees: every tree of NYC Parks, kind, trunk, year |
+| 189 | Washington | US · District of Columbia | 38.899, -77.037 | ? | ? (DC GIS) | in: since 1791 | ? | new | | Trees: 224,634 with empty and retired places, which are left out, kind, height, trunk, year, CC BY 4.0 |
 | 190 | Boston | US · Massachusetts | 42.360, -71.058 | ? | ? (MassGIS) | ? (since 1895) | ? | ? | | |
-| 191 | Cambridge, Massachusetts | US · Massachusetts | 42.375, -71.106 | ? | ? (MassGIS) | ? (since 1895) | ? | ? | | |
+| 191 | Cambridge, Massachusetts | US · Massachusetts | 42.375, -71.106 | ? | ? (MassGIS) | ? (since 1895) | ? | new | | Trees: 43,527 with retired places, which are left out, kind, trunk, year, PDDL |
 | 192 | Philadelphia | US · Pennsylvania | 39.952, -75.164 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 193 | Chicago | US · Illinois | 41.879, -87.630 | ? | ? (USGS) | ? (none) | ? | ? | | |
-| 194 | San Francisco | US · California | 37.779, -122.419 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 194 | San Francisco | US · California | 37.779, -122.419 | ? | in: NOAA | ? (none) | ? | new | | Trees: the street trees, kind, trunk, year, PDDL, in the city’s copy at Esri (its own server DataSF lets no page read it) |
 | 195 | Los Angeles | US · California | 34.052, -118.244 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 196 | San Diego | US · California | 32.716, -117.161 | ? | in: NOAA | ? (none) | ? | ? | | |
-| 197 | San José | US · California | 37.335, -121.891 | ? | in: NOAA | ? (none) | ? | ? | | |
-| 198 | Oakland | US · California | 37.804, -122.271 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 197 | San José | US · California | 37.335, -121.891 | ? | in: NOAA | ? (none) | ? | new | | Trees: 344,994 with empty places, which are left out, kind, height, trunk, CC BY |
+| 198 | Oakland | US · California | 37.804, -122.271 | ? | in: NOAA | ? (none) | ? | other form | | Trees: `data.oaklandca.gov`, `4jcx-enxf`, CC0, but thousands of them are entered at one spot in the centre |
 | 199 | Sacramento | US · California | 38.582, -121.494 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 200 | Seattle | US · Washington | 47.606, -122.332 | ? | ? (USGS) | ? (since 1980) | ? | ? | | |
 | 201 | Portland | US · Oregon | 45.515, -122.678 | ? | ? (Oregon Statewide Imagery Program) | ? (since 1980) | ? | ? | | |
-| 202 | Denver | US · Colorado | 39.739, -104.990 | ? | ? (USGS) | ? (none) | ? | ? | | |
-| 203 | Boulder | US · Colorado | 40.015, -105.271 | ? | in: City of Boulder | in: since 1980 | ? | ? | | |
-| 204 | Austin | US · Texas | 30.267, -97.743 | ? | ? (USGS) | in: since 1940 | ? | ? | | |
+| 202 | Denver | US · Colorado | 39.739, -104.990 | ? | ? (USGS) | ? (none) | ? | new | | Trees: the inventory of 2014 and 2015, kind, public domain. The newer one of Denver names no licence |
+| 203 | Boulder | US · Colorado | 40.015, -105.271 | ? | in: City of Boulder | in: since 1980 | ? | new | | Trees: 49,570, kind, trunk, CC0 |
+| 204 | Austin | US · Texas | 30.267, -97.743 | ? | ? (USGS) | in: since 1940 | ? | new | | Trees: kind and trunk, public domain |
 | 205 | Houston | US · Texas | 29.760, -95.370 | ? | in: NOAA | ? (since 1981) | ? | ? | | |
 | 206 | Dallas | US · Texas | 32.777, -96.797 | ? | ? (USGS) | ? (since 1981) | ? | ? | | |
 | 207 | San Antonio | US · Texas | 29.425, -98.494 | ? | ? (USGS) | ? (since 1981) | ? | ? | | |
 | 208 | Minneapolis | US · Minnesota | 44.978, -93.265 | ? | ? (USGS) | ? (since 1848) | ? | ? | | |
 | 209 | Detroit | US · Michigan | 42.331, -83.046 | ? | ? (USGS) | ? (none) | ? | ? | | |
-| 210 | Cleveland | US · Ohio | 41.499, -81.694 | ? | ? (USGS) | ? (none) | ? | ? | | |
-| 211 | Columbus | US · Ohio | 39.961, -82.999 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 210 | Cleveland | US · Ohio | 41.499, -81.694 | ? | ? (USGS) | ? (none) | new | ? | | Ages: the parcels of the city, ODbL |
+| 211 | Columbus | US · Ohio | 39.961, -82.999 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 317,254 with retired ones, which are left out, trunk only (the kind is a code), CC0 |
 | 212 | Cincinnati | US · Ohio | 39.103, -84.512 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 213 | Pittsburgh | US · Pennsylvania | 40.441, -79.996 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 214 | Baltimore | US · Maryland | 39.290, -76.612 | ? | ? (State of Maryland) | ? (since 1865) | ? | ? | | |
@@ -307,39 +307,39 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 225 | Madison | US · Wisconsin | 43.073, -89.401 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 226 | St. Louis | US · Missouri | 38.627, -90.199 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 227 | Kansas City | US · Missouri | 39.100, -94.579 | ? | ? (USGS) | ? (none) | ? | ? | | |
-| 228 | Salt Lake City | US · Utah | 40.761, -111.891 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 228 | Salt Lake City | US · Utah | 40.761, -111.891 | ? | ? (USGS) | ? (none) | new | ? | | Ages: the parcels of Salt Lake County, CC BY 4.0 |
 | 229 | Phoenix | US · Arizona | 33.448, -112.074 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 230 | Las Vegas | US · Nevada | 36.170, -115.140 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 231 | Honolulu | US · Hawaii | 21.307, -157.858 | ? | ? (USGS) | in: since 1881 | ? | ? | | |
 | 232 | Anchorage | US · Alaska | 61.218, -149.900 | ? | ? (USGS) | ? (since 1978) | ? | ? | | |
 | 233 | Buffalo | US · New York | 42.886, -78.878 | ? | ? (NYS ITS Geospatial Services) | ? (none) | ? | ? | | |
-| 234 | Providence | US · Rhode Island | 41.824, -71.413 | ? | ? (University of Rhode Island Environmental Data Center) | ? (since 1939) | ? | ? | | |
+| 234 | Providence | US · Rhode Island | 41.824, -71.413 | ? | ? (University of Rhode Island Environmental Data Center) | ? (since 1939) | ? | new | | Trees: street trees, kind, trunk, ODC-BY |
 | 235 | San Juan | US · Puerto Rico | 18.466, -66.106 | ? | in: NOAA | ? (since 1963) | ? | ? | | |
-| 236 | Toronto | CA · Ontario | 43.653, -79.383 | ? | in: City of Toronto and King’s Printer for Ontario | in: since 1939 | ? | ? | | |
+| 236 | Toronto | CA · Ontario | 43.653, -79.383 | ? | in: City of Toronto and King’s Printer for Ontario | in: since 1939 | ? | new | | Trees: 1,249,665, every tree of the topographic map with its measured height, without its kind, OGL Toronto. The list of street trees with their kinds is a file only |
 | 237 | Montréal | CA · Quebec | 45.502, -73.567 | ? | ? (Gouvernement du Québec) | ? (none) | ? | ? | | |
-| 238 | Vancouver | CA · British Columbia | 49.283, -123.121 | ? | in: City of Vancouver | in: since 1950 | ? | ? | | |
+| 238 | Vancouver | CA · British Columbia | 49.283, -123.121 | ? | in: City of Vancouver | in: since 1950 | ? | new | | Trees: 184,606, kind, height, trunk, OGL Vancouver |
 | 239 | Ottawa | CA · Ontario | 45.421, -75.697 | ? | ? (King’s Printer for Ontario) | ? (since 1950) | ? | ? | | |
-| 240 | Calgary | CA · Alberta | 51.045, -114.057 | ? | ? (none) | ? (none) | ? | ? | | |
-| 241 | Edmonton | CA · Alberta | 53.544, -113.491 | ? | ? (none) | ? (none) | ? | ? | | |
+| 240 | Calgary | CA · Alberta | 51.045, -114.057 | ? | ? (none) | ? (none) | new | new | | Ages: the parcels of the assessment, OGL Calgary. Trees: kind and trunk, OGL Calgary; its server takes 3 to 9 seconds |
+| 241 | Edmonton | CA · Alberta | 53.544, -113.491 | ? | ? (none) | ? (none) | new | too slow | | Ages: the assessment, a point for each house, OGL Edmonton. Trees: open (OGL Edmonton, `data.edmonton.ca`, `eecg-fc54`), but a block takes 21 seconds |
 | 242 | Québec | CA · Quebec | 46.813, -71.208 | ? | ? (Gouvernement du Québec) | ? (none) | ? | ? | | |
-| 243 | Winnipeg | CA · Manitoba | 49.895, -97.138 | ? | ? (none) | ? (none) | ? | ? | | |
+| 243 | Winnipeg | CA · Manitoba | 49.895, -97.138 | ? | ? (none) | ? (none) | new | new | | Ages: the parcels of the assessment, OGL Canada. Trees: kind and trunk, OGL Canada |
 | 244 | Halifax | CA · Nova Scotia | 44.649, -63.575 | ? | ? (none) | in: since 1947 | ? | ? | | |
 | 245 | Victoria | CA · British Columbia | 48.428, -123.366 | ? | ? (none) | in: since 1932 | ? | ? | | |
 | 246 | Hamilton | CA · Ontario | 43.256, -79.871 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | ? | | |
 | 247 | Waterloo | CA · Ontario | 43.464, -80.520 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | ? | | |
 | 248 | Saskatoon | CA · Saskatchewan | 52.133, -106.670 | ? | ? (none) | ? (none) | ? | ? | | |
-| 249 | Sydney | AU · New South Wales | -33.869, 151.209 | ? | ? (Spatial Services) | in: since 1826 | ? | ? | | |
-| 250 | Melbourne | AU · Victoria | -37.814, 144.963 | in | ? (none) | ? (none) | ? | ? | | |
+| 249 | Sydney | AU · New South Wales | -33.869, 151.209 | ? | ? (Spatial Services) | in: since 1826 | ? | new | | Trees: 49,594 of the City of Sydney (the centre), kind, height, trunk, CC BY 4.0 |
+| 250 | Melbourne | AU · Victoria | -37.814, 144.963 | in | ? (none) | ? (none) | ? | new | | Trees: 82,064 of the City of Melbourne, kind, trunk, CC BY |
 | 251 | Brisbane | AU · Queensland | -27.470, 153.025 | ? | ? (State of Queensland) | ? (none) | ? | ? | | |
-| 252 | Perth | AU · Western Australia | -31.953, 115.857 | ? | ? (none) | ? (none) | ? | ? | | |
+| 252 | Perth | AU · Western Australia | -31.953, 115.857 | ? | ? (none) | ? (none) | ? | new | | Trees: 17,116 of the centre, kind, CC BY 4.0 |
 | 253 | Adelaide | AU · South Australia | -34.929, 138.601 | ? | ? (none) | ? (none) | ? | ? | | |
-| 254 | Canberra | AU · Australian Capital Territory | -35.282, 149.129 | ? | in: Australian Capital Territory and MetroMap | in: since 2012 | ? | ? | | |
-| 255 | Hobart | AU · Tasmania | -42.882, 147.328 | ? | ? (none) | ? (none) | ? | ? | | |
-| 256 | Geelong | AU · Victoria | -38.149, 144.361 | ? | ? (none) | ? (none) | ? | ? | | |
-| 257 | Ballarat | AU · Victoria | -37.562, 143.850 | ? | ? (none) | ? (none) | ? | ? | | |
+| 254 | Canberra | AU · Australian Capital Territory | -35.282, 149.129 | ? | in: Australian Capital Territory and MetroMap | in: since 2012 | ? | new | | Trees: 786,582, kind, CC BY 4.0 |
+| 255 | Hobart | AU · Tasmania | -42.882, 147.328 | ? | ? (none) | ? (none) | ? | new | | Trees: 19,357, nothing but the place, CC BY 4.0 |
+| 256 | Geelong | AU · Victoria | -38.149, 144.361 | ? | ? (none) | ? (none) | ? | new | | Trees: 193,764, kind, height class, year, CC BY 3.0 |
+| 257 | Ballarat | AU · Victoria | -37.562, 143.850 | ? | ? (none) | ? (none) | ? | new | | Trees: 84,127, kind, height class, CC BY 3.0 |
 | 258 | Auckland | NZ · Auckland | -36.849, 174.763 | new | ? (Toitū Te Whenua LINZ, flight by flight) | ? (since 1994) | ? | ? | | 3D: Auckland Light Rail, August 2023, CC BY 4.0, in five parts and in New Zealand’s own grid; 0.14 m off the land in the streets. Its photos are bluish in the shadows, that is how they were taken |
 | 259 | Wellington | NZ · Wellington | -41.287, 174.776 | ? | ? (Toitū Te Whenua LINZ, flight by flight) | ? (since 1994) | ? | ? | | |
-| 260 | Christchurch | NZ · Canterbury | -43.532, 172.637 | ? | ? (Toitū Te Whenua LINZ, flight by flight) | ? (since 1994) | ? | ? | | |
+| 260 | Christchurch | NZ · Canterbury | -43.532, 172.637 | ? | ? (Toitū Te Whenua LINZ, flight by flight) | ? (since 1994) | ? | new | | Trees: kind, height, trunk, CC BY 4.0 |
 | 261 | Dunedin | NZ · Otago | -45.874, 170.504 | ? | ? (Toitū Te Whenua LINZ, flight by flight) | ? (since 1994) | ? | ? | | |
 | 262 | Tokyo | JP | 35.681, 139.767 | in | ? (GSI Japan) | ? (since 1945) | ? | ? | | |
 | 263 | Osaka | JP · Osaka Prefecture | 34.694, 135.502 | in | ? (GSI Japan) | ? (since 1945) | ? | ? | | |
@@ -416,6 +416,46 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 334 | Panama City | PA | 8.953, -79.534 | ? | ? (none) | ? (none) | ? | ? | | |
 | 335 | San José, Costa Rica | CR | 9.933, -84.079 | ? | ? (none) | ? (none) | ? | ? | | |
 | 336 | Havana | CU | 23.137, -82.359 | ? | ? (none) | ? (none) | ? | ? | | |
+| 337 | Tours | FR · Centre-Val de Loire | 47.394, 0.685 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 41,926 of the Métropole, kind, height class, Licence Ouverte 2.0 |
+| 338 | Mulhouse | FR · Grand Est | 47.747, 7.339 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 32,780, kind, year, Licence Ouverte 2.0 |
+| 339 | Versailles | FR · Ile-de-France | 48.805, 2.130 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 6,983 in its avenues, kind, Licence Ouverte 2.0 |
+| 340 | Neuss | DE · North Rhine-Westphalia | 51.199, 6.692 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | new | | Trees: 72,374, kind, height, girth, year, CC0 |
+| 341 | Würzburg | DE · Bavaria | 49.794, 9.930 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | new | | Trees: 43,311, kind, height, girth, dl-de/by |
+| 342 | Delft | NL · South Holland | 52.012, 4.357 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: 36,749, kind, height class, year, CC0 |
+| 343 | Zoetermeer | NL · South Holland | 52.060, 4.494 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: kind, height class, year, CC0 |
+| 344 | Breda | NL · North Brabant | 51.589, 4.776 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: 117,541, nothing but the place, CC0 |
+| 345 | Arnhem | NL · Gelderland | 51.985, 5.899 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: 47,463, kind, year, CC BY 4.0 |
+| 346 | Rheden | NL · Gelderland | 52.006, 6.030 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: 14,886 of 2020 (Velp, Dieren), kind, height class, year, CC BY 4.0 |
+| 347 | Almelo | NL · Overijssel | 52.357, 6.662 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: 42,182, kind, height class, CC0 |
+| 348 | Nottingham | GB · England | 52.954, -1.150 | ? | ? (none) | ? (none) | ? | new | | Trees: 45,843, kind, height, trunk, OGL 3.0 |
+| 349 | Tallaght | IE · Leinster | 53.288, -6.373 | ? | ? (none) | ? (none) | ? | new | | Trees: 68,218 of South Dublin County, a part with kind and height class, CC BY 4.0 |
+| 350 | Kitchener | CA · Ontario | 43.451, -80.493 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | new | | Trees: 100,084, kind, trunk, OGL Kitchener |
+| 351 | Whitby | CA · Ontario | 43.879, -78.942 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | new | | Trees: 53,278, kind, height class, trunk, OGL Whitby |
+| 352 | St. Albert | CA · Alberta | 53.634, -113.627 | ? | ? (none) | ? (none) | ? | new | | Trees: 67,874, kind, OGL St. Albert |
+| 353 | Prince George | CA · British Columbia | 53.913, -122.745 | ? | ? (none) | ? (none) | ? | new | | Trees: 5,502, kind, trunk, OGL Prince George |
+| 354 | Kamloops | CA · British Columbia | 50.675, -120.328 | ? | ? (none) | ? (none) | ? | new | | Trees: 19,747, kind, height, OGL Kamloops |
+| 355 | Maple Ridge | CA · British Columbia | 49.219, -122.598 | ? | in: the cities of Surrey | in: since 1959 | ? | new | | Trees: 15,940, kind, year, OGL Maple Ridge |
+| 356 | Penticton | CA · British Columbia | 49.500, -119.594 | ? | ? (none) | ? (none) | ? | new | | Trees: 9,684, kind, height, trunk, OGL Penticton |
+| 357 | Saint John | CA · New Brunswick | 45.273, -66.063 | ? | ? (Service New Brunswick) | ? (none) | ? | new | | Trees: 4,815, kind, trunk, OGL Saint John |
+| 358 | Hartford | US · Connecticut | 41.764, -72.682 | ? | ? (CT ECO) | ? (since 2004) | new | new | | Ages: the parcels of the state, CC0. Trees: 111,239 drawn from the flight of 2015, leaf or needle only, CC0 |
+| 359 | Bloomington | US · Indiana | 39.167, -86.534 | ? | ? (IndianaMap) | ? (none) | ? | new | | Trees: kind and trunk, PDDL |
+| 360 | Sioux Falls | US · South Dakota | 43.547, -96.729 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 88,736, kind, height, trunk, CC BY 4.0 |
+| 361 | Grand Junction | US · Colorado | 39.067, -108.564 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 16,309, kind, CC0 |
+| 362 | Aspen | US · Colorado | 39.190, -106.819 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 123,230 found from a plane in 2020, height only, CC BY 4.0 |
+| 363 | Tempe | US · Arizona | 33.425, -111.940 | ? | in: City of Tempe | ? (none) | ? | new | | Trees: 26,264 of 2021, kind, trunk, CC BY 4.0 |
+| 364 | Yakima | US · Washington | 46.602, -120.506 | ? | ? (USGS) | ? (since 1980) | ? | new | | Trees: 6,867, kind, trunk, CC BY 4.0 |
+| 365 | Santa Monica | US · California | 34.014, -118.494 | ? | in: NOAA | in: since 2025 | ? | new | | Trees: 34,992, kind, height class, trunk, ODC-BY |
+| 366 | Cranbourne | AU · Victoria | -38.110, 145.283 | ? | ? (none) | ? (none) | ? | new | | Trees: 205,614 of the City of Casey, height, seldom a kind, CC BY 3.0 |
+| 367 | Traralgon | AU · Victoria | -38.196, 146.540 | ? | ? (none) | ? (none) | ? | new | | Trees: 63,852 of Latrobe City, kind, height, trunk, CC BY 4.0 |
+| 368 | Wodonga | AU · Victoria | -36.122, 146.889 | ? | ? (none) | ? (none) | ? | new | | Trees: 94,560, kind, height, CC BY 4.0 |
+| 369 | New Plymouth | NZ · Taranaki | -39.057, 174.075 | ? | ? (Toitū Te Whenua LINZ, flight by flight) | ? (since 1994) | ? | new | | Trees: 2,441, some with their kind, CC BY 4.0 |
+| 370 | New Westminster | CA · British Columbia | 49.207, -122.911 | ? | in: the cities of Surrey | in: since 1950 | new | ? | | Ages: each house, with its architect and builder, OGL New Westminster |
+| 371 | Syracuse | US · New York | 43.048, -76.147 | ? | ? (NYS ITS Geospatial Services) | ? (since 2000) | new | ? | | Ages: the parcels of 2017, PDDL |
+| 372 | New Haven | US · Connecticut | 41.308, -72.928 | ? | ? (CT ECO) | ? (since 2004) | new | ? | | Ages: the parcels of the state, CC0 |
+| 373 | Provo | US · Utah | 40.234, -111.659 | ? | ? (USGS) | ? (none) | new | ? | | Ages: the parcels of Utah County, CC BY 4.0 |
+| 374 | Ogden | US · Utah | 41.223, -111.971 | ? | ? (USGS) | ? (none) | new | ? | | Ages: the parcels of Weber County, CC BY 4.0 |
+| 375 | Medford | US · Oregon | 42.327, -122.876 | ? | ? (Oregon Statewide Imagery Program) | ? (since 1980) | new | ? | | Ages: the tax lots of Jackson County, CC BY 4.0 |
+| 376 | Manlleu | ES · Catalonia | 42.002, 2.285 | ? | ? (IGN España) | ? (since 1875) | new | ? | | Ages: each house, CC BY 4.0 |
 
 ## What the world would have to learn
 

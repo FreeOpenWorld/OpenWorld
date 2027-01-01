@@ -403,6 +403,17 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | The rest of Czechia | The RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) | CC BY 4.0 |
 | New York | The [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city | NYC Open Data, by law free of any restriction on their use |
 | Paris | [Atelier parisien d’urbanisme (Apur)](https://www.arcgis.com/home/search.html?q=EMPRISE_BATIE_PARIS#content), *Emprise bâtie Paris*, with DGFiP and the City of Paris: the year for about half of the houses, the period for all | ODbL |
+| Winnipeg | The [assessment parcels](https://data.winnipeg.ca/d/d4mq-wa44) of the city | Open Government Licence – Canada |
+| Calgary | The [property assessments](https://data.calgary.ca/d/4bsw-nn7w) of the city, by parcel | Open Government Licence – City of Calgary, credit “Contains information licensed under the Open Government Licence – City of Calgary” |
+| Edmonton | The [property information](https://data.edmonton.ca/d/dkk9-cj3x) of the city, a point for each | Open Government Licence – City of Edmonton |
+| New Westminster | [City of New Westminster](https://www.arcgis.com/home/item.html?id=452550329c15416fa2fb24fa367f4893), *Building Age* | Open Government Licence – City of New Westminster |
+| Connecticut | The state’s [GIS Office](https://www.arcgis.com/home/item.html?id=82a733423a244c43a9d4bf552954cea9), *Connecticut CAMA and Parcel Layer*, out of the lists of its towns | CC0 |
+| Syracuse | [City of Syracuse](https://www.arcgis.com/home/item.html?id=121ac55c48f54c3db1c0160e1adf4b9c), its parcels of 2017 | PDDL 1.0 |
+| Cleveland | [City of Cleveland](https://www.arcgis.com/home/item.html?id=44bd466d14ce4d90bc0671c524bf16c2), *Property Insights Dataset* | ODbL |
+| Nine counties of Utah: Salt Lake, Davis, Weber, Wasatch, Utah, Cache, Box Elder, Washington, Iron | [Utah Geospatial Resource Center](https://www.arcgis.com/home/item.html?id=6f900727e16d4ce1a83f2a1ec1d82e60) and the counties, *Parcels LIR* | CC BY 4.0 |
+| Jackson County, Oregon: Medford, Ashland | [Jackson County GIS](https://www.arcgis.com/home/item.html?id=58ae5e6d9699445bad7ad78528785690), *Tax Lots* | CC BY 4.0 |
+| Las Palmas | [Dirección General del Catastro](https://www.arcgis.com/home/item.html?id=c64b62c27c1043b29518b9ae75257a62), *Edificios de catastro*, laid out by the city | CC BY 4.0, credit “© Dirección General del Catastro” |
+| Manlleu | [Ajuntament de Manlleu](https://www.arcgis.com/home/item.html?id=d82494073cbe411990652c3bce5a0126), *Edat dels edificis 2021* | CC BY 4.0 |
 | Everywhere else | The `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
 
 ### Trees a city looks after
@@ -414,6 +425,81 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Prague | [IPR Praha](https://geoportalpraha.cz/en) | CC BY 4.0 |
 | Paris | [Ville de Paris](https://opendata.paris.fr/explore/dataset/les-arbres/), *Les arbres*: kind, height and girth of each | ODbL |
 | Vienna | [Stadt Wien](https://www.data.gv.at/datasets/c91a4635-8b7d-43fe-9b27-d95dec8392a7), *Baumkataster*: kind, year, height and girth of each | CC BY 4.0, credit “Datenquelle: Stadt Wien – data.wien.gv.at” |
+| Toulouse | [Toulouse Métropole](https://data.toulouse-metropole.fr/explore/dataset/arbres-urbains/), *Arbres urbains*: kind, height and year | Licence Ouverte 2.0 |
+| Brussels | [City of Brussels, Brussels Environment, Brussels Mobility](https://opendata.brussels.be/explore/dataset/arbres-bomen-vbx-be-bm/), *Trees managed by the City of Brussels, Brussels Environment and Brussels Mobility*: kind | CC BY 4.0 |
+| Ghent | [Stad Gent](https://data.stad.gent/explore/dataset/locaties-bomen-gent/), *Locaties bomen Gent*: kind, girth and year | Modellicentie Gratis Hergebruik |
+| Namur | [Ville de Namur](https://data.namur.be/explore/dataset/namur-arbres/), *Inventaire des arbres sur le domaine public*: kind and height | CC BY |
+| Rennes | [Rennes Métropole](https://data.rennesmetropole.fr/explore/dataset/arbre/), *Arbres sur l’espace public*: kind, height, girth and year | ODbL |
+| Tours | [Tours Métropole Val de Loire](https://data.tours-metropole.fr/explore/dataset/arbres-tours/), *Arbres*: kind and height | Licence Ouverte 2.0 |
+| Dortmund | [Stadt Dortmund](https://open-data.dortmund.de/explore/dataset/baumkataster/), *Baumkataster*: kind, height, girth and year | dl-de/zero-2-0 |
+| Potsdam | [Landeshauptstadt Potsdam](https://opendata.potsdam.de/explore/dataset/baeume-1-stadtkarte-potsdam/), *Bäume, Stadtkarte Potsdam, 1 to 3*: kind | dl-de/zero-2-0 |
+| Neuss | [Stadt Neuss](https://opendata.rhein-kreis-neuss.de/explore/dataset/stadt-neuss-baumbestand/), *Baumbestand*: kind, height, girth and year | CC0 |
+| Würzburg | [Stadt Würzburg](https://opendata.wuerzburg.de/explore/dataset/baumkataster_stadt_wuerzburg/), *Baumkataster*: kind, height and girth | dl-de/by-2-0 |
+| Basel | [Kanton Basel-Stadt, Stadtgärtnerei, and OpenStreetMap contributors](https://data.bs.ch/explore/dataset/100052/), *Baumkataster: Baumbestand*: kind and year | CC BY 4.0 |
+| Bologna | [Comune di Bologna](https://opendata.comune.bologna.it/explore/dataset/alberi-manutenzioni/), *Alberi in manutenzione*: kind and height | CC BY 4.0 |
+| Melbourne | [City of Melbourne](https://data.melbourne.vic.gov.au/explore/dataset/trees-with-species-and-dimensions-urban-forest/), *Trees, with species and dimensions (Urban Forest)*: kind and girth | CC BY |
+| Vancouver | [City of Vancouver](https://opendata.vancouver.ca/explore/dataset/public-trees/), *Public trees*: kind, height and girth | Open Government Licence – Vancouver, credit “Contains information licensed under the Open Government Licence – Vancouver” |
+| Nantes | [Nantes Métropole](https://data.nantesmetropole.fr/explore/dataset/244400404_patrimoine-arbore-nantes-metropole/), *Patrimoine arboré*: kind, height, girth and year | Licence Ouverte |
+| Bordeaux | [Bordeaux Métropole](https://opendata.bordeaux-metropole.fr/explore/dataset/ec_arbre_p/), *Patrimoine arboré*: kind, height, girth and year | Licence Ouverte |
+| Brno | [Statutární město Brno, data.brno.cz](https://www.arcgis.com/home/item.html?id=1c69f0c46f624344a22535860cfa5a0b), *Pasport zeleně: stromy, keře*: kind | CC BY |
+| Sydney | [City of Sydney](https://www.arcgis.com/home/item.html?id=15c4713a688a48fcb604fc343118af05), *Trees*: kind, height and girth | CC BY 4.0 |
+| Washington | [District of Columbia, Department of Transportation](https://www.arcgis.com/home/item.html?id=f6c3c04113944f23a7993f2e603abaf2), *Urban Forestry Street Trees*: kind, height, girth and year | CC BY 4.0 |
+| Kitchener | [City of Kitchener](https://www.arcgis.com/home/item.html?id=e42a9601b87a4417b3d3d15a0f596f64), *Tree_Inventory*: kind and girth | Open Government Licence – Kitchener, credit “Contains information licensed under the Open Government Licence – The Corporation of the City of Kitchener” |
+| Columbus | [City of Columbus, Recreation and Parks](https://www.arcgis.com/home/item.html?id=674e4a358e8042f69a734f229a93823c), *Public Owned Trees*: girth | CC0 |
+| Perth | [City of Perth](https://www.arcgis.com/home/item.html?id=c5ce51d9789a4e9a8510acb8c8f3ecf4), *Trees in the City*: kind and height | CC BY 4.0 |
+| Canberra | [Australian Capital Territory](https://www.arcgis.com/home/item.html?id=d401a7266ba74dc18c1902ae6e71fe90), *ACTGOV Tree Assets*: kind | CC BY 4.0 |
+| Bristol | [Bristol City Council](https://www.arcgis.com/home/item.html?id=7a99218a4bf347ff948f0e5882406a8c), *Trees*: kind, height and girth | Open Government Licence 3.0, credit “Contains public sector information licensed under the Open Government Licence v3.0” |
+| Cambridge, Massachusetts | [City of Cambridge, Massachusetts](https://www.arcgis.com/home/item.html?id=d560e680c994451c85d4f5f1a002cad2), *Trees*: kind, girth and year | PDDL 1.0 |
+| Christchurch | [Christchurch City Council](https://www.arcgis.com/home/item.html?id=0c557c04453e435ba1e50389db0ede90), *Tree (OpenData)*: kind, height and girth | CC BY 4.0 |
+| Edinburgh | [City of Edinburgh Council](https://www.arcgis.com/home/item.html?id=6c224ada230b4d349cfd739015c7846d), *Trees*: kind and height | Open Government Licence 3.0, credit “Contains public sector information licensed under the Open Government Licence v3.0” |
+| Boulder | [City of Boulder](https://www.arcgis.com/home/item.html?id=dbbae8bdb0a44d17934243b88e85ef2b), *Tree Inventory Open Data*: kind and girth | CC0 |
+| Sioux Falls | [City of Sioux Falls](https://www.arcgis.com/home/item.html?id=c880d62ae5fb4652b1f8e6cbca244107), *Trees*: kind, height, girth and year | CC BY 4.0 |
+| South Dublin | [South Dublin County Council, contains Irish Public Sector Data](https://www.arcgis.com/home/item.html?id=af5db0cb62984fe8afea30e8b2389904), *Tree Data Survey 2026 SDCC*: kind and height | CC BY 4.0 |
+| San José | [City of San José](https://data.sanjoseca.gov/dataset/street-tree), *Street Tree*: kind, height and girth | CC BY |
+| San Francisco | [City and County of San Francisco, DataSF](https://www.arcgis.com/home/item.html?id=b00d10994eb34eec8d0f51682be2a731), *Street Tree List (from DataSF, pulled daily)*: kind, girth and year | PDDL 1.0 |
+| St. Albert | [City of St. Albert](https://www.arcgis.com/home/item.html?id=4cd6fa57df0b44b895ca6dd69118f10a), *Tree Inventory*: kind and year | Open Government Licence – St. Albert, credit “Contains information licensed under the City of St. Albert Open Government Licence” |
+| Whitby | [Town of Whitby](https://www.arcgis.com/home/item.html?id=5be6efcf4f264639874bf07009f155d2), *Trees*: kind, height and girth | Open Government Licence – Whitby, credit “Contains information licensed under the Open Government Licence – Town of Whitby” |
+| Grand Junction | [City of Grand Junction](https://www.arcgis.com/home/item.html?id=cef93c83233749eb9265914aca06b35c), *Trees*: kind | CC0 |
+| Prince George | [City of Prince George](https://www.arcgis.com/home/item.html?id=382244b24c054f0ab92ca9d76facd44c), *Trees*: kind and girth | Open Government Licence – Prince George, credit “Contains information licensed under the Open Government Licence – City of Prince George” |
+| Kamloops | [City of Kamloops](https://www.arcgis.com/home/item.html?id=e14c04be6c6c4692b70147edb937088c), *Tree*: kind, height and year | Open Government Licence – Kamloops, credit “Contains information licensed under the Open Government Licence – Kamloops” |
+| Maple Ridge | [City of Maple Ridge](https://www.arcgis.com/home/item.html?id=290505c676d64cf09989eca1320aedd3), *Street Tree*: kind and year | Open Government Licence – Maple Ridge, credit “Contains information licensed under the Open Government Licence – Maple Ridge” |
+| Lambeth in London | [Lambeth Council](https://www.arcgis.com/home/item.html?id=b8b9488b32b64d458102d66dcd1ae51e), *Trees on Public Land*: kind | Open Government Licence 3.0, credit “Contains public sector information licensed under the Open Government Licence v3.0” |
+| Nottingham | [Nottingham City Council, contains OS data © Crown copyright](https://www.arcgis.com/home/item.html?id=854f59402043403eabce650cc7ab1150), *Trees (NCC Maintained)*: kind, height and girth | Open Government Licence 3.0, credit “Contains public sector information licensed under the Open Government Licence v3.0” |
+| Wodonga | [City of Wodonga](https://www.arcgis.com/home/item.html?id=f6e5ca95559a4253bf7d25897bf8ed15), *Street and reserve trees*: kind and height | CC BY 4.0 |
+| Penticton | [City of Penticton](https://www.arcgis.com/home/item.html?id=e0905b0677bf4b468b57fb52d2d725db), *City Owned Trees*: kind, height and girth | Open Government Licence – Penticton, credit “Contains information licensed under the Open Government Licence – City of Penticton” |
+| Saint John | [The City of Saint John](https://www.arcgis.com/home/item.html?id=1096a3383ff74d919f43879d3f071989), *Urban Forestry Trees*: kind and girth | Open Government Licence – Saint John, credit “Contains information licensed under the Open Government Licence – City of Saint John” |
+| Santa Monica | [City of Santa Monica](https://www.arcgis.com/home/item.html?id=64f5db2cbb224f6d87387999a300b962), *Trees*: kind, height and girth | ODC-BY 1.0 |
+| Delft | [Gemeente Delft](https://www.arcgis.com/home/item.html?id=d83a50486b384bfe8038c2d762f5e628), *Bomenbeheer Delft*: kind, height and year | CC0 |
+| Arnhem | [Gemeente Arnhem](https://www.arcgis.com/home/item.html?id=4d988cd7848049d3a574fcbd477985be), *Bomenkaart*: kind and year | CC BY 4.0 |
+| Zoetermeer | [Gemeente Zoetermeer](https://www.arcgis.com/home/item.html?id=08218c748d4246c1ae014ceced3421da), *Bomen*: kind, height and year | CC0 |
+| Rheden | [Gemeente Rheden](https://www.arcgis.com/home/item.html?id=7d72598513ac4e758575f7b6d572119f), *bomen_gbi_2020_04*: kind, height and year | CC BY 4.0 |
+| Breda | [Gemeente Breda](https://www.arcgis.com/home/item.html?id=2562b6a480ca4b1e97b91c29705fbdeb), *Bomen*: the place alone | CC0 |
+| Almelo | [Gemeente Almelo](https://www.arcgis.com/home/item.html?id=ab0ec123387942f4bd94b4ea8cf8f75d), *Bomen_Almelo*: kind and height | CC0 |
+| Versailles | [Ville de Versailles](https://www.arcgis.com/home/item.html?id=84097f4f6c20458b86afa2228f9c3d93), *Arbres_alignements*: kind | Licence Ouverte 2.0 |
+| Bonn | [Stadt Bonn](https://www.arcgis.com/home/item.html?id=f8f130c1dd4e4ea9b5fe1f2385673cab), *Baumkataster - Bonn*: kind | CC0 |
+| Petržalka in Bratislava | [Mestská časť Bratislava-Petržalka](https://www.arcgis.com/home/item.html?id=6209f0adfe414998b64ee39854a7e894), *Stromy_read_only*: kind and girth | CC BY 4.0 |
+| Toronto | [City of Toronto](https://www.arcgis.com/home/item.html?id=698a3eeb58534103a3bc858d2f1efc79), *COTGEO_TOPO_TREE*: height | Open Government Licence – Toronto, credit “Contains information licensed under the Open Government Licence – Toronto” |
+| Traralgon and the Latrobe Valley | [Latrobe City Council](https://www.arcgis.com/home/item.html?id=cc221ddddf97488cb58f0439a089f8e7), *Tree Inventory (Trees only)*: kind, height and girth | CC BY 4.0 |
+| Tempe | [City of Tempe](https://www.arcgis.com/home/item.html?id=542d8f16fff2466fb3115f209df03fd6), *Tree Inventory*: kind and girth | CC BY 4.0 |
+| Hartford | [City of Hartford](https://www.arcgis.com/home/item.html?id=aa4ef3a45ca340b0b2fec7f4716f0078), *Trees*: kind | CC0 |
+| Yakima | [City of Yakima](https://www.arcgis.com/home/item.html?id=e0dcbf0e64ec4a4ba5f196b9f2c814f9), *Trees*: kind and girth | CC BY 4.0 |
+| Aspen | [City of Aspen](https://www.arcgis.com/home/item.html?id=c87d1c46b7b9465a9fae4bc9cd80e8dc), *Tree_Trunks_2020*: height | CC BY 4.0 |
+| Hobart | [City of Hobart](https://www.arcgis.com/home/item.html?id=d50fa3c9875d43fbb7e462248160e1ee), *TreesWithAssetID*: the place alone | CC BY 4.0 |
+| New Plymouth | [New Plymouth District Council](https://www.arcgis.com/home/item.html?id=abf3a68b34054017a99ec77f5618f005), *Parks - Trees Point*: kind | CC BY 4.0 |
+| Winnipeg | [City of Winnipeg](https://data.winnipeg.ca/d/hfwk-jp4h), *Tree Inventory*: kind and girth | Open Government Licence – Canada |
+| Austin | [City of Austin, Texas, data.austintexas.gov](https://datahub.austintexas.gov/d/wrik-xasw), *Tree Inventory*: kind and girth | public domain |
+| Denver | [City and County of Denver](https://data.colorado.gov/d/wz8h-dap6), *Tree Inventory Denver*: kind | public domain |
+| Bloomington, Indiana | [City of Bloomington](https://data.bloomington.in.gov/d/ndfd-h5qf), *TreeKeeper Inventory*: kind and girth | PDDL 1.0 |
+| New York | [City of New York, NYC Parks](https://data.cityofnewyork.us/d/hn5i-inap), *Forestry Tree Points*: kind, girth and year | NYC Open Data, free of any restriction on its use |
+| Providence | [City of Providence, Forestry Division](https://data.providenceri.gov/d/b77h-59tz), *Providence Tree Dataset*: kind and girth | ODC-BY 1.0 |
+| Calgary | [City of Calgary](https://data.calgary.ca/d/tfs4-3wwa), *Public Trees*: kind and girth | Open Government Licence – City of Calgary, credit “Contains information licensed under the Open Government Licence – City of Calgary” |
+| Camden in London | [London Borough of Camden](https://opendata.camden.gov.uk/d/csqp-kdss), *Trees In Camden*: kind, height and girth | Open Government Licence 3.0, credit “Contains public sector information licensed under the Open Government Licence v3.0” |
+| Strasbourg | [Ville et Eurométropole de Strasbourg](https://data.strasbourg.eu/explore/dataset/patrimoine_arbore/), *Patrimoine arboré*: kind, height and girth | Licence Ouverte 2.0 |
+| Mulhouse | [Ville de Mulhouse](https://data.mulhouse-alsace.fr/explore/dataset/68224_arbres_alignement/), *Caractéristiques des arbres d’alignements*: kind and year | Licence Ouverte 2.0 |
+| Eindhoven | [Gemeente Eindhoven](https://data.eindhoven.nl/explore/dataset/bomen/), *Bomen*: kind, height and year | public domain |
+| Casey near Melbourne | [City of Casey](https://data.casey.vic.gov.au/explore/dataset/council_trees_pt_t1eam/), *City of Casey owned Trees*: kind and height | CC BY 3.0 |
+| Geelong | [City of Greater Geelong](https://www.geelongdataexchange.com.au/explore/dataset/plaprodplacestreepoints_prod/), *Trees*: kind and year | CC BY 3.0 |
+| Ballarat | [City of Ballarat](https://data.ballarat.vic.gov.au/explore/dataset/trees/), *Trees*: kind and height | CC BY 3.0 |
 
 ### Property boundaries
 
