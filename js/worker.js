@@ -34,7 +34,7 @@ OW.workerMain = function () {
   const flying = new Set(), wake = () => { for (const f of flying) { f.woken = true; f.ac.abort(); } };
   async function get(url, tries = 3, ms = 25000, headers) {
     for (let a = 0, again = 0; ; a++) {
-      const f = { ac: new AbortController(), woken: false }, to = setTimeout(() => f.ac.abort(), ms); flying.add(f);
+      const f = { ac: new AbortController(), woken: false, host: url.split('/')[2] }, to = setTimeout(() => f.ac.abort(), ms); flying.add(f);
       try {
         const r = await fetch(url, { signal: f.ac.signal, ...(cfg.page ? { referrer: cfg.page } : {}), ...(headers ? { headers } : {}) });
         if (r.ok && headers && r.status !== 206) { f.ac.abort(); return { status: r.status }; } /* a part was asked for and the whole is on its way, which may be a hundred gigabytes */
@@ -479,10 +479,11 @@ OW.workerMain = function () {
   };
   /* Some servers let nobody in from abroad, and do not say so: each question hangs for twenty seconds, and what lies underneath is asked for only after that (the photos of Napa, Lake Tahoe and Lakeland, seen from
      Prague on 1 January 2027). So a server that has not answered once since the page was opened, and has let questions hang, is passed over. Every half minute one question goes out to it all the same, for it may
-     only have been asleep. A refusal that comes at once costs nothing and is not counted, and our own limit of time only when it has run out twice: some servers take half a minute to wake up */
+     only have been asleep. A refusal that comes at once costs nothing and is not counted, and our own limit of time only when it has run out twice: some servers take half a minute to wake up. Once a server
+     counts as one of these, whatever else still hangs there is let go: a browser keeps six lines to a server, and the rest would wait behind them, twenty seconds for each six. The page is told (js/net.js) */
   const doors = new Map(), HANG = 8000, LATER = 30000, door = u => { const h = u.split('/')[2]; let d = doors.get(h); if (!d) doors.set(h, (d = { open: false, hung: 0, next: 0 })); return d; };
   const passed = d => { if (d.open || d.hung < 3) return false; const now = performance.now(); if (now < d.next) return true; d.next = now + LATER; return false; };
-  const fetched = async (u, ms) => { const d = door(u); if (passed(d)) throw new Error('passed over'); for (let a = 0; ; a++) { const t0 = performance.now(); try { const r = await get(u, 1, ms); d.open = true; return r; } catch (e) { const t = performance.now() - t0, ours = e.name === 'AbortError'; if (!d.open && t > HANG && (a || !ours)) { d.hung += ours ? 1 : t > 2 * HANG ? 3 : 1; d.next = performance.now() + LATER; } if (a || (!d.open && d.hung > 2)) throw e; await sleep(500); } } };
+  const fetched = async (u, ms) => { const d = door(u); if (passed(d)) throw new Error('passed over'); for (let a = 0; ; a++) { const t0 = performance.now(); try { const r = await get(u, 1, ms); if (!d.open) { d.open = true; if (d.hung) self.postMessage({ door: u.split('/')[2], open: true }); } return r; } catch (e) { const t = performance.now() - t0, ours = e.name === 'AbortError'; if (!d.open && t > HANG && (a || !ours)) { const was = d.hung; d.hung += ours ? 1 : t > 2 * HANG ? 3 : 1; d.next = performance.now() + LATER; if (d.hung > 2 && was < 3) { const h = u.split('/')[2]; self.postMessage({ door: h, open: false }); for (const f of flying) if (f.host === h) f.ac.abort(); } } if (a || (!d.open && d.hung > 2)) throw e; await sleep(500); } } };
   const image = (o, z, x, y) => {
     const u = urlFor(o, z, x, y);
     return memo(imgCache, u, () => gate(u, o.parallel || 6, async () => {

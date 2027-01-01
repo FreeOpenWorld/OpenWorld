@@ -25,7 +25,7 @@
   const pool = [], waiting = new Map(); let nextId = 1;
   function startWorkers() {
     const src = URL.createObjectURL(new Blob(['(' + OW.workerMain.toString() + ')()'], { type: 'text/javascript' })), n = Math.min(4, Math.max(2, (navigator.hardwareConcurrency || 4) - 1));
-    for (let i = 0; i < n; i++) { const w = new Worker(src), p = { w, busy: 0 }; w.onmessage = e => { const j = waiting.get(e.data.id); if (!j) return; waiting.delete(e.data.id); p.busy--; e.data.ok ? j.yes(e.data.out) : j.no(new Error(e.data.error)); }; w.onerror = e => console.warn('worker', e.message); pool.push(p); }
+    for (let i = 0; i < n; i++) { const w = new Worker(src), p = { w, busy: 0 }; w.onmessage = e => { if (e.data.door) return OW.net.told(e.data.door, e.data.open); /* which server answers, and which does not */ const j = waiting.get(e.data.id); if (!j) return; waiting.delete(e.data.id); p.busy--; e.data.ok ? j.yes(e.data.out) : j.no(new Error(e.data.error)); }; w.onerror = e => console.warn('worker', e.message); pool.push(p); }
   }
   const tell = m => pool.forEach(p => p.w.postMessage(m));
   const ask = (p, m) => new Promise((yes, no) => { const id = nextId++; waiting.set(id, { yes, no }); p.busy++; p.w.postMessage({ ...m, id }); });

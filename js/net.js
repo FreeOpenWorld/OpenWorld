@@ -20,6 +20,7 @@
      (layers/time.js) or says so (layers/city.js). Where the browser itself gave up after a long wait, one question is enough */
   const doors = new Map(), door = url => { const h = url.split('/')[2]; let d = doors.get(h); if (!d) doors.set(h, (d = { open: false, n: 0, t: 0 })); return d; };
   const left = (url, e, took) => { if (typeof navigator === 'object' && navigator.onLine === false) return; const d = door(url), now = Date.now(); if (e.name === 'TypeError' && took > 15000) d.n = 2; else if (now - d.t > 1500) d.n++; d.t = now; };
+  const told = (host, open) => { const d = door('https://' + host + '/'); if (open) d.open = true; else if (!d.open) { d.n = 2; d.t = Date.now(); } }; /* by the workers that paint the ground (js/worker.js) */
   const silent = url => { const d = doors.get(String(url).split('/')[2]); return !!d && !d.open && d.n > 1 && Date.now() - d.t < 600000; };
 
   /* what is under way just now. When somebody comes back to a page that was out of sight (js/awake.js), it is asked for anew: the old question may have
@@ -57,6 +58,6 @@
   const notes = new Map();
   async function recall(key, keep) { const m = notes.get(key); if (m && Date.now() - m.t < keep * 1000) return m.v; const old = await store('readonly', s => s.get('note:' + key)); if (old && Date.now() - old.t < keep * 1000) { notes.set(key, old); return old.v; } return null; }
   function remember(key, v) { const e = { t: Date.now(), v }; notes.set(key, e); if (notes.size > 400) notes.delete(notes.keys().next().value); store('readwrite', s => s.put(e, 'note:' + key)); }
-  OW.net = { json: (u, o) => get(u, { ...o, as: 'json' }), text: (u, o) => get(u, { ...o, as: 'text' }), blob: (u, o) => get(u, { ...o, as: 'blob' }), buffer: (u, o) => get(u, { ...o, as: 'buffer' }), wait, recall, remember, wake, silent,
+  OW.net = { json: (u, o) => get(u, { ...o, as: 'json' }), text: (u, o) => get(u, { ...o, as: 'text' }), blob: (u, o) => get(u, { ...o, as: 'blob' }), buffer: (u, o) => get(u, { ...o, as: 'buffer' }), wait, recall, remember, wake, silent, told,
     rest: () => { for (const [k, e] of mem) if (!e.busy && /^(?:blob|buffer)/.test(k)) mem.delete(k); /* pictures and files that are kept at hand: they lie in the store of the browser as well, or can be asked for again */ } };
 })();
