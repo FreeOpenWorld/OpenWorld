@@ -287,8 +287,9 @@ Some layers use the best open source of whichever country or city you are in. Th
 | New Caledonia; Wallis and Futuna; Sint Maarten but for its southern edge | [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
 | Bonaire, Saba and Sint Eustatius | [Beeldmateriaal Nederland](https://www.beeldmateriaal.nl/dataroom-caribisch-nederland), Het Waterschapshuis, flown in 2023 and 2024 | CC BY 4.0 |
 | Panama: Barro Colorado Island | [Smithsonian Tropical Research Institute](https://stri.si.edu), orthophoto of 2023 | CC BY-SA 4.0 |
-| United States: the coasts of Virginia, North and South Carolina, Georgia, Florida, Alabama, Mississippi, Louisiana, Texas, California and Washington, and of Puerto Rico | [NOAA, National Geodetic Survey](https://storms.ngs.noaa.gov), flights of 2023 to 2026 along the shore; USGS under and beside them | Public domain, naming the National Oceanic and Atmospheric Administration (NOAA) is asked for |
+| United States: the coasts of Virginia, South Carolina, Georgia, Florida, Alabama, Mississippi, Louisiana, Texas, California and Washington, and of Puerto Rico | [NOAA, National Geodetic Survey](https://storms.ngs.noaa.gov), flights of 2023 to 2026 along the shore; USGS under and beside them | Public domain, naming the National Oceanic and Atmospheric Administration (NOAA) is asked for |
 | United States: Indiana | [IndianaMap](https://www.indianamap.org), Indiana Geographic Information Office, orthophotos of 2022 to 2026 | CC0 |
+| United States: North Carolina | [NC OneMap](https://www.nconemap.gov/pages/imagery), NC Center for Geographic Information and Analysis and NC 911 Board, the newest orthophotos | Free and unrestricted use, naming NC OneMap is asked for |
 | Wherever none of these is open and somebody gave a photo away \* | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence, named with its giver at the bottom of the screen: CC BY, CC BY-SA or CC0, and CC BY-NC, which a site that earns money leaves out |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
 
@@ -361,6 +362,10 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Massachusetts | The first sheets of the Geological Survey along the coast, from the 1890s on; aerial photos of the 1990s, 2001, 2005, 2008 and 2009, and 2021 | [MassGIS](https://www.mass.gov/info-details/learn-about-massgis-data) (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS | May be used by anyone for any purpose, naming the source is asked for |
 | Vermont | Aerial photos of 1974 to 1992 | [VCGI, State of Vermont](https://vcgi.vermont.gov), with Waite-Heindel Environmental Management | Public domain |
 | Connecticut | Aerial photos of 2004, 2016 and 2019 | [CT ECO, University of Connecticut](https://cteco.uconn.edu) | CC0 |
+| North Carolina | Aerial photos of 1993, 2010, 2012 to 2015 and 2016 to 2019 | [NC OneMap](https://www.nconemap.gov/pages/imagery), NC Center for Geographic Information and Analysis | Free and unrestricted use, naming NC OneMap is asked for |
+| Kentucky | Aerial photos of 2012 to 2014 (without the east) and of 2018 to 2022 | [KyFromAbove](https://kyfromabove.ky.gov), Commonwealth of Kentucky | CC0 |
+| Rhode Island | Aerial photos of the springs of 2011 and 2018 | [University of Rhode Island Environmental Data Center, RIGIS](https://www.rigis.org) | CC BY 4.0 |
+| Arkansas \* | The plats of the first land survey, first half of the 19th century | U.S. General Land Office, laid out by the [Arkansas GIS Office](https://gis.arkansas.gov) | Public domain. The state names no terms for its copy, so a site that earns money leaves it out |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
 House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), in New York from the [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city (NYC Open Data, by law free of any restriction on their use), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
@@ -405,6 +410,7 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | New Caledonia | [Government of New Caledonia, DITTT](https://data.gouv.nc/explore/dataset/parcelles-cadastrales-nc/) | Licence Ouverte 2.0 |
 | Uruguay | Dirección Nacional de Catastro, through [IDE Uruguay](https://www.gub.uy/infraestructura-datos-espaciales) | Licence for open data of Uruguay (Licencia de Datos Abiertos), credit required |
 | United States: Maryland | [MD iMAP](https://imap.maryland.gov), Maryland Department of Planning, SDAT | May be passed on, naming the State is asked for |
+| United States: North Carolina | [NC OneMap](https://www.nconemap.gov), NC Center for Geographic Information and Analysis, and the counties of the state | Free and unrestricted use, naming NC OneMap is asked for |
 | United States: Massachusetts | [MassGIS](https://www.mass.gov/info-details/massgis-data-property-tax-parcels) (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS | May be used by anyone for any purpose, naming the source is asked for. Not a survey: only a deed or a surveyor tells the true line |
 
 ### River levels
