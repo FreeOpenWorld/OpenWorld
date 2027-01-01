@@ -33,6 +33,9 @@
   const emilia = (name, o) => shot('https://servizigis.regione.emilia-romagna.it/arcgis/rest/services/public/' + name, o), EMILIA = [[1853, 1976, 'Emilia-Romagna at 1:50,000, 1853', emilia('carta_storica_regionale_1853', { max: 15, paper: PAPER })], [1976, 1994, 'Emilia-Romagna from the air, 1976 to 1978', emilia('RER_1976_78', { max: 18, roofs: true })]];
   const duchy = (id, from, area, name, sheets) => ({ id, from, until: 1994, area, at: (la, lo, h) => h.cc === 'IT' && /Emilia/.test(h.state || '') && inside(la, lo, area), source: ['Regione Emilia-Romagna', 'https://geoportale.regione.emilia-romagna.it'], credit: 'Regione Emilia-Romagna, CC BY 4.0', pick: steps([[from, 1853, name, emilia(sheets, { max: 16 })], ...EMILIA]) });
   const bozen = layer => wms('https://geoservices.buergernetz.bz.it/mapproxy/p_bz-Orthoimagery/wms', layer, { min: 10, max: 17, from: 10, roofs: true });
+  const lux = (year, ends = 'white') => xyz(`https://wmts1.geoportail.lu/opendata/wmts/ortho_${year}/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg`, { min: 10, max: 18, from: 10, roofs: true, ends });
+  const goteborg = year => wms('https://opengeodata.goteborg.se/services/ortofoto/wms/v1', 'orto_' + year, { min: 10, max: 18, from: 10, roofs: true });
+  const iceland = layer => wms('https://gis.lmi.is/mapcache/web-mercator/wms', layer, { min: 8, max: 15, from: 8 });
   const eesti = (layer, max) => xyz(`https://kaart.maaamet.ee/wms/ajalooline?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=${layer}&STYLES=&SRS=EPSG:3301&BBOX={bbox}&WIDTH=512&HEIGHT=512&FORMAT=image/png&TRANSPARENT=true`, { grid: ['lest', 300000, 6700000, 2048, 512], min: 4, max, from: 9, parallel: 4, timeout: 45000 });
   const toronto = id => xyz(`https://gis.toronto.ca/arcgis/rest/services/basemap/cot_${id}/MapServer/tile/{z}/{y}/{x}`, { min: 10, max: 20, from: 10, roofs: true });
   /* New York has flown over itself every second year since 2004, and kept what it had flown before */
@@ -92,5 +95,15 @@
       look: (...a) => OW.nz.look(...a), pick: (y, la, lo) => (y < 1994 || y >= 2027 ? [] : OW.nz.then(y, la, lo)), none: y => OW.nz.none(y) },
     { id: 'jp', from: 1945, until: 1995, area: [122.9, 24, 146, 45.6], at: land('JP'), source: ['GSI Japan', 'https://maps.gsi.go.jp/development/ichiran.html'], credit: 'Geospatial Information Authority of Japan',
       pick: steps([[1945, 1961, 'Japan from the air, 1945 to 1950', gsi('ort_USA10', 'png')], [1961, 1974, 'Japan from the air, 1961 to 1969', gsi('ort_old10', 'png')], [1974, 1979, 'Japan from the air, 1974 to 1978', gsi('gazo1', 'jpg')], [1979, 1984, 'Japan from the air, 1979 to 1983', gsi('gazo2', 'jpg')], [1984, 1987, 'Japan from the air, 1984 to 1986', gsi('gazo3', 'jpg')], [1987, 1995, 'Japan from the air, 1987 to 1990', gsi('gazo4', 'jpg')]]) },
+    { id: 'luxembourg', from: 1967, until: 2024, area: [5.72, 49.43, 6.55, 50.19], at: land('LU'), source: ['Administration du cadastre et de la topographie', 'https://map.geoportail.lu'], credit: 'Administration du cadastre et de la topographie, Luxembourg',
+      pick: steps([[1967, 2001, 'Luxembourg from the air, 1967', lux(1967, 'black')], ...[2001, 2004, 2007, 2010, 2013, 2016, 2018, 2020, 2022, 2024].map((y, i, l) => [y, l[i + 1], 'Luxembourg from the air, ' + y, lux(y)]).slice(0, -1)]) },
+    { id: 'gothenburg', from: 2015, until: 2025, area: [11.6, 57.53, 12.2, 57.87], at: (la, lo, h) => h.cc === 'SE' && inside(la, lo, [11.6, 57.53, 12.2, 57.87]), source: ['City of Gothenburg', 'https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data'], credit: 'City of Gothenburg, CC0',
+      pick: steps([2015, 2017, 2019, 2021, 2023].map(y => [y, y + 2, 'Gothenburg from the air, ' + y, goteborg(y)])) },
+    { id: 'iceland', from: 1950, until: 1990, area: [-24.7, 63.2, -13.3, 66.65], at: land('IS'), source: ['Náttúrufræðistofnun', 'https://www.natt.is/en/resources/open-data'], credit: 'Historical raster maps by Náttúrufræðistofnun, CC BY 4.0',
+      pick: steps([[1950, 1970, 'Iceland on the map sheets of the US Army, 1950', iceland('AMS')], [1970, 1990, 'Iceland’s own sheets at 1:100,000, as last revised before 1983', iceland('LMI_raster:atlas')]]) },
+    { id: 'faroes', from: 1899, until: 1950, area: [-7.75, 61.35, -6.2, 62.42], at: land('FO'), source: ['Umhvørvisstovan', 'https://www.foroyakort.fo'], credit: 'Data from the Faroese Environment Agency, Umhvørvisstovan: Føroyar um 1900 (webservice)',
+      pick: steps([[1899, 1950, 'The Faroe Islands on the Danish staff map, surveyed from 1895 to 1899', arc('https://gis.us.fo/arcgis/rest/services/f20_1900/f20_f1900/MapServer', { min: 9, max: 17, from: 9 })]]) },
+    { id: 'monaco', from: 1820, until: 1966, area: [7.35, 43.7, 7.5, 43.8], at: land('MC'), source: ['IGN', 'https://geoservices.ign.fr'], credit: 'IGN-F / Géoplateforme',
+      pick: steps([[1820, 1950, 'French staff map, 1820 to 1866', ign('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40', 'jpeg', { max: 15 })], [1950, 1966, 'Monaco from the air, 1950 to 1965', ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'png', { max: 18, roofs: true })]]) }
   );
 })();
