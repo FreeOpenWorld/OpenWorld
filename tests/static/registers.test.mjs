@@ -28,6 +28,10 @@ describe('the trees a city looks after', () => {
   test('a tree with needles is known by its Latin name', () => { const re = vm.runInNewContext(/const NEEDLES = (\/.*\/i);/.exec(read('layers/city.js'))[1]); for (const n of ['Picea abies', 'Pinus sylvestris', 'Sequoiadendron giganteum', 'Cupressocyparis leylandii']) assert.ok(re.test(n), n); for (const n of ['Platanus x hispanica', 'Pinellia', 'Tilia cordata', 'Taxon unbekannt', '']) assert.ok(!re.test(n), n); });
 });
 
+describe('the list of cities (licences/CITIES.md)', () => {
+  test('what it says of a city is what the layers have there', async () => { const { now, parse } = await import('../tools/cities.mjs'), l = parse(read('licences/CITIES.md')); assert.ok(l.length > 300); assert.deepEqual(l.map(c => c.n), l.map((c, i) => i + 1), 'numbered from one'); const has = v => /^(?:in|new)\b/.test(v); for (const c of l) { const w = now(c); for (const k of ['model', 'ages', 'trees']) assert.equal(has(c[k]), has(w[k]), `${c.city}: the list says “${c[k]}” for ${k}, the layers say “${w[k]}”`); } });
+});
+
 describe('the servers on which cities lay out their lists', () => {
   const q = u => new URL(u).searchParams;
   test('a WFS is asked for a box counted east before north, and a newer one by the newer words, north before east (as Vienna and the Dutch register want it)', async () => {

@@ -1,0 +1,418 @@
+# City by city: what is open
+
+`licences/COUNTRIES.md` goes by country. Cities often have more: a model of themselves photographed in 3D, a sharper or newer aerial photo than their country, old plans of their own, a register of when each
+house was built, a list of all their trees. This list goes through them once. It grows on the branch `cities`, from the top down: first the **catalogues** (one question there answers for many cities at once),
+then the **countries** whose registers hold for every town in them, then the **cities**. What was found is one row of a list:
+
+| What | Where its row goes | What it has to be |
+|---|---|---|
+| 3D | `CITIES` in `js/mesh.js` | A city as photographed: one surface, or houses that wear their photos. `js/tiles.js` and `js/mesh.js` say at their top what they read. Houses in plain colours are no gain over the ones the world draws itself (looked at in Bern on 1 January 2027): they are noted here and not added |
+| Photo | `AERIAL` in `layers/ground.js` | The city’s own aerial photo, if it is sharper or newer than the country’s, which stands in brackets |
+| Old maps | `OW.archive` in `layers/archive.js` | Plans and photos older than what the country has, or much finer. **The first row that fits is taken**, so a city’s row stands before its country’s and has to bring along what the country has for the other years; if that cannot be done simply, it is noted here and not added |
+| Ages | `OW.registers` in `layers/time.js` | For each house or parcel the year or the period in which it was built |
+| Trees | `OW.groves` in `layers/city.js` | Each tree the city looks after as a point, with its kind if possible |
+
+Its terms go into `SOURCES.md` and the page where they were read into `licences/CHECKED.md`.
+
+| Word | Means |
+|---|---|
+| `?` | not looked at yet. In brackets what shows there today |
+| `in` | stands in the world already |
+| `new` | found, tried and added on the branch `cities` |
+| `nothing better` | there is one, but what shows there today is as good |
+| `key` | open, but only with a free key or account, which only the keeper can make: where, stands in the last column |
+| `no CORS` | open, but its server lets no other website read it |
+| `files only` | open, but handed out as files to download. It would have to be turned into another form and laid out somewhere |
+| `no licence` | there is one, but no open licence is stated for it |
+| `other form` | open and may be read, but in a form this world cannot read yet: which, stands in the last column |
+| `too slow` | open, but an answer takes longer than ten seconds |
+| `none` | looked for, nothing found |
+
+How a candidate is tried: `tests/browsers/sources.mjs` (`t` a map, `data` a list or a catalogue, `model` a city in 3D, `text` terms). What the lists of the layers hold for each city is worked out by
+`node tests/tools/cities.mjs`. GitHub’s machine stands in the United States: a server that answers there may still shut out Europe, and the other way round (Zurich’s did not answer it). What could only be tried from there
+says so.
+
+## Catalogues
+
+| No. | Catalogue | For | Read on | What came of it, what is left |
+|---|---|---|---|---|
+| K1 | The source list behind opentrees.org: `git clone --depth 1 https://github.com/stevage/opentrees-data`, folder `sources` (read it as text, never run it) | Trees | ? | 222 lists of trees with their addresses. 131 of them stand on servers that can be asked by place: 95 at Esri (the 32 letters in the address are the number of the item: `https://www.arcgis.com/sharing/rest/search?num=100&f=json&q=id:… OR id:…` gives address and licence of two dozen at once), 15 Socrata, 14 WFS, 7 Opendatasoft. Some addresses are from 2020. First look on 1 January 2027, licences as Esri’s catalogue gives them, each still to be read at its source: open are Perth, Hobart, Berlin, Bonn, Frankfurt, Washington, Boulder, Columbus, Sioux Falls, Manlleu, Amherst, Charlottesville, Kamloops, Maple Ridge |
+| K2 | `https://github.com/OloOcki/awesome-citygml` (README.md) | 3D | ? | City models by country. Most are houses in plain colours, as files |
+| K3 | Esri’s catalogue, scenes as photographed: `typekeywords:IntegratedMesh AND access:public AND (licenseinfo:"CC BY" OR …)`, without owner KYTCGIS (Kentucky’s airports), page by page (`&start=101`); then the same for `type:"3DTilesService"` and `type:"Scene Service" AND typekeywords:3DObject` with photos | 3D | ? | First look on 1 January 2027, 147 finds: **Auckland** from its centre to the airport in five parts (`Akl_CBD_to_Airport_3D_Mesh_Zone1A` … `3B`, CC BY 4.0), **Melbourne** of 2020 in ten parts (`CBD_WGS84`, `Southbank_WGS84` and others, CC BY; the world shows the one of 2018), the campus in Norfolk, Virginia (CC BY). Christchurch is CC BY-NC |
+| K4 | Cities in 3D Tiles: what Cesium, the OGC and the national geoportals list as open photographed meshes; search by the words *3D mesh*, *photomesh*, *Mesh 3D*, *maillage 3D*, *malla 3D*, *siatka 3D*, *3D-Mesh*, *reality mesh* with *open data* | 3D | ? | |
+| K5 | Esri’s catalogue: feature layers of buildings or parcels with the year: *year built*, *Baujahr*, *année de construction*, *bouwjaar*, *año de construcción*, *anno di costruzione*, *byggeår*, with an open licence | Ages | ? | |
+| K6 | Socrata’s catalogue `https://api.us.socrata.com/api/catalog/v1?q=…&only=datasets&limit=100`: *building footprints*, *year built*, *parcels year built*, *tree inventory*, *street trees* | Ages, trees | ? | Chicago’s building footprints (`data.cityofchicago.org`, `syp8-uezg`, column `year_built`) answered well on 1 January 2027; San Francisco’s parcels (`wv5m-vpq2`) did not let the page read them |
+| K7 | Opendatasoft’s catalogues `…/api/explore/v2.1/catalog/datasets?where=…` at data.opendatasoft.com and at the cities’ own sites: *arbres*, *bâtiments*, *Bäume*, *Gebäude*, *árboles*, *alberi* | Ages, trees | ? | Basel’s trees (`data.bs.ch`, `100052`, kind and age of each) answered well on 1 January 2027 |
+| K8 | The national catalogues: data.gouv.fr (`/api/1/datasets/?q=`), data.gv.at, opendata.swiss, govdata.de, datos.gob.es, dati.gov.it, data.overheid.nl, dati of Belgium, Finland (avoindata.fi), Norway, Denmark, Poland (dane.gov.pl), data.gov.uk, data.gov.sg, data.gov.hk, data.gov.tw: trees, years of houses, orthophotos and old plans of cities | All | ? | |
+| K9 | The photos and old maps that the mappers of OpenStreetMap use: `npm pack @openstreetmap/id`, `package/data/imagery.json`: every row that is one city’s | Photo, old maps | ? | |
+| K10 | Old city plans laid out as tiles by archives and libraries: Esri’s catalogue with *historical map*, *Stadtplan*, *plan de ville*, *pianta*, *plano histórico* and an open licence; Allmaps; national and city archives | Old maps | ? | |
+
+## Countries whose registers hold for every town
+
+| No. | Country | Ages | Trees | 3D | Read on | What was found |
+|---|---|---|---|---|---|---|
+| L1 | CZ Czechia | in | ? | ? | | RÚIAN |
+| L2 | NL Netherlands | in | ? | ? | | The years of the Dutch register stand in OpenStreetMap. The register itself (BAG, WFS 2.0.0 of PDOK, `bouwjaar`) can be read too, but sends outlines of some five megabytes for each block. PDOK’s houses in 3D are packed with Meshopt (other form) and wear no photos |
+| L3 | CH Switzerland | ? | ? | nothing better | | Ages: the federal register of buildings (GWR, `ch.bfs.gebaeude_wohnungs_register`) at api3.geo.admin.ch. 3D: swissBUILDINGS3D can be read, free with credit, but wears no photos |
+| L4 | ES Spain | ? | ? | ? | | Ages: the cadastre’s INSPIRE service of buildings (`dateOfConstruction`) |
+| L5 | FR France | ? | ? | ? | | Ages: BDNB of the CSTB, and what cities lay out themselves. Paris is in |
+| L6 | DK Denmark | ? | ? | ? | | |
+| L7 | NO Norway | ? | ? | ? | | |
+| L8 | SE Sweden | ? | ? | ? | | |
+| L9 | FI Finland | ? | ? | ? | | |
+| L10 | EE Estonia | ? | ? | ? | | |
+| L11 | LV Latvia, LT Lithuania | ? | ? | ? | | |
+| L12 | PL Poland | ? | ? | ? | | City meshes of GUGiK are files only |
+| L13 | SI Slovenia, HR Croatia | ? | ? | ? | | |
+| L14 | BE Belgium: Flanders, Wallonia, Brussels | ? | ? | ? | | |
+| L15 | LU Luxembourg | ? | ? | ? | | |
+| L16 | DE Germany, state by state | ? | ? | ? | | Hamburg and Brandenburg are in with their meshes |
+| L17 | AT Austria | ? | ? | ? | | Vienna’s mesh belongs to the firm that made it (asked in December 2026) |
+| L18 | IT Italy | ? | ? | ? | | |
+| L19 | GB United Kingdom, IE Ireland | ? | ? | ? | | |
+| L20 | JP Japan | ? | ? | in | | PLATEAU’s models hold a year for some cities |
+| L21 | SG Singapore, HK Hong Kong, TW Taiwan, KR South Korea | ? | ? | ? | | |
+| L22 | NZ New Zealand, AU Australia | ? | ? | ? | | |
+
+## Cities
+
+The country, and the state where the lists go by it, as the geocoder gives them (`OW.here`).
+
+| No. | City | Country · state | Lies at | 3D | Photo | Old maps | Ages | Trees | Read on | What was found, and what else this city opens that is worth a look |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Prague | CZ · Prague | 50.087, 14.421 | in | ? (ČÚZK) | in: since 1791 | in | in | | |
+| 2 | Helsinki | FI · Uusimaa | 60.170, 24.940 | in | ? (National Land Survey of Finland) | in: since 1749 | ? | ? | | |
+| 3 | Hamburg | DE | 53.550, 9.993 | in | ? (Freie und Hansestadt Hamburg) | in: since 1925 | ? | ? | | |
+| 4 | Berlin | DE · Berlin | 52.520, 13.405 | ? | ? (Geoportal Berlin) | in: since 1902 | ? | ? | | |
+| 5 | Vienna | AT · Vienna | 48.208, 16.373 | ? | ? (basemap.at) | in: since 1938 | ? | in | | |
+| 6 | Zurich | CH · Zurich | 47.377, 8.541 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
+| 7 | Basel | CH · Basel-City | 47.557, 7.593 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
+| 8 | Geneva | CH · Geneva | 46.204, 6.143 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
+| 9 | Bern | CH · Bern | 46.948, 7.447 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
+| 10 | Lausanne | CH · Vaud | 46.520, 6.633 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
+| 11 | Paris | FR · Ile-de-France | 48.857, 2.352 | ? | ? (IGN) | ? (since 1756) | in | in | | |
+| 12 | Lyon | FR · Auvergne-Rhône-Alpes | 45.760, 4.836 | in | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 13 | Nantes | FR · Pays de la Loire | 47.218, -1.554 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 14 | Toulouse | FR · Occitania | 43.604, 1.444 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 15 | Bordeaux | FR · Nouvelle-Aquitaine | 44.838, -0.579 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 16 | Strasbourg | FR · Grand Est | 48.573, 7.752 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 17 | Rennes | FR · Brittany | 48.117, -1.678 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 18 | Lille | FR · Hauts-de-France | 50.637, 3.063 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 19 | Marseille | FR · Provence-Alpes-Côte d'Azur | 43.296, 5.370 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 20 | Montpellier | FR · Occitania | 43.611, 3.877 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 21 | Grenoble | FR · Auvergne-Rhône-Alpes | 45.188, 5.724 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 22 | Nice | FR · Provence-Alpes-Côte d'Azur | 43.710, 7.262 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
+| 23 | Amsterdam | NL · North Holland | 52.370, 4.895 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
+| 24 | Rotterdam | NL · South Holland | 51.922, 4.479 | in | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
+| 25 | The Hague | NL · South Holland | 52.079, 4.312 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
+| 26 | Utrecht | NL · Utrecht | 52.091, 5.122 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
+| 27 | Eindhoven | NL · North Brabant | 51.441, 5.478 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
+| 28 | Groningen | NL · Groningen | 53.219, 6.567 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
+| 29 | Brussels | BE · Brussels-Capital | 50.847, 4.352 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | ? | | |
+| 30 | Antwerp | BE · Antwerp | 51.221, 4.400 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | ? | | |
+| 31 | Ghent | BE · East Flanders | 51.054, 3.725 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | ? | | |
+| 32 | Bruges | BE · West Flanders | 51.209, 3.225 | ? | ? (Digitaal Vlaanderen) | ? (since 1712) | ? | ? | | |
+| 33 | Liège | BE · Liège | 50.645, 5.573 | ? | ? (Service public de Wallonie) | ? (since 1770) | ? | ? | | |
+| 34 | Namur | BE · Namur | 50.467, 4.867 | ? | ? (Service public de Wallonie) | ? (since 1770) | ? | ? | | |
+| 35 | Luxembourg | LU | 49.611, 6.130 | ? | ? (Administration du cadastre et de la topographie) | in: since 1967 | ? | ? | | |
+| 36 | Cologne | DE · North Rhine-Westphalia | 50.938, 6.960 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 37 | Düsseldorf | DE · North Rhine-Westphalia | 51.225, 6.776 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 38 | Dortmund | DE · North Rhine-Westphalia | 51.514, 7.465 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 39 | Essen | DE · North Rhine-Westphalia | 51.456, 7.012 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 40 | Bonn | DE · North Rhine-Westphalia | 50.735, 7.102 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 41 | Münster | DE · North Rhine-Westphalia | 51.962, 7.626 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 42 | Aachen | DE · North Rhine-Westphalia | 50.776, 6.084 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 43 | Munich | DE · Bavaria | 48.137, 11.575 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
+| 44 | Nuremberg | DE · Bavaria | 49.454, 11.077 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
+| 45 | Augsburg | DE · Bavaria | 48.371, 10.898 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
+| 46 | Stuttgart | DE · Baden-Württemberg | 48.776, 9.183 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
+| 47 | Karlsruhe | DE · Baden-Württemberg | 49.009, 8.404 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
+| 48 | Freiburg | DE · Baden-Württemberg | 47.999, 7.842 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
+| 49 | Mannheim | DE · Baden-Württemberg | 49.488, 8.469 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
+| 50 | Ulm | DE · Baden-Württemberg | 48.401, 9.988 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
+| 51 | Frankfurt | DE · Hesse | 50.111, 8.682 | ? | ? (HVBG) | ? (none) | ? | ? | | |
+| 52 | Wiesbaden | DE · Hesse | 50.082, 8.240 | ? | ? (HVBG) | ? (none) | ? | ? | | |
+| 53 | Kassel | DE · Hesse | 51.312, 9.480 | ? | ? (HVBG) | ? (none) | ? | ? | | |
+| 54 | Leipzig | DE · Saxony | 51.340, 12.375 | ? | ? (GeoSN) | ? (since 1922) | ? | ? | | |
+| 55 | Dresden | DE · Saxony | 51.050, 13.738 | ? | ? (GeoSN) | ? (since 1922) | ? | ? | | |
+| 56 | Chemnitz | DE · Saxony | 50.832, 12.924 | ? | ? (GeoSN) | ? (since 1922) | ? | ? | | |
+| 57 | Bremen | DE · Bremen | 53.076, 8.807 | ? | ? (Landesamt GeoInformation Bremen) | ? (none) | ? | ? | | |
+| 58 | Hanover | DE · Lower Saxony | 52.374, 9.738 | ? | ? (LGLN) | ? (none) | ? | ? | | |
+| 59 | Braunschweig | DE · Lower Saxony | 52.264, 10.523 | ? | ? (LGLN) | ? (none) | ? | ? | | |
+| 60 | Rostock | DE · Mecklenburg-Western Pomerania | 54.092, 12.131 | ? | ? (GeoBasis-DE / MV) | ? (none) | ? | ? | | |
+| 61 | Kiel | DE · Schleswig-Holstein | 54.323, 10.135 | ? | ? (GeoBasis-DE / LVermGeo SH) | ? (since 1878) | ? | ? | | |
+| 62 | Potsdam | DE · Brandenburg | 52.396, 13.058 | in | ? (GeoBasis-DE / LGB) | ? (since 1902) | ? | ? | | |
+| 63 | Magdeburg | DE · Saxony-Anhalt | 52.131, 11.629 | ? | ? (GeoBasis-DE / LVermGeo LSA) | ? (none) | ? | ? | | |
+| 64 | Halle | DE · Saxony-Anhalt | 51.482, 11.970 | ? | ? (GeoBasis-DE / LVermGeo LSA) | ? (none) | ? | ? | | |
+| 65 | Erfurt | DE · Thuringia | 50.978, 11.029 | ? | ? (GDI-Th) | ? (none) | ? | ? | | |
+| 66 | Jena | DE · Thuringia | 50.927, 11.586 | ? | ? (GDI-Th) | ? (none) | ? | ? | | |
+| 67 | Mainz | DE · Rhineland-Palatinate | 49.999, 8.274 | ? | ? (GeoBasis-DE / LVermGeoRP) | ? (none) | ? | ? | | |
+| 68 | Saarbrücken | DE · Saarland | 49.234, 6.997 | ? | ? (LVGL Saarland) | ? (none) | ? | ? | | |
+| 69 | Graz | AT · Styria | 47.071, 15.438 | ? | ? (basemap.at) | ? (none) | ? | ? | | |
+| 70 | Linz | AT · Upper Austria | 48.306, 14.286 | ? | ? (basemap.at) | ? (none) | ? | ? | | |
+| 71 | Salzburg | AT · Salzburg | 47.800, 13.045 | ? | ? (basemap.at) | ? (none) | ? | ? | | |
+| 72 | Innsbruck | AT · Tyrol | 47.269, 11.393 | ? | ? (basemap.at) | ? (since 1940) | ? | ? | | |
+| 73 | Brno | CZ · Southeast | 49.195, 16.608 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
+| 74 | Ostrava | CZ · Moravian-Silesian Region | 49.835, 18.282 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
+| 75 | Plzeň | CZ · Southwest | 49.747, 13.378 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
+| 76 | Olomouc | CZ · Central Moravia | 49.594, 17.251 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
+| 77 | Liberec | CZ · Northeast | 50.767, 15.056 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
+| 78 | Bratislava | SK · Bratislava Region | 48.144, 17.110 | ? | ? (GKÚ Bratislava) | ? (none) | ? | ? | | |
+| 79 | Košice | SK · Košice Region | 48.717, 21.261 | ? | ? (GKÚ Bratislava) | ? (none) | ? | ? | | |
+| 80 | Copenhagen | DK · Capital Region of Denmark | 55.676, 12.568 | ? | ? (none) | ? (none) | ? | ? | | |
+| 81 | Aarhus | DK · Central Denmark Region | 56.157, 10.211 | ? | ? (none) | ? (none) | ? | ? | | |
+| 82 | Odense | DK · Region of Southern Denmark | 55.396, 10.388 | ? | ? (none) | ? (none) | ? | ? | | |
+| 83 | Stockholm | SE · Stockholm County | 59.329, 18.069 | ? | ? (none) | ? (none) | ? | ? | | |
+| 84 | Gothenburg | SE · Västra Götaland County | 57.707, 11.967 | ? | in: City of Gothenburg | in: since 2015 | ? | ? | | |
+| 85 | Malmö | SE · Skåne County | 55.605, 13.000 | ? | ? (none) | ? (none) | ? | ? | | |
+| 86 | Uppsala | SE · Uppsala County | 59.859, 17.639 | ? | ? (none) | ? (none) | ? | ? | | |
+| 87 | Oslo | NO · Oslo | 59.913, 10.739 | ? | ? (none) | ? (since 1826) | ? | ? | | |
+| 88 | Bergen | NO · Vestland | 60.393, 5.324 | ? | ? (none) | ? (since 1826) | ? | ? | | |
+| 89 | Trondheim | NO · Trøndelag | 63.430, 10.395 | ? | ? (none) | ? (since 1826) | ? | ? | | |
+| 90 | Stavanger | NO · Rogaland | 58.970, 5.733 | ? | ? (none) | ? (since 1826) | ? | ? | | |
+| 91 | Espoo | FI · Uusimaa | 60.205, 24.656 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | |
+| 92 | Tampere | FI · Pirkanmaa | 61.498, 23.761 | ? | ? (National Land Survey of Finland) | in: since 1946 | ? | ? | | |
+| 93 | Turku | FI · Southwest Finland | 60.451, 22.267 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | |
+| 94 | Oulu | FI · Northern Ostrobothnia | 65.012, 25.471 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | |
+| 95 | Reykjavik | IS · Capital Region | 64.147, -21.938 | ? | ? (none) | ? (since 1950) | ? | ? | | |
+| 96 | Tallinn | EE · Harju County | 59.437, 24.745 | ? | ? (Maa-amet) | ? (since 1866) | ? | ? | | |
+| 97 | Tartu | EE · Tartu County | 58.378, 26.729 | ? | ? (Maa-amet) | ? (since 1866) | ? | ? | | |
+| 98 | Riga | LV | 56.945, 24.115 | in: a part of the centre | ? (none) | ? (none) | ? | ? | | |
+| 99 | Vilnius | LT · Vilnius County | 54.687, 25.280 | ? | ? (none) | ? (none) | ? | ? | | |
+| 100 | Kaunas | LT · Kaunas County | 54.898, 23.903 | ? | ? (none) | ? (none) | ? | ? | | |
+| 101 | Warsaw | PL · Masovian Voivodeship | 52.230, 21.011 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 102 | Kraków | PL · Lesser Poland Voivodeship | 50.062, 19.937 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 103 | Wrocław | PL · Lower Silesian Voivodeship | 51.110, 17.032 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 104 | Poznań | PL · Greater Poland Voivodeship | 52.408, 16.934 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 105 | Gdańsk | PL · Pomeranian Voivodeship | 54.352, 18.646 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 106 | Łódź | PL · Łódź Voivodeship | 51.759, 19.457 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 107 | Szczecin | PL · West Pomeranian Voivodeship | 53.429, 14.553 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 108 | Lublin | PL · Lublin Voivodeship | 51.247, 22.568 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 109 | Katowice | PL · Silesian Voivodeship | 50.259, 19.022 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 110 | Bydgoszcz | PL · Kuyavian-Pomeranian Voivodeship | 53.123, 18.008 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
+| 111 | London | GB · England | 51.507, -0.128 | ? | ? (none) | ? (none) | ? | ? | | |
+| 112 | Manchester | GB · England | 53.480, -2.243 | ? | ? (none) | ? (none) | ? | ? | | |
+| 113 | Birmingham | GB · England | 52.480, -1.903 | ? | ? (none) | ? (none) | ? | ? | | |
+| 114 | Leeds | GB · England | 53.800, -1.549 | ? | ? (none) | ? (none) | ? | ? | | |
+| 115 | Liverpool | GB · England | 53.408, -2.991 | ? | ? (none) | ? (none) | ? | ? | | |
+| 116 | Bristol | GB · England | 51.455, -2.588 | ? | ? (none) | ? (none) | ? | ? | | |
+| 117 | Newcastle | GB · England | 54.978, -1.617 | ? | ? (none) | ? (none) | ? | ? | | |
+| 118 | Sheffield | GB · England | 53.381, -1.470 | ? | ? (none) | ? (none) | ? | ? | | |
+| 119 | Cambridge | GB · England | 52.205, 0.122 | ? | ? (none) | ? (none) | ? | ? | | |
+| 120 | Oxford | GB · England | 51.752, -1.258 | ? | ? (none) | ? (none) | ? | ? | | |
+| 121 | York | GB · England | 53.959, -1.082 | ? | ? (none) | ? (none) | ? | ? | | |
+| 122 | Bath | GB · England | 51.381, -2.359 | ? | ? (none) | ? (none) | ? | ? | | |
+| 123 | Edinburgh | GB · Scotland | 55.953, -3.188 | ? | ? (none) | ? (none) | ? | ? | | |
+| 124 | Glasgow | GB · Scotland | 55.861, -4.250 | ? | ? (none) | ? (none) | ? | ? | | |
+| 125 | Aberdeen | GB · Scotland | 57.149, -2.094 | ? | ? (none) | ? (none) | ? | ? | | |
+| 126 | Cardiff | GB · Wales | 51.481, -3.179 | ? | ? (none) | ? (none) | ? | ? | | |
+| 127 | Belfast | GB · Northern Ireland | 54.597, -5.930 | ? | ? (Department of Agriculture) | ? (none) | ? | ? | | |
+| 128 | Dublin | IE · Leinster | 53.349, -6.260 | ? | ? (none) | ? (none) | ? | ? | | |
+| 129 | Cork | IE · Munster | 51.898, -8.475 | ? | ? (none) | ? (none) | ? | ? | | |
+| 130 | Barcelona | ES · Catalonia | 41.385, 2.173 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 131 | Madrid | ES · Community of Madrid | 40.417, -3.704 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 132 | Valencia | ES · Valencian Community | 39.470, -0.376 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 133 | Seville | ES · Andalusia | 37.389, -5.984 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 134 | Bilbao | ES · Basque Country | 43.263, -2.935 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 135 | Zaragoza | ES · Aragon | 41.649, -0.888 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 136 | Málaga | ES · Andalusia | 36.721, -4.421 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 137 | Vitoria-Gasteiz | ES · Basque Country | 42.847, -2.673 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 138 | San Sebastián | ES · Basque Country | 43.318, -1.981 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 139 | Pamplona | ES · Navarre | 42.817, -1.643 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 140 | Palma | ES · Balearic Islands | 39.570, 2.650 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 141 | Las Palmas | ES · Canary Islands | 28.124, -15.436 | ? | ? (IGN España) | ? (none) | ? | ? | | |
+| 142 | Girona | ES · Catalonia | 41.983, 2.824 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 143 | Santiago de Compostela | ES · Galicia | 42.880, -8.545 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 144 | Granada | ES · Andalusia | 37.177, -3.599 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
+| 145 | Lisbon | PT · Lisbon | 38.722, -9.139 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | ? | | |
+| 146 | Porto | PT · Porto | 41.150, -8.611 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | ? | | |
+| 147 | Coimbra | PT · Coimbra | 40.206, -8.420 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | ? | | |
+| 148 | Milan | IT · Lombardy | 45.464, 9.190 | ? | ? (AGEA) | ? (since 1975) | ? | ? | | |
+| 149 | Rome | IT · Lazio | 41.903, 12.496 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 150 | Turin | IT · Piedmont | 45.070, 7.687 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 151 | Bologna | IT · Emilia-Romagna | 44.494, 11.343 | ? | in: Comune di Bologna | ? (since 1853) | ? | ? | | |
+| 152 | Florence | IT · Tuscany | 43.769, 11.256 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 153 | Venice | IT · Veneto | 45.438, 12.327 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 154 | Genoa | IT · Liguria | 44.406, 8.934 | ? | in: Comune di Genova | ? (none) | ? | ? | | |
+| 155 | Naples | IT · Campania | 40.852, 14.268 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 156 | Palermo | IT · Sicily | 38.116, 13.361 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 157 | Verona | IT · Veneto | 45.438, 10.993 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 158 | Padua | IT · Veneto | 45.406, 11.877 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 159 | Trento | IT · Trentino-Alto Adige | 46.070, 11.121 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 160 | Bolzano | IT · Trentino-Alto Adige | 46.498, 11.354 | ? | ? (Autonomous Province of Bolzano) | ? (since 1858) | ? | ? | | |
+| 161 | Trieste | IT · Friuli-Venezia Giulia | 45.649, 13.777 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 162 | Bari | IT · Apulia | 41.125, 16.869 | ? | ? (AGEA) | ? (none) | ? | ? | | |
+| 163 | Cagliari | IT · Sardinia | 39.216, 9.110 | ? | ? (AGEA) | ? (since 1940) | ? | ? | | |
+| 164 | Budapest | HU | 47.498, 19.040 | ? | ? (none) | ? (none) | ? | ? | | |
+| 165 | Ljubljana | SI | 46.051, 14.506 | ? | ? (Geodetska uprava Republike Slovenije) | ? (none) | ? | ? | | |
+| 166 | Maribor | SI | 46.557, 15.646 | ? | ? (Geodetska uprava Republike Slovenije) | ? (none) | ? | ? | | |
+| 167 | Zagreb | HR · City of Zagreb | 45.813, 15.977 | ? | ? (none) | ? (none) | ? | ? | | |
+| 168 | Split | HR · Split-Dalmatia County | 43.508, 16.440 | ? | ? (none) | ? (none) | ? | ? | | |
+| 169 | Belgrade | RS · Central Serbia | 44.817, 20.460 | ? | ? (none) | ? (none) | ? | ? | | |
+| 170 | Novi Sad | RS · Vojvodina | 45.255, 19.845 | ? | ? (none) | ? (none) | ? | ? | | |
+| 171 | Sarajevo | BA | 43.859, 18.413 | ? | ? (none) | ? (none) | ? | ? | | |
+| 172 | Skopje | MK | 41.998, 21.428 | ? | ? (none) | ? (none) | ? | ? | | |
+| 173 | Tirana | AL · Tirana County | 41.327, 19.819 | ? | ? (ASIG) | ? (since 2007) | ? | ? | | |
+| 174 | Bucharest | RO | 44.433, 26.103 | ? | ? (none) | ? (none) | ? | ? | | |
+| 175 | Cluj-Napoca | RO · Cluj | 46.770, 23.590 | ? | ? (none) | ? (none) | ? | ? | | |
+| 176 | Timișoara | RO · Timiș | 45.754, 21.226 | ? | ? (none) | ? (none) | ? | ? | | |
+| 177 | Sofia | BG · Sofia City | 42.698, 23.322 | ? | ? (none) | ? (none) | ? | ? | | |
+| 178 | Plovdiv | BG · Plovdiv | 42.144, 24.750 | ? | ? (none) | ? (none) | ? | ? | | |
+| 179 | Athens | GR · Attica | 37.984, 23.728 | ? | ? (none) | ? (none) | ? | ? | | |
+| 180 | Thessaloniki | GR · Macedonia and Thrace | 40.640, 22.944 | ? | ? (none) | ? (none) | ? | ? | | |
+| 181 | Nicosia | CY | 35.173, 33.365 | ? | ? (none) | ? (none) | ? | ? | | |
+| 182 | Valletta | MT | 35.898, 14.513 | ? | ? (none) | ? (none) | ? | ? | | |
+| 183 | Chișinău | MD | 47.024, 28.832 | ? | ? (Agenția Geodezie) | ? (since 1957) | ? | ? | | |
+| 184 | Kyiv | UA | 50.450, 30.524 | ? | ? (none) | ? (none) | ? | ? | | |
+| 185 | Lviv | UA · Lviv Oblast | 49.842, 24.032 | ? | ? (none) | ? (none) | ? | ? | | |
+| 186 | Istanbul | TR · Istanbul | 41.013, 28.955 | ? | ? (none) | ? (none) | ? | ? | | |
+| 187 | Izmir | TR · Izmir | 38.419, 27.129 | ? | ? (none) | ? (none) | ? | ? | | |
+| 188 | New York | US · New York | 40.713, -74.006 | ? | in: City of New York | in: since 1924 | in | ? | | |
+| 189 | Washington | US · District of Columbia | 38.899, -77.037 | ? | ? (DC GIS) | in: since 1791 | ? | ? | | |
+| 190 | Boston | US · Massachusetts | 42.360, -71.058 | ? | ? (MassGIS) | ? (since 1895) | ? | ? | | |
+| 191 | Cambridge, Massachusetts | US · Massachusetts | 42.375, -71.106 | ? | ? (MassGIS) | ? (since 1895) | ? | ? | | |
+| 192 | Philadelphia | US · Pennsylvania | 39.952, -75.164 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 193 | Chicago | US · Illinois | 41.879, -87.630 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 194 | San Francisco | US · California | 37.779, -122.419 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 195 | Los Angeles | US · California | 34.052, -118.244 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 196 | San Diego | US · California | 32.716, -117.161 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 197 | San José | US · California | 37.335, -121.891 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 198 | Oakland | US · California | 37.804, -122.271 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 199 | Sacramento | US · California | 38.582, -121.494 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 200 | Seattle | US · Washington | 47.606, -122.332 | ? | ? (USGS) | ? (since 1980) | ? | ? | | |
+| 201 | Portland | US · Oregon | 45.515, -122.678 | ? | ? (Oregon Statewide Imagery Program) | ? (since 1980) | ? | ? | | |
+| 202 | Denver | US · Colorado | 39.739, -104.990 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 203 | Boulder | US · Colorado | 40.015, -105.271 | ? | in: City of Boulder | in: since 1980 | ? | ? | | |
+| 204 | Austin | US · Texas | 30.267, -97.743 | ? | ? (USGS) | in: since 1940 | ? | ? | | |
+| 205 | Houston | US · Texas | 29.760, -95.370 | ? | in: NOAA | ? (since 1981) | ? | ? | | |
+| 206 | Dallas | US · Texas | 32.777, -96.797 | ? | ? (USGS) | ? (since 1981) | ? | ? | | |
+| 207 | San Antonio | US · Texas | 29.425, -98.494 | ? | ? (USGS) | ? (since 1981) | ? | ? | | |
+| 208 | Minneapolis | US · Minnesota | 44.978, -93.265 | ? | ? (USGS) | ? (since 1848) | ? | ? | | |
+| 209 | Detroit | US · Michigan | 42.331, -83.046 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 210 | Cleveland | US · Ohio | 41.499, -81.694 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 211 | Columbus | US · Ohio | 39.961, -82.999 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 212 | Cincinnati | US · Ohio | 39.103, -84.512 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 213 | Pittsburgh | US · Pennsylvania | 40.441, -79.996 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 214 | Baltimore | US · Maryland | 39.290, -76.612 | ? | ? (State of Maryland) | ? (since 1865) | ? | ? | | |
+| 215 | Atlanta | US · Georgia | 33.749, -84.388 | ? | in: City of Alpharetta | ? (none) | ? | ? | | |
+| 216 | Savannah | US · Georgia | 32.081, -81.091 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 217 | Miami | US · Florida | 25.762, -80.192 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 218 | Tampa | US · Florida | 27.951, -82.457 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 219 | New Orleans | US · Louisiana | 29.951, -90.072 | ? | in: NOAA | ? (none) | ? | ? | | |
+| 220 | Nashville | US · Tennessee | 36.163, -86.781 | ? | ? (USGS) | in: since 2020 | ? | ? | | |
+| 221 | Charlotte | US · North Carolina | 35.227, -80.843 | ? | ? (NC OneMap) | ? (since 1993) | ? | ? | | |
+| 222 | Raleigh | US · North Carolina | 35.780, -78.639 | ? | ? (NC OneMap) | ? (since 1993) | ? | ? | | |
+| 223 | Indianapolis | US · Indiana | 39.768, -86.158 | ? | ? (IndianaMap) | ? (none) | ? | ? | | |
+| 224 | Milwaukee | US · Wisconsin | 43.039, -87.906 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 225 | Madison | US · Wisconsin | 43.073, -89.401 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 226 | St. Louis | US · Missouri | 38.627, -90.199 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 227 | Kansas City | US · Missouri | 39.100, -94.579 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 228 | Salt Lake City | US · Utah | 40.761, -111.891 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 229 | Phoenix | US · Arizona | 33.448, -112.074 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 230 | Las Vegas | US · Nevada | 36.170, -115.140 | ? | ? (USGS) | ? (none) | ? | ? | | |
+| 231 | Honolulu | US · Hawaii | 21.307, -157.858 | ? | ? (USGS) | in: since 1881 | ? | ? | | |
+| 232 | Anchorage | US · Alaska | 61.218, -149.900 | ? | ? (USGS) | ? (since 1978) | ? | ? | | |
+| 233 | Buffalo | US · New York | 42.886, -78.878 | ? | ? (NYS ITS Geospatial Services) | ? (none) | ? | ? | | |
+| 234 | Providence | US · Rhode Island | 41.824, -71.413 | ? | ? (University of Rhode Island Environmental Data Center) | ? (since 1939) | ? | ? | | |
+| 235 | San Juan | US · Puerto Rico | 18.466, -66.106 | ? | in: NOAA | ? (since 1963) | ? | ? | | |
+| 236 | Toronto | CA · Ontario | 43.653, -79.383 | ? | in: City of Toronto and King’s Printer for Ontario | in: since 1939 | ? | ? | | |
+| 237 | Montréal | CA · Quebec | 45.502, -73.567 | ? | ? (Gouvernement du Québec) | ? (none) | ? | ? | | |
+| 238 | Vancouver | CA · British Columbia | 49.283, -123.121 | ? | in: City of Vancouver | in: since 1950 | ? | ? | | |
+| 239 | Ottawa | CA · Ontario | 45.421, -75.697 | ? | ? (King’s Printer for Ontario) | ? (since 1950) | ? | ? | | |
+| 240 | Calgary | CA · Alberta | 51.045, -114.057 | ? | ? (none) | ? (none) | ? | ? | | |
+| 241 | Edmonton | CA · Alberta | 53.544, -113.491 | ? | ? (none) | ? (none) | ? | ? | | |
+| 242 | Québec | CA · Quebec | 46.813, -71.208 | ? | ? (Gouvernement du Québec) | ? (none) | ? | ? | | |
+| 243 | Winnipeg | CA · Manitoba | 49.895, -97.138 | ? | ? (none) | ? (none) | ? | ? | | |
+| 244 | Halifax | CA · Nova Scotia | 44.649, -63.575 | ? | ? (none) | in: since 1947 | ? | ? | | |
+| 245 | Victoria | CA · British Columbia | 48.428, -123.366 | ? | ? (none) | in: since 1932 | ? | ? | | |
+| 246 | Hamilton | CA · Ontario | 43.256, -79.871 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | ? | | |
+| 247 | Waterloo | CA · Ontario | 43.464, -80.520 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | ? | | |
+| 248 | Saskatoon | CA · Saskatchewan | 52.133, -106.670 | ? | ? (none) | ? (none) | ? | ? | | |
+| 249 | Sydney | AU · New South Wales | -33.869, 151.209 | ? | ? (Spatial Services) | in: since 1826 | ? | ? | | |
+| 250 | Melbourne | AU · Victoria | -37.814, 144.963 | in | ? (none) | ? (none) | ? | ? | | |
+| 251 | Brisbane | AU · Queensland | -27.470, 153.025 | ? | ? (State of Queensland) | ? (none) | ? | ? | | |
+| 252 | Perth | AU · Western Australia | -31.953, 115.857 | ? | ? (none) | ? (none) | ? | ? | | |
+| 253 | Adelaide | AU · South Australia | -34.929, 138.601 | ? | ? (none) | ? (none) | ? | ? | | |
+| 254 | Canberra | AU · Australian Capital Territory | -35.282, 149.129 | ? | in: Australian Capital Territory and MetroMap | in: since 2012 | ? | ? | | |
+| 255 | Hobart | AU · Tasmania | -42.882, 147.328 | ? | ? (none) | ? (none) | ? | ? | | |
+| 256 | Geelong | AU · Victoria | -38.149, 144.361 | ? | ? (none) | ? (none) | ? | ? | | |
+| 257 | Ballarat | AU · Victoria | -37.562, 143.850 | ? | ? (none) | ? (none) | ? | ? | | |
+| 258 | Auckland | NZ · Auckland | -36.849, 174.763 | ? | ? (none) | ? (since 1994) | ? | ? | | |
+| 259 | Wellington | NZ · Wellington | -41.287, 174.776 | ? | ? (none) | ? (since 1994) | ? | ? | | |
+| 260 | Christchurch | NZ · Canterbury | -43.532, 172.637 | ? | ? (none) | ? (since 1994) | ? | ? | | |
+| 261 | Dunedin | NZ · Otago | -45.874, 170.504 | ? | ? (none) | ? (since 1994) | ? | ? | | |
+| 262 | Tokyo | JP | 35.681, 139.767 | in | ? (GSI Japan) | ? (since 1945) | ? | ? | | |
+| 263 | Osaka | JP · Osaka Prefecture | 34.694, 135.502 | in | ? (GSI Japan) | ? (since 1945) | ? | ? | | |
+| 264 | Kyoto | JP · Kyoto Prefecture | 35.011, 135.768 | in | ? (GSI Japan) | ? (since 1945) | ? | ? | | |
+| 265 | Yokohama | JP · Kanagawa Prefecture | 35.444, 139.638 | in | ? (GSI Japan) | ? (since 1945) | ? | ? | | |
+| 266 | Sapporo | JP · Hokkaido Prefecture | 43.062, 141.354 | in | ? (GSI Japan) | ? (since 1945) | ? | ? | | |
+| 267 | Hiroshima | JP · Hiroshima Prefecture | 34.385, 132.455 | in | ? (GSI Japan) | ? (since 1945) | ? | ? | | |
+| 268 | Seoul | KR | 37.566, 126.978 | ? | ? (none) | ? (none) | ? | ? | | |
+| 269 | Busan | KR | 35.180, 129.075 | ? | ? (none) | ? (none) | ? | ? | | |
+| 270 | Taipei | TW | 25.038, 121.564 | ? | ? (NLSC Taiwan) | ? (none) | ? | ? | | |
+| 271 | Kaohsiung | TW | 22.627, 120.301 | ? | ? (NLSC Taiwan) | ? (none) | ? | ? | | |
+| 272 | Tainan | TW | 22.999, 120.227 | ? | ? (NLSC Taiwan) | ? (none) | ? | ? | | |
+| 273 | Hong Kong | HK | 22.281, 114.158 | ? | ? (Lands Department) | ? (none) | ? | ? | | |
+| 274 | Singapore | SG | 1.290, 103.852 | ? | ? (none) | ? (none) | ? | ? | | |
+| 275 | Bangkok | TH · Bangkok | 13.756, 100.502 | ? | ? (none) | ? (none) | ? | ? | | |
+| 276 | Kuala Lumpur | MY · Kuala Lumpur | 3.139, 101.687 | ? | ? (none) | ? (none) | ? | ? | | |
+| 277 | Jakarta | ID · Special Capital Region of Jakarta | -6.175, 106.827 | ? | ? (none) | ? (none) | ? | ? | | |
+| 278 | Manila | PH · Metro Manila | 14.599, 120.984 | ? | ? (none) | ? (none) | ? | ? | | |
+| 279 | Hanoi | VN · Hà Nội | 21.028, 105.854 | ? | ? (none) | ? (none) | ? | ? | | |
+| 280 | Ho Chi Minh City | VN · Ho Chi Minh City | 10.777, 106.701 | ? | ? (none) | ? (none) | ? | ? | | |
+| 281 | Delhi | IN · Delhi | 28.632, 77.220 | ? | ? (none) | ? (none) | ? | ? | | |
+| 282 | Mumbai | IN · Maharashtra | 18.940, 72.835 | ? | ? (none) | ? (none) | ? | ? | | |
+| 283 | Kolkata | IN · West Bengal | 22.573, 88.364 | ? | ? (none) | ? (none) | ? | ? | | |
+| 284 | Bengaluru | IN · Karnataka | 12.972, 77.595 | ? | ? (none) | ? (none) | ? | ? | | |
+| 285 | Chennai | IN · Tamil Nadu | 13.083, 80.270 | ? | ? (none) | ? (none) | ? | ? | | |
+| 286 | Pune | IN · Maharashtra | 18.520, 73.857 | ? | ? (none) | ? (none) | ? | ? | | |
+| 287 | Ahmedabad | IN · Gujarat | 23.023, 72.571 | ? | ? (none) | ? (none) | ? | ? | | |
+| 288 | Jaipur | IN · Rajasthan | 26.924, 75.827 | ? | ? (none) | ? (none) | ? | ? | | |
+| 289 | Kathmandu | NP | 27.717, 85.324 | ? | ? (none) | ? (none) | ? | ? | | |
+| 290 | Dhaka | BD | 23.811, 90.412 | ? | ? (none) | ? (none) | ? | ? | | |
+| 291 | Colombo | LK | 6.927, 79.861 | ? | ? (none) | ? (none) | ? | ? | | |
+| 292 | Dubai | AE · Dubai | 25.204, 55.271 | ? | ? (none) | ? (none) | ? | ? | | |
+| 293 | Abu Dhabi | AE · Abu Dhabi | 24.454, 54.377 | ? | ? (none) | ? (none) | ? | ? | | |
+| 294 | Tel Aviv | IL · Tel Aviv District | 32.085, 34.782 | ? | ? (none) | ? (since 1872) | ? | ? | | |
+| 295 | Jerusalem | IL · Jerusalem District | 31.778, 35.235 | ? | ? (none) | ? (since 1872) | ? | ? | | |
+| 296 | Amman | JO | 31.954, 35.911 | ? | ? (none) | ? (none) | ? | ? | | |
+| 297 | Tbilisi | GE | 41.693, 44.801 | ? | ? (none) | ? (none) | ? | ? | | |
+| 298 | Yerevan | AM | 40.178, 44.513 | ? | ? (none) | ? (none) | ? | ? | | |
+| 299 | Cairo | EG | 30.044, 31.236 | ? | ? (none) | ? (none) | ? | ? | | |
+| 300 | Tunis | TN | 36.806, 10.182 | ? | ? (none) | ? (none) | ? | ? | | |
+| 301 | Casablanca | MA | 33.573, -7.590 | ? | ? (none) | ? (none) | ? | ? | | |
+| 302 | Dakar | SN | 14.693, -17.447 | ? | ? (none) | ? (none) | ? | ? | | |
+| 303 | Accra | GH | 5.560, -0.206 | ? | ? (none) | ? (none) | ? | ? | | |
+| 304 | Lagos | NG | 6.455, 3.394 | ? | ? (none) | ? (none) | ? | ? | | |
+| 305 | Nairobi | KE | -1.286, 36.817 | ? | ? (none) | ? (none) | ? | ? | | |
+| 306 | Dar es Salaam | TZ | -6.816, 39.280 | ? | ? (none) | ? (none) | ? | ? | | |
+| 307 | Zanzibar | TZ | -6.163, 39.189 | ? | ? (none) | ? (none) | ? | ? | | |
+| 308 | Kigali | RW | -1.944, 30.062 | ? | ? (none) | ? (none) | ? | ? | | |
+| 309 | Addis Ababa | ET | 9.030, 38.740 | ? | ? (none) | ? (none) | ? | ? | | |
+| 310 | Cape Town | ZA · Western Cape | -33.925, 18.424 | ? | ? (none) | ? (none) | ? | ? | | |
+| 311 | Johannesburg | ZA · Gauteng | -26.205, 28.050 | ? | ? (none) | ? (none) | ? | ? | | |
+| 312 | Durban | ZA · KwaZulu-Natal | -29.858, 31.022 | ? | ? (none) | ? (none) | ? | ? | | |
+| 313 | Buenos Aires | AR | -34.604, -58.382 | ? | ? (IGN Argentina) | ? (since 1933) | ? | ? | | |
+| 314 | Rosario | AR · Santa Fe | -32.947, -60.639 | ? | ? (IGN Argentina) | ? (since 1933) | ? | ? | | |
+| 315 | Montevideo | UY · Montevideo | -34.906, -56.191 | ? | ? (IDE Uruguay) | ? (since 1966) | ? | ? | | |
+| 316 | Santiago | CL · Santiago Metropolitan Region | -33.438, -70.650 | ? | ? (none) | ? (none) | ? | ? | | |
+| 317 | São Paulo | BR · São Paulo | -23.551, -46.633 | ? | in: Prefeitura de São Paulo | in: since 1842 | ? | ? | | |
+| 318 | Rio de Janeiro | BR · Rio de Janeiro | -22.907, -43.173 | ? | in: Instituto Pereira Passos | ? (none) | ? | ? | | |
+| 319 | Belo Horizonte | BR · Minas Gerais | -19.917, -43.935 | ? | ? (none) | ? (none) | ? | ? | | |
+| 320 | Curitiba | BR · Paraná | -25.430, -49.271 | ? | ? (none) | ? (none) | ? | ? | | |
+| 321 | Porto Alegre | BR · Rio Grande do Sul | -30.033, -51.230 | ? | ? (none) | ? (none) | ? | ? | | |
+| 322 | Recife | BR · Pernambuco | -8.063, -34.871 | ? | ? (none) | ? (none) | ? | ? | | |
+| 323 | Salvador | BR · Bahia | -12.972, -38.501 | ? | ? (none) | ? (none) | ? | ? | | |
+| 324 | Brasília | BR · Federal District | -15.794, -47.882 | ? | ? (none) | ? (none) | ? | ? | | |
+| 325 | Bogotá | CO | 4.711, -74.072 | ? | ? (none) | ? (none) | ? | ? | | |
+| 326 | Medellín | CO · Antioquia | 6.245, -75.574 | ? | in: Distrito de Medellín | ? (none) | ? | ? | | |
+| 327 | Cali | CO · Valle del Cauca | 3.452, -76.532 | ? | ? (none) | ? (none) | ? | ? | | |
+| 328 | Quito | EC | -0.220, -78.512 | ? | ? (none) | ? (none) | ? | ? | | |
+| 329 | Lima | PE | -12.046, -77.043 | ? | ? (none) | ? (none) | ? | ? | | |
+| 330 | La Paz | BO | -16.495, -68.134 | ? | ? (none) | ? (none) | ? | ? | | |
+| 331 | Mexico City | MX · Mexico City | 19.433, -99.133 | ? | ? (none) | ? (none) | ? | ? | | |
+| 332 | Guadalajara | MX · Jalisco | 20.677, -103.347 | ? | ? (none) | ? (none) | ? | ? | | |
+| 333 | Monterrey | MX · Nuevo León | 25.671, -100.309 | ? | ? (none) | ? (none) | ? | ? | | |
+| 334 | Panama City | PA | 8.953, -79.534 | ? | ? (none) | ? (none) | ? | ? | | |
+| 335 | San José, Costa Rica | CR | 9.933, -84.079 | ? | ? (none) | ? (none) | ? | ? | | |
+| 336 | Havana | CU | 23.137, -82.359 | ? | ? (none) | ? (none) | ? | ? | | |

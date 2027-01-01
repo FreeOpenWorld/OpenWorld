@@ -50,7 +50,7 @@
     return { years, ranges, known };
   }
   /* Who dates the houses of a place: registers of cities and countries. One row each, and where two overlap the first that knows a house there is taken, so a city stands before its country:
-       id, area     [west, south, east, north]
+       id, area     [west, south, east, north]. cc: its country, where that box reaches into others: nothing is found there, and the next row is asked
        source       who, and under which licence. Shown with every house and in the line of the layer, up to the first comma
        load(on, b)  everything of it within b: outlines of houses or of the parcels they stand on, each with its properties. H.arcgis, H.wfs, H.socrata, H.ods and H.ogc (js/layers.js) ask the usual kinds of server
        range(p)     the years between which it was built, [from, until], or null where the register does not say. built(p.year) does for a plain year; what is left of it is none: 0, 1, 9999, a year to come
@@ -59,7 +59,7 @@
   const built = (v, first = 1000) => { const y = Math.round(+(/\d{4}/.exec(String(v ?? '')) || [])[0]); return y >= first && y <= NOW ? [y, y] : null; };
   const REGISTERS = (OW.registers = [
     { id: 'prague', area: PRAGUE, must: true, source: 'IPR Praha, CC BY 4.0', load: (on, b) => H.arcgis(on, FS('URK_CUR_URK_STARIZASTAVBY_P'), b, 'obdobi,rok', '', 604800), range: p => (p.rok ? [p.rok, p.rok] : PERIOD[p.obdobi]) },
-    { id: 'cz', area: CZ, source: 'RÚIAN, ČÚZK, CC BY 4.0', load: (on, b) => H.arcgis(on, 'https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer/3', b, 'dokonceni', '', 604800), range: p => { const y = p.dokonceni && new Date(p.dokonceni).getUTCFullYear(); return y ? [y, y] : null; } },
+    { id: 'cz', cc: 'CZ', area: CZ, source: 'RÚIAN, ČÚZK, CC BY 4.0', load: (on, b) => H.arcgis(on, 'https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer/3', b, 'dokonceni', '', 604800), range: p => { const y = p.dokonceni && new Date(p.dokonceni).getUTCFullYear(); return y ? [y, y] : null; } },
     { id: 'newyork', area: NYC, source: 'City of New York, NYC Open Data', load: (on, b) => H.socrata(on, 'https://data.cityofnewyork.us/resource/5zhs-2jue', b, 'the_geom', 'construction_year'), range: p => built(p.construction_year, 1600) },
     { id: 'paris', area: [2.2241, 48.8155, 2.4699, 48.9022], source: 'Apur, ODbL (with DGFiP and the City of Paris)', load: (on, b) => H.arcgis(on, 'https://carto2.apur.org/apur/rest/services/OPENDATA/EMPRISE_BATIE_PARIS/MapServer/0', b, 'an_const,c_perconst', '', 604800), range: p => built(p.an_const) || { 1: [0, 1800], 2: [1801, 1850], 3: [1851, 1914], 5: [1915, 1939], 6: [1940, 1967], 7: [1968, 1975], 8: [1976, 1981], 9: [1982, 1989], 10: [1990, 1999], 11: [2000, NOW], 12: [2008, NOW] }[p.c_perconst] || null },
   ]);

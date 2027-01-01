@@ -14,7 +14,8 @@
      two pieces a picture at most.
    - Pieces not looked at for a while are forgotten, so the memory of the graphics card stays within bounds.
 
-   A city is one line in CITIES below. Two kinds of source are read: Esri I3S scene services holding an integrated mesh
+   A city is one line in CITIES below. Some hand out their model in parts that lie side by side: then url is a list of them, and they
+   are shown as one. Of the lines within some forty kilometres only the first is shown. Two kinds of source are read: Esri I3S scene services holding an integrated mesh
    (version 1.7 and later; here), and trees of 3D Tiles (tiles: true; js/tiles.js, which also says what such a line holds).
    Some models are one surface with the ground in it (Prague, Helsinki). Others hold the houses alone (land: false, the
    cities of Japan): those stand on this world's own ground, and only the drawn houses make way for them. They do so only
@@ -91,19 +92,24 @@
      finer pieces of a piece are known and otherwise fetches their list, job(n) is what the worker is told, and town and near
      are for sources that hold many towns. Both fill nodes, the pieces by number. */
   const i3s = (def, on, nodes) => {
-    const pages = new Map(); let info = null;
+    /* A model in parts: each numbers its pieces from nought, so the second part's begin with a million, the third's with two, and so on. Above them stands one piece without a picture, which only leads to them */
+    const MILLION = 1e6, parts = [].concat(def.url).map((url, k) => ({ url, from: Array.isArray(def.url) ? (k + 1) * MILLION : 0, pages: new Map(), info: null })), partOf = i => parts[Array.isArray(def.url) ? Math.floor(i / MILLION) - 1 : 0];
     /* the list of pieces comes in pages of 64, each fetched once when the walk first needs it */
-    const page = p => { let q = pages.get(p); if (!q) { q = OW.net.json(`${def.url}/nodepages/${p}`, { signal: on.signal, keep: 259200, parallel: 6 }).then(j => { for (const r of j.nodes) { const c = r.obb.center, lat = info.deg ? c[1] : mlat(c[1]), k = info.deg ? 1 : Math.cos(lat * G.D2R) * (G.R / A), h = r.obb.halfSize, m = r.mesh, geo = m && m.geometry, mat = m && m.material; nodes.set(r.index, { i: r.index, kids: r.children || [], th: Math.max(def.fine || 0, info.sq ? Math.sqrt(((r.lodThreshold || 0) * 4) / Math.PI) : r.lodThreshold || 0), c, lat, lon: info.deg ? c[0] : (c[0] / A) * G.R2D, r: info.deg ? Math.hypot(h[0], h[1], h[2]) : k * Math.hypot(h[0], h[1], h[2]), /* half sizes are metres also where the middle is given in degrees */ res: geo ? geo.resource : null, gdef: geo ? geo.definition || 0 : 0, tex: mat && mat.resource !== undefined ? mat.resource : null, state: 0, used: 0, mesh: null }); } q.done = true; }, e => { pages.delete(p); if (!on.signal.aborted) console.info('[mesh] a page of pieces did not arrive:', e.message || e); }); pages.set(p, q); } return q; };
+    const page = (part, p) => { const { pages, info, from } = part; let q = pages.get(p); if (!q) { q = OW.net.json(`${part.url}/nodepages/${p}`, { signal: on.signal, keep: 259200, parallel: 6 }).then(j => { for (const r of j.nodes) { const c = r.obb.center, lat = info.deg ? c[1] : mlat(c[1]), k = info.deg ? 1 : Math.cos(lat * G.D2R) * (G.R / A), h = r.obb.halfSize, m = r.mesh, geo = m && m.geometry, mat = m && m.material; nodes.set(from + r.index, { i: from + r.index, part, kids: from ? (r.children || []).map(k => from + k) : r.children || [], th: Math.max(def.fine || 0, info.sq ? Math.sqrt(((r.lodThreshold || 0) * 4) / Math.PI) : r.lodThreshold || 0), c, lat, lon: info.deg ? c[0] : (c[0] / A) * G.R2D, r: info.deg ? Math.hypot(h[0], h[1], h[2]) : k * Math.hypot(h[0], h[1], h[2]), /* half sizes are metres also where the middle is given in degrees */ res: geo ? geo.resource : null, gdef: geo ? geo.definition || 0 : 0, tex: mat && mat.resource !== undefined ? mat.resource : null, state: 0, used: 0, mesh: null }); } q.done = true; }, e => { pages.delete(p); if (!on.signal.aborted) console.info('[mesh] a page of pieces did not arrive:', e.message || e); }); pages.set(p, q); } return q; };
     return { worker: OW.meshWorker, town: () => null, near: () => true,
-      kids: n => { let all = true; for (const i of n.kids) if (!nodes.has(i)) { all = false; page(Math.floor(i / info.per)); } return all; },
-      job: n => { const lay = info.layouts[n.gdef] || info.layouts[0]; return { geo: `${def.url}/nodes/${n.res}/geometries/0`, tex: info.tex !== null && n.tex !== null ? `${def.url}/nodes/${n.tex}/textures/${info.tex}` : null, c: n.c, deg: info.deg, offset: lay.offset, layout: lay.layout, half: lean() || n.r > 45 }; }, // only the pieces the size of a house keep their photo at full size: the others are seen from afar, and at half size cost a quarter of the memory
+      kids: n => { let all = true; for (const i of n.kids) if (!nodes.has(i)) { all = false; const q = partOf(i); page(q, Math.floor((i - q.from) / q.info.per)); } return all; },
+      job: n => { const { url, info } = n.part, lay = info.layouts[n.gdef] || info.layouts[0]; return { geo: `${url}/nodes/${n.res}/geometries/0`, tex: info.tex !== null && n.tex !== null ? `${url}/nodes/${n.tex}/textures/${info.tex}` : null, c: n.c, deg: info.deg, offset: lay.offset, layout: lay.layout, half: lean() || n.r > 45 }; }, // only the pieces the size of a house keep their photo at full size: the others are seen from afar, and at half size cost a quarter of the memory
       async start() {
-      const j = await OW.net.json(def.url, { signal: on.signal, keep: 86400 }), wk = (j.spatialReference || {}).latestWkid || (j.spatialReference || {}).wkid, deg = wk === 4326 || wk === 4490;
+      await Promise.all(parts.map(begin)); if (!parts[0].from) return '';
+      const [w, s, e, n] = def.box, lat = (s + n) / 2, lon = (w + e) / 2; nodes.set(0, { i: 0, kids: parts.map(q => q.from), th: 0, c: [lon, lat, 0], lat, lon, r: G.distance(s, w, n, e) / 2, res: null, tex: null, state: 0, used: 0, mesh: null }); return '';
+      } };
+    async function begin(part) {
+      const j = await OW.net.json(part.url, { signal: on.signal, keep: 86400 }), wk = (j.spatialReference || {}).latestWkid || (j.spatialReference || {}).wkid, deg = wk === 4326 || wk === 4490;
       if (j.layerType !== 'IntegratedMesh' || !j.nodePages || !(deg || wk === 3857 || wk === 102100)) throw new Error('a kind of model this page cannot read yet');
       const fmt = ((j.textureSetDefinitions || [])[0] || { formats: [] }).formats.find(f => /^jpe?g$|^png$/.test(f.format));
-      info = { deg, per: j.nodePages.nodesPerPage || 64, sq: /SQ$/.test(j.nodePages.lodSelectionMetricType || ''), tex: fmt ? fmt.name : null, layouts: (j.geometryDefinitions || []).map(d => { const b = d.geometryBuffers[0]; return { offset: b.offset || 8, layout: Object.entries(b).filter(([k, v]) => v && v.type && v.binding !== 'per-feature').map(([k, v]) => [k, v.type, v.component]) }; }) };
-      await page(0); return '';
-      } };
+      part.info = { deg, per: j.nodePages.nodesPerPage || 64, sq: /SQ$/.test(j.nodePages.lodSelectionMetricType || ''), tex: fmt ? fmt.name : null, layouts: (j.geometryDefinitions || []).map(d => { const b = d.geometryBuffers[0]; return { offset: b.offset || 8, layout: Object.entries(b).filter(([k, v]) => v && v.type && v.binding !== 'per-feature').map(([k, v]) => [k, v.type, v.component]) }; }) };
+      await page(part, 0);
+    }
   };
   const bare = new T.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); bare.needsUpdate = true; // for pieces that have no photo at all
 

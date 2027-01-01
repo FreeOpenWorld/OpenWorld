@@ -6,7 +6,7 @@
    such pieces. What is drawn when, and how pieces come and go, is the same for both kinds and stays in js/mesh.js.
 
    A city of this kind is one line in the table there, with tiles: true and
-     url     its tileset.json
+     url     its tileset.json, or a list of them if the model comes in parts that lie side by side
      sets    instead of url: a tileset.json that lists many towns, each with a tileset of its own (Japan)
      geoid   how far sea level lies above the ellipsoid that satellites measure from, in metres, at the four corners of
              box (south-west, south-east, north-west, north-east), or the name of a table in data/ for a whole country.
@@ -162,8 +162,10 @@
       worker, towns,
       async start() {
         let table = null; const coded = decoder(); if (typeof def.geoid === 'string') { await OW.help.script(`data/${def.geoid}.js`); table = (OW.GEOID || {})[def.geoid]; } sea = seaLevel(def, table);
-        const j = await load(def.sets || def.url, 86400);
-        if (!def.sets) add(j.root, def.url, null, (j.asset || {}).gltfUpAxis);
+        const j = await load(def.sets || [].concat(def.url)[0], 86400);
+        if (Array.isArray(def.url)) { /* in parts: above them stands one piece without a picture, which only leads to them */
+          const [w, s, e, n] = def.box.map(v => v * G.D2R), top = nodes.get(add({ boundingVolume: { region: [w, s, e, n, -50, 500] }, geometricError: 1e6, children: [] }, def.url[0], null, undefined)); top.th = 0; for (const q of await Promise.all(def.url.map((u, k) => (k ? load(u, 86400) : j)))) top.kids.push(add(q.root, def.url[top.kids.length], null, (q.asset || {}).gltfUpAxis)); }
+        else if (!def.sets) add(j.root, def.url, null, (j.asset || {}).gltfUpAxis);
         else { /* a list of towns: only their names and where they are; each one's own tree is fetched when somebody comes near */
           const all = { boundingVolume: j.root.boundingVolume, geometricError: 1e6, children: [] }, top = add(all, def.sets, null, undefined), n = nodes.get(top); n.th = 0;
           for (const t of j.root.children || []) { const m = /(\d{5})_([a-z-]+?)_(?:city|pref)_(\d{4})_.*?(?:_\d{5}_([a-z-]+))?_lod/.exec((t.content || {}).uri || (t.content || {}).url || ''), name = m ? (m[4] || m[2]).replace(/-(shi|ku|machi|cho|mura|son|to)$/, '').replace(/^./, c => c.toUpperCase()) + (m[4] && m[4] !== m[2] ? ', ' + m[2].replace(/-shi$/, '').replace(/^./, c => c.toUpperCase()) : '') : ''; const i = add(t, def.sets, null, undefined, { name, year: m ? +m[3] : 0 }), k = nodes.get(i); k.th = 300; n.kids.push(i); towns.push(k); }
