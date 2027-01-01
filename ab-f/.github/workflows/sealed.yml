@@ -1,0 +1,53 @@
+# Runs the sealed tests (tests/README.md): the whole site in the Chrome of GitHub's own machine, against stand-ins for
+# every service, with made-up people. Every address that Chrome asks for is answered on that machine; nothing leaves it.
+#
+# - It runs by hand, from the Actions tab or with  gh workflow run sealed.yml --ref <branch>, and when something is pushed
+#   to the branch called sealed. Its five parts run side by side and take five to thirty-five minutes. The sixth,
+#   places.test.mjs, is not among them: a world is drawn there without a graphics card, two and a half times as slowly as
+#   on a good computer, and the walks in it do not wait that long. Run it at home: npm run test:sealed.
+# - A part that finds something does not turn the run red, because GitHub would mail that: read the last lines of its log.
+# - No action from the marketplace is used, and what npm installs is pinned by tests/package-lock.json. The token can read
+#   the repository and nothing else, and there are no secrets here to leak.
+name: Sealed tests
+on:
+  workflow_dispatch:
+  push:
+    branches: [sealed]
+permissions:
+  contents: read
+concurrency:
+  group: sealed-tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sealed:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [opening, menu, making, talking, regression]
+    steps:
+      - name: Fetch this commit
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch -q --depth 1 origin "$SHA"
+          git checkout -q FETCH_HEAD
+      - name: Install what the tests need
+        working-directory: tests
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: The site, sealed
+        id: sealed
+        continue-on-error: true
+        working-directory: tests
+        env:
+          PART: ${{ matrix.part }}
+        run: node --test --test-concurrency=1 "sealed/$PART.test.mjs"
+      - name: What came of it
+        env:
+          CAME: ${{ steps.sealed.outcome }}
+        run: echo "$CAME"

@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use Open World Flood, please cite it and the two papers whose equations it solves (science/flood.md)."
+type: software
+title: "Open World Flood"
+abstract: "A two-dimensional flood model that runs in the browser on open terrain data: the local inertial form of the shallow water equations, with reproducible numbers and files for others to repeat a run."
+version: 1.0.1
+date-released: 2026-12-31
+doi: 10.5281/zenodo.25840295
+license: MIT
+authors:
+  - family-names: Deb
+    given-names: Ranaji
+repository-code: "https://github.com/FreeOpenWorld/OpenWorld"
+url: "https://freeopenworld.github.io/OpenWorld/"
+keywords: [flood, shallow water equations, local inertial, hydrodynamic model, reproducibility, open data]
+references:
+  - type: article
+    title: "A simple inertial formulation of the shallow water equations for efficient two-dimensional flood inundation modelling"
+    authors:
+      - {family-names: Bates, given-names: "Paul D."}
+      - {family-names: Horritt, given-names: "Matthew S."}
+      - {family-names: Fewtrell, given-names: "Timothy J."}
+    journal: "Journal of Hydrology"
+    volume: 387
+    start: 33
+    end: 45
+    year: 2010
+    doi: 10.1016/j.jhydrol.2010.03.027
+  - type: article
+    title: "Improving the stability of a simple formulation of the shallow water equations for 2-D flood modeling"
+    authors:
+      - {family-names: "de Almeida", given-names: "Gustavo A. M."}
+      - {family-names: Bates, given-names: Paul}
+      - {family-names: Freer, given-names: "Jim E."}
+      - {family-names: Souvignet, given-names: Maxime}
+    journal: "Water Resources Research"
+    volume: 48
+    start: W05528
+    year: 2012
+    doi: 10.1029/2011WR011570

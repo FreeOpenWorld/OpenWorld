@@ -1,0 +1,46 @@
+# Tries out map services (aerial photos, old maps, parcels) before one of them becomes a row of a list: tests/browsers/sources.mjs says how.
+#
+#   gh workflow run sources.yml --ref maps -f list='[{"n":"Denmark","t":"https://.../{z}/{x}/{y}.jpg","at":[55.676,12.568],"z":[12,16,19]},{"n":"its terms","text":"https://...GetCapabilities","find":"Fees|AccessConstraints"}]'
+#   gh api "repos/FreeOpenWorld/OpenWorld/actions/workflows/sources.yml/runs?per_page=1" --jq '.workflow_runs[0].id'
+#   gh api repos/FreeOpenWorld/OpenWorld/actions/runs/<number>/jobs --jq '.jobs[0].id'
+#   gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<id>/logs > log.txt; grep -E "MAP |TEXT |… " log.txt; node tests/browsers/pictures.mjs log.txt out
+#
+# - It runs by hand only, and only whoever may write to this repository can start it.
+# - Its token can read this public repository and nothing else, there are no secrets here, and it signs in nowhere.
+# - No action from the marketplace. One package is installed, puppeteer-core, by the checksum in tests/package-lock.json.
+name: Try out map services
+on:
+  workflow_dispatch:
+    inputs:
+      list:
+        description: What to try, as JSON (see tests/browsers/sources.mjs)
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: sources
+  cancel-in-progress: false
+jobs:
+  sources:
+    if: github.repository == 'FreeOpenWorld/OpenWorld'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Fetch this commit
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch -q --depth 1 --filter=blob:none origin "$SHA"
+          git sparse-checkout set --no-cone /tests/package.json /tests/package-lock.json /tests/browsers/
+          git checkout -q FETCH_HEAD
+      - name: Install the driver
+        working-directory: tests
+        run: npm ci --omit=optional --ignore-scripts --no-audit --no-fund --silent
+      - name: Try them
+        working-directory: tests
+        env:
+          LIST: ${{ inputs.list }}
+        run: node browsers/sources.mjs

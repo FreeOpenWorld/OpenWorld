@@ -1,0 +1,25 @@
+/* Open World: the look of privacy.html and terms.html. In a file of its own, so that the page needs no style written into it
+   and can tell the browser to take styles from this site's files only. */
+:root { --chalk: #f4efe6; --haze: #adbac4; --sun: #f0c690; --line: rgba(244, 239, 230, .17); color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: #151311; color: var(--chalk); font: 500 16px/1.55 "Sofia Sans", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif; -webkit-text-size-adjust: 100%; }
+body { margin: 0 auto; max-width: 43rem; padding: 2.5rem 1.5rem 5rem; }
+a { color: inherit; text-decoration-color: rgba(244, 239, 230, .45); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--sun); text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--sun); outline-offset: 3px; }
+.brand { display: inline-block; font: 400 1.3rem/.92 "Open World Name", "Old Standard", Georgia, serif; letter-spacing: -.022em; text-decoration: none; } .brand span { display: block; } /* the name in two lines: the stem of the p is the last stroke of the W */
+.over { margin: 3.5rem 0 .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--sun); }
+h1 { margin: 0 0 1.2rem; font: 400 clamp(2.1rem, 7vw, 3.3rem)/1.08 "Old Standard", Georgia, serif; text-wrap: balance; }
+h2 { margin: 2.8rem 0 .5rem; font: 400 1.55rem/1.2 "Old Standard", Georgia, serif; }
+p, li { color: #e4ded3; } .lead { font-size: 1.12rem; color: var(--chalk); }
+ul { padding-left: 1.15rem; } li { margin: .35rem 0; }
+table { width: 100%; border-collapse: collapse; margin: .8rem 0 0; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: .55rem .9rem .55rem 0; border-top: 1px solid var(--line); }
+th { font-weight: 700; color: var(--haze); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+.wide { overflow-x: auto; }
+.fine { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: .88rem; color: var(--haze); }
+code { font: inherit; color: var(--haze); }
+/* the summary, set apart from the text it sums up */
+.short { margin: 0 0 3rem; padding: 1.3rem 1.5rem 1.1rem; border: 1px solid var(--line); border-top-color: var(--sun); background: #1b1917; } .short h2 { margin-top: 0; } .short ul { margin: .6rem 0 1rem; } .short li { margin: .5rem 0; } .short b { color: var(--chalk); } .short > p { margin: 0; font-size: .92rem; color: var(--haze); }
+@media (max-width: 30rem) { .short { margin-left: -.6rem; margin-right: -.6rem; padding: 1.1rem 1.1rem 1rem; } }
+details { margin: .8rem 0; } summary { cursor: pointer; color: var(--chalk); }

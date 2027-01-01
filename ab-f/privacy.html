@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- This page runs no script and fetches nothing from anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open World: what it knows about you</title>
+<meta name="description" content="What Open World keeps, where, who can read it, and how to take it away again. In short, and then in full.">
+<meta name="theme-color" content="#151311">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="css/font.css">
+<link rel="stylesheet" href="css/privacy.css">
+</head>
+<body>
+<a class="brand" href="./" aria-label="Open World, back to the world"><span>Open</span><span>World</span></a>
+
+<p class="over">Privacy</p>
+<h1>What this world knows about you</h1>
+
+<!-- The summary. Whoever changes anything below it reads it again: data-of is worked out from the text below, and a test
+     (tests/static/privacy.test.mjs) fails until the two fit together again and the day of the change is written here. -->
+<section class="short" id="short" data-of="dcaa0944ae83">
+<h2>In short</h2>
+<ul>
+  <li><b>If you only look around,</b> we keep nothing about you. No ads, no trackers, no visitor counts, no cookies of our own.</li>
+  <li><b>The map comes from other websites.</b> They see your internet address, and which place you look at.</li>
+  <li><b>If you sign in,</b> we keep what you add, with your name beside it, until you delete it.</li>
+  <li><b>Private</b> is for you alone. <b>By link</b> is for whoever has the link. <b>Public</b> is for everybody: anybody can find it by its words, and copy it.</li>
+  <li><b>Google keeps it for us,</b> in the European Union; only the sign-in runs in the United States. The one person who runs Open World looks into it only to repair something or stop abuse.</li>
+  <li><b>If you report a problem,</b> your words become public at GitHub, without your name.</li>
+  <li><b>What others brought from other services</b> is read there when you open it or switch it on.</li>
+  <li><b>If you bring your own account there,</b> you show once that it is yours.</li>
+  <li><b>If you name a shop's page or a blog,</b> our small server may fetch it, and keeps nothing.</li>
+  <li><b>If you give money,</b> Stripe takes it. We see your name, e-mail address and the amount, no card number.</li>
+  <li><b>If you connect an AI,</b> what you write to it goes to OpenRouter, under your account.</li>
+  <li><b>You can delete</b> one thing or everything in the menu.</li>
+  <li><b>Questions?</b> Write to <a href="mailto:ranaji.deb@gmail.com">ranaji.deb@gmail.com</a>.</li>
+</ul>
+<p>The rest says it in full. Last changed on 1 January 2027: blogs, and how one shows whose an account is.</p>
+</section>
+
+<h2>If you only look around</h2>
+<p>Open World runs in your browser. While you look around, nothing goes to a server of ours, and nobody writes down who you are.</p>
+<ul>
+  <li><b>The page itself</b> is handed out by GitHub. For safety, GitHub writes down the internet address of whoever opens it. We cannot see that list.</li>
+  <li><b>Where the world opens.</b> Your browser asks GeoJS or BigDataCloud which town your internet address belongs to. The answer stays in your browser for twelve hours.</li>
+  <li><b>Your exact location</b> is used only if you press <i>Where I am now</i> and say yes in your browser. While you stay near it, the address bar shows it only to about a kilometre. On later visits the world opens there, until you take that yes back in your browser.</li>
+  <li><b>The map and the layers</b> come straight from the open services that publish them, in many countries. Each sees your internet address and which part of the world you look at, as with any map. Place names are asked for to about ten metres, the weather to about a kilometre. Shapes of roofs come from Overture Maps on Amazon's servers, mapped rooms from GitHub. All are named in <a href="https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md">SOURCES.md</a>.</li>
+  <li><b>Search.</b> What you type goes to Photon, with roughly where you are looking. Ask for a kind of thing, such as castles or playgrounds, and Photon is asked which of them are nearest, to about a hundred metres. Sights, houses and layers are looked for in your browser alone, in a list that comes with the page; so is what the field proposes before you type. Once you have typed a few letters, our database is asked for public things and avatars, by the beginning of one word. When you lay out a path or find a home for an avatar, the names of the places go to Photon and, if it does not know them, to Wikidata. While Photon does not answer, they go to Nominatim, the search of OpenStreetMap.</li>
+  <li><b>What your browser remembers:</b> where the world last opened, what you have seen, which sorts of things that people wove in you switched off, how sharp a picture your device can carry, map data, and the files of this page. If you are not signed in, also what you and an avatar said to each other. Clear the site's data in your browser and it is gone.</li>
+  <li><b>What the open tab remembers:</b> where you are, which page is open, and a small picture of what you see. So you come back to the same place when a phone has thrown the page away, or when a newer version of it has taken its place. It never leaves your device, and it is gone when you close the tab or sign out.</li>
+  <li><b>Things other people made public</b> come from our database or from the address their owner gave. Google, which runs the database, or whoever runs that address sees your internet address. We do not write down who asked. A model, a furnished house or an exhibition whose files lie in our store is there as soon as you are near. What comes from a service, somebody's posts for instance, your browser asks for only when you open it. Whoever is signed in can switch on that it <a href="#services">stands there by itself</a>.</li>
+</ul>
+
+<h2>Files and copies of your data</h2>
+<p>They are read in your browser and sent nowhere, unless you choose to show the thing to others: then its pictures or its model are copied to our store. A photo that carries the place where it was taken is stood there.</p>
+<ul>
+  <li><b>The plan of your house</b> is read in your browser and sent nowhere. While you work on it, the file and what you have done so far stay in this browser for three days at most, so that you can go on if the page is closed meanwhile. The house that comes of it is a model like any other: it stays in this browser until you show it, and then the plan goes along inside it.</li>
+  <li><b>A photo of a piece of furniture</b> is read in your browser. The sharp photo stays there. A small copy of it is kept with your furniture, and whoever may see the furniture sees it.</li>
+  <li><b>Your CV,</b> if you lay out a path from it, is read in your browser. Taken out of it are only jobs and schools: where, what, when, and what is written below them. The file is not kept.</li>
+  <li><b>Files from your Google Drive.</b> <i>Choose in Google Drive</i> opens a window of Google. You choose there. Google then gives your browser a pass for exactly these files, good for one hour. Your browser fetches them from Google and forgets the pass. From then on they are like files from your device. Google words the pass as “see, edit, create and delete”; there is no smaller one. This page only reads.</li>
+  <li><b>The page of a shop.</b> If you give the address of a page on which a piece is sold, that address goes to a small server of ours at Cloudflare, which fetches the page and its photo for you. The shop sees our server, not you. We keep no list of who asked for what; the answer lies in Cloudflare's cache for up to an hour, without you. So that nobody can misuse it, the server counts how often an internet address asks, for ten minutes and only in its memory. The shop's photo stays in your browser; others see the piece in its shape and colours.</li>
+</ul>
+<p>From the copy of your data that another service hands you, messages, contacts, searches, logins, payments and what the service concluded about you are never opened. You see what was found and choose what stays. The copy itself is not kept.</p>
+<details><summary>What is opened, service by service</summary>
+<p><b>To show your things:</b> Instagram, Facebook, TikTok: your posts, stories, reels and longer videos, and the pictures you pick. LinkedIn: jobs, schools, certificates, prizes, projects, posts, and recommendations you show there. For a path from Facebook: only the schools, jobs and towns of your profile.</p>
+<p><b>To make an avatar:</b> LinkedIn: profile, jobs, schools, skills and how often they were confirmed, certificates, honours, courses, languages, publications, hashtags you follow, when you posted or reacted, how many recommended you. Instagram, Facebook: hashtags, places and times of your posts, stories and reels. TikTok: your videos, the hashtags you keep, when you watched. X: when you posted, in which language, with which hashtags. Spotify, YouTube, Netflix: what you played or watched, and when. Letterboxd, Goodreads, StoryGraph: films and books with your ratings. Strava: which sport and when, never the routes. Reddit: which communities you follow, and when you wrote. Claude, ChatGPT: the titles of your conversations and when you wrote. No sentence you wrote is taken, and words that touch on health, faith, politics, love or addiction are passed over.</p></details>
+
+<h2>If you sign in</h2>
+<p>You sign in with Google. Google tells this page your name and your picture, and keeps your e-mail address with your account here. For safety it also keeps your internet address for a few weeks. Nothing is ever posted for you.</p>
+<div class="wide"><table>
+  <tr><th>What is kept</th><th>Who can read it</th></tr>
+  <tr><td><b>What you add:</b> notes, streams, exhibitions, models, furniture, simulations, and things made with words together with those words. Each with its name, its place and your name beside it.</td><td>Only you at first or by your choice; whoever has the link; or everybody.</td></tr>
+  <tr><td><b>Pictures and models from your device,</b> once you show them to others. Pictures are made smaller, and what a camera writes into them is left out.</td><td>Whoever has the link, or everybody. Make the thing private and they are taken out of the store.</td></tr>
+  <tr><td><b>A path through a life:</b> its stations with names, years, places and words.</td><td>Only you at first. It tells where you were and when. If it is somebody else's life, ask them.</td></tr>
+  <tr><td><b>An avatar:</b> what the last step of its panel lists, with the places where it lives and works, and what it has learned in talks with you or by your consent. Its journal is worked out from that whenever it is read, and is stored nowhere.</td><td>Only you at first. Whoever may see it sees its address, its journal and when it is out. If it is public, everybody can look it up by its name, its town and what it likes. So do not give it your own house.</td></tr>
+  <tr><td><b>Words said in public</b> beside a thing.</td><td>Everybody, until you, the owner of the thing or the keeper removes them.</td></tr>
+  <tr><td><b>What avatars remember of you:</b> what you told them, and the last words between you. <i>Forget me</i>, in the talk, takes it out.</td><td>Only you. Whoever made the avatar does not see it.</td></tr>
+  <tr><td><b>Letters.</b></td><td>Only the two of you.</td></tr>
+  <tr><td><b>Reports to the keeper</b> about something public.</td><td>Only the keeper.</td></tr>
+  <tr><td><b>That you have seen the welcome,</b> and how many things you keep (150 at most).</td><td>Only you.</td></tr>
+</table></div>
+<p><b>How public things are found.</b> With everything public the beginnings of its words are kept, so that anybody can search for it: those of its title, its town, the text of a note, the titles of pictures, and the words an installation was made from. Of a path through a life only its title and the town where it begins. The name that stands beside a thing is not among them: the search finds a thing, not everything that one person has left. They go when you make the thing private.</p>
+<p><b>By link</b> means: whoever has the address sees the thing, signed in or not. It is listed nowhere. Whoever gets the link can pass it on, until you switch it off.</p>
+<p><b>Where it is kept.</b> With Google, in its service Firebase: the database in the European Union (Cloud Firestore, <code>eur3</code>), files in Belgium (Realtime Database), about 20 MB for each person. Only the sign-in runs in the United States; Google has bound itself there to the rules that the European Union and the United States agreed on (the Data Privacy Framework). Google works here for this site, under <a href="https://firebase.google.com/support/privacy">its terms for Firebase</a>.</p>
+<p><b>How long.</b> Until you delete it. Then it is gone from here at once, and from Google's safety copies within about six months.</p>
+<p><b>Who could look.</b> Whoever runs Open World could open the database and the list of accounts in Google's console. That is done only to keep the site working or to stop abuse.</p>
+
+<h2 id="services">Things from other services</h2>
+<p>People bring here what they have elsewhere. A post on Bluesky becomes an animal, a project at GitHub a tree, a song a flower. We keep no copy of the posts, the projects or the songs. We keep which account to read, where the thing stands, and who may see it. The browser of whoever looks at it reads the rest from the service itself.</p>
+<ul>
+  <li><b>A switch, off whenever you come.</b> It is called <i>Posts</i> and stands in the list of layers and on the page <i>What others wove in</i>. If you are signed in and press it, such things stand round you by themselves. Until then, your browser reads one only when you open it.</li>
+  <li><b>While it is on,</b> your browser asks seven services: Bluesky, GitHub, iNaturalist, ListenBrainz, OpenStreetMap, Wikipedia and Wikimedia Commons. It asks only for things that their owners opened to everybody and set down within a kilometre of you.</li>
+  <li><b>What these services see:</b> your internet address, which account is read, and that the question comes from Open World. We do not tell them your name, nor where you are looking.</li>
+  <li><b>No more than needed.</b> Each thing is fetched once, and your browser keeps it for six hours. Six of them stand round you at the most, and no more than forty are fetched in an hour.</li>
+  <li><b>Never by themselves:</b> things from a Mastodon server or from an address that somebody typed in. Whoever runs such a place could see who comes by. Your browser goes there only when you open the thing. If such an address lets no other page read it, our small server at Cloudflare fetches the text instead: then whoever runs it sees our server, not you. We keep no list of it; the answer lies in Cloudflare's cache for ten minutes, without you.</li>
+  <li><b>Your choice</b> is not kept. The next time you come the switch is off again. No link you pass on carries it.</li>
+  <li><b>If you brought something yourself</b> and made it public, the browsers of others read that account in the same way. What you delete at the service goes from here too, as a rule within six hours.</li>
+  <li><b>Showing that the account is yours.</b> Before such a thing is kept you show once whose the account is. At Bluesky, and at the servers of Mastodon’s kind, you sign in on their own page, in a window of its own. That page asks whether this site may know the name of your account. We get that name and nothing else: we never see your password, we read nothing of yours there and write nothing. At the other services, or if you would rather, you put a short code where only you can write, in your profile for instance; once it is found you can take it out again. A small server of ours at Cloudflare is told which account it is and who you are here. It looks whether the code stands there, or asks the service who signed in and gives the pass for that back at once. Then it hands out a signed line that says so. That line is kept with the thing, and whoever may see the thing can read it. The server keeps when you asked, for about an hour, so that nobody uses it to look through other websites, and while you sign in the number of your question, for half an hour at most. Cloudflare sees your internet address, as every website does, and so does the service where you sign in.</li>
+  <li><b>An account that is not yours</b> you can look at without any of that. It stands there for your visit, for you alone, and nothing of it is kept.</li>
+</ul>
+
+<h2>When you make something public</h2>
+<p>Everybody can read and copy it, and nobody checks it first. Before a text goes public, e-mail addresses, phone and card numbers, passwords, keys and the like are covered with three dots. That is a simple safety net: a name or a private story passes through. Read what you paste.</p>
+<p>If something public is about you, tell the keeper from the thing itself, and it will be removed. The keeper is one account that can take public things down and reads reports, but no letters and nothing private.</p>
+
+<h2 id="report">If you report a problem</h2>
+<p><i>Report a problem</i> in the menu needs no account. The page shows you everything that goes along before you send it.</p>
+<ul>
+  <li><b>What is sent:</b> your words, and a picture if you add one. Unless you take the tick away, also what helps us to find the fault: the place you look at, your browser, graphics card, screen and language, the layers that are on, the last buttons you pressed here, and errors that the page noticed.</li>
+  <li><b>Where it goes:</b> to a small server of ours at Cloudflare, which keeps it in the European Union. From there it becomes an entry at GitHub, within a day. Everybody can read it there. Your name is not with it.</li>
+  <li><b>Write nothing private.</b> E-mail addresses, phone and card numbers and the like are covered before it is sent, but that is only a simple safety net.</li>
+  <li><b>Who works on it:</b> Ranaji Deb, and for him, once a day, the AI Claude. It tries the fault out and writes under the entry what it found.</li>
+  <li><b>Your internet address</b> is seen by Cloudflare, as by every website. We do not keep it. So that nobody can flood the server, it counts the reports of each network for a day, under a scrambled number.</li>
+  <li><b>How long:</b> on our server until ninety days after the fault is dealt with. The entry at GitHub stays, until you ask us to take it away.</li>
+  <li><b>Your browser</b> remembers what you sent, so that the page can tell you what became of it. <i>Forget this list</i> ends that.</li>
+</ul>
+
+<h2 id="money">If you give money</h2>
+<p>The button on <i>Support this</i> opens a page of Stripe, a company that takes payments. Nothing is sent there before you press it.</p>
+<ul>
+  <li><b>Stripe</b> asks for your e-mail address, your card and your country, and handles them under <a href="https://stripe.com/privacy">its own rules</a>.</li>
+  <li><b>We see</b> your name, your e-mail address, your country, the amount and the day, and the last four digits of the card. Never the whole number.</li>
+  <li><b>What for:</b> a receipt for you, and the tax office. We keep it as long as tax law asks, and use it for nothing else.</li>
+  <li>It is not tied to your account here, and nobody else is told that you gave.</li>
+</ul>
+
+<h2>How to delete things</h2>
+<ul>
+  <li><b>One thing:</b> in the menu, under <i>What you wove in</i> or <i>Letters</i>.</li>
+  <li><b>Everything:</b> in the menu, under <i>Account</i>, press <i>Delete my account and everything in it</i>. Google asks once more who you are. What goes: your things, words and letters, the files you showed, letters written to you, what others said beside your things, what this browser kept for your account, and the account itself. What stays: reports until they are dealt with, and public answers that other owners gave you.</li>
+  <li><b>A problem you reported:</b> write to us and name its number at GitHub.</li>
+  <li><b>What is only in your browser:</b> clear this site's data there.</li>
+</ul>
+
+<h2>An AI, if you connect one</h2>
+<ul>
+  <li>What you write on <i>Make it with words</i>, in the form of a simulation you made before, or to an avatar goes from your browser to OpenRouter and the free model it picks, under your account and their terms. Nothing else of yours goes there by itself.</li>
+  <li><b>When you talk with an avatar,</b> the AI is told who the avatar is: its card, its day, its journal and what it has learned. It is also told what this avatar remembers of you. Once the talk rests, the AI reads it again and says what the avatar should keep of it. Do not tell an avatar what nobody should know.</li>
+  <li><b>If you press</b> <i>Suggest it to its maker</i>, whoever made the avatar gets a letter from you with that one note. What you told of yourself is never in it.</li>
+  <li><b>If you press</b> <i>Let my AI read it</i> beside your CV, its text goes to OpenRouter as well. Lines with a mail address, a telephone number or a birthday are left out.</li>
+  <li><b>It costs nothing.</b> Only models without a price are asked. Each connection makes a key in your OpenRouter account that ends after ninety days. OpenRouter wants a limit for every key; ours is one cent, the lowest there is. Should an answer ever cost anything, this page forgets the key at once. The key is kept locked in this browser, for your account here only.</li>
+  <li><i>Disconnect</i>, or signing out, forgets the key in this browser. At OpenRouter it exists until it ends or you delete it there; <i>Disconnect</i> shows you where.</li>
+  <li>What the AI answers is never run as a program and can never make anything public.</li>
+</ul>
+
+<h2>Your rights, and who to ask</h2>
+<p>Open World is made and run by one person, Ranaji Deb, as a private, non-commercial project.</p>
+<ul>
+  <li><b>You can ask</b> what is kept about you, get a copy of it, have it put right or deleted, or say that you do not want it used. Most of that you can do yourself: a copy is under <i>Save as a file</i> in the menu.</li>
+  <li><b>Where to ask.</b> Write to <a href="mailto:ranaji.deb@gmail.com">ranaji.deb@gmail.com</a>. That is Ranaji Deb's own mailbox. You can also write to the keeper from any public thing, or open an issue at <a href="https://github.com/FreeOpenWorld/OpenWorld/issues">the project's repository</a>. An issue is public, so leave out what is private.</li>
+  <li><b>Why we may keep it.</b> What you add, because you ask us to when you add it. Your location, because you say yes, and you can take that back. Reports, because everybody here needs protection from abuse. What you say about a fault, so that it can be mended. Payments, because the law asks for it.</li>
+  <li><b>If the answer is not good enough:</b> in the European Union you can complain to the data protection office of your country.</li>
+</ul>
+
+<p class="fine">For version 2027-01-01f. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>, with the rules of both stores in <code>firestore.rules</code> and <code>store.rules.json</code>.</p>
+</body>
+</html>

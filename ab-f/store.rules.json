@@ -1,0 +1,63 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "files": {
+      "$f": {
+        ".read": true,
+        ".write": "auth != null && ((!data.exists() && newData.exists() && $f.matches(/^[A-Za-z0-9]{24}$/) && newData.child('o').val() === auth.uid && (newData.child('t').val() === 'j' || newData.child('t').val() === 'g') && newData.child('d').isString() && newData.child('d').val().length > 0 && newData.child('d').val().length <= 9800000 && newData.child('n').val() === newData.child('d').val().length + 1000 && newData.child('a').val() === now && newData.parent().parent().child('room').child(auth.uid).child('last').val() === $f && newData.parent().parent().child('all').child('last').val() === $f && newData.parent().parent().child('room').child(auth.uid).child('b').val() === (root.child('room').child(auth.uid).child('b').exists() ? root.child('room').child(auth.uid).child('b').val() : 0) + newData.child('n').val() && newData.parent().parent().child('all').child('b').val() === (root.child('all').child('b').exists() ? root.child('all').child('b').val() : 0) + newData.child('n').val()) || (data.exists() && !newData.exists() && (data.child('o').val() === auth.uid || auth.uid === 'KbhGDa094jXLdFYQrUQIi7piZnD3') && newData.parent().parent().child('room').child(data.child('o').val()).child('last').val() === $f && newData.parent().parent().child('all').child('last').val() === $f && newData.parent().parent().child('room').child(data.child('o').val()).child('b').val() === (root.child('room').child(data.child('o').val()).child('b').exists() ? root.child('room').child(data.child('o').val()).child('b').val() : 0) - data.child('n').val() && newData.parent().parent().child('all').child('b').val() === (root.child('all').child('b').exists() ? root.child('all').child('b').val() : 0) - data.child('n').val()))",
+        "o": {
+          ".validate": "newData.isString()"
+        },
+        "t": {
+          ".validate": "newData.isString()"
+        },
+        "n": {
+          ".validate": "newData.isNumber()"
+        },
+        "a": {
+          ".validate": "newData.isNumber()"
+        },
+        "d": {
+          ".validate": "newData.isString()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "room": {
+      "$u": {
+        ".read": "auth != null && auth.uid === $u",
+        ".write": "auth != null && ((newData.exists() && newData.child('last').isString() && newData.child('last').val().length === 24 && newData.child('b').isNumber() && ((auth.uid === $u && !root.child('files').child(newData.child('last').val()).exists() && newData.parent().parent().child('files').child(newData.child('last').val()).child('o').val() === $u && newData.child('b').val() === (data.child('b').exists() ? data.child('b').val() : 0) + newData.parent().parent().child('files').child(newData.child('last').val()).child('n').val() && newData.child('b').val() <= 28000000 && newData.child('f').child(newData.child('last').val()).val() === newData.parent().parent().child('files').child(newData.child('last').val()).child('n').val()) || ((auth.uid === $u || auth.uid === 'KbhGDa094jXLdFYQrUQIi7piZnD3') && root.child('files').child(newData.child('last').val()).child('o').val() === $u && !newData.parent().parent().child('files').child(newData.child('last').val()).exists() && newData.child('b').val() === data.child('b').val() - root.child('files').child(newData.child('last').val()).child('n').val() && !newData.child('f').child(newData.child('last').val()).exists()))) || (auth.uid === $u && !newData.exists() && data.child('b').val() === 0))",
+        "b": {
+          ".validate": "newData.isNumber()"
+        },
+        "last": {
+          ".validate": "newData.isString()"
+        },
+        "f": {
+          "$g": {
+            ".validate": "newData.isNumber() && (data.exists() || newData.parent().parent().child('last').val() === $g)"
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "all": {
+      ".read": "auth != null",
+      ".write": "auth != null && newData.exists() && newData.child('last').isString() && newData.child('last').val().length === 24 && newData.child('b').isNumber() && ((!root.child('files').child(newData.child('last').val()).exists() && newData.parent().child('files').child(newData.child('last').val()).exists() && newData.child('b').val() === (data.child('b').exists() ? data.child('b').val() : 0) + newData.parent().child('files').child(newData.child('last').val()).child('n').val() && newData.child('b').val() <= 900000000) || (root.child('files').child(newData.child('last').val()).exists() && !newData.parent().child('files').child(newData.child('last').val()).exists() && newData.child('b').val() === data.child('b').val() - root.child('files').child(newData.child('last').val()).child('n').val()))",
+      "b": {
+        ".validate": "newData.isNumber()"
+      },
+      "last": {
+        ".validate": "newData.isString()"
+      },
+      "$other": {
+        ".validate": false
+      }
+    }
+  }
+}
