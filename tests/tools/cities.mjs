@@ -18,8 +18,8 @@ const GROVES = vm.runInNewContext('const { inside, PRAGUE, IPR, FS } = OW.kit; '
 /* what there is at a spot, in the words of the table */
 export function now({ cc, state, city, la, lo }) {
   const h = { cc, state, city, at: [la, lo] }, in3d = MODELS.find(m => inside(la, lo, [m.box[0], m.box[1], m.box[2], m.box[3]]) && !(m.sets && cc !== 'JP') && !(m.apart && state !== 'Brandenburg')), a = AERIAL.find(q => q[0] === cc && (!q[1] || q[1].test(state || city || '')) && (!q[6] || !q[4] || inside(la, lo, q[4]))), old = ARCHIVE.find(q => { try { return q.at(la, lo, h); } catch (e) { return false; } }), own = old && old.area[2] - old.area[0] < 1.3 && old.area[3] - old.area[1] < 0.9, reg = REGISTERS.find(q => inside(la, lo, q.area) && (!q.cc || q.cc === cc)), g = GROVES.find(q => inside(la, lo, q.area));
-  const who = a && String(a[2]).split(/[,(]/)[0].trim();
-  return { model: in3d ? 'in' : '?', photo: a ? (a[6] === 'town' || a[6] === true && a[4] && a[4][2] - a[4][0] < 1.5 ? `in: ${who}` : `? (${who})`) : '? (none)', old: old ? (own ? `in: since ${old.from}` : `? (since ${old.from})`) : '? (none)', ages: reg ? 'in' : cc === 'NL' ? 'in: OpenStreetMap' : '?', trees: g ? 'in' : '?' };
+  const who = a ? String(a[2]).split(/[,(]/)[0].trim() : cc === 'NZ' ? 'Toitū Te Whenua LINZ, flight by flight' /* layers/flights.js */ : '';
+  return { model: in3d ? 'in' : '?', photo: a ? (a[6] === 'town' || a[6] === true && a[4] && a[4][2] - a[4][0] < 1.5 ? `in: ${who}` : `? (${who})`) : who ? `? (${who})` : '? (none)', old: old ? (own ? `in: since ${old.from}` : `? (since ${old.from})`) : '? (none)', ages: reg ? 'in' : cc === 'NL' ? 'in: OpenStreetMap' : '?', trees: g ? 'in' : '?' };
 }
 export const parse = text => text.split('\n').filter(l => /^\| \d+ \|/.test(l)).map(l => l.split('|').map(c => c.trim())).filter(c => /^-?\d+\.\d+, -?\d+\.\d+$/.test(c[4])).map(c => { const [la, lo] = c[4].split(',').map(Number), [cc, state] = c[3].split(' · '); return { n: +c[1], city: c[2], cc, state: state || '', la, lo, model: c[5], photo: c[6], old: c[7], ages: c[8], trees: c[9], on: c[10], what: c[11] }; });
 

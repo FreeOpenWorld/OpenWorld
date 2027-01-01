@@ -19,6 +19,7 @@ Licence terms change. Look at the source's own page before you publish something
 | … Brandenburg: Potsdam and some twenty towns | © GeoBasis-DE/LGB, 3D meshes | DL-DE BY 2.0 |
 | … Riga, a part of the centre | Rīgas valstspilsētas pašvaldība, reality model of 2022 | CC BY 4.0 |
 | … Melbourne | City of Melbourne, textured mesh of May 2018 | CC BY |
+| … Auckland, from the centre to the airport | [Auckland Light Rail](https://www.arcgis.com/home/item.html?id=77752db6dec44711b382c6da01cc41be), 3D mesh of August 2023 in five parts, made by RECON NZ, laid out by Auckland Council | CC BY 4.0 |
 | … Rotterdam, houses only | Gemeente Rotterdam, 3D Rotterdam | Freely available |
 | … Japan: the houses of about three hundred cities and wards | [Project PLATEAU](https://www.mlit.go.jp/plateau/), Ministry of Land, Infrastructure, Transport and Tourism; shown lighter and coarser than the original | Public Data License 1.0, compatible with CC BY 4.0 |
 | The sea level in Japan (`data/geoid-japan.js`) | [GSI](https://www.gsi.go.jp/), geoid model of Japan 2011, thinned out | GSI terms: free with credit |
