@@ -16,6 +16,8 @@
                 offers mail and GitHub instead.
    proofs       Whose an account at another service is (js/proofs.js): server, the small server that looks (server/proofs/worker.js), and key, the public half of the key it signs
                 with (its page /key). Without them nothing is asked, and anybody can name any account.
+   nls          The old maps of Scotland and Britain by the National Library of Scotland (layers/archive.js): true once the Library has said yes to this site. They are free only where nobody earns
+                with them, so they go away by themselves when Plus is on sale.
    links        The address of the small server that reads the page of a shop for a piece of furniture (server/links/README.md). Empty: a piece
                 can only be made from a photo.
    nominatim    The second search for names, asked only while the first (Photon) is silent. The OpenStreetMap Foundation
@@ -28,7 +30,7 @@
    google       For files out of a visitor's own Google Drive (js/drive.js): the name of this site with Google, and the only address Google sends
                 anybody back to. Neither is a secret: every window that Google opens for this site carries both. Without this line, and at
                 any other address, Google Drive is not offered. */
-window.OW = { commercial: false, selling: false, support: 'https://buy.stripe.com/bJe5kD8zb5Qq9PEeGh5AQ00', nominatim: true, google: { client: '588424615897-qla95rb71hi31ca2lm7i1nnn72kiv787.apps.googleusercontent.com', at: 'https://freeopenworld.github.io/OpenWorld/' }, reports: 'https://openworld-reports.ranaji10.workers.dev', links: 'https://openworld-links.ranaji10.workers.dev',
+window.OW = { commercial: false, selling: false, nls: false, support: 'https://buy.stripe.com/bJe5kD8zb5Qq9PEeGh5AQ00', nominatim: true, google: { client: '588424615897-qla95rb71hi31ca2lm7i1nnn72kiv787.apps.googleusercontent.com', at: 'https://freeopenworld.github.io/OpenWorld/' }, reports: 'https://openworld-reports.ranaji10.workers.dev', links: 'https://openworld-links.ranaji10.workers.dev',
   plus: { server: 'https://openworld-plus.ranaji10.workers.dev', buy: 'https://buy.stripe.com/9B6aEXeXzgv49PEbu55AQ02', terms: 'terms.html' },
   proofs: { server: 'https://openworld-proofs.ranaji10.workers.dev', key: { x: 'qwHJPA4AxXcqUTYLUrD3SwPmrIpMEfyWjp0hX7iaQYE', y: 'PBslWHIgRQ-pbydKS4Mi5tsUGJroHVqonmr9IVok-PM' } },
   firebase: { apiKey: 'AIzaSyBj_DhfjHWe4QohenWFtrHzsJPeRk3TEsI', authDomain: 'open-world-earth.firebaseapp.com', projectId: 'open-world-earth', appId: '1:588424615897:web:027ba0041308c0e85d6bc8', files: 'https://open-world-earth-default-rtdb.europe-west1.firebasedatabase.app' } };
