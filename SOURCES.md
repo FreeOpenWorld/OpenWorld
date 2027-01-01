@@ -287,6 +287,7 @@ Some layers use the best open source of whichever country or city you are in. Th
 | New Caledonia; Wallis and Futuna; Sint Maarten but for its southern edge | [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
 | Bonaire, Saba and Sint Eustatius | [Beeldmateriaal Nederland](https://www.beeldmateriaal.nl/dataroom-caribisch-nederland), Het Waterschapshuis, flown in 2023 and 2024 | CC BY 4.0 |
 | Panama: Barro Colorado Island | [Smithsonian Tropical Research Institute](https://stri.si.edu), orthophoto of 2023 | CC BY-SA 4.0 |
+| United States: the coasts of Virginia, North and South Carolina, Georgia, Florida, Alabama, Mississippi, Louisiana, Texas, California and Washington, and of Puerto Rico | [NOAA, National Geodetic Survey](https://storms.ngs.noaa.gov), flights of 2023 to 2026 along the shore; USGS under and beside them | Public domain, naming the National Oceanic and Atmospheric Administration (NOAA) is asked for |
 | Wherever none of these is open and somebody gave a photo away \* | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence, named with its giver at the bottom of the screen: CC BY, CC BY-SA or CC0, and CC BY-NC, which a site that earns money leaves out |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
 
@@ -350,6 +351,9 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Puerto Rico; the Virgin Islands of the United States; Rota, Tinian and Saipan | Aerial photos, in this order: 1963 to 1967 and 2004; 2004; 1983 to 1987 | [U.S. Department of Agriculture, Natural Resources Conservation Service](https://apps.geo.fpac.usda.gov/nrcs-imagery/rest/services/ortho_imagery) | Public domain, naming the Department is asked for |
 | Chalatenango in El Salvador | One sheet of the map at 1:50,000, 1983 | [Map Library, Michigan State University](https://lib.msu.edu/map) | No constraints, may be freely used by all |
 | Barro Colorado in the Panama Canal | Aerial photos of 1979, which show plants in red, and of 2009 | [Smithsonian Tropical Research Institute](https://stri.si.edu) | CC BY-SA 4.0 |
+| Helsinki | The map of Helsinge parish of 1749; the reconnaissance map of 1780 to 1782; plans of about 1803, 1820, 1838, 1878 and 1900; the Senate’s map from 1870 on; maps of 1909, 1917 and 1925; guide maps of 1940, 1952, 1962, 1965, 1971, 1975, 1979, 1985, 1991 and 1999 | [City of Helsinki, City Survey Services](https://hri.fi/data/en/dataset/helsingin-historialliset-kartat) | CC BY 4.0, credit "Data and maps © City of Helsinki, City Survey Services" |
+| Tampere | Aerial photos of 1946, 1956, 1974 and 1987 | [City of Tampere](https://data.tampere.fi/data/en_GB/dataset/tampereen-ilmakuva-1946) | CC BY 4.0 |
+| Uruguay | Aerial photos of 1966 and 1967, of the whole country | [IDE Uruguay](https://www.gub.uy/infraestructura-datos-espaciales/imagenes-historicas), *Vuelo fotogramétrico 1966-1967* | Licence for open data of Uruguay (Licencia de DAG), credit required |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
 House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), in New York from the [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city (NYC Open Data, by law free of any restriction on their use), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
@@ -392,6 +396,7 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Canada: New Brunswick | [Service New Brunswick, GeoNB](https://geonb.snb.ca) | GeoNB Open Data Licence. Contains information licenced under the GeoNB Open Data Licence |
 | Canada: Yukon, surveyed land | Natural Resources Canada, through the [Government of Yukon](https://mapservices.gov.yk.ca/GeoYukon) | Open Government Licence – Canada. Contains information licensed under that licence |
 | New Caledonia | [Government of New Caledonia, DITTT](https://data.gouv.nc/explore/dataset/parcelles-cadastrales-nc/) | Licence Ouverte 2.0 |
+| Uruguay | Dirección Nacional de Catastro, through [IDE Uruguay](https://www.gub.uy/infraestructura-datos-espaciales) | Licence for open data of Uruguay (Licencia de Datos Abiertos), credit required |
 
 ### River levels
 
@@ -410,6 +415,7 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Italy: Lombardy | [ARPA Lombardia](https://www.dati.lombardia.it/d/647i-nhxk) | CC0 |
 | Italy: Veneto | [ARPAV](https://www.arpa.veneto.it/dati-ambientali/dati-in-diretta/meteo-idro-nivo/variabili_idro) | CC BY 4.0 |
 | Italy: South Tyrol | [Autonomous Province of Bolzano](https://data.civis.bz.it/dataset/misure-meteo-e-idrografiche), Agency for Civil Protection | CC0 |
+| Austria | [Hydrographischer Dienst in Österreich](https://ehyd.gv.at), *Pegel aktuell*: most rivers with the water they carry, the lakes with their height | CC BY 4.0 |
 | Colombia, a day or two late | [IDEAM](https://www.datos.gov.co/d/bdmn-sqnh), *Nivel Instantáneo del Río* | CC BY-SA 4.0 |
 | Any river on Earth, by a click \* | [GloFAS](https://www.globalfloods.eu) through [Open-Meteo](https://open-meteo.com/en/docs/flood-api) | CC BY 4.0, free service for non-commercial use |
 

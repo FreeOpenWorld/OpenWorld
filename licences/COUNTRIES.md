@@ -296,7 +296,7 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 249 | PA | Panama | new: Barro Colorado | new: Barro Colorado, 1979 and 2009 | none | none | 1 Jan 2027 | Smithsonian Tropical Research Institute, CC BY-SA 4.0. Its photos of 1973 are patchy, those of 1983 were refused |
 | 250 | PG | Papua New Guinea | none | none | none | none | 1 Jan 2027 | Old photos only as single scans (Australian National University) |
 | 251 | PN | Pitcairn Islands | none | none | none | none | 1 Jan 2027 | Nothing open found |
-| 252 | PR | Puerto Rico | in | new: 1963 and 2004 | none | in | 1 Jan 2027 | Photo: USGS, with the United States. Old: US Department of Agriculture, public domain. Gauges: USGS |
+| 252 | PR | Puerto Rico | in; new: the coast | new: 1963 and 2004 | none | in | 1 Jan 2027 | Photo: USGS, with the United States; the coast: NOAA, 2024, public domain. Old: US Department of Agriculture, public domain. Gauges: USGS |
 | 253 | WS | Samoa | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 254 | SL | Sierra Leone | none | none | none | none | 1 Jan 2027 | Freetown’s drone photos stand in OpenAerialMap, which this world asks anyway |
 | 255 | SX | Sint Maarten | new | none | none | none | 1 Jan 2027 | Photo: on that of Saint-Martin, IGN, Licence Ouverte 2.0; the southern edge with the sea front of Philipsburg is not on it |
@@ -327,33 +327,33 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 280 | YE | Yemen | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 281 | ZM | Zambia | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 282 | ZW | Zimbabwe | none | none | none | none | 1 Jan 2027 | Nothing open found |
-| 283 | AT | Austria | in | in: Vienna, Tyrol | in | ? | | |
+| 283 | AT | Austria | in | in: Vienna, Tyrol | in | new | 1 Jan 2027 | Levels: Hydrographischer Dienst in Österreich, CC BY 4.0, all nine states in one answer (gis.lfrz.gv.at) |
 | 284 | BE | Belgium | in | in | in | ? | | |
 | 285 | CZ | Czechia | in | in | in | ? | | |
 | 286 | EE | Estonia | in | in | ? | ? | | |
-| 287 | FI | Finland | in | ? | ? | in | | |
+| 287 | FI | Finland | in | new: Helsinki, 1749 to 1999; Tampere, 1946 to 1987 | none | in | 1 Jan 2027 | Old: City of Helsinki and City of Tampere, CC BY 4.0. Helsinki’s photos of 1932 to 1988 are sharp and quick as well (`Ortoilmakuva_1932` and so on), but marked as the army’s and a firm’s: one page for the keeper to read, hri.fi, *Orthophotographs of Helsinki*. Parcels: Kapsi’s copy (`kiinteistorajat`) shows hardly anything |
 | 288 | FR | France | in | in | in | in | | |
-| 289 | GF | French Guiana | in | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France |
+| 289 | GF | French Guiana | new | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 290 | DE | Germany | in | in: 7 states | in: 15 states | in | | |
-| 291 | GP | Guadeloupe | in | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France |
+| 291 | GP | Guadeloupe | new | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 292 | HK | Hong Kong SAR China | in | ? | ? | ? | | |
 | 293 | JP | Japan | in | in | ? | ? | | |
 | 294 | LI | Liechtenstein | in | in | ? | ? | | |
-| 295 | MQ | Martinique | in | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France |
-| 296 | YT | Mayotte | in | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau is a day late there |
+| 295 | MQ | Martinique | new | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
+| 296 | YT | Mayotte | new | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau is a day late there. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 297 | NL | Netherlands | in | in | in | ? | | |
 | 298 | NZ | New Zealand | in | in | ? | ? | | |
 | 299 | PL | Poland | in | ? | in | in | | |
-| 300 | RE | Réunion | in | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau names gauges, but gives no values |
+| 300 | RE | Réunion | new | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau names gauges, but gives no values. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 301 | SK | Slovakia | in | ? | ? | ? | | |
 | 302 | ES | Spain | in | in | in | ? | | |
-| 303 | BL | St. Barthélemy | in | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France |
-| 304 | MF | St. Martin | in | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France |
-| 305 | PM | St. Pierre & Miquelon | in | new: 1950 to 1965 | none | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN has none of these islands |
+| 303 | BL | St. Barthélemy | new | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
+| 304 | MF | St. Martin | new | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
+| 305 | PM | St. Pierre & Miquelon | new | new: 1950 to 1965 | none | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN has none of these islands. Photo: IGN’s had stood in the list, but was never asked for, because the geocoder calls the island a part of France: it has a row of its own now |
 | 306 | SJ | Svalbard & Jan Mayen | in | ? | ? | ? | | |
 | 307 | CH | Switzerland | in | in | ? | in | | |
 | 308 | TW | Taiwan | in | ? | ? | ? | | |
-| 309 | UY | Uruguay | in | ? | ? | ? | | |
+| 309 | UY | Uruguay | in | new: 1966 | new | none | 1 Jan 2027 | Old: IDE Uruguay, Licencia de DAG, the whole country. Parcels: Dirección Nacional de Catastro, the same licence. Levels: ambiente.gub.uy names no interface |
 | 310 | US | United States | in | in: New York City | ? | in | | |
 | 311 | US | … Alabama | ? | ? | ? | in | | |
 | 312 | US | … Alaska | ? | ? | ? | in | | |
