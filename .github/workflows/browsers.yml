@@ -34,7 +34,7 @@ jobs:
   look:
     name: ${{ matrix.kind }}
     runs-on: ${{ inputs.mac || 'macos-15' }}
-    timeout-minutes: 30
+    timeout-minutes: 55 # the iPhone at GitHub needed more than 35 on 1 January 2027
     strategy:
       fail-fast: false
       matrix:
