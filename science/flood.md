@@ -66,6 +66,8 @@ All of this runs with `npm run test:static` in `tests/` (`static/flood.test.mjs`
 | A lake at rest over rough ground, an hour | no flow | none, exactly |
 | Rain and infiltration over a rough bowl with open edges, two hours | what came is stored, sunk in or gone | relative error below 1e-13 |
 | Flow on a slope that lies askew to the cells | uniform flow | within 2 % |
+| The Environment Agency's test 1, a pond behind a sill (below) | the pond ends at the height of the sill, 10.25 m | 10.255 m |
+| Its test 3, over a bump (below) | some water gets across, 8 cm with the full equations | 13 cm |
 | A bumpy plain with steps a third as long and a weight that follows (`even`, see below) | the same depths | within 0.2 %; with the weight left as it is, more than 3 % deeper |
 | A fixed case of 80 by 80 cells and 1,078 steps, reckoned in Node 22 and in Chrome 158 on an Intel or AMD processor, and in Safari 27 and Firefox 162 on one of Apple's (31 December 2026; `tests/browsers/flood.json`) | the same fingerprint of the highest depths | the same, to the last digit |
 
@@ -123,7 +125,25 @@ So the limit brings this model nearer to the full equations, and it stays. The r
 
 With the same weight, both change by more than they differ from each other under the same rules. If the weight is brought nearer to 1 in the measure in which the steps get shorter (0.967 instead of 0.9; `even` in the model), that change is about 2 centimetres at the most. So name both when you compare runs: the coefficient of the step (0.7) and the weight (0.9).
 
-**What this does not show.** Two programs that solve the same equations alike can both be far from a real flood. Not done yet: the benchmark cases of the Environment Agency with [its own files](https://www.gov.uk/flood-and-coastal-erosion-risk-management-research-reports/2d-benchmarking-evaluating-the-latest-generation-of-the-hydraulic-models-for-fcrm), and a comparison with a flood that was measured.
+**What this does not show.** Two programs that solve the same equations alike can both be far from a real flood. Not done yet: a comparison with a flood that was measured.
+
+## On the Environment Agency's benchmark cases
+
+The Environment Agency of England has [eight cases](https://www.gov.uk/flood-and-coastal-erosion-risk-management-research-reports/2d-benchmarking-evaluating-the-latest-generation-of-the-hydraulic-models-for-fcrm) on which makers of flood models show what theirs can do (Néelz and Pender, 2013, report SC120002). On 1 January 2027 version 1.0.1, with the settings of the site, solved seven of them, set up from the Agency's own files as its sheets ask: size of the cells, friction, what comes in, how long. Beside it stood LISFLOOD-FP 8.1, once with the same simplified equations (*inertial*) and once with the full ones (*full*, its solver `fv1`). [`tests/tools/flood-ea.mjs`](../tests/tools/flood-ea.mjs) does it again for whoever has the files; the numbers for each of the 45 points that the sheets name stand in [`flood-ea.csv`](flood-ea.csv). Left out are test 7, a river in one dimension beside its plain, which this model has no part for, and test 8, whose files are not among those the Agency hands out.
+
+| Test | What is asked | What comes out |
+|---|---|---|
+| 1. A pond behind a sill, cells of 10 m | Water rises to 10.35 m, runs over a sill of 10.25 m and sinks again. The pond has to stay as high as the sill | 10.255 m at both points after 20 hours. LISFLOOD-FP, inertial: the same to the millimetre; full: 10.251 m |
+| 2. Sixteen hollows, 20 m | Which of them fill, and how high | The same hollows as with both others. Highest levels within 2 mm of the inertial and within 5 cm of the full equations. In the farthest hollows the first water comes later than with the full ones: after 14 hours instead of 7 |
+| 3. Over a bump, 5 m | Water that is fast enough runs over a bump although it would not have to | 13 cm stand behind it at the end, 8 cm with the full equations, 29 cm with the inertial ones of LISFLOOD-FP, which know no limit |
+| 4. A breach on a level plain, 5 m | How fast the front travels | After an hour it is 1.3 minutes behind the full equations; depths within 4 mm. LISFLOOD-FP, inertial: the same to the millimetre |
+| 5. A valley below a broken dam, 50 m | How high, and when, over 17 km | Arrival within 3 minutes everywhere. Highest level within 20 cm of the full equations at six of seven points, 48 cm too high at the fourth |
+| 6A. A dam breaks before a house, as in the laboratory, 0.1 m | Jumps and wakes, which these equations do not know | In places more than twice as deep at the height of the wave; afterwards within a few centimetres. LISFLOOD-FP's inertial solver breaks down |
+| 6B. The same twenty times as large, 2 m | The same | The wave is 1 to 4 metres too high, and the water sloshes on for long after it has come to rest with the full equations |
+
+So: for water that spreads over a plain, fills hollows or runs down a valley the model gives what the full equations give, within centimetres to a few decimetres. **For the wave of a dam that breaks before houses it must not be used**, and the same holds for anything as sudden. That the limit on fast flow helps is seen here again: in tests 3, 6A and 6B this model is nearer to the full equations than the inertial solver without a limit.
+
+The Agency's files are under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Tests 1 and 3, averaged over their cells, are kept in this repository (`tests/static/fixtures/flood-ea.json`) and run on every change: contains Environment Agency information © Environment Agency and database right.
 
 ## What a saved run holds
 
