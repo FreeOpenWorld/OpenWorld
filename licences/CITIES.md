@@ -416,3 +416,11 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 334 | Panama City | PA | 8.953, -79.534 | ? | ? (none) | ? (none) | ? | ? | | |
 | 335 | San José, Costa Rica | CR | 9.933, -84.079 | ? | ? (none) | ? (none) | ? | ? | | |
 | 336 | Havana | CU | 23.137, -82.359 | ? | ? (none) | ? (none) | ? | ? | | |
+
+## What the world would have to learn
+
+What stands in the way of more than one city and cannot be mended with a row. The next session of the project takes it from here.
+
+| What | Who would gain | Noted on |
+|---|---|---|
+| To read pieces packed with Meshopt (`EXT_meshopt_compression`) | The Dutch houses of PDOK in 3D, many newer 3D Tiles | 1 Jan 2027 |
