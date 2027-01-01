@@ -4,7 +4,7 @@
    licences/CHECKED.md. */
 (function () {
   'use strict';
-  const OW = window.OW, H = OW.help, { inside, PRAGUE, IPR, xyz, praha, wms } = OW.kit;
+  const OW = window.OW, H = OW.help, { inside, PRAGUE, IPR, xyz, praha, wms, covers = () => undefined } = OW.kit;
   const steps = list => y => { const s = list.filter(a => a[0] <= y && y < a[1]).pop(); return s ? [{ key: s[2], name: s[2], tiles: s[3], ...s[4] }] : []; }; // rows of [from year, until year, name, tiles, a credit of its own]
   const land = (cc, name) => (la, lo, h) => h.cc === cc && (!name || name.test(h.state || h.city || '')); /* a city that is a state of its own (Berlin, Hamburg) comes by its city's name */
   const arc = (base, o) => xyz(`${base}/export?bbox={bbox}&bboxSR=3857&imageSR=3857&size=512,512&format=png32&transparent=true&f=image`, { size: 512, parallel: 4, timeout: 45000, ...o }), PAPER = '#f1ebdc';
@@ -38,7 +38,7 @@
 
   OW.archive.push(
     { id: 'prague', from: 1791, until: 1975, area: PRAGUE, at: (la, lo) => inside(la, lo, PRAGUE), ...IPR,
-      pick: y => { if (y >= 1975) return []; if (y >= 1950) return [{ key: 'cz1953', name: 'Prague from the air, most of it about 1953', tiles: FLIGHT, ...CENIA }]; const p = PLANS.filter(q => q[0] <= Math.max(y, 1791)), full = p.filter(q => q[3]).pop(), more = p.filter(q => !q[3] && (!full || q[0] > full[0])).slice(-1); return [full, ...more].filter(Boolean).map((q, i) => ({ key: q[1], name: q[2], tiles: praha(q[1], { order: 14 + i }) })); } },
+      pick: (y, la, lo) => { if (y >= 1975) return []; if (y >= 1950) return [{ key: 'cz1953', name: 'Prague from the air, most of it about 1953', tiles: FLIGHT, ...CENIA }]; /* only the plans that show something at this spot; where the newest has a hole, the one before it shows */ const here = PLANS.filter(q => covers(q[1], praha(q[1]), la, lo) !== false), p = here.filter(q => q[0] <= y), l = la === undefined && !p.length ? here.slice(0, 1) : p; return l.slice(-3).map((q, i) => ({ key: q[1], name: q[2], tiles: praha(q[1], { order: 14 + i }) })); } },
     { id: 'cz', from: 1950, until: 1975, area: CZ, at: land('CZ'), source: ['CENIA', CENIA.link], credit: CENIA.credit, pick: steps([[1950, 1975, 'Czechia from the air, most of it from 1952 to 1954', FLIGHT]]) },
     { id: 'vienna', from: 1938, until: 2022, area: [16.18, 48.11, 16.58, 48.33], at: (la, lo) => inside(la, lo, [16.18, 48.11, 16.58, 48.33]), source: ['Stadt Wien', 'https://data.wien.gv.at'], credit: 'Stadt Wien, data.wien.gv.at',
       pick: steps([[1938, 1956, 'Vienna from the air, 1938', wien('lb1938')], [1956, 1976, 'Vienna from the air, 1956', wien('lb1956')], [1976, 1992, 'Vienna from the air, 1976', wien('lb1976')], [1992, 2014, 'Vienna from the air, 1992', wien('lb1992')], [2014, 2022, 'Vienna from the air, 2014', wien('lb2014', 'farbe')]]) },
