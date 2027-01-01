@@ -75,7 +75,7 @@
      page. What has nothing here steps out of the list; one line at its end says how many did, and brings them back.
      A layer that is on always stays in the list, and from orbit every layer is listed. */
   const within = (w, s, e, n) => () => cam.lon >= w && cam.lon <= e && cam.lat >= s && cam.lat <= n;
-  const PRAHA = within(14.2, 49.93, 14.72, 50.19), WHERE = { ships: within(15, 56.5, 32, 66.5), aerialprague: PRAHA, cityTrees: PRAHA, roman: within(-12, 22, 46, 57), clouds: () => cam.lon > -150 && cam.lon < 78, mesh: () => !OW.mesh || OW.mesh.here() };
+  const PRAHA = within(14.2, 49.93, 14.72, 50.19), WHERE = { ships: within(15, 56.5, 32, 66.5), aerialprague: PRAHA, roman: within(-12, 22, 46, 57), clouds: () => cam.lon > -150 && cam.lon < 78, mesh: () => !OW.mesh || OW.mesh.here() };
   const FIXED = ['trees', 'lamps', 'streetnames', 'films', 'years', 'wikipedia', 'photos', 'panoramax', 'fossils', 'radio', 'birdsong', 'sensors', 'eat', 'art', 'play', 'needs', 'embassies'];
   const bare = new Map(), spotKey = () => Math.round(cam.lat * 5) + '/' + Math.round(cam.lon * 5); let away = 0, hereKey = '';
   UI.empty = (id, none) => { if (!FIXED.includes(id)) return; let s = bare.get(id); if (none) { if (!s) bare.set(id, (s = new Set())); s.add(spotKey()); } else if (s) s.delete(spotKey()); };

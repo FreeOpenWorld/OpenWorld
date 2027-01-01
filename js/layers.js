@@ -127,9 +127,20 @@
   /* Prague's open data (IPR Praha, CC BY) and other ArcGIS services */
   H.arcgis = async (on, url, b, fields, more = '', keep = 86400) => {
     const env = encodeURIComponent(JSON.stringify({ xmin: +b.w.toFixed(5), ymin: +b.s.toFixed(5), xmax: +b.e.toFixed(5), ymax: +b.n.toFixed(5), spatialReference: { wkid: 4326 } })), out = [];
-    for (let o = 0; o < 14000; o += 2000) { const j = await OW.net.json(`${url}/query?where=1%3D1&geometry=${env}&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&outFields=${fields}&geometryPrecision=6&resultOffset=${o}&resultRecordCount=2000&f=geojson${more}`, { signal: on.signal, keep, timeout: 45000 }); if (j.error) throw new Error('HTTP 500'); out.push(...(j.features || [])); if ((j.features || []).length < 2000) break; }
+    for (let o = 0; o < 14000; ) { const j = await OW.net.json(`${url}/query?where=1%3D1&geometry=${env}&geometryType=esriGeometryEnvelope&inSR=4326&outSR=4326&outFields=${fields}&geometryPrecision=6&resultOffset=${o}&resultRecordCount=2000&f=geojson${more}`, { signal: on.signal, keep, timeout: 45000 }), f = j.features || [], more2 = j.exceededTransferLimit || (j.properties && j.properties.exceededTransferLimit); if (j.error) throw new Error('HTTP 500'); out.push(...f); o += f.length; if (!f.length || (f.length < 2000 && !more2 /* some hand out fewer at a time than they are asked for, and say so */)) break; }
     return out;
   };
+  /* The other kinds of server on which cities lay out their lists. Each gives GeoJSON shapes or points that count in degrees, as H.arcgis does, everything within b and page by page:
+       H.wfs(on, url, list, b, { fields, version, format, page, geom })   GeoServer and its like. version 1.0.0 counts east before north everywhere; 2.0.0 where the server knows no other. fields and geom (the column
+                                                                          with the place, which then has to be asked for as well) where not all columns are wanted
+       H.socrata(on, url, b, geom, fields)                                url: https://data.city.gov/resource/abcd-1234, without an ending; geom: the column with the place
+       H.ods(on, site, list, b, geom, fields)                             Opendatasoft, much used in France, Belgium and Switzerland. site: https://opendata.paris.fr
+       H.ogc(on, url, b, more)                                            OGC API Features. url: …/collections/name/items */
+  const pages = async (on, size, url, keep = 604800) => { const out = []; for (let at = 0; at < 14000; at += size) { const j = await OW.net.json(url(at), { signal: on.signal, keep, timeout: 45000 }), f = j && j.features; if (!Array.isArray(f)) throw new Error('HTTP 500'); out.push(...f); if (f.length < size) break; } return out; }, deg = v => v.toFixed(5), qs = o => Object.entries(o).filter(([, v]) => v !== '' && v !== undefined).map(([k, v]) => k + '=' + encodeURIComponent(v)).join('&');
+  H.wfs = (on, url, list, b, { fields = '', version = '1.0.0', format = 'application/json', page = 5000, geom = '' } = {}) => { const two = version[0] === '2'; return pages(on, page, at => url + (url.includes('?') ? '&' : '?') + qs({ service: 'WFS', version, request: 'GetFeature', [two ? 'typeNames' : 'typeName']: list, srsName: 'EPSG:4326', outputFormat: format, propertyName: fields && geom ? geom + ',' + fields : fields, bbox: [b.w, b.s, b.e, b.n].map(deg).join(',') + (two ? ',EPSG:4326' : ''), [two ? 'count' : 'maxFeatures']: page, startIndex: at || '' })); };
+  H.socrata = (on, url, b, geom, fields) => pages(on, 10000, at => `${url}.geojson?` + qs({ $select: geom + ',' + fields, $where: `within_box(${geom}, ${[b.n, b.w, b.s, b.e].map(deg).join(', ')})`, $order: ':id', $limit: 10000, $offset: at || '' }));
+  H.ods = (on, site, list, b, geom, fields) => pages(on, 20000, at => `${site}/api/explore/v2.1/catalog/datasets/${list}/exports/geojson?` + qs({ select: geom + ',' + fields, where: `in_bbox(${geom}, ${[b.s, b.w, b.n, b.e].map(deg).join(', ')})`, limit: 20000, offset: at || '' }));
+  H.ogc = (on, url, b, more = '') => pages(on, 1000, at => `${url}?` + qs({ f: 'json', bbox: [b.w, b.s, b.e, b.n].map(deg).join(','), limit: 1000, offset: at || '' }) + more);
   /* GeoJSON shapes -> what the ground painter wants */
   H.shapes = (features, style) => {
     const mx = G.merc.x, my = G.merc.y, out = [];

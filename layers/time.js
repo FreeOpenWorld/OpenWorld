@@ -43,18 +43,30 @@
     const years = new Uint16Array(c.count), ranges = []; let known = 0; const O = c.o; for (let i = 0; i < c.count; i++) { let m = at(O.info[i * 8 + 4], O.info[i * 8 + 5]); for (let e = O.start[i], n = O.start[i + 1], t = 0; !m && t < 6 && e + 1 < n; e += Math.max(1, Math.floor((n - O.start[i]) / 6)), t++) { const x0 = O.ring[e * 2], z0 = O.ring[e * 2 + 1], x1 = O.ring[e * 2 + 2], z1 = O.ring[e * 2 + 3], l = Math.hypot(x1 - x0, z1 - z0) || 1; m = at((x0 + x1) / 2 - ((z1 - z0) / l) * 1.6, (z0 + z1) / 2 + ((x1 - x0) / l) * 1.6); } if (m) { years[i] = m.range[1]; ranges[i] = m.range; known++; } }
     return { years, ranges, known };
   }
-  /* a list of dated points: each one dates the house it stands in */
+  /* a list of dated points: each one dates the house it stands in. [lat, lon, year] or [lat, lon, from, until] */
   function fromPoints(c, pts) {
     const years = new Uint16Array(c.count), ranges = [], a = [0, 0, 0]; let known = 0;
-    for (const [la, lo, y] of pts) { c.frame.toWorld(la, lo, 0, a); const b = W.houseAt(c, a[0], a[2]); if (b >= 0 && !years[b]) { years[b] = y; ranges[b] = [y, y]; known++; } }
+    for (const [la, lo, y0, y = y0] of pts) { c.frame.toWorld(la, lo, 0, a); const b = W.houseAt(c, a[0], a[2]); if (b >= 0 && !years[b]) { years[b] = y; ranges[b] = [y0, y]; known++; } }
     return { years, ranges, known };
   }
+  /* Who dates the houses of a place: registers of cities and countries. One row each, and where two overlap the first that knows a house there is taken, so a city stands before its country:
+       id, area     [west, south, east, north]
+       source       who, and under which licence. Shown with every house and in the line of the layer, up to the first comma
+       load(on, b)  everything of it within b: outlines of houses or of the parcels they stand on, each with its properties. H.arcgis, H.wfs, H.socrata, H.ods and H.ogc (js/layers.js) ask the usual kinds of server
+       range(p)     the years between which it was built, [from, until], or null where the register does not say. built(p.year) does for a plain year; what is left of it is none: 0, 1, 9999, a year to come
+       points       true: it holds one point for each house, which has to lie within its walls, and no outlines
+       must         true: without an answer it is asked again, and the years of volunteers are not taken in its stead */
+  const built = (v, first = 1000) => { const y = Math.round(+(/\d{4}/.exec(String(v ?? '')) || [])[0]); return y >= first && y <= NOW ? [y, y] : null; };
+  const REGISTERS = (OW.registers = [
+    { id: 'prague', area: PRAGUE, must: true, source: 'IPR Praha, CC BY 4.0', load: (on, b) => H.arcgis(on, FS('URK_CUR_URK_STARIZASTAVBY_P'), b, 'obdobi,rok', '', 604800), range: p => (p.rok ? [p.rok, p.rok] : PERIOD[p.obdobi]) },
+    { id: 'cz', area: CZ, source: 'RÚIAN, ČÚZK, CC BY 4.0', load: (on, b) => H.arcgis(on, 'https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer/3', b, 'dokonceni', '', 604800), range: p => { const y = p.dokonceni && new Date(p.dokonceni).getUTCFullYear(); return y ? [y, y] : null; } },
+    { id: 'newyork', area: NYC, source: 'City of New York, NYC Open Data', load: (on, b) => H.socrata(on, 'https://data.cityofnewyork.us/resource/5zhs-2jue', b, 'the_geom', 'construction_year'), range: p => built(p.construction_year, 1600) },
+  ]);
+  const registersAt = c => REGISTERS.filter(r => inside(c.lat, c.lon, r.area)), middle = g => (g.type === 'Point' ? g.coordinates : g.type === 'MultiPoint' ? g.coordinates[0] : null);
   const users = new Set();
   async function findYears(on, c) {
-    if (c.ages) return c.ages; const b = H.box(c.lat, c.lon, c.S / 2000 + 0.03), prague = inside(c.lat, c.lon, PRAGUE); let a = null;
-    if (prague) a = { ...fromShapes(c, await H.arcgis(on, FS('URK_CUR_URK_STARIZASTAVBY_P'), b, 'obdobi,rok', '', 604800), p => (p.rok ? [p.rok, p.rok] : PERIOD[p.obdobi])), source: 'IPR Praha, CC BY 4.0' };
-    else if (inside(c.lat, c.lon, CZ)) { try { a = { ...fromShapes(c, await H.arcgis(on, 'https://ags.cuzk.gov.cz/arcgis/rest/services/RUIAN/MapServer/3', b, 'dokonceni', '', 604800), p => { const y = p.dokonceni && new Date(p.dokonceni).getUTCFullYear(); return y ? [y, y] : null; }), source: 'RÚIAN, ČÚZK, CC BY 4.0' }; } catch (e) { if (on.signal.aborted) throw e; } }
-    else if (inside(c.lat, c.lon, NYC)) { try { a = { ...fromShapes(c, (await on.json('https://data.cityofnewyork.us/resource/5zhs-2jue.geojson?' + new URLSearchParams({ $select: 'the_geom,construction_year', $where: `within_box(the_geom, ${b.n.toFixed(4)}, ${b.w.toFixed(4)}, ${b.s.toFixed(4)}, ${b.e.toFixed(4)})`, $limit: 20000 }), { keep: 604800, timeout: 45000 })).features || [], p => { const y = Math.round(+p.construction_year); return y > 1600 && y <= NOW ? [y, y] : null; }), source: 'City of New York, NYC Open Data' }; } catch (e) { if (on.signal.aborted) throw e; } }
+    if (c.ages) return c.ages; const b = H.box(c.lat, c.lon, c.S / 2000 + 0.03); let a = null;
+    for (const r of registersAt(c)) { try { const f = await r.load(on, b), pts = r.points && f.map(q => { const m = q.geometry && middle(q.geometry), y = m && r.range(q.properties || {}); return y && [m[1], m[0], ...y]; }).filter(Boolean); a = { ...(pts ? fromPoints(c, pts) : fromShapes(c, f, r.range)), source: r.source }; } catch (e) { if (on.signal.aborted || r.must) throw e; } if (a && a.known) break; }
     if (!a || !a.known) { // the rest of the world: whatever year volunteers have written on a building
       const rows = await H.osm(on, `nwr[building][start_date](${b.s.toFixed(4)},${b.w.toFixed(4)},${b.n.toFixed(4)},${b.e.toFixed(4)});out center 30000;`, '::lat,::lon,start_date');
       a = { ...fromPoints(c, rows.map(r => [+r[0], +r[1], yearOf(r[2] || '')]).filter(r => r[0] && r[2] > 800 && r[2] <= NOW)), source: 'OpenStreetMap contributors, ODbL' };
@@ -65,7 +77,7 @@
      nobody has dated would be a claim (Ranaji, 1 January 2027: the world should only show what was there). Where neither is so, nothing is known of the past, and all stay as they are.
      Where a register knows nearly every house, a block of houses keeps back until its dates have come: before that its houses are those of today, and they stood on the old map for ten seconds, wherever one
      came (until 31 December 2026). Not for ever: after half a minute without an answer they stand as they are */
-  const listed = c => [PRAGUE, CZ, NYC].some(b => inside(c.lat, c.lon, b)), HOLD = 30000;
+  const listed = c => registersAt(c).length > 0, HOLD = 30000;
   const paint = c => { const past = users.has('timemachine'); if (c.ages) { c.back = false; const u = past && (W.past || c.ages.known > c.count * 0.5) ? 2100 : 0; return W.setYears(c, Uint16Array.from(c.ages.years, v => v || u)); }
     const back = past && (W.past || (!c.gaveUp && listed(c))); if (back === !!c.back) return; c.back = back; W.setYears(c, new Uint16Array(c.count).fill(back ? 2100 : 0)); if (back && !W.past) setTimeout(() => { if (c.back) { c.gaveUp = true; paint(c); } }, HOLD); };
   const backs = () => { for (const c of W.cities.values()) if (c.ready && c.back) return true; return false; };
@@ -122,7 +134,7 @@
 
   OW.layer({
     id: 'ages', group: 'time', name: 'How old is each house?', about: 'Deep red before 1850, orange around 1900, yellow 1930, green 1960s, blue today. Grey has no date.',
-    source: ['IPR Praha, ČÚZK, City of New York, OpenStreetMap', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'CC BY 4.0, ODbL, and New York’s law on open data', go: [{ name: 'Dejvice from above', lat: 50.0962, lon: 14.3858, agl: 480, heading: 45, pitch: -30 }, { name: 'Lower Manhattan', lat: 40.7005, lon: -74.0145, agl: 520, heading: 25, pitch: -30 }, { name: 'Amsterdam canal ring', lat: 52.366, lon: 4.886, agl: 520, heading: 40, pitch: -34 }],
+    source: ['Registers of cities and countries, OpenStreetMap', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each place', go: [{ name: 'Dejvice from above', lat: 50.0962, lon: 14.3858, agl: 480, heading: 45, pitch: -30 }, { name: 'Lower Manhattan', lat: 40.7005, lon: -74.0145, agl: 520, heading: 25, pitch: -30 }, { name: 'Amsterdam canal ring', lat: 52.366, lon: 4.886, agl: 520, heading: 40, pitch: -34 }],
     start(on) { U.uAge.value = 1; on.off(() => (U.uAge.value = 0)); withAges(on, 'ages', () => { const [, n, all] = tally(9999); on.say(n ? `${n.toLocaleString('en')} of ${all.toLocaleString('en')} houses nearby have a date, from ${whose()}` : all ? 'Nobody has recorded house dates here yet' : 'Come close to a town to see its houses', n ? '' : 'none'); }); on.tap = askHouse; },
   });
 

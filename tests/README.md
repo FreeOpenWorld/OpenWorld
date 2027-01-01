@@ -102,7 +102,9 @@ works: `gh workflow run look.yml --ref main -f at='…' -f do="…"`; how is sai
 
 `sources.mjs` tries out map services before one of them becomes a row of a list: on a page of the site's own address, so that a service which
 lets no other website read its pictures fails as it would in the world. It writes one line for each piece and one sheet with all of them as a
-picture. How is said at the top of `.github/workflows/sources.yml`; what was found country by country stands in `licences/COUNTRIES.md`.
+picture. It also reads lists of houses or trees (`data`: how many things, which columns are filled) and cities in 3D (`model`: down the tree to one
+piece, and whether this page can read it). How is said at the top of `tests/browsers/sources.mjs`; what was found country by country stands in `licences/COUNTRIES.md`,
+city by city in `licences/CITIES.md`.
 
 Three things to know when a run looks bad. Safari on GitHub's Macs shows no 3D picture at all, not even a plain green square,
 so its pictures of the screen are black where the world should be; `safari-…-world` is the world as the graphics card holds
