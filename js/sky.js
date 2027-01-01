@@ -172,7 +172,7 @@ void main(){ vec3 s = vec3(36., 26., 36.), p = (fract(iSeed + uBox) - .5) * s; i
     const low = 1 - smooth(1500, 9000, alt), cloud = now.cloud * low, moonUp = smooth(-0.02, 0.35, sinMoon) * moon.lit ** 2 * (1 - 0.75 * cloud);
     U.uDirect.value = 1 - 0.93 * smooth(0.45, 1, cloud) - 0.12 * cloud; if (U.uDirect.value < 0.04) U.uDirect.value = 0.04;
     U.uCloud.value = cloud; U.uMoonI.value.set(0.0046, 0.0058, 0.0084).multiplyScalar(moon.lit ** 2 * (1 - 0.8 * smooth(0.4, 1, cloud)));
-    U.uAlt.value = alt; U.uDip.value = -Math.acos(R / (R + alt)); U.uTime.value = (performance.now() / 1000) % 3600; U.uSnow.value = smooth(0.004, 0.07, now.depth) * low; U.uWet.value = clamp(now.rain * 1.4, 0, 1);
+    U.uAlt.value = alt; U.uDip.value = -Math.acos(R / (R + alt)); U.uTime.value = (performance.now() / 1000) % 3600; U.uSnow.value = smooth(0.004, 0.07, now.depth) * low * (1 - U.uPast.value) /* the snow of today does not lie on the map or the photo of another year: it hid them altogether, all over Canada in January */; U.uWet.value = clamp(now.rain * 1.4, 0, 1);
     const thin = smooth(4000, 40000, alt), vis = Math.max(now.vis, cam.agl * 24); S.vis = vis; U.uHaze.value = ((3 / vis) * (0.3 + 0.7 * smooth(20000, 9000, vis)) + S.hazeBoost) * (1 - thin) + 1.5e-5 * thin; // fog and rain lie low: rise, and the ground comes clear again
     const a = (now.from + 180) * G.D2R; U.uWind.value.set(Math.sin(a), -Math.cos(a)).multiplyScalar(now.wind);
     { // one set of values for everything close by: air per metre, skylight, sunlight, night
