@@ -40,9 +40,11 @@ self.addEventListener('activate', e => e.waitUntil((async () => { try { if (self
 self.addEventListener('message', e => { const v = e.data && e.data.v; if (typeof v !== 'string') return; e.waitUntil((async () => { const r = await (await caches.open(STORE)).match(HERE); if (!r || markOf(await r.text()) !== v) await fill(); const n = await (await caches.open(STORE)).match(HERE), here = n && markOf(await n.text()); if (here && e.source) e.source.postMessage({ here }); })().catch(() => {})); });
 
 const when = r => Date.parse(r.headers.get('last-modified') || '') || 0; /* the hour of its publishing */
-const file = async r => { const had = await (await caches.open(STORE)).match(r.url); return had || fetch(r); };
+/* what lies here, or nothing if the store of the browser does not say so within four seconds: it can get stuck (Safari, 1 January 2027), and nobody is to stand before an empty page for that */
+const kept = url => Promise.race([caches.open(STORE).then(c => c.match(url)).catch(() => undefined), new Promise(done => setTimeout(done, 4000))]);
+const file = async r => (await kept(r.url)) || fetch(r);
 async function page(e) {
-  const had = await (await caches.open(STORE)).match(HERE), live = (async () => (await e.preloadResponse) || fetch(e.request))(); if (!had) return live;
+  const live = (async () => (await e.preloadResponse) || fetch(e.request))(); live.catch(() => {}); const had = await kept(HERE); if (!had) return live;
   e.waitUntil(live.catch(() => {})); if (e.request.cache === 'force-cache') return had; /* a tab that is being brought back: the browser itself asks for what it kept */
   const r = await Promise.race([live.catch(() => null), new Promise(done => setTimeout(done, 3000))]); return !r || r.status >= 500 || (when(r) && when(had) > when(r)) ? had : r;
 }

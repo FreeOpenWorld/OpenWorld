@@ -201,7 +201,7 @@
 
   /* ---- keep up with the camera ---- */
   /* what does not depend on the place: the workers, and where the newest map lies. Under way before it is known where the page opens */
-  const planet = () => OW.net.json('https://tiles.openfreemap.org/planet', { keep: 43200, tries: 1, timeout: 12000 });
+  const planet = () => OW.net.json('https://tiles.openfreemap.org/planet', { keep: 43200, tries: 1, timeout: 12000, hurry: 1500 /* everything else waits for this one */ });
   W.prepare = () => { if (!pool.length) startWorkers(); planet().catch(() => {}); };
   /* silent: called when the map server gives no answer. It is asked again, for as long as it takes: at once when the line is there again or somebody
      comes back to the page, else after two, four, eight seconds and so on. Until 30 December 2026 the page gave up after two tries and wanted to be loaded anew */

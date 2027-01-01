@@ -5,6 +5,9 @@
   const OW = (window.OW = window.OW || {}), mem = new Map(), hosts = new Map();
   const db = new Promise(res => { try { const r = indexedDB.open('openworld', 1); r.onupgradeneeded = () => r.result.createObjectStore('c'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); setTimeout(() => res(null), 2500); } catch (e) { res(null); } });
   const store = async (mode, fn) => { const d = await db; if (!d) return null; return new Promise(res => { try { const t = d.transaction('c', mode), r = fn(t.objectStore('c')); t.oncomplete = () => res(r && r.result); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } }); };
+  /* Nothing waits for that store without end. It can get stuck, in Safari above all, and then whatever waits for it waits for ever: on 1 January 2027 a test stood at “Unfolding the map” for ten minutes, because the
+     first question of the page was looking there for an older answer. What has not been found after five seconds is asked for on the line, and for twenty seconds after that nothing is waited for longer than a moment */
+  let stuck = -1e9; const soon = (look, ms = Date.now() - stuck < 20000 ? 400 : 5000) => new Promise(res => { const t = setTimeout(() => { if (ms >= 1000) stuck = Date.now(); res(null); }, ms); look.then(v => { clearTimeout(t); res(v); }); });
   const slot = async (url, max) => { const h = url.split('/')[2]; let q = hosts.get(h); if (!q) hosts.set(h, (q = { n: 0, w: [] })); if (q.n >= max) await new Promise(r => q.w.push(r)); else q.n++; return () => { const next = q.w.shift(); if (next) next(); else q.n--; }; };
   const wait = ms => new Promise(r => setTimeout(r, ms));
   class Busy extends Error { constructor(status) { super(status === 429 ? 'asked too often' : 'HTTP ' + status); this.status = status; } }
@@ -48,15 +51,15 @@
     if (hit && (hit.busy || Date.now() - hit.t < Math.max(keep, 0))) return hit.p;
     const e = { t: Date.now(), busy: true };
     e.p = (async () => {
-      let old = null; if (keep >= 600000) { const look = store('readonly', s => s.get(k)); old = await (o.hurry ? Promise.race([look, wait(o.hurry).then(() => null)]) : look); if (old && Date.now() - old.t < keep) { e.t = old.t; return old.v; } }
-      let v; try { v = await load(url, o); } catch (x) { if (!old || (o.signal && o.signal.aborted)) throw x; e.t = Date.now() - keep + Math.min(keep, 600000); return old.v; /* an older answer beats none */ } e.t = Date.now(); if (keep >= 600000) store('readwrite', s => s.put({ t: e.t, v }, k)); return v;
+      let old = null, look = null; if (keep >= 600000) { look = store('readonly', s => s.get(k)); old = await soon(look, o.hurry || undefined); if (old && Date.now() - old.t < keep) { e.t = old.t; return old.v; } }
+      let v; try { v = await load(url, o); } catch (x) { if (look && !old) old = await soon(look, 3000); /* perhaps it has come after all */ if (!old || (o.signal && o.signal.aborted)) throw x; e.t = Date.now() - keep + Math.min(keep, 600000); return old.v; /* an older answer beats none */ } e.t = Date.now(); if (keep >= 600000) store('readwrite', s => s.put({ t: e.t, v }, k)); return v;
     })();
     e.p.then(() => { e.busy = false; if (!keep) mem.delete(k); }, () => mem.delete(k)); mem.set(k, e); return e.p;
   }
   setTimeout(() => store('readwrite', s => { const c = s.openCursor(); c.onsuccess = () => { const q = c.result; if (q) { if (Date.now() - q.value.t > 9 * 86400000 && !String(q.key).startsWith('note:mine:')) q.delete(); /* what a visitor put here to keep (a model file) stays */ q.continue(); } }; return c; }), 8000);
   /* a notebook that survives reloads, for answers that are not tied to one address: recall gives null if nothing fresh enough is written there */
   const notes = new Map();
-  async function recall(key, keep) { const m = notes.get(key); if (m && Date.now() - m.t < keep * 1000) return m.v; const old = await store('readonly', s => s.get('note:' + key)); if (old && Date.now() - old.t < keep * 1000) { notes.set(key, old); return old.v; } return null; }
+  async function recall(key, keep) { const m = notes.get(key); if (m && Date.now() - m.t < keep * 1000) return m.v; const old = await soon(store('readonly', s => s.get('note:' + key)), keep > 1e8 ? 30000 : undefined); /* what somebody keeps here for good, his own files, lies nowhere else: that is worth a wait */ if (old && Date.now() - old.t < keep * 1000) { notes.set(key, old); return old.v; } return null; }
   function remember(key, v) { const e = { t: Date.now(), v }; notes.set(key, e); if (notes.size > 400) notes.delete(notes.keys().next().value); store('readwrite', s => s.put(e, 'note:' + key)); }
   OW.net = { json: (u, o) => get(u, { ...o, as: 'json' }), text: (u, o) => get(u, { ...o, as: 'text' }), blob: (u, o) => get(u, { ...o, as: 'blob' }), buffer: (u, o) => get(u, { ...o, as: 'buffer' }), wait, recall, remember, wake, silent, told,
     rest: () => { for (const [k, e] of mem) if (!e.busy && /^(?:blob|buffer)/.test(k)) mem.delete(k); /* pictures and files that are kept at hand: they lie in the store of the browser as well, or can be asked for again */ } };
