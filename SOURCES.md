@@ -281,6 +281,12 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Canada: Strathcona County, east of Edmonton | [Strathcona County](https://opendata-strathconacounty.hub.arcgis.com/pages/licence), orthophoto of 2025 | Open Government Licence – Strathcona County. Contains information licensed under that licence |
 | Canada: Grande Prairie and the county around it | [City of Grande Prairie](https://www.arcgis.com/home/item.html?id=88b5bf7c22e843709cae3d5280ff325d) and [County of Grande Prairie No. 1](https://www.countygp.ab.ca/business-building-development/maps/open-data/open-data-licence/), orthophotos of 2026 | Open Data License – City of Grande Prairie. Contains information licensed under that licence. Open Government Licence – County of Grande Prairie |
 | Canada: Regina | [City of Regina](https://open.regina.ca/dataset/airphotos), orthophoto of 2020 | Open Government Licence – City of Regina. Contains information licensed under that licence |
+| Canada: New Brunswick | [Service New Brunswick, GeoNB](https://geonb.snb.ca), its base map of orthophotos | GeoNB Open Data Licence. Contains information licenced under the GeoNB Open Data Licence |
+| Canada: Yukon, what was flown | [Geomatics Yukon](https://open.yukon.ca/data/yukon-aerial-imagery-most-recent), the newest photos of each place | Open Government Licence – Yukon. Contains information licensed under that licence |
+| Canada: Northwest Territories, what was flown | [NWT Centre for Geomatics](https://www.geomatics.gov.nt.ca), its mosaic of air photos | Open Government Licence – Northwest Territories. Contains information licensed under that licence |
+| New Caledonia; Wallis and Futuna; Sint Maarten but for its southern edge | [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
+| Bonaire, Saba and Sint Eustatius | [Beeldmateriaal Nederland](https://www.beeldmateriaal.nl/dataroom-caribisch-nederland), Het Waterschapshuis, flown in 2023 and 2024 | CC BY 4.0 |
+| Panama: Barro Colorado Island | [Smithsonian Tropical Research Institute](https://stri.si.edu), orthophoto of 2023 | CC BY-SA 4.0 |
 | Wherever none of these is open and somebody gave a photo away \* | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence, named with its giver at the bottom of the screen: CC BY, CC BY-SA or CC0, and CC BY-NC, which a site that earns money leaves out |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
 
@@ -340,6 +346,10 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Regina | Aerial photos of 1947, 1951, 1967, 2009, 2012, 2014, 2016 and 2018 | [Natural Resources Canada, National Air Photo Library](https://open.canada.ca/data/en/dataset/114417c3-41a4-4cf7-8acd-2eb9d16c97f3) (1947 and 1967); [City of Regina](https://open.regina.ca/dataset/airphotos) (all others) | Open Government Licence – Canada; Open Government Licence – City of Regina. Contains information licensed under these licences |
 | Canberra | Aerial photos of 2012, 2015, 2017, 2019, 2021 and 2023 | "ACT Aerial Imagery" from [ACTmapi](https://www.actmapi.act.gov.au/terms-and-conditions) © Australian Capital Territory, with AAM, Spookfish, MetroMap and Aerometrex | CC BY 4.0 |
 | Adelaide, the north-west of the town \* | Aerial photos of January to March 1949 | [Department for Environment and Water, South Australia](https://data.sa.gov.au/data/dataset/aerial-imagery-greater-adelaide-1949), laid out by the City of Port Adelaide Enfield | CC BY 4.0. The city names no terms for its copy, so a site that earns money leaves it out |
+| Guadeloupe, Martinique, French Guiana, Réunion, Mayotte, Saint-Barthélemy, Saint-Martin, Saint-Pierre-et-Miquelon | Aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr), BD ORTHO Historique | Licence Ouverte 2.0 |
+| Puerto Rico; the Virgin Islands of the United States; Rota, Tinian and Saipan | Aerial photos, in this order: 1963 to 1967 and 2004; 2004; 1983 to 1987 | [U.S. Department of Agriculture, Natural Resources Conservation Service](https://apps.geo.fpac.usda.gov/nrcs-imagery/rest/services/ortho_imagery) | Public domain, naming the Department is asked for |
+| Chalatenango in El Salvador | One sheet of the map at 1:50,000, 1983 | [Map Library, Michigan State University](https://lib.msu.edu/map) | No constraints, may be freely used by all |
+| Barro Colorado in the Panama Canal | Aerial photos of 1979, which show plants in red, and of 2009 | [Smithsonian Tropical Research Institute](https://stri.si.edu) | CC BY-SA 4.0 |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
 House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), in New York from the [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city (NYC Open Data, by law free of any restriction on their use), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
@@ -379,6 +389,9 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Germany: Brandenburg | [GeoBasis-DE / LGB](https://geobasis-bb.de) | DL-DE BY 2.0 |
 | Germany: Saxony | [GeoSN](https://www.geodaten.sachsen.de) | DL-DE BY 2.0 |
 | Canada: Regina | [City of Regina](https://open.regina.ca/dataset/parcels) | Open Government Licence – City of Regina. Contains information licensed under that licence |
+| Canada: New Brunswick | [Service New Brunswick, GeoNB](https://geonb.snb.ca) | GeoNB Open Data Licence. Contains information licenced under the GeoNB Open Data Licence |
+| Canada: Yukon, surveyed land | Natural Resources Canada, through the [Government of Yukon](https://mapservices.gov.yk.ca/GeoYukon) | Open Government Licence – Canada. Contains information licensed under that licence |
+| New Caledonia | [Government of New Caledonia, DITTT](https://data.gouv.nc/explore/dataset/parcelles-cadastrales-nc/) | Licence Ouverte 2.0 |
 
 ### River levels
 

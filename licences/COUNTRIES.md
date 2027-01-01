@@ -28,6 +28,13 @@ right before the picture takes it off for a look.
 Where the boxes of two rows overlap, the one that stands first in its list is taken. So Toronto's box had hidden Markham's photos of 1960 and 1974: whoever adds a town
 beside one that is there already looks at a spot between them.
 
+Up to No. 282 `none` with “Nothing open found” means: asked for in the catalogue of arcgis.com (everything there that names an open licence), in the
+list of photos that the mappers of OpenStreetMap use (`npm pack @openstreetmap/id`, `package/data/imagery.json`) and by a web search over its part of the world.
+
+The geocoder gives islands the country they belong to: Puerto Rico, Guam and the Marianas come as `US`, New Caledonia and Guadeloupe as `FR`, Bonaire and Sint Maarten
+as `NL`, each with its own name as the state. A row under their own code is never reached, and since the first row that fits is taken, theirs has to stand before the one of the
+whole country.
+
 For the next places: no web search names the towns and universities that lay their own photos and maps out (Kingston, Niagara, Grande Prairie, Squamish).
 The search of arcgis.com does, asked through `sources.yml`, which costs no web call: `https://www.arcgis.com/sharing/rest/search?f=json&num=40&q=(<towns>)
 AND (imagery OR aerial OR orthophoto OR "historical map") AND (type:"Map Service" OR type:"Image Service")`, with `"licenseInfo":"[^"]{9,}` to find. Parcels of
@@ -202,147 +209,147 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 162 | CA | … British Columbia | new: Vancouver, Surrey, Coquitlam, Port Coquitlam, Maple Ridge, Langley, Kelowna | new: Vancouver and around it, 1950 to 2023; Victoria, 1932 and 1950; round Kelowna, 1951 to 1984 | in | in | 1 Jan 2027 | Photo: each town’s own Open Government Licence, Langley CC BY 4.0; nothing for the whole province was found. Surrey’s photo of 1949 answers too, but is not among its open data: worth a letter. Squamish’s photos of 2013 to 2024 are open, but one of its servers is closed to other websites and the other silent. Delta, Saanich, Nanaimo: no licence. Old: National Air Photo Library and the same towns; Regional District of Central Okanagan |
 | 163 | CA | … Alberta | new: Strathcona County, east of Edmonton; Grande Prairie and its county | new: Grande Prairie, 1985 to 2022 | none | in | 1 Jan 2027 | Photo: Strathcona County, 2025, Open Government Licence; Grande Prairie, 2026, its own Open Data License, as are its old ones; the county, 2026, Open Government Licence (its flights of 1995 to 2022 stand there too, their terms were not read yet); Calgary’s: “All rights reserved”; Edmonton’s and Red Deer’s are open as files. Old: Calgary since 1924, “All rights reserved”; the province’s mosaics of 1949 to 1951 as files |
 | 164 | CA | … Saskatchewan | new: Regina; else no licence | new: Regina, 1947 to 2018 | new: Regina | in | 1 Jan 2027 | Photo, old photos, parcels: City of Regina, Open Government Licence (open.regina.ca); 1947 and 1967: National Air Photo Library. The whole province’s photo is sharp and quick (gis.saskatchewan.ca, SGIC_Public_Orthophotos), but “No further commercial re-distribution”: for a world that earns nothing the keeper may want it |
-| 165 | CA | … Manitoba | ? | ? | ? | in | | |
-| 166 | CA | … New Brunswick | ? | ? | ? | in | | |
-| 167 | CA | … Nova Scotia | ? | new: Halifax, 1947 and 1977 | ? | in | | Old: National Air Photo Library, Open Government Licence, found with Canada on 1 Jan. Not read yet: geonova.novascotia.ca/node/331 (photo) |
-| 168 | CA | … Prince Edward Island | ? | ? | ? | in | | |
-| 169 | CA | … Newfoundland and Labrador | ? | ? | ? | in | | |
-| 170 | CA | … Yukon | ? | ? | ? | in | | Not read yet: open.yukon.ca/data/yukon-aerial-imagery-most-recent (photo); the parcels of the three territories at proxyinternet.nrcan.gc.ca (CLSS-SATC/ParcelService), which took 7 to 15 seconds over Whitehorse |
-| 171 | CA | … Northwest Territories | ? | new: Tuktoyaktuk, 1947 to 2004 | ? | in | | Old: National Air Photo Library, Open Government Licence, found with Canada on 1 Jan. Parcels: see Yukon |
-| 172 | CA | … Nunavut | ? | ? | ? | in | | |
-| 173 | AF | Afghanistan | ? | ? | ? | ? | | |
-| 174 | DZ | Algeria | ? | ? | ? | ? | | |
-| 175 | AS | American Samoa | ? | ? | ? | ? | | |
-| 176 | AO | Angola | ? | ? | ? | ? | | |
-| 177 | AI | Anguilla | ? | ? | ? | ? | | |
-| 178 | AQ | Antarctica | ? | ? | ? | ? | | |
-| 179 | AG | Antigua & Barbuda | ? | ? | ? | ? | | |
-| 180 | AW | Aruba | ? | ? | ? | ? | | |
-| 181 | BS | Bahamas | ? | ? | ? | ? | | |
-| 182 | BB | Barbados | ? | ? | ? | ? | | |
-| 183 | BZ | Belize | ? | ? | ? | ? | | |
-| 184 | BJ | Benin | ? | ? | ? | ? | | |
-| 185 | BM | Bermuda | ? | ? | ? | ? | | |
-| 186 | VG | British Virgin Islands | ? | ? | ? | ? | | |
-| 187 | BN | Brunei | ? | ? | ? | ? | | |
-| 188 | BF | Burkina Faso | ? | ? | ? | ? | | |
-| 189 | BI | Burundi | ? | ? | ? | ? | | |
-| 190 | CM | Cameroon | ? | ? | ? | ? | | |
-| 191 | CV | Cape Verde | ? | ? | ? | ? | | |
-| 192 | BQ | Caribbean Netherlands | ? | ? | ? | ? | | |
-| 193 | KY | Cayman Islands | ? | ? | ? | ? | | |
-| 194 | CF | Central African Republic | ? | ? | ? | ? | | |
-| 195 | TD | Chad | ? | ? | ? | ? | | |
-| 196 | CX | Christmas Island | ? | ? | ? | ? | | |
-| 197 | CC | Cocos (Keeling) Islands | ? | ? | ? | ? | | |
-| 198 | KM | Comoros | ? | ? | ? | ? | | |
-| 199 | CG | Congo - Brazzaville | ? | ? | ? | ? | | |
-| 200 | CD | Congo - Kinshasa | ? | ? | ? | ? | | |
-| 201 | CK | Cook Islands | ? | ? | ? | ? | | |
-| 202 | CR | Costa Rica | ? | ? | ? | ? | | |
-| 203 | CU | Cuba | ? | ? | ? | ? | | |
-| 204 | CW | Curaçao | ? | ? | ? | ? | | |
-| 205 | CI | Côte d’Ivoire | ? | ? | ? | ? | | |
-| 206 | DJ | Djibouti | ? | ? | ? | ? | | |
-| 207 | DM | Dominica | ? | ? | ? | ? | | |
-| 208 | DO | Dominican Republic | ? | ? | ? | ? | | |
-| 209 | SV | El Salvador | ? | ? | ? | ? | | |
-| 210 | GQ | Equatorial Guinea | ? | ? | ? | ? | | |
-| 211 | ER | Eritrea | ? | ? | ? | ? | | |
-| 212 | SZ | Eswatini | ? | ? | ? | ? | | |
-| 213 | FK | Falkland Islands | ? | ? | ? | ? | | |
-| 214 | FJ | Fiji | ? | ? | ? | ? | | |
-| 215 | PF | French Polynesia | ? | ? | ? | ? | | |
-| 216 | GA | Gabon | ? | ? | ? | ? | | |
-| 217 | GM | Gambia | ? | ? | ? | ? | | |
-| 218 | GD | Grenada | ? | ? | ? | ? | | |
-| 219 | GU | Guam | ? | ? | ? | ? | | |
-| 220 | GT | Guatemala | ? | ? | ? | ? | | |
-| 221 | GN | Guinea | ? | ? | ? | ? | | |
-| 222 | GW | Guinea-Bissau | ? | ? | ? | ? | | |
-| 223 | GY | Guyana | ? | ? | ? | ? | | |
-| 224 | HT | Haiti | ? | ? | ? | ? | | |
-| 225 | HN | Honduras | ? | ? | ? | ? | | |
-| 226 | IR | Iran | ? | ? | ? | ? | | |
-| 227 | IQ | Iraq | ? | ? | ? | ? | | |
-| 228 | JM | Jamaica | ? | ? | ? | ? | | |
-| 229 | KI | Kiribati | ? | ? | ? | ? | | |
-| 230 | LS | Lesotho | ? | ? | ? | ? | | |
-| 231 | LR | Liberia | ? | ? | ? | ? | | |
-| 232 | LY | Libya | ? | ? | ? | ? | | |
-| 233 | MW | Malawi | ? | ? | ? | ? | | |
-| 234 | ML | Mali | ? | ? | ? | ? | | |
-| 235 | MH | Marshall Islands | ? | ? | ? | ? | | |
-| 236 | MR | Mauritania | ? | ? | ? | ? | | |
-| 237 | FM | Micronesia | ? | ? | ? | ? | | |
-| 238 | MS | Montserrat | ? | ? | ? | ? | | |
-| 239 | MZ | Mozambique | ? | ? | ? | ? | | |
-| 240 | NR | Nauru | ? | ? | ? | ? | | |
-| 241 | NC | New Caledonia | ? | ? | ? | ? | | |
-| 242 | NI | Nicaragua | ? | ? | ? | ? | | |
-| 243 | NE | Niger | ? | ? | ? | ? | | |
-| 244 | NU | Niue | ? | ? | ? | ? | | |
-| 245 | NF | Norfolk Island | ? | ? | ? | ? | | |
-| 246 | KP | North Korea | ? | ? | ? | ? | | |
-| 247 | MP | Northern Mariana Islands | ? | ? | ? | ? | | |
-| 248 | PW | Palau | ? | ? | ? | ? | | |
-| 249 | PA | Panama | ? | ? | ? | ? | | |
-| 250 | PG | Papua New Guinea | ? | ? | ? | ? | | |
-| 251 | PN | Pitcairn Islands | ? | ? | ? | ? | | |
-| 252 | PR | Puerto Rico | ? | ? | ? | ? | | |
-| 253 | WS | Samoa | ? | ? | ? | ? | | |
-| 254 | SL | Sierra Leone | ? | ? | ? | ? | | |
-| 255 | SX | Sint Maarten | ? | ? | ? | ? | | |
-| 256 | SB | Solomon Islands | ? | ? | ? | ? | | |
-| 257 | SO | Somalia | ? | ? | ? | ? | | |
-| 258 | SS | South Sudan | ? | ? | ? | ? | | |
-| 259 | SH | St. Helena | ? | ? | ? | ? | | |
-| 260 | KN | St. Kitts & Nevis | ? | ? | ? | ? | | |
-| 261 | LC | St. Lucia | ? | ? | ? | ? | | |
-| 262 | VC | St. Vincent & Grenadines | ? | ? | ? | ? | | |
-| 263 | SD | Sudan | ? | ? | ? | ? | | |
-| 264 | SR | Suriname | ? | ? | ? | ? | | |
-| 265 | SY | Syria | ? | ? | ? | ? | | |
-| 266 | ST | São Tomé & Príncipe | ? | ? | ? | ? | | |
-| 267 | TJ | Tajikistan | ? | ? | ? | ? | | |
-| 268 | TL | Timor-Leste | ? | ? | ? | ? | | |
-| 269 | TG | Togo | ? | ? | ? | ? | | |
-| 270 | TK | Tokelau | ? | ? | ? | ? | | |
-| 271 | TO | Tonga | ? | ? | ? | ? | | |
-| 272 | TT | Trinidad & Tobago | ? | ? | ? | ? | | |
-| 273 | TM | Turkmenistan | ? | ? | ? | ? | | |
-| 274 | TC | Turks & Caicos Islands | ? | ? | ? | ? | | |
-| 275 | TV | Tuvalu | ? | ? | ? | ? | | |
-| 276 | VI | U.S. Virgin Islands | ? | ? | ? | ? | | |
-| 277 | VU | Vanuatu | ? | ? | ? | ? | | |
-| 278 | WF | Wallis & Futuna | ? | ? | ? | ? | | |
-| 279 | EH | Western Sahara | ? | ? | ? | ? | | |
-| 280 | YE | Yemen | ? | ? | ? | ? | | |
-| 281 | ZM | Zambia | ? | ? | ? | ? | | |
-| 282 | ZW | Zimbabwe | ? | ? | ? | ? | | |
+| 165 | CA | … Manitoba | no licence | none | none | in | 1 Jan 2027 | Photo: Winnipeg sells its own (winnipeg.ca); Selkirk’s of 2025 is “for general informational purposes only”; the province’s are files (mli2.gov.mb.ca/ortho). Parcels: open as shapes, not as a map |
+| 166 | CA | … New Brunswick | new | no licence | new | in | 1 Jan 2027 | Photo and parcels of the whole province: Service New Brunswick, GeoNB Open Data Licence (geonb.snb.ca). Old: a plat of Fredericton of about 1800, laid out by the University of New Brunswick, “used with permission” |
+| 167 | CA | … Nova Scotia | no licence | new: Halifax, 1947 and 1977 | no licence | in | 1 Jan 2027 | Photo: one page for the keeper to read. The whole province is there, sharp and quick (nsgiwa.novascotia.ca, `BASE/BASE_NSODB_10k_WM84`, zoom 12 to 18). Its page calls the licence “unrestricted” (nsgi.novascotia.ca/datalocator/indexing), but the text itself (nsgiwa.novascotia.ca/documents/licenses/unrestricted/unrestrictedLicense.pdf) is closed to machines. If it allows business too, one line adds it. Old: National Air Photo Library, Open Government Licence; Dalhousie University’s maps of 1878, 1917 and 1953 name no licence. Parcels: sold |
+| 168 | CA | … Prince Edward Island | no licence | no licence | none | in | 1 Jan 2027 | Photo: 2020, “used courtesy of the PEI Government”. Old, and worth a letter: the University of Prince Edward Island laid out Bayfield’s map of 1840, Lake’s of 1863, Meacham’s atlas of 1880, fire insurance plans of 1917, Cummins’ atlas of 1928, sheets of about 1940 and 1967 and photos of 1958 and 1968 (tiles.arcgis.com/tiles/fRRBCludvuolCm5B). All answer quickly, none names terms |
+| 169 | CA | … Newfoundland and Labrador | no licence | no licence | none | in | 1 Jan 2027 | St. John’s has its photos of nearly every year from 2003 to 2026 (map.stjohns.ca/mapsrv/rest/services/Imagery), sharp, without a word on their use: worth a letter |
+| 170 | CA | … Yukon | new: what was flown | no licence | new | in | 1 Jan 2027 | Photo: Geomatics Yukon, Open Government Licence – Yukon (open.yukon.ca). Parcels: surveyed land, Natural Resources Canada, Open Government Licence – Canada, from the Government of Yukon’s server. Old: Whitehorse in 1963 (arcgis.com), no terms |
+| 171 | CA | … Northwest Territories | new: what was flown | new: Tuktoyaktuk, 1947 to 2004 | too slow | in | 1 Jan 2027 | Photo: NWT Centre for Geomatics, Open Government Licence – Northwest Territories; a wide view takes half a minute, so it begins near the ground. Old: National Air Photo Library, Open Government Licence. Parcels: proxyinternet.nrcan.gc.ca (`CLSS-SATC/ParcelService`), 6 to 16 seconds over Yellowknife |
+| 172 | CA | … Nunavut | none | none | too slow | in | 1 Jan 2027 | Parcels: as in the Northwest Territories, 19 to 22 seconds over Iqaluit |
+| 173 | AF | Afghanistan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 174 | DZ | Algeria | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 175 | AS | American Samoa | in | none | none | none | 1 Jan 2027 | Photo: USGS, with the United States; some pieces are missing over Pago Pago. Sharper ones of the US Department of Agriculture belong to Maxar |
+| 176 | AO | Angola | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 177 | AI | Anguilla | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 178 | AQ | Antarctica | none | none | none | none | 1 Jan 2027 | The sheets of the USGS at 1:250,000 are public domain (nimbus.cr.usgs.gov, `USGS_EROS_Antarctica_DRG`), but each of them is a layer of its own, and near the poles this world knows no country, so that no row of a list fits there: work for the code |
+| 179 | AG | Antigua & Barbuda | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 180 | AW | Aruba | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 181 | BS | Bahamas | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 182 | BB | Barbados | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 183 | BZ | Belize | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 184 | BJ | Benin | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 185 | BM | Bermuda | no licence | no licence | none | none | 1 Jan 2027 | Worth a letter: Bermuda from the air in 1941, 1962, 1973, 1981, 1997, 2003, 2012 and 2019 (tiles.arcgis.com/tiles/YFNj7IqppWGZsn5o), all quick, with disclaimers only |
+| 186 | VG | British Virgin Islands | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 187 | BN | Brunei | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 188 | BF | Burkina Faso | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 189 | BI | Burundi | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 190 | CM | Cameroon | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 191 | CV | Cape Verde | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 192 | BQ | Caribbean Netherlands | new | none | none | none | 1 Jan 2027 | Photo: Bonaire, Saba and Sint Eustatius, 2023 and 2024, Het Waterschapshuis, CC BY 4.0 (beeldmateriaal.nl/dataroom-caribisch-nederland) |
+| 193 | KY | Cayman Islands | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 194 | CF | Central African Republic | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 195 | TD | Chad | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 196 | CX | Christmas Island | none | none | none | none | 1 Jan 2027 | Photos of 1987, 1997 and 2011 are CC BY 4.0 (catalogue.data.wa.gov.au), but neither a file nor a service hangs on the record |
+| 197 | CC | Cocos (Keeling) Islands | no licence | none | none | none | 1 Jan 2027 | Photo: CC BY-NC (catalogue.data.wa.gov.au) |
+| 198 | KM | Comoros | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 199 | CG | Congo - Brazzaville | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 200 | CD | Congo - Kinshasa | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 201 | CK | Cook Islands | none | none | none | none | 1 Jan 2027 | Map sheets of today are CC BY 4.0 (data.linz.govt.nz, layer 52314), no old ones and no photo |
+| 202 | CR | Costa Rica | none | none | none | none | 1 Jan 2027 | The national service (snitcr.go.cr) breaks off when GitHub’s machine asks; its guides name no licence |
+| 203 | CU | Cuba | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 204 | CW | Curaçao | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 205 | CI | Côte d’Ivoire | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 206 | DJ | Djibouti | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 207 | DM | Dominica | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 208 | DO | Dominican Republic | none | none | none | none | 1 Jan 2027 | The addresses tried did not answer |
+| 209 | SV | El Salvador | none | new: Chalatenango, 1983 | none | none | 1 Jan 2027 | Old: one sheet at 1:50,000, laid out by the Map Library of Michigan State University, “may be freely used by all” |
+| 210 | GQ | Equatorial Guinea | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 211 | ER | Eritrea | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 212 | SZ | Eswatini | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 213 | FK | Falkland Islands | none | no CORS | none | none | 1 Jan 2027 | Old: photos of 1956 may be re-used with credit (data.saeri.org), but the service shows only an index of them and is closed to other websites |
+| 214 | FJ | Fiji | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 215 | PF | French Polynesia | no licence | none | no licence | none | 1 Jan 2027 | Worth a letter: tefenua.gov.pf has a sharp and quick photo (`IMAGE_PUBLIQUE`) and the parcels (`CADASTRE`, cut in degrees only), without terms |
+| 216 | GA | Gabon | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 217 | GM | Gambia | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 218 | GD | Grenada | no licence | none | none | none | 1 Jan 2027 | Photo: on arcgis.com, without terms |
+| 219 | GU | Guam | in | none | none | in | 1 Jan 2027 | With the United States: USGS for the photo and for the gauges |
+| 220 | GT | Guatemala | none | none | none | none | 1 Jan 2027 | The addresses tried did not answer |
+| 221 | GN | Guinea | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 222 | GW | Guinea-Bissau | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 223 | GY | Guyana | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 224 | HT | Haiti | none | none | none | none | 1 Jan 2027 | A photo of the whole country of 2014 to 2016 is open as files (opentopography.org) |
+| 225 | HN | Honduras | none | none | none | none | 1 Jan 2027 | The addresses tried did not answer |
+| 226 | IR | Iran | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 227 | IQ | Iraq | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 228 | JM | Jamaica | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 229 | KI | Kiribati | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 230 | LS | Lesotho | no licence | none | none | none | 1 Jan 2027 | South Africa’s photo covers it; its terms were read with South Africa |
+| 231 | LR | Liberia | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 232 | LY | Libya | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 233 | MW | Malawi | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 234 | ML | Mali | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 235 | MH | Marshall Islands | none | none | none | none | 1 Jan 2027 | The photos of the US Department of Agriculture were bought from Maxar |
+| 236 | MR | Mauritania | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 237 | FM | Micronesia | none | none | none | none | 1 Jan 2027 | The photos of the US Department of Agriculture were bought from Maxar |
+| 238 | MS | Montserrat | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 239 | MZ | Mozambique | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 240 | NR | Nauru | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 241 | NC | New Caledonia | new | none | new | none | 1 Jan 2027 | Photo: IGN, Licence Ouverte 2.0. Parcels: Government of New Caledonia, Licence Ouverte 2.0 (data.gouv.nc). The government’s own photo (`fond_imagerie`) mixes in satellite pictures of owners it does not name: not used |
+| 242 | NI | Nicaragua | none | none | none | none | 1 Jan 2027 | The addresses tried did not answer |
+| 243 | NE | Niger | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 244 | NU | Niue | none | none | none | none | 1 Jan 2027 | Map sheets of today are CC BY 4.0 (data.linz.govt.nz, layer 52311), no old ones and no photo |
+| 245 | NF | Norfolk Island | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 246 | KP | North Korea | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 247 | MP | Northern Mariana Islands | in | new: 1983 to 1987 | none | none | 1 Jan 2027 | Photo: USGS, with the United States. Old: Rota, Tinian and Saipan, US Department of Agriculture, public domain |
+| 248 | PW | Palau | none | none | none | none | 1 Jan 2027 | The photos of the US Department of Agriculture were bought from Maxar |
+| 249 | PA | Panama | new: Barro Colorado | new: Barro Colorado, 1979 and 2009 | none | none | 1 Jan 2027 | Smithsonian Tropical Research Institute, CC BY-SA 4.0. Its photos of 1973 are patchy, those of 1983 were refused |
+| 250 | PG | Papua New Guinea | none | none | none | none | 1 Jan 2027 | Old photos only as single scans (Australian National University) |
+| 251 | PN | Pitcairn Islands | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 252 | PR | Puerto Rico | in | new: 1963 and 2004 | none | in | 1 Jan 2027 | Photo: USGS, with the United States. Old: US Department of Agriculture, public domain. Gauges: USGS |
+| 253 | WS | Samoa | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 254 | SL | Sierra Leone | none | none | none | none | 1 Jan 2027 | Freetown’s drone photos stand in OpenAerialMap, which this world asks anyway |
+| 255 | SX | Sint Maarten | new | none | none | none | 1 Jan 2027 | Photo: on that of Saint-Martin, IGN, Licence Ouverte 2.0; the southern edge with the sea front of Philipsburg is not on it |
+| 256 | SB | Solomon Islands | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 257 | SO | Somalia | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 258 | SS | South Sudan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 259 | SH | St. Helena | none | none | none | none | 1 Jan 2027 | dataportal.saeri.org did not open |
+| 260 | KN | St. Kitts & Nevis | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 261 | LC | St. Lucia | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 262 | VC | St. Vincent & Grenadines | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 263 | SD | Sudan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 264 | SR | Suriname | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 265 | SY | Syria | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 266 | ST | São Tomé & Príncipe | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 267 | TJ | Tajikistan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 268 | TL | Timor-Leste | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 269 | TG | Togo | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 270 | TK | Tokelau | none | none | none | none | 1 Jan 2027 | Map sheets of today are CC BY 4.0 (data.linz.govt.nz, layer 52140), no old ones and no photo |
+| 271 | TO | Tonga | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 272 | TT | Trinidad & Tobago | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 273 | TM | Turkmenistan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 274 | TC | Turks & Caicos Islands | none | none | none | none | 1 Jan 2027 | dataportal.gov.tc answers “502” |
+| 275 | TV | Tuvalu | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 276 | VI | U.S. Virgin Islands | in | new: 2004 | none | none | 1 Jan 2027 | Photo: USGS, with the United States. Old: US Department of Agriculture, public domain |
+| 277 | VU | Vanuatu | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 278 | WF | Wallis & Futuna | new | none | none | none | 1 Jan 2027 | Photo: IGN, Licence Ouverte 2.0 |
+| 279 | EH | Western Sahara | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 280 | YE | Yemen | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 281 | ZM | Zambia | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 282 | ZW | Zimbabwe | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 283 | AT | Austria | in | in: Vienna, Tyrol | in | ? | | |
 | 284 | BE | Belgium | in | in | in | ? | | |
 | 285 | CZ | Czechia | in | in | in | ? | | |
 | 286 | EE | Estonia | in | in | ? | ? | | |
 | 287 | FI | Finland | in | ? | ? | in | | |
 | 288 | FR | France | in | in | in | in | | |
-| 289 | GF | French Guiana | in | ? | ? | ? | | |
+| 289 | GF | French Guiana | in | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France |
 | 290 | DE | Germany | in | in: 7 states | in: 15 states | in | | |
-| 291 | GP | Guadeloupe | in | ? | ? | ? | | |
+| 291 | GP | Guadeloupe | in | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France |
 | 292 | HK | Hong Kong SAR China | in | ? | ? | ? | | |
 | 293 | JP | Japan | in | in | ? | ? | | |
 | 294 | LI | Liechtenstein | in | in | ? | ? | | |
-| 295 | MQ | Martinique | in | ? | ? | ? | | |
-| 296 | YT | Mayotte | in | ? | ? | ? | | |
+| 295 | MQ | Martinique | in | new: 1950 to 1965 | in | in | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau, with France |
+| 296 | YT | Mayotte | in | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau is a day late there |
 | 297 | NL | Netherlands | in | in | in | ? | | |
 | 298 | NZ | New Zealand | in | in | ? | ? | | |
 | 299 | PL | Poland | in | ? | in | in | | |
-| 300 | RE | Réunion | in | ? | ? | ? | | |
+| 300 | RE | Réunion | in | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France. Levels: Hub’Eau names gauges, but gives no values |
 | 301 | SK | Slovakia | in | ? | ? | ? | | |
 | 302 | ES | Spain | in | in | in | ? | | |
-| 303 | BL | St. Barthélemy | in | ? | ? | ? | | |
-| 304 | MF | St. Martin | in | ? | ? | ? | | |
-| 305 | PM | St. Pierre & Miquelon | in | ? | ? | ? | | |
+| 303 | BL | St. Barthélemy | in | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France |
+| 304 | MF | St. Martin | in | new: 1950 to 1965 | in | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN, with France |
+| 305 | PM | St. Pierre & Miquelon | in | new: 1950 to 1965 | none | none | 1 Jan 2027 | Old: IGN, Licence Ouverte 2.0. Parcels: IGN has none of these islands |
 | 306 | SJ | Svalbard & Jan Mayen | in | ? | ? | ? | | |
 | 307 | CH | Switzerland | in | in | ? | in | | |
 | 308 | TW | Taiwan | in | ? | ? | ? | | |
