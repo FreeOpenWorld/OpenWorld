@@ -74,8 +74,8 @@
      has just found nothing around you (no lamps mapped here) counts as empty for this neighbourhood until you leave the
      page. What has nothing here steps out of the list; one line at its end says how many did, and brings them back.
      A layer that is on always stays in the list, and from orbit every layer is listed. */
-  const within = (w, s, e, n) => () => cam.lon >= w && cam.lon <= e && cam.lat >= s && cam.lat <= n, lands = (...cc) => h => !h.cc || cc.includes(h.cc);
-  const PRAHA = within(14.2, 49.93, 14.72, 50.19), WHERE = { ships: within(15, 56.5, 32, 66.5), aerialprague: PRAHA, cityTrees: PRAHA, roman: within(-12, 22, 46, 57), cadastre: lands('CZ', 'NL', 'FR', 'ES', 'PL', 'DE'), clouds: () => cam.lon > -150 && cam.lon < 78, mesh: () => !OW.mesh || OW.mesh.here() };
+  const within = (w, s, e, n) => () => cam.lon >= w && cam.lon <= e && cam.lat >= s && cam.lat <= n;
+  const PRAHA = within(14.2, 49.93, 14.72, 50.19), WHERE = { ships: within(15, 56.5, 32, 66.5), aerialprague: PRAHA, cityTrees: PRAHA, roman: within(-12, 22, 46, 57), clouds: () => cam.lon > -150 && cam.lon < 78, mesh: () => !OW.mesh || OW.mesh.here() };
   const FIXED = ['trees', 'lamps', 'streetnames', 'films', 'years', 'wikipedia', 'photos', 'panoramax', 'fossils', 'radio', 'birdsong', 'sensors', 'eat', 'art', 'play', 'needs', 'embassies'];
   const bare = new Map(), spotKey = () => Math.round(cam.lat * 5) + '/' + Math.round(cam.lon * 5); let away = 0, hereKey = '';
   UI.empty = (id, none) => { if (!FIXED.includes(id)) return; let s = bare.get(id); if (none) { if (!s) bare.set(id, (s = new Set())); s.add(spotKey()); } else if (s) s.delete(spotKey()); };
@@ -89,7 +89,7 @@
     const paint = () => { let here = 0, on = 0; for (const [k] of all) { const x = rows.get('sort:' + k), v = S.on(k), near = S.near(k), sum = k === 'own' ? (OW.weave.own ? OW.weave.own().length : 0) : sums.get(k); x.r.hidden = (k === 'own' && !sum) || (k === 'sim' && sum === 0 && !near); x.b.setAttribute('aria-checked', v); x.r.classList.toggle('on', v); if (v && near) on++; x.near = near; if (k !== 'own') here += near; const t = OW.find.many(k, near, sum).toLowerCase(), e = x.b.querySelector('em'); if (e.textContent !== t) e.textContent = t; } const h = head.querySelector('em'), says = here ? n(here) + ' near' : ''; if (h.textContent !== says) h.textContent = says; wrap.classList.toggle('lit', on > 0); };
     UI.sorts = () => { paint(); tally(); }; paint(); setInterval(() => { if (!document.hidden && wrap.classList.contains('open') && wrap.offsetParent) paint(); }, 1500); head.addEventListener('click', () => { if (wrap.classList.contains('open')) { paint(); OW.find.totals().then(m => { sums = m; paint(); }, () => {}); } }); };
   UI.here = force => {
-    const all = document.body.classList.contains('everywhere'), k = [spotKey(), OW.here.cc, cam.agl > 1.5e6, L.running.size, [...bare.values()].reduce((n, s) => n + s.size, 0), all, rows.size].join('|'); if (k === hereKey && !force) return; hereKey = k; away = 0;
+    const all = document.body.classList.contains('everywhere'), k = [spotKey(), OW.here.cc, OW.here.state, OW.here.city /* some registers of parcels are one state's or one town's */, cam.agl > 1.5e6, L.running.size, [...bare.values()].reduce((n, s) => n + s.size, 0), all, rows.size].join('|'); if (k === hereKey && !force) return; hereKey = k; away = 0;
     for (const { r, d } of rows.values()) { const ok = hasHere(d); r.classList.toggle('away', !ok); if (!ok) away++; }
     for (const w of document.querySelectorAll('#layers .group')) w.classList.toggle('none', !w.querySelector('.row:not(.away), .weave'));
     const b = $('#away'); if (b) { b.hidden = !away; b.textContent = all ? 'Only what shows something here' : `${away} more with nothing to show here`; } tally();
