@@ -21,6 +21,15 @@ Looked at in the world itself on 1 January 2027: one spot at least of everything
 photo of the Faroe Islands came and lay under the snow of that day, as the lines and numbers of their parcels did, which are pale besides; of Colombia's gauges the
 marks were seen, not the readings; and Hall's map of Niagara of 1818 lies some hundred metres beside the river and is to be read from five kilometres up.
 
+Of No. 165 onwards these were looked at on the same day, and all came and lay right: the photos of Basse-Terre, Nouméa, Mata-Utu, Kralendijk, Saba, Philipsburg, Whitehorse, Miami Beach
+and Indianapolis; the old maps and photos of Helsinki (1838, 1909), Tampere (1946), Montevideo (1966), Mayagüez (1963), Fort-de-France (1950), Saipan (1983), Chalatenango, Barro Colorado (1979),
+Washington (1791, the 1860s), Annapolis (1892), Dover (1937), Boston (the 1890s), Worcester (the 1990s), Montpelier (1974) and Hartford (2004); the parcels of Worcester and Raleigh, Nouméa and
+Montevideo; the photo and the parcels (pale) of Fredericton; the first land survey at Fayetteville. Over Linz no mark of Austria's gauges was seen from three kilometres up, though their list had come well
+in the trial: look there once more, nearer to the Danube.
+Not looked at yet: the photo of the Northwest Territories, the parcels of Yukon, and the earlier years of Kentucky, Rhode Island and North Carolina.
+
+Boston has lost some single plates of insurance maps that volunteers had pinned there, for a row of the archive closes them; it has the sheets of the 1890s and five flights instead.
+
 Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which one `maps` stands at. Where the day's snow lies on the
 ground, it lies on the photos of today and on lots (no longer on the maps and photos of other years); `await js(() => { OW.sky.want.depth = 0; OW.sky.now.depth = 0; })`
 right before the picture takes it off for a look.
@@ -361,7 +370,7 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 307 | CH | Switzerland | in | in | key | in | 1 Jan 2027 | Parcels: the CadastralWebMap answers well (`ch.kantone.cadastralwebmap-farbe`), but its terms of 2012 ask one to register at cadastre.ch/cwm and forbid to sell it |
 | 308 | TW | Taiwan | in | no licence | none | none | 1 Jan 2027 | Old: Academia Sinica’s maps name no terms. Parcels: the pieces were refused. Levels: opendata.wra.gov.tw breaks off |
 | 309 | UY | Uruguay | in | new: 1966 | new | none | 1 Jan 2027 | Old: IDE Uruguay, Licencia de DAG, the whole country. Parcels: Dirección Nacional de Catastro, the same licence. Levels: ambiente.gub.uy names no interface |
-| 310 | US | United States | in | in: New York City; new: Washington, D.C., 1791 to the 1860s; Arkansas, Maryland, Delaware, Massachusetts, Vermont, Connecticut, North Carolina, Kentucky, Rhode Island | new: Maryland, Massachusetts, North Carolina | in | 1 Jan 2027 | Photo: USGS; the states’ own stand below. Old: topoView of USGS lays its sheets out in no service that a web page can ask; what the states have done with them: see Maryland and Massachusetts. Everything else of the whole country that is open is in `licences/CHECKED.md`, *first round* |
+| 310 | US | United States | in | in: New York City; new: Washington, D.C., 1791 to the 1860s; Arkansas, Maryland, Delaware, Massachusetts, Vermont, Connecticut, North Carolina, Kentucky, Rhode Island | new: Massachusetts, North Carolina | in | 1 Jan 2027 | Photo: USGS; the states’ own stand below. Old: topoView of USGS lays its sheets out in no service that a web page can ask; what the states have done with them: see Maryland and Massachusetts. Everything else of the whole country that is open is in `licences/CHECKED.md`, *first round* |
 | 311 | US | … Alabama | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 312 | US | … Alaska | ? | ? | ? | in | | |
 | 313 | US | … Arizona | ? | ? | ? | in | | |
@@ -381,7 +390,7 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 327 | US | … Kentucky | in | new: 2012, 2018 | ? | in |  | Old: KyFromAbove, CC0. The photos of the 1990s (kyraster.ky.gov, `Ky_DOQ_BW_PHASE1_1M`) are quick, without terms. Parcels not looked for yet |
 | 328 | US | … Louisiana | new: the coast | ? | ? | in | | Photo: NOAA along the coast, public domain; USGS beside it. Old maps and parcels not looked for yet |
 | 329 | US | … Maine | ? | ? | ? | in | | |
-| 330 | US | … Maryland | in | new: 1865; 1892 to 1930 | new | in | 1 Jan 2027 | Old: MD iMAP; Martenet’s map, and the first sheets of USGS. The flights of 1938, 1952 and 1957 show only a few places. Parcels: MD iMAP, in thin grey lines |
+| 330 | US | … Maryland | in | new: 1865; 1892 to 1930 | none | in | 1 Jan 2027 | Old: MD iMAP; Martenet’s map, and the first sheets of USGS. The flights of 1938, 1952 and 1957 show only a few places. Parcels: open (`MD_ParcelBoundaries`), but drawn in lines so thin and dark that none was seen in the world: taken out again |
 | 331 | US | … Massachusetts | in | new: the coast from the 1890s on; 1995 to 2021 | new | in | 1 Jan 2027 | Old and parcels: MassGIS, for anyone and any purpose (mass.gov). Not laid out as a map: the inland sheets |
 | 332 | US | … Michigan | ? | ? | ? | in | | |
 | 333 | US | … Minnesota | no licence | ? | ? | in | | Photo: imageserver.gisdata.mn.gov (`mncomp`), quick and sharp; the page with its terms (mngeo.state.mn.us) was not read yet. Old maps and parcels not looked for yet |

@@ -409,7 +409,6 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Canada: Yukon, surveyed land | Natural Resources Canada, through the [Government of Yukon](https://mapservices.gov.yk.ca/GeoYukon) | Open Government Licence – Canada. Contains information licensed under that licence |
 | New Caledonia | [Government of New Caledonia, DITTT](https://data.gouv.nc/explore/dataset/parcelles-cadastrales-nc/) | Licence Ouverte 2.0 |
 | Uruguay | Dirección Nacional de Catastro, through [IDE Uruguay](https://www.gub.uy/infraestructura-datos-espaciales) | Licence for open data of Uruguay (Licencia de Datos Abiertos), credit required |
-| United States: Maryland | [MD iMAP](https://imap.maryland.gov), Maryland Department of Planning, SDAT | May be passed on, naming the State is asked for |
 | United States: North Carolina | [NC OneMap](https://www.nconemap.gov), NC Center for Geographic Information and Analysis, and the counties of the state | Free and unrestricted use, naming NC OneMap is asked for |
 | United States: Massachusetts | [MassGIS](https://www.mass.gov/info-details/massgis-data-property-tax-parcels) (Bureau of Geographic Information), Commonwealth of Massachusetts EOTSS | May be used by anyone for any purpose, naming the source is asked for. Not a survey: only a deed or a surveyor tells the true line |
 
