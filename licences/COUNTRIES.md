@@ -16,6 +16,10 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 | `too slow` | open, but one piece takes longer than ten seconds |
 | `none` | looked for, nothing found |
 
+Seen in the try-out of 1 January 2027 only, not yet in the world itself (the look at it failed twice, GitHub did not say which commit `maps` stands at):
+Moldova, the Faroe Islands' photo and parcels, the Vatican, South Tyrol's parcels and gauges, Lombardy's photos of 1975. Of every other source that is `new`
+one spot was looked at there.
+
 | No. | Code | Place | Aerial photo | Old maps | Parcels | River levels | Read on | Where, and what is said there |
 |---|---|---|---|---|---|---|---|---|
 | 1 | GB | United Kingdom | new: coast of Northern Ireland, Hampshire | key | new: England, Scotland | in | 1 Jan 2027 | No open photo of the whole country was found. Old maps: see England |
@@ -75,7 +79,7 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 | 55 | MC | Monaco | new | new: 1820 to 1965 | none | none | 1 Jan 2027 | IGN, Licence Ouverte 2.0: France’s photos and staff map do not end at the border |
 | 56 | GI | Gibraltar | new | none | none | none | 1 Jan 2027 | Photo: IGN España, PNOA, CC BY 4.0. Spain’s old sheets leave Gibraltar blank, and its flight of 1956 ends before it |
 | 57 | FO | Faroe Islands | new | new: 1899 | new | none | 1 Jan 2027 | Umhvørvisstovan, free for anyone with credit, commercial use included (foroyakort.fo, Terms and conditions) |
-| 58 | GL | Greenland | key | none | none | none | 1 Jan 2027 | Satellite photos of a part of Greenland: dataforsyningen.dk, free, with a token of one’s own. nunagis.gl and kortforsyning.asiaq.gl name no open service |
+| 58 | GL | Greenland | key | none | none | none | 1 Jan 2027 | Satellite photos of a part of Greenland: dataforsyningen.dk, with a token of one’s own; their terms are still to be read there. nunagis.gl and kortforsyning.asiaq.gl name no open service |
 | 59 | AX | Åland Islands | in | none | none | in | 1 Jan 2027 | As a part of Finland, which the geocoder takes it for: National Land Survey of Finland, Syke |
 | 60 | IM | Isle of Man | no licence | none | none | none | 1 Jan 2027 | Its photo answers (ppmaps.gov.im), but says © Crown Copyright, all rights reserved |
 | 61 | JE | Jersey | no licence | none | no licence | none | 1 Jan 2027 | The Government of Jersey holds all rights and sells its maps and photos (gov.je, digital map data) |

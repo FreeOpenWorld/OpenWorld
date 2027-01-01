@@ -107,6 +107,6 @@
     { id: 'monaco', from: 1820, until: 1966, area: [7.35, 43.7, 7.5, 43.8], at: land('MC'), source: ['IGN', 'https://geoservices.ign.fr'], credit: 'IGN-F / Géoplateforme',
       pick: steps([[1820, 1950, 'French staff map, 1820 to 1866', ign('GEOGRAPHICALGRIDSYSTEMS.ETATMAJOR40', 'jpeg', { max: 15 })], [1950, 1966, 'Monaco from the air, 1950 to 1965', ign('ORTHOIMAGERY.ORTHOPHOTOS.1950-1965', 'png', { max: 18, roofs: true })]]) },
     { id: 'moldova', from: 1957, until: 2016, area: [26.6, 45.45, 30.18, 48.5], at: land('MD'), source: ['Agenția Geodezie, Cartografie și Cadastru', 'https://geoportalinds.gov.md'], credit: '© Agenția Geodezie, Cartografie și Cadastru',
-      pick: steps([[1957, 2007, 'Moldova on the Soviet map at 1:50,000, 1957 to 1980', moldova('maps:harta_topografica_50k_1982', { max: 16 })], [2007, 2016, 'Moldova from the air, 2007', moldova('orthophoto:Ortofoto_2007', { roofs: true })]]) }
+      pick: steps([[1957, 2007, 'Moldova on the Soviet map at 1:50,000, 1957 to 1980', moldova('maps:harta_topografica_50k_1982', { max: 16 })], [2007, 2016, 'Moldova from the air, 2007', moldova('orthophoto:Ortofoto_2007', { roofs: true, ends: 'black' })]]) }
   );
 })();
