@@ -18,34 +18,34 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 
 | No. | Code | Place | Aerial photo | Old maps | Parcels | River levels | Read on | Where, and what is said there |
 |---|---|---|---|---|---|---|---|---|
-| 1 | GB | United Kingdom | ? | ? | ? | in | | |
-| 2 | GB-ENG | … England | ? | ? | ? | in | | |
-| 3 | GB-SCT | … Scotland | ? | in work elsewhere | ? | in | | |
-| 4 | GB-WLS | … Wales | ? | ? | ? | ? | | |
-| 5 | GB-NIR | … Northern Ireland | ? | ? | ? | ? | | |
-| 6 | IE | Ireland | ? | ? | ? | ? | | |
-| 7 | IT | Italy | in: South Tyrol, Bologna | in: Sardinia | ? | ? | | |
-| 8 | IT | … Lombardy | ? | ? | ? | ? | | |
-| 9 | IT | … Piedmont | no licence (2026) | ? | ? | ? | | |
-| 10 | IT | … Veneto | ? | ? | ? | ? | | |
-| 11 | IT | … Tuscany | ? | ? | ? | ? | | |
-| 12 | IT | … Lazio and Rome | ? | ? | ? | ? | | |
-| 13 | IT | … Emilia-Romagna | in: Bologna; else no licence (2026) | ? | ? | ? | | |
-| 14 | IT | … Liguria | ? | ? | ? | ? | | |
-| 15 | IT | … Friuli-Venezia Giulia | ? | ? | ? | ? | | |
-| 16 | IT | … Trentino | ? | ? | ? | ? | | |
-| 17 | IT | … South Tyrol | in | ? | ? | ? | | |
-| 18 | IT | … Marche | ? | ? | ? | ? | | |
-| 19 | IT | … Umbria | ? | ? | ? | ? | | |
-| 20 | IT | … Abruzzo | ? | ? | ? | ? | | |
-| 21 | IT | … Molise | ? | ? | ? | ? | | |
-| 22 | IT | … Campania and Naples | ? | ? | ? | ? | | |
-| 23 | IT | … Apulia | ? | ? | ? | ? | | |
-| 24 | IT | … Basilicata | ? | ? | ? | ? | | |
-| 25 | IT | … Calabria | ? | ? | ? | ? | | |
-| 26 | IT | … Sicily | ? | ? | ? | ? | | |
-| 27 | IT | … Sardinia | ? | in | ? | ? | | |
-| 28 | IT | … Aosta Valley | ? | ? | ? | ? | | |
+| 1 | GB | United Kingdom | new: coast of Northern Ireland, Hampshire | key | new: England, Scotland | in | 1 Jan 2027 | No open photo of the whole country was found. Old maps: see England |
+| 2 | GB-ENG | … England | new: Hampshire | key | new | in | 1 Jan 2027 | Photo: Hampshire County Council, 2013, OGL; the Environment Agency gives its own out as files only; the coast (coastalmonitoring.org) wants a free account. Old maps: National Library of Scotland, most of them CC BY, but a website needs a key of MapTiler (maptiler.com); the Library was asked by letter on 30 Dec; the scans at ooc.openstreetmap.org are for non-commercial use. Parcels: HM Land Registry through planning.data.gov.uk |
+| 3 | GB-SCT | … Scotland | none | in work elsewhere | new | in | 1 Jan 2027 | maps.gov.scot shows only an index of who has which photo. Parcels: Registers of Scotland, OGL |
+| 4 | GB-WLS | … Wales | none | key | no CORS | key | 1 Jan 2027 | datamap.gov.wales lists the flights, not the photos. Old maps: as in England. Parcels: HM Land Registry, OGL. River levels: free key at api-portal.naturalresources.wales, OGL |
+| 5 | GB-NIR | … Northern Ireland | new: the coast | none | none | none | 1 Jan 2027 | Photo: DAERA, 2021, OGL. The six-inch maps of 1829 to 1862 are open (OGL) as files only. River levels: only a page to look at (hydrometcloud.de) |
+| 6 | IE | Ireland | no licence | no licence | none | no CORS | 1 Jan 2027 | Tailte Éireann’s photos and old maps are for licensed users (MapGenie). Parcels: CC BY 4.0, but as raw shapes, not as a map. River levels: waterlevel.ie, CC BY 4.0 |
+| 7 | IT | Italy | in: South Tyrol, Bologna; new: 18 of 20 regions | in: Sardinia; new: Lombardy, Emilia-Romagna, South Tyrol | new: South Tyrol; else no CORS | new: Lombardy, Veneto, South Tyrol | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites. The old photos of the Geoportale Nazionale (1988 to 2012) come only from an address without https |
+| 8 | IT | … Lombardy | new | new: 1975 | no CORS | new | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: Regione Lombardia, CC BY 4.0; 1954 says “copyright”. Levels: ARPA Lombardia, CC0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 9 | IT | … Piedmont | new | no CORS | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: Turin’s map sheets of 1880 to 1969, CC BY 4.0, refused to a browser (geomap.reteunitaria.piemonte.it). Levels: ARPA Piemonte’s map service has rain, wind and warmth only |
+| 10 | IT | … Veneto | new | no licence | no CORS | new | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: the region’s service holds the US Army’s edition of Italian sheets, without terms. Levels: ARPAV, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 11 | IT | … Tuscany | new | too slow | no CORS | no CORS | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: photos of 1954 and 1975 in geodati.gov.it, but www502.regione.toscana.it did not answer three times. Levels: cfr.toscana.it, a page, no terms seen |
+| 12 | IT | … Lazio and Rome | new | no licence | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: 1954, “fonte IGM”, no licence (geoportale.regione.lazio.it); parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 13 | IT | … Emilia-Romagna | in: Bologna; else no licence | new: 1814 to 1978 | no CORS | no CORS | 1 Jan 2027 | Photo: not in AGEA’s service yet, the region’s copy is for restricted use. Old: Regione Emilia-Romagna, CC BY 4.0. Levels: CC BY-NC-SA (read on 28 Dec) |
+| 14 | IT | … Liguria | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0, and the Comune di Genova, CC BY 4.0. Levels: omirl.regione.liguria.it did not answer |
+| 15 | IT | … Friuli-Venezia Giulia | new | too slow | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. serviziogc.regione.fvg.it did not answer three times. Levels: only the places of the gauges are open |
+| 16 | IT | … Trentino | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Parcels: the province’s own server is closed to other websites (28 Dec) |
+| 17 | IT | … South Tyrol | in | new: 1858 to 2011 | new | new | 1 Jan 2027 | Autonomous Province of Bolzano, CC0 |
+| 18 | IT | … Marche | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 19 | IT | … Umbria | new | no licence | no CORS | too slow | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: photos of 1977 and 1997, not to be sold or not for commercial use. Levels: dati.regione.umbria.it did not answer |
+| 20 | IT | … Abruzzo | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. Old: only the plans of the flights; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 21 | IT | … Molise | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 22 | IT | … Campania and Naples | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 23 | IT | … Apulia | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0. The region’s photo of 2006 is open (IODL 2.0), but no service was named for it; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 24 | IT | … Basilicata | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0, no finer than about two metres; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 25 | IT | … Calabria | none | none | no CORS | none | 1 Jan 2027 | Not in AGEA’s service yet: look again when a flight of 2025 is there; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 26 | IT | … Sicily | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 27 | IT | … Sardinia | new | in | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
+| 28 | IT | … Aosta Valley | new | none | no CORS | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0; parcels: Agenzia delle Entrate, CC BY 4.0, closed to other websites |
 | 29 | DK | Denmark | ? | ? | ? | ? | | |
 | 30 | SE | Sweden | in: Gothenburg | ? | ? | ? | | |
 | 31 | NO | Norway | in: Svalbard only | in | in | ? | | |
