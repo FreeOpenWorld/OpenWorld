@@ -139,6 +139,8 @@ vec3 litBy(vec3 n, vec3 up, float sh) { // sh: how much of the sun or moon gets 
   return l + uMoonI * max(dot(n, uMoon), 0.) * smoothstep(-.02, .12, dot(up, uMoon)) * mix(sh, 1., uShSun);
 }
 vec3 lit(vec3 n, vec3 up, vec3 p) { return litBy(n, up, shade(p, n)); }
+/* how much of the day's snow stays on something. On the drawn map all of it. On a photo from a plane it lies thin, and thinnest on what is dark, so that streets, roofs and trees show through: until 1 January 2027 it hid the photo altogether */
+float lies(vec3 a, float flown) { return mix(1., mix(.05, .65, smoothstep(.015, .30, dot(a, vec3(.3, .59, .11)))), flown); }
 /* A photo was taken in sunlight already. Lit once more by a high summer sun it would bleach, so strong light is taken back on it. */
 vec3 once(vec3 l) { float x = dot(l, vec3(.3, .55, .15)) * uExp * .8; return x > .75 ? l * (.75 + .2 * (x - .75)) / x : l; }
 vec3 veil(vec3 c) { return c * vTr + vIn; }
@@ -181,7 +183,7 @@ void main() {
     alb *= 1. + close * ((g.b - .5) * mix(.35, .8, green) + (h.b - .5) * mix(.35, 1., green) * (1. - smoothstep(6., 60., dist)));
   }
   if (uContour > 0.) { float f = vH / uContour, w = fwidth(f); float a = 1. - smoothstep(.4, 1.5, abs(fract(f + .5) - .5) / max(w, 1e-5)); float f5 = f / 5.; float b = 1. - smoothstep(.8, 2.2, abs(fract(f5 + .5) - .5) / max(fwidth(f5), 1e-5)); alb = mix(alb, vec3(.30, .13, .05), max(a * .55, b * .85) * (1. - smoothstep(.25, .8, w)) * (1. - water)); }
-  float white = uSnow * smoothstep(.35, .8, dot(n, up)) * (1. - water) * (1. - .55 * smoothstep(.1, .5, m.r)); alb = mix(alb, vec3(.80, .84, .90), white * .92);
+  float white = uSnow * smoothstep(.35, .8, dot(n, up)) * (1. - water) * (1. - .55 * smoothstep(.1, .5, m.r)) * lies(alb, uPhoto); alb = mix(alb, vec3(.80, .84, .90), white * .92);
   alb *= 1. - .35 * uWet * (1. - white) * (1. - water);
   bool high = uAlt > 150000.; // from orbit the edge of night needs every pixel
   vec3 L = high ? lightAt(n, up, vP) : litBy(n, up, mix(shade(vP, n), 1., .45 * uPhoto)); // a photo brings the shadows of its own day: those cast now lie on it more lightly
@@ -326,11 +328,11 @@ void main() {
     float fr = .04 + .96 * pow(1. - max(dot(n, v), 0.), 5.);
     alb = mix(alb, blind ? alb * .5 : vec3(.022, .028, .034), win * (1. - on * night)); gloss = old ? (blind ? 0. : win * .18) : win * mix(.28, 1., fr);
   } else {
-    float s = texture(uNoise, vP.xz * .11).b; alb *= .86 + .28 * s;
+    float s = texture(uNoise, vP.xz * .11).b, flown = 0.; alb *= .86 + .28 * s;
     if (vKind > 7.5 && vKind < 8.5) { float f = vP.y * 3., w = fwidth(f); alb *= mix(1., .86 + .14 * smoothstep(0., .3, fract(f)), 1. - smoothstep(.25, .9, w)); } // rows of tiles on a sloping roof, while near enough to tell them apart
-    if (uRoofs > 0. && vKind > 7.5 && uAge < .5) { vec4 t = fromAbove(vP.xz); photo = t.a * uRoofs; alb = mix(alb, t.rgb * (1. - .6 * uGlow), photo); } // the real roof, as the plane saw it
+    if (uRoofs > 0. && vKind > 7.5 && uAge < .5) { vec4 t = fromAbove(vP.xz); photo = flown = t.a * uRoofs; alb = mix(alb, t.rgb * (1. - .6 * uGlow), photo); } // the real roof, as the plane saw it
     if (uSatBox.z > 0. && photo < .5 && vKind > 7.5 && uAge < .5) { vec2 q = (vP.xz - uSatBox.xy) * uSatBox.z; float k = 1. - smoothstep(.43, .5, max(abs(q.x), abs(q.y))); if (k > 0.) { vec3 s = texture(uSat, q + .5).rgb * 1.22; k *= .88; alb = mix(alb, s * (1. - .6 * uGlow), k); photo = max(photo, k * .8); } } // no plane's photo here: the hue a satellite saw at this roof, ten metres to a dot
-    alb = mix(alb, vec3(.80, .84, .90), uSnow * smoothstep(.45, .8, dot(n, up)) * .95);
+    alb = mix(alb, vec3(.80, .84, .90), uSnow * smoothstep(.45, .8, dot(n, up)) * .95 * lies(alb, flown));
   }
   float sh = shade(vP, n); vec3 L = litBy(n, up, sh);
   if (photo > 0.) { L = mix(L, litBy(up, up, mix(sh, 1., .45)), photo * .85); L = mix(L, once(L), photo); } // a photographed roof already carries the light of its day: it is lit like the flat photo on the ground, so both match, with only a hint of its own slope
