@@ -271,6 +271,9 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Monaco | On the photo of its neighbour: [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
 | Gibraltar | On the photo of its neighbour: [IGN España, PNOA](https://pnoa.ign.es) | CC BY 4.0, credit "CC BY 4.0 scne.es" |
 | Moldova | © [Agenția Geodezie, Cartografie și Cadastru](https://geoportalinds.gov.md), orthophoto of 2016 | No conditions to access and use |
+| Albania | [ASIG](https://geoportal.asig.gov.al), State Authority for Geospatial Information, orthophoto of 2015 | No limits to public use, as its record says; no licence by name |
+| Brazil: the city of São Paulo | [Prefeitura de São Paulo, GeoSampa](https://geosampa.prefeitura.sp.gov.br), orthophoto of 2020 | CC BY-SA 4.0 |
+| Colombia: Medellín | [Distrito Especial de Ciencia, Tecnología e Innovación de Medellín, GeoMedellín](https://www.medellin.gov.co/giscatalogacion/srv/api/records/c945a143-147a-4308-a32f-b98d2a9a2766), orthophoto of November 2024; data given by the Secretaría de Gestión Territorial/Subsecretaría de Catastro and the Departamento Administrativo de Planeación/Subdirección de Prospectiva, Información y Evaluación Estratégica | CC BY-SA 4.0 |
 | Wherever none of these is open and somebody gave a photo away \* | [OpenAerialMap](https://openaerialmap.org) of the Humanitarian OpenStreetMap Team; each photo names who made it | Each photo has its own licence, named with its giver at the bottom of the screen: CC BY, CC BY-SA or CC0, and CC BY-NC, which a site that earns money leaves out |
 | Everywhere else, and under the photos that cover only part of a country | [Sentinel-2 cloudless by EOX](https://s2maps.eu), Copernicus Sentinel data 2016. From high up it is shown as it is. Near the ground the drawn map takes over, and land the map says nothing about keeps the satellite's colours | CC BY 4.0 |
 
@@ -312,6 +315,11 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Faroe Islands | The Danish staff map at 1:20,000, surveyed from 1895 to 1899 | Data from the Faroese Environment Agency, [Umhvørvisstovan](https://www.foroyakort.fo): Føroyar um 1900 (webservice) | Free for anyone, commercial use included, with this credit |
 | Monaco | The French staff map, 1820 to 1866, and aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) | Licence Ouverte 2.0 |
 | Moldova | The Soviet map at 1:50,000, sheets of 1957 to 1980, and aerial photos of 2007 | © [Agenția Geodezie, Cartografie și Cadastru](https://geoportalinds.gov.md) | No conditions to access and use |
+| Portugal, the mainland | Aerial photos of 2004 to 2006 and of 2015 | [Direção-Geral do Território](https://www.dgterritorio.gov.pt) | CC BY 4.0, credit "Fonte: Direção-Geral do Território (DGT)" |
+| Albania | Aerial photos of 2007 | [ASIG](https://geoportal.asig.gov.al), State Authority for Geospatial Information | No limits to public use, as its record says; no licence by name |
+| São Paulo | Plans of [1842](https://commons.wikimedia.org/wiki/File:Carta_da_Capital_de_S%C3%A3o_Paulo_(1842).jpg) and [1855](https://commons.wikimedia.org/wiki/File:Mappa_da_Imperial_Cidade_de_S._Paulo_(1855).jpg); the city street by street on the map of SARA Brasil (1930) and that of VASP and Cruzeiro (1954); aerial photos of 2004 and 2017 | Wikimedia Commons (1842, 1855), pinned to the ground at the Wikimaps Warper; [Prefeitura de São Paulo, GeoSampa](https://geosampa.prefeitura.sp.gov.br) (all others) | Public domain; GeoSampa: CC BY-SA 4.0 |
+| Argentina | Map sheets at 1:500,000, 1:100,000 and 1:50,000, most of the dated ones printed from 1933 to 1999 | [Instituto Geográfico Nacional](https://www.ign.gob.ar) | Free to copy, reuse and pass on under article 2 of law 27.275, as the service itself says; credit |
+| Israel, Palestinian Territories | The survey of the Palestine Exploration Fund (1872 to 1877, 1:63,360), the Survey of Palestine of 1929 to 1948 from 1:250,000 down to town plans at 1:1,000, and its sheets at 1:100,000 as changed up to the 1950s | [Palestine Open Maps](https://palopenmaps.org/en/about), from scans of the National Library of Israel and the David Rumsey Map Collection | Public domain |
 | Everywhere else | Old maps that volunteers have pinned to the ground | [Wikimaps Warper](https://warper.wmflabs.org), maps from Wikimedia Commons | Each map has its own free licence or is in the public domain |
 
 House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY 4.0), from the RÚIAN register of [ČÚZK](https://geoportal.cuzk.gov.cz) in the rest of Czechia (CC BY 4.0), in New York from the [building footprints](https://data.cityofnewyork.us/d/5zhs-2jue) of the city (NYC Open Data, by law free of any restriction on their use), and everywhere else from the `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
@@ -340,6 +348,7 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Italy: South Tyrol | [Autonomous Province of Bolzano](https://geoportal.buergernetz.bz.it), land register | CC0 |
 | Luxembourg | [Administration du cadastre et de la topographie](https://map.geoportail.lu), cadastral plan | CC0 |
 | Faroe Islands | Data from the Faroese Environment Agency, [Umhvørvisstovan](https://www.foroyakort.fo): Matriklar (webservice) | Free for anyone, commercial use included, with this credit; whoever needs the parcels for business is asked to turn to the agency's land register first |
+| Albania | State Cadastre Agency (ASHK), through [ASIG](https://geoportal.asig.gov.al), edition of April 2025 | No limits to public use, as its record says; no licence by name |
 | Germany: North Rhine-Westphalia | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
 | Germany: Hamburg, Rhineland-Palatinate | LGV Hamburg; [GeoBasis-DE / LVermGeoRP](https://lvermgeo.rlp.de) | DL-DE BY 2.0 |
 | Germany: Lower Saxony, Schleswig-Holstein, Thuringia, Bremen | LGLN; GeoBasis-DE/LVermGeo SH; GDI-Th; Landesamt GeoInformation Bremen | CC BY 4.0 |
@@ -367,6 +376,7 @@ House dates come from [IPR Praha](https://geoportalpraha.cz/en) in Prague (CC BY
 | Italy: Lombardy | [ARPA Lombardia](https://www.dati.lombardia.it/d/647i-nhxk) | CC0 |
 | Italy: Veneto | [ARPAV](https://www.arpa.veneto.it/dati-ambientali/dati-in-diretta/meteo-idro-nivo/variabili_idro) | CC BY 4.0 |
 | Italy: South Tyrol | [Autonomous Province of Bolzano](https://data.civis.bz.it/dataset/misure-meteo-e-idrografiche), Agency for Civil Protection | CC0 |
+| Colombia, a day or two late | [IDEAM](https://www.datos.gov.co/d/bdmn-sqnh), *Nivel Instantáneo del Río* | CC BY-SA 4.0 |
 | Any river on Earth, by a click \* | [GloFAS](https://www.globalfloods.eu) through [Open-Meteo](https://open-meteo.com/en/docs/flood-api) | CC BY 4.0, free service for non-commercial use |
 
 ### Live cameras

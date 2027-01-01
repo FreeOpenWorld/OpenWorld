@@ -16,9 +16,13 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 | `too slow` | open, but one piece takes longer than ten seconds |
 | `none` | looked for, nothing found |
 
-Seen in the try-out of 1 January 2027 only, not yet in the world itself (the look at it failed twice, GitHub did not say which commit `maps` stands at):
-Moldova, the Faroe Islands' photo and parcels, the Vatican, South Tyrol's parcels and gauges, Lombardy's photos of 1975. Of every other source that is `new`
-one spot was looked at there.
+Seen in the try-out of 1 January 2027 only, not yet in the world itself: the Faroe Islands' photo and South Tyrol's parcels (neither had come in when the
+picture was taken, some ten seconds after arriving), and Moldova's photo of 2007. The Faroe Islands' parcels do come, but their lines and numbers are so pale
+that they hardly show on snow. Of every other source that is `new` one spot was looked at in the world itself; of Colombia's gauges the marks, not the
+readings. Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which one `maps` stands at.
+
+Not touched, because the lists alone may grow here: the words of two layers that count their countries, *Property boundaries* (`layers/city.js`) and
+*River levels* (`layers/nature.js`). They want new numbers when this is published.
 
 | No. | Code | Place | Aerial photo | Old maps | Parcels | River levels | Read on | Where, and what is said there |
 |---|---|---|---|---|---|---|---|---|
@@ -66,13 +70,13 @@ one spot was looked at there.
 | 42 | LV | Latvia | too slow | none | too slow | none | 1 Jan 2027 | Photo (LĢIA, CC0) and parcels come from geoserver.lvmgeo.lv, which gave no answer in 45 seconds |
 | 43 | LU | Luxembourg | new | new: 1967 to 2022 | new | no licence | 1 Jan 2027 | Administration du cadastre et de la topographie, CC0 (geocatalogue.geoportail.lu): its server is back. River levels: heichwaasser.lu names no terms |
 | 44 | RS | Serbia | no licence | none | none | none | 1 Jan 2027 | The photos are given out for a fee, the newest are satellite pictures under an agreement with their seller (rgz.gov.rs, Digital orthophoto). data.gov.rs has nothing under ortofoto, katastar or vodostaj; opendata.geosrbija.rs does not answer GitHub’s machine |
-| 45 | BA | Bosnia & Herzegovina | ? | ? | ? | ? | | |
-| 46 | ME | Montenegro | ? | ? | ? | ? | | To begin with: geoportal.co.me and data.gov.me do not answer GitHub’s machine |
-| 47 | MK | North Macedonia | ? | ? | ? | ? | | To begin with: katastar.gov.mk does not answer GitHub’s machine |
-| 48 | AL | Albania | ? | ? | ? | ? | | To begin with: geoportal.asig.gov.al/service/…/ows answers other websites and names neither fees nor limits |
-| 49 | XK | Kosovo | ? | ? | ? | ? | | To begin with: geoportal.rks-gov.net does not answer GitHub’s machine |
+| 45 | BA | Bosnia & Herzegovina | no licence | none | none | none | 1 Jan 2027 | The Federation’s survey shows new photos on its portal (fgu.com.ba) and names no terms on the page that could be read. River levels: vodostaji.voda.ba is a page to look at, closed to other websites, no terms seen. No service for parcels or old maps found |
+| 46 | ME | Montenegro | none | none | none | none | 1 Jan 2027 | geoportal.co.me and data.gov.me do not answer GitHub’s machine; the searches named no open service |
+| 47 | MK | North Macedonia | none | none | none | none | 1 Jan 2027 | katastar.gov.mk does not answer GitHub’s machine; data.gov.mk gives much out under CC0, but no photo and no parcels were found there |
+| 48 | AL | Albania | new | new: 2007 | new | none | 1 Jan 2027 | ASIG, “no limits to public use” in its catalogue (geoportal.asig.gov.al), no licence by name: worth a line before selling. The parcels appear from 200 m, Shkodër and Korçë are still bare. Left out: 1957 and 1976 to 1986 (only access is free), 1994 and 1999 (the server refuses) |
+| 49 | XK | Kosovo | none | none | none | none | 1 Jan 2027 | geoportal.rks-gov.net and akk.rks-gov.net do not answer GitHub’s machine |
 | 50 | MD | Moldova | new | new: 1957 to 2007 | no licence | none | 1 Jan 2027 | Photo of 2016, old: Agenția Geodezie, Cartografie și Cadastru, “no conditions to access and use” (geoportalinds.gov.md); newer photos of the middle (2020) and the south (2021) are there as well. The parcels’ record calls the conditions unknown, Chisinau’s own photos are not for commercial use. Gauges: only their places |
-| 51 | UA | Ukraine | ? | ? | ? | ? | | To begin with: photos of Vinnytsia (maps2.vmr.gov.ua/OpenData), Cherkasy, Rivne and Mykolaiv are in the lists of OpenStreetMap’s editors |
+| 51 | UA | Ukraine | no CORS | none | none | no licence | 1 Jan 2027 | Vinnytsia’s photo of 2018 (maps2.vmr.gov.ua) lets no other website read it, Mykolaiv’s refuses; the national photo of 2012 (m1.land.gov.ua, CC BY 4.0) and the parcels’ map (map.land.gov.ua) gave no answer. River levels: meteo.gov.ua, all rights reserved |
 | 52 | AD | Andorra | none | none | none | none | 1 Jan 2027 | The French and the Catalan photo are coarse beyond the border, the Spanish one ends there; ideandorra.ad did not answer |
 | 53 | SM | San Marino | new | none | none | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0: Italy’s flight of 2023 took San Marino along |
 | 54 | VA | Vatican City | new | none | none | none | 1 Jan 2027 | Photo: AGEA, geoportale.agea.gov.it, CC BY 4.0, flight of 2023 |
@@ -84,93 +88,93 @@ one spot was looked at there.
 | 60 | IM | Isle of Man | no licence | none | none | none | 1 Jan 2027 | Its photo answers (ppmaps.gov.im), but says © Crown Copyright, all rights reserved |
 | 61 | JE | Jersey | no licence | none | no licence | none | 1 Jan 2027 | The Government of Jersey holds all rights and sells its maps and photos (gov.je, digital map data) |
 | 62 | GG | Guernsey | no licence | no licence | none | none | 1 Jan 2027 | Digimap sells the photos (digimapci.com); a photo of 1945 is there to look at, no terms seen |
-| 63 | PT | Portugal | in: mainland | ? | ? | ? | | |
-| 64 | TR | Türkiye | ? | ? | ? | ? | | |
-| 65 | GE | Georgia | ? | ? | ? | ? | | |
-| 66 | AM | Armenia | ? | ? | ? | ? | | |
-| 67 | AZ | Azerbaijan | ? | ? | ? | ? | | |
-| 68 | BY | Belarus | ? | ? | ? | ? | | |
-| 69 | RU | Russia | ? | ? | ? | ? | | |
-| 70 | IN | India | ? | ? | ? | ? | | |
-| 71 | IN | … Delhi | ? | ? | ? | ? | | |
-| 72 | IN | … Mumbai and Maharashtra | ? | ? | ? | ? | | |
-| 73 | IN | … Karnataka and Bengaluru | ? | ? | ? | ? | | |
-| 74 | IN | … Kerala | ? | ? | ? | ? | | |
-| 75 | IN | … Tamil Nadu and Chennai | ? | ? | ? | ? | | |
-| 76 | IN | … Telangana and Hyderabad | ? | ? | ? | ? | | |
-| 77 | IN | … West Bengal and Kolkata | ? | ? | ? | ? | | |
-| 78 | IN | … Gujarat | ? | ? | ? | ? | | |
-| 79 | IN | … the other states | ? | ? | ? | ? | | |
-| 80 | MX | Mexico | ? | ? | ? | ? | | |
-| 81 | BR | Brazil | in: Rio de Janeiro | ? | ? | ? | | |
-| 82 | BR | … Rio de Janeiro | in: the city | ? | ? | ? | | |
-| 83 | BR | … São Paulo | ? | ? | ? | ? | | |
-| 84 | BR | … Brasília | ? | ? | ? | ? | | |
-| 85 | BR | … Minas Gerais and Belo Horizonte | ? | ? | ? | ? | | |
-| 86 | BR | … Bahia and Salvador | ? | ? | ? | ? | | |
-| 87 | BR | … Paraná and Curitiba | ? | ? | ? | ? | | |
-| 88 | BR | … Santa Catarina | ? | ? | ? | ? | | |
-| 89 | BR | … Rio Grande do Sul and Porto Alegre | ? | ? | ? | ? | | |
-| 90 | BR | … Ceará and Fortaleza | ? | ? | ? | ? | | |
-| 91 | BR | … Pernambuco and Recife | ? | ? | ? | ? | | |
-| 92 | BR | … the other states | ? | ? | ? | ? | | |
-| 93 | CL | Chile | ? | ? | ? | ? | | |
-| 94 | CO | Colombia | ? | ? | ? | ? | | |
-| 95 | PE | Peru | ? | ? | ? | ? | | |
-| 96 | EC | Ecuador | ? | ? | ? | ? | | |
-| 97 | BO | Bolivia | ? | ? | ? | ? | | |
-| 98 | PY | Paraguay | ? | ? | ? | ? | | |
-| 99 | VE | Venezuela | ? | ? | ? | ? | | |
-| 100 | AR | Argentina | in: parts | ? | ? | ? | | |
-| 101 | ZA | South Africa | ? | ? | ? | ? | | |
-| 102 | EG | Egypt | ? | ? | ? | ? | | |
-| 103 | MA | Morocco | ? | ? | ? | ? | | |
-| 104 | TN | Tunisia | ? | ? | ? | ? | | |
-| 105 | KE | Kenya | ? | ? | ? | ? | | |
-| 106 | NG | Nigeria | ? | ? | ? | ? | | |
-| 107 | GH | Ghana | ? | ? | ? | ? | | |
-| 108 | SN | Senegal | ? | ? | ? | ? | | |
-| 109 | RW | Rwanda | ? | ? | ? | ? | | |
-| 110 | TZ | Tanzania | ? | ? | ? | ? | | |
-| 111 | UG | Uganda | ? | ? | ? | ? | | |
-| 112 | ET | Ethiopia | ? | ? | ? | ? | | |
-| 113 | NA | Namibia | ? | ? | ? | ? | | |
-| 114 | BW | Botswana | ? | ? | ? | ? | | |
-| 115 | MU | Mauritius | ? | ? | ? | ? | | |
-| 116 | SC | Seychelles | ? | ? | ? | ? | | |
-| 117 | MG | Madagascar | ? | ? | ? | ? | | |
-| 118 | IL | Israel | ? | ? | ? | ? | | |
-| 119 | PS | Palestinian Territories | ? | ? | ? | ? | | |
-| 120 | JO | Jordan | ? | ? | ? | ? | | |
-| 121 | LB | Lebanon | ? | ? | ? | ? | | |
-| 122 | AE | United Arab Emirates | ? | ? | ? | ? | | |
-| 123 | SA | Saudi Arabia | ? | ? | ? | ? | | |
-| 124 | QA | Qatar | ? | ? | ? | ? | | |
-| 125 | KW | Kuwait | ? | ? | ? | ? | | |
-| 126 | BH | Bahrain | ? | ? | ? | ? | | |
-| 127 | OM | Oman | ? | ? | ? | ? | | |
-| 128 | KR | South Korea | ? | ? | ? | ? | | |
-| 129 | SG | Singapore | ? | ? | ? | ? | | |
-| 130 | MY | Malaysia | ? | ? | ? | ? | | |
-| 131 | TH | Thailand | ? | ? | ? | ? | | |
-| 132 | VN | Vietnam | ? | ? | ? | ? | | |
-| 133 | PH | Philippines | ? | ? | ? | ? | | |
-| 134 | ID | Indonesia | ? | ? | ? | ? | | |
-| 135 | KH | Cambodia | ? | ? | ? | ? | | |
-| 136 | LA | Laos | ? | ? | ? | ? | | |
-| 137 | MM | Myanmar (Burma) | ? | ? | ? | ? | | |
-| 138 | BD | Bangladesh | ? | ? | ? | ? | | |
-| 139 | NP | Nepal | ? | ? | ? | ? | | |
-| 140 | LK | Sri Lanka | ? | ? | ? | ? | | |
-| 141 | PK | Pakistan | ? | ? | ? | ? | | |
-| 142 | BT | Bhutan | ? | ? | ? | ? | | |
-| 143 | MV | Maldives | ? | ? | ? | ? | | |
-| 144 | KZ | Kazakhstan | ? | ? | ? | ? | | |
-| 145 | UZ | Uzbekistan | ? | ? | ? | ? | | |
-| 146 | KG | Kyrgyzstan | ? | ? | ? | ? | | |
-| 147 | MN | Mongolia | ? | ? | ? | ? | | |
-| 148 | CN | China | ? | ? | ? | ? | | |
-| 149 | MO | Macao SAR China | ? | ? | ? | ? | | |
+| 63 | PT | Portugal | in: mainland | new: 2004 to 2015 | too slow | none | 1 Jan 2027 | Old: Direção-Geral do Território, CC BY 4.0 (snig.dgterritorio.gov.pt). Parcels: its land register is CC BY 4.0 as well, but snicws.dgterritorio.gov.pt gave no answer in 45 seconds, twice: ask again. River levels: infoagua.apambiente.pt is a page, no interface named. Madeira’s photos are for the offices they are given to |
+| 64 | TR | Türkiye | none | none | none | none | 1 Jan 2027 | ulasav.csb.gov.tr, the ministry’s open data, does not answer GitHub’s machine; the list of OpenStreetMap’s editors knows plans and heights from there, no photo. The land registry’s guide to its photo service (tkgm.gov.tr) could not be opened |
+| 65 | GE | Georgia | no licence | none | no licence | none | 1 Jan 2027 | The photo of the National Agency of Public Registry answers well (nt0.napr.gov.ge); by law one may look at it free of charge, the right to use it takes an agreement (matsne.gov.ge, document 5968820). Worth a letter: it would open a whole country |
+| 66 | AM | Armenia | none | none | none | none | 1 Jan 2027 | cadastre.am names no open service; no others found |
+| 67 | AZ | Azerbaijan | none | none | none | none | 1 Jan 2027 | Nothing found |
+| 68 | BY | Belarus | none | none | none | none | 1 Jan 2027 | The searches named the land information portal (gismap.by), no open terms for it |
+| 69 | RU | Russia | no licence | none | none | none | 1 Jan 2027 | Perm’s photos of 2018 and 2019: a letter of the city allows them to OpenStreetMap alone. No open licence found elsewhere |
+| 70 | IN | India | none | no licence | no licence | none | 1 Jan 2027 | Old: the Indian Atlas of 1827 to 1924 covers the whole country, answers quickly and lies right (indianopenmaps.com), its sheets are out of copyright, but some of its scans are given away for non-commercial use only (Rumsey): THE KEEPER DECIDES, one line adds it. Parcels: the same site lists them under “not so open”. River levels: ffs.india-water.gov.in does not answer GitHub’s machine. Photos that people gave away stand in the world already (OpenAerialMap) |
+| 71 | IN | … Delhi | none | no licence | no licence | none | 1 Jan 2027 | Old: as India. Parcels: Geospatial Delhi Limited, no open licence named |
+| 72 | IN | … Mumbai and Maharashtra | none | no licence | none | none | 1 Jan 2027 | Old: as India. The city’s and the state’s portals appear in tenders only, no open service found |
+| 73 | IN | … Karnataka and Bengaluru | none | no licence | no licence | none | 1 Jan 2027 | Old: as India. Parcels: the state’s K-GIS (kgis.ksrsac.in), no open licence found for them |
+| 74 | IN | … Kerala | none | no licence | none | none | 1 Jan 2027 | Old: as India. Parcels: Ente Bhoomi is a page for owners, no open map service found |
+| 75 | IN | … Tamil Nadu and Chennai | none | no licence | no licence | none | 1 Jan 2027 | Old: as India. The state’s TNGIS (tngis.tn.gov.in) tells users to go to the primary data, no licence |
+| 76 | IN | … Telangana and Hyderabad | none | no licence | none | none | 1 Jan 2027 | Old: as India. No open service found |
+| 77 | IN | … West Bengal and Kolkata | none | no licence | none | none | 1 Jan 2027 | Old: as India. No open service found |
+| 78 | IN | … Gujarat | none | no licence | none | none | 1 Jan 2027 | Old: as India. No open service found |
+| 79 | IN | … the other states | none | no licence | no licence | none | 1 Jan 2027 | Old: as India. Parcels of Punjab, Bihar and Tripura stand in a list called “not so open” (indianopenmaps.com) |
+| 80 | MX | Mexico | no CORS | none | none | no CORS | 1 Jan 2027 | Photo: INEGI, 1:10,000, free to use, for business too, with credit (inegi.org.mx, Términos); its server (gaia.inegi.org.mx) is closed to other websites and knows degrees only. River levels: CONAGUA’s files (sih.conagua.gob.mx) are renewed once a week and closed to other websites |
+| 81 | BR | Brazil | in: Rio de Janeiro; new: São Paulo | new: São Paulo | none | none | 1 Jan 2027 | See the states. Parcels: INCRA’s old address is gone. River levels: ANA (telemetriaws1.ana.gov.br) is open to other websites, but sends more than four megabytes for its list and wants a question for each gauge |
+| 82 | BR | … Rio de Janeiro | in: the city | no licence | none | none | 1 Jan 2027 | Old: the city’s mosaics of 1999 to 2018 name no terms; that of 2019 is CC BY 4.0, but too young to close Wikimedia’s old maps for it; that of 2023 is made from a picture of Maxar |
+| 83 | BR | … São Paulo | new: the city | new: 1842 to 2017 | no CORS | none | 1 Jan 2027 | GeoSampa, CC BY-SA 4.0 (prefeitura.sp.gov.br, Licença para uso de dados do GeoSampa). The lots come from another server of the city (wms.geosampa), closed to other websites |
+| 84 | BR | … Brasília | no licence | no licence | none | none | 1 Jan 2027 | The address of the district’s photos of 2015 to 2021 in the lists of OpenStreetMap’s editors is gone; its wiki shows a picture of a page as the licence |
+| 85 | BR | … Minas Gerais and Belo Horizonte | no licence | none | none | none | 1 Jan 2027 | Belo Horizonte’s photos of 2007 and 2015 (geoservicos.pbh.gov.br): a letter allows them to OpenStreetMap; the server is closed to other websites as well |
+| 86 | BR | … Bahia and Salvador | no licence | none | none | none | 1 Jan 2027 | Salvador’s photo of 2017: whoever takes the data may not sell them (cartografia.salvador.ba.gov.br, metadata) |
+| 87 | BR | … Paraná and Curitiba | too slow | none | none | none | 1 Jan 2027 | Curitiba’s photo of 2019 (geocuritiba.ippuc.org.br) gave no answer in 40 seconds; the city allowed it to OpenStreetMap, by mail under the ODbL (talk-br, October 2018) |
+| 88 | BR | … Santa Catarina | no licence | none | none | none | 1 Jan 2027 | The state’s photo of 2010 to 2012 (sigsc.sc.gov.br) answers other websites; its metadata say that access is free, and nothing on use. Worth a letter: it covers the whole state |
+| 89 | BR | … Rio Grande do Sul and Porto Alegre | none | none | none | none | 1 Jan 2027 | No open service found |
+| 90 | BR | … Ceará and Fortaleza | no licence | none | none | none | 1 Jan 2027 | Fortaleza (2016, 2023) and Sobral (2024): letters allow them to OpenStreetMap; Fortaleza’s server is closed to other countries |
+| 91 | BR | … Pernambuco and Recife | none | none | none | none | 1 Jan 2027 | Recife’s server (esigportal2.recife.pe.gov.br) does not answer GitHub’s machine; PE3D gives files |
+| 92 | BR | … the other states | no licence | none | none | none | 1 Jan 2027 | Espírito Santo’s Geobases has photos of many towns and answers other websites, but its catalogue says “not specified” for the licence. Dourados: allowed to OpenStreetMap. The other states were looked for in one search only |
+| 93 | CL | Chile | none | none | none | none | 1 Jan 2027 | datos.gob.cl has no photo service. The water directorate’s service shows alerts, not levels, and names no terms (rest-sit.mop.gob.cl) |
+| 94 | CO | Colombia | new: Medellín; else no licence | no licence | no licence | new | 1 Jan 2027 | Medellín, November 2024: CC BY-SA 4.0 (medellin.gov.co/giscatalogacion); it shows in Firefox, but the server refuses GitHub’s Chrome, which runs without a window: look once in a Chrome of your own. Bogotá’s photos since 1998: CC BY-NC 4.0; its lots and Medellín’s photos of 1959, 1975 and 1994: an owner, no licence. The country’s parcels (IGAC, CC BY-SA 4.0) come as files. River levels: IDEAM, CC BY-SA 4.0, a day or two late |
+| 95 | PE | Peru | none | none | none | none | 1 Jan 2027 | datosabiertos.gob.pe turns GitHub’s machine away; no open service found |
+| 96 | EC | Ecuador | no licence | none | none | none | 1 Jan 2027 | The Military Geographic Institute shows its photos flight by flight (geoportaligm.gob.ec) and names no terms on its site |
+| 97 | BO | Bolivia | none | none | none | none | 1 Jan 2027 | The address of GeoBolivia (geo.gob.bo) was not found by GitHub’s machine |
+| 98 | PY | Paraguay | none | none | no licence | none | 1 Jan 2027 | The parcels answer well (catastro.gov.py), but the land office publishes no licence and no terms (source.coop says the same). River levels: nothing open found |
+| 99 | VE | Venezuela | none | none | none | none | 1 Jan 2027 | Nothing found |
+| 100 | AR | Argentina | in: parts | new: 1933 to 1999 | no licence | no licence | 1 Jan 2027 | Old: Instituto Geográfico Nacional, free to reuse by law 27.275 (the service itself). Parcels: Buenos Aires (geo.arba.gov.ar) and Córdoba (IDECOR) answer and name no terms. River levels: the water institute INA (alerta.ina.gob.ar/pub/datos) gives JSON to other websites, and names no terms: worth a letter |
+| 101 | ZA | South Africa | no licence | no licence | no licence | none | 1 Jan 2027 | Photo: the whole country, sharp and quick (aerial.openstreetmap.org.za), but its owner NGI names no terms (ngi.dlrrd.gov.za): worth a letter. Old: Cape Town, 1926 to 1997, for non-commercial purposes; old sheets 1:50,000 and 1:250,000 (htonl.dev.openstreetmap.org) name no terms and are closed to other websites. Parcels: the Surveyor General’s through the Western Cape (gis.westerncape.gov.za), no terms seen. River levels: the Department of Water (dws.gov.za) turns GitHub’s machine away, no interface found |
+| 102 | EG | Egypt | none | none | none | none | 1 Jan 2027 | Old sheets of the Survey of Egypt are in libraries as scans, no open map service found |
+| 103 | MA | Morocco | none | none | none | none | 1 Jan 2027 | Nothing found |
+| 104 | TN | Tunisia | none | none | none | none | 1 Jan 2027 | Nothing found |
+| 105 | KE | Kenya | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 106 | NG | Nigeria | none | none | none | none | 1 Jan 2027 | Nothing open found; photos of 2014 are in a library in Toronto |
+| 107 | GH | Ghana | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 108 | SN | Senegal | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 109 | RW | Rwanda | none | none | none | none | 1 Jan 2027 | waterportal.rwb.rw is a page, no interface named; no photo service found |
+| 110 | TZ | Tanzania | none | none | none | none | 1 Jan 2027 | No service of the survey found. Zanzibar’s photos from drones stand in the world already (OpenAerialMap) |
+| 111 | UG | Uganda | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 112 | ET | Ethiopia | none | none | none | none | 1 Jan 2027 | data.moa.gov.et gives the index of the flights only |
+| 113 | NA | Namibia | none | no licence | none | none | 1 Jan 2027 | Old: 1,218 sheets 1:50,000 of the Surveyor General answer well (namibia-topo.openstreetmap.org.za), but neither that page nor the letter of the man who put them there (lists.osgeo.org, Africa) names a licence. Photo, parcels, river levels: nothing open found |
+| 114 | BW | Botswana | none | none | none | none | 1 Jan 2027 | gov.bw lists the maps and data of its survey, no open service among them |
+| 115 | MU | Mauritius | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 116 | SC | Seychelles | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 117 | MG | Madagascar | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 118 | IL | Israel | no licence | new: 1872 to 1959 | none | none | 1 Jan 2027 | Old: Palestine Open Maps, public domain (palopenmaps.org/en/about). Photo: Tel Aviv’s of 1997 to 2026 answer other websites, no terms seen (gisn.tel-aviv.gov.il) |
+| 119 | PS | Palestinian Territories | none | new: 1872 to 1959 | none | none | 1 Jan 2027 | Old: Palestine Open Maps, public domain (palopenmaps.org/en/about). GeoMOLG’s page (geomolg.ps) brought nothing to read |
+| 120 | JO | Jordan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 121 | LB | Lebanon | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 122 | AE | United Arab Emirates | no licence | none | none | none | 1 Jan 2027 | Abu Dhabi’s picture is a satellite’s, no terms seen (arcgis.sdi.abudhabi.ae) |
+| 123 | SA | Saudi Arabia | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 124 | QA | Qatar | none | none | none | none | 1 Jan 2027 | services.gisqatar.org.qa answers, its folder for pictures is empty for strangers |
+| 125 | KW | Kuwait | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 126 | BH | Bahrain | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 127 | OM | Oman | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 128 | KR | South Korea | key | none | key | key | 1 Jan 2027 | Photo and parcels: V-World, a free key at vworld.kr (licence KOGL, data.go.kr 3046388). River levels: the Han River Flood Control Office, a free key at hrfco.go.kr; its terms are still to be read there |
+| 129 | SG | Singapore | none | no licence | no licence | none | 1 Jan 2027 | Parcels: OneMap’s map of the land lots is free for any use and answers well, but its logo has to stand beside the credit, which the world cannot do yet: THE KEEPER DECIDES (onemap.gov.sg, map documentation). Old: the university’s maps are for non-commercial use (libmaps.nus.edu.sg). River levels: only the places of the gauges are open |
+| 130 | MY | Malaysia | none | none | none | no licence | 1 Jan 2027 | River levels: publicinfobanjir.water.gov.my, all rights reserved. Lists of photos only on data.gov.my |
+| 131 | TH | Thailand | none | none | none | no licence | 1 Jan 2027 | River levels: api-v3.thaiwater.net gives all gauges to other websites and names no terms: worth a letter |
+| 132 | VN | Vietnam | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 133 | PH | Philippines | none | none | none | none | 1 Jan 2027 | geoportal.gov.ph and the terms of NAMRIA could not be opened; no open service found |
+| 134 | ID | Indonesia | none | none | none | none | 1 Jan 2027 | The survey’s services (geoservices.big.go.id) hold drawn maps, no photo; bhumi.atrbpn.go.id could not be opened |
+| 135 | KH | Cambodia | none | none | none | none | 1 Jan 2027 | The Mekong River Commission’s interface answers “Unauthorized” (api.mrcmekong.org) |
+| 136 | LA | Laos | none | none | none | none | 1 Jan 2027 | River levels: as Cambodia |
+| 137 | MM | Myanmar (Burma) | none | none | none | none | 1 Jan 2027 | Old sheets of the survey stand at indianopenmaps.com with the licence “unknown” |
+| 138 | BD | Bangladesh | none | no licence | none | none | 1 Jan 2027 | Old: on the Indian Atlas, see India. River levels: api.ffwc.gov.bd turns GitHub’s machine away |
+| 139 | NP | Nepal | none | none | none | no licence | 1 Jan 2027 | River levels: bipadportal.gov.np gives all gauges to other websites, no terms seen: worth a letter. Old sheets at indianopenmaps.com: licence “unknown” |
+| 140 | LK | Sri Lanka | none | none | none | no licence | 1 Jan 2027 | River levels: the Irrigation Department’s gauges stand on ArcGIS, its field for a licence is empty |
+| 141 | PK | Pakistan | none | no licence | none | none | 1 Jan 2027 | Old: on the Indian Atlas, see India. ffd.pmd.gov.pk turns GitHub’s machine away |
+| 142 | BT | Bhutan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 143 | MV | Maldives | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 144 | KZ | Kazakhstan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 145 | UZ | Uzbekistan | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 146 | KG | Kyrgyzstan | none | none | none | none | 1 Jan 2027 | The state’s fund gives maps and photos for a fee (economist.kg, July 2026) |
+| 147 | MN | Mongolia | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 148 | CN | China | none | no licence | none | none | 1 Jan 2027 | Old: Academia Sinica’s historical maps of China (gis.sinica.edu.tw/ccts), no terms seen |
+| 149 | MO | Macao SAR China | none | no licence | none | none | 1 Jan 2027 | Old: Academia Sinica’s hundred years of Macao, 1900s to 2005 (gis.sinica.edu.tw/macau), no terms seen |
 | 150 | AU | Australia | in: see below | ? | in: see below | ? | | |
 | 151 | AU | … New South Wales | in | ? | in | ? | | |
 | 152 | AU | … Queensland | in | ? | in | ? | | |
