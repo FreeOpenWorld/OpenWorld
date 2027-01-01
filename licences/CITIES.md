@@ -36,14 +36,14 @@ says so.
 
 | No. | Catalogue | For | Read on | What came of it, what is left |
 |---|---|---|---|---|
-| K1 | The source list behind opentrees.org: `git clone --depth 1 https://github.com/stevage/opentrees-data`, folder `sources` (read it as text, never run it) | Trees | ? | 222 lists of trees with their addresses. 131 of them stand on servers that can be asked by place: 95 at Esri (the 32 letters in the address are the number of the item: `https://www.arcgis.com/sharing/rest/search?num=100&f=json&q=id:… OR id:…` gives address and licence of two dozen at once), 15 Socrata, 14 WFS, 7 Opendatasoft. Some addresses are from 2020. First look on 1 January 2027, licences as Esri’s catalogue gives them, each still to be read at its source: open are Perth, Hobart, Berlin, Bonn, Frankfurt, Washington, Boulder, Columbus, Sioux Falls, Manlleu, Amherst, Charlottesville, Kamloops, Maple Ridge |
+| K1 | The source list behind opentrees.org: `git clone --depth 1 https://github.com/stevage/opentrees-data`, folder `sources` (read it as text, never run it) | Trees | ? | 222 lists of trees with their addresses. 131 of them stand on servers that can be asked by place: 95 at Esri (the 32 letters in the address are the number of the item: `https://www.arcgis.com/sharing/rest/search?num=100&f=json&q=id:… OR id:…` gives address and licence of two dozen at once), 15 Socrata, 14 WFS, 7 Opendatasoft. Some addresses are from 2020. First look on 1 January 2027, licences as Esri’s catalogue gives them, each still to be read at its source: open are Perth, Hobart, Berlin, Bonn, Frankfurt, Washington, Boulder, Columbus, Sioux Falls, Manlleu, Amherst, Charlottesville, Kamloops, Maple Ridge. Followed up on 1 January 2027 by way of K5 to K8 and the cities’ own catalogues, without the list itself (that run could not clone it): what is open there and can be asked by place is in, see the rows of the cities. Left: Amherst, Manlleu, and the lists that stand on servers of their own, above all outside Europe and North America |
 | K2 | `https://github.com/OloOcki/awesome-citygml` (README.md) | 3D | ? | City models by country. Most are houses in plain colours, as files |
 | K3 | Esri’s catalogue, scenes as photographed: `typekeywords:IntegratedMesh AND access:public AND (licenseinfo:"CC BY" OR …)`, without owner KYTCGIS (Kentucky’s airports), page by page (`&start=101`); then the same for `type:"3DTilesService"` and `type:"Scene Service" AND typekeywords:3DObject` with photos | 3D | ? | First look on 1 January 2027, 147 finds: **Auckland** from its centre to the airport (added), **Melbourne** of 2020 in ten parts (`CBD_WGS84`, `Southbank_WGS84` and others, CC BY; the world shows the one of 2018), the campus in Norfolk, Virginia (CC BY). Christchurch is CC BY-NC |
 | K4 | Cities in 3D Tiles: what Cesium, the OGC and the national geoportals list as open photographed meshes; search by the words *3D mesh*, *photomesh*, *Mesh 3D*, *maillage 3D*, *malla 3D*, *siatka 3D*, *3D-Mesh*, *reality mesh* with *open data* | 3D | ? | |
-| K5 | Esri’s catalogue: feature layers of buildings or parcels with the year: *year built*, *Baujahr*, *année de construction*, *bouwjaar*, *año de construcción*, *anno di costruzione*, *byggeår*, with an open licence | Ages | ? | |
-| K6 | Socrata’s catalogue `https://api.us.socrata.com/api/catalog/v1?q=…&only=datasets&limit=100`: *building footprints*, *year built*, *parcels year built*, *tree inventory*, *street trees* | Ages, trees | ? | Chicago’s building footprints (`data.cityofchicago.org`, `syp8-uezg`, column `year_built`) answered well on 1 January 2027; San Francisco’s parcels (`wv5m-vpq2`) did not let the page read them |
-| K7 | Opendatasoft’s catalogues `…/api/explore/v2.1/catalog/datasets?where=…` at data.opendatasoft.com and at the cities’ own sites: *arbres*, *bâtiments*, *Bäume*, *Gebäude*, *árboles*, *alberi* | Ages, trees | ? | Basel’s trees (`data.bs.ch`, `100052`, kind and age of each) answered well on 1 January 2027 |
-| K8 | The national catalogues: data.gouv.fr (`/api/1/datasets/?q=`), data.gv.at, opendata.swiss, govdata.de, datos.gob.es, dati.gov.it, data.overheid.nl, dati of Belgium, Finland (avoindata.fi), Norway, Denmark, Poland (dane.gov.pl), data.gov.uk, data.gov.sg, data.gov.hk, data.gov.tw: trees, years of houses, orthophotos and old plans of cities | All | ? | |
+| K5 | Esri’s catalogue: feature layers of buildings or parcels with the year: *year built*, *Baujahr*, *année de construction*, *bouwjaar*, *año de construcción*, *anno di costruzione*, *byggeår*, with an open licence | Ages | ? | 1 January 2027: the 257 finds for *year built*, those for *building age*, *building footprints* and parcels, and the other languages are read. Added: Connecticut, nine counties of Utah, Syracuse, Cleveland, Jackson County (Oregon), New Westminster, Las Palmas, Manlleu, Naperville, West Palm Beach, Mesa County (Colorado), Napa County. Open but without years: the counties of Ada, Adams, Douglas, Madison (Illinois), Lincoln, Fulton and Cass (Fargo), Johns Creek, Summit and Tooele in Utah. Left: the parcels of Boulder, Pitkin, Gilpin and San Miguel County in Colorado, of Santa Monica and Taos; the buildings of Bryan (Texas) |
+| K6 | Socrata’s catalogue `https://api.us.socrata.com/api/catalog/v1?q=…&only=datasets&limit=100`: *building footprints*, *year built*, *parcels year built*, *tree inventory*, *street trees* | Ages, trees | 1 Jan 2027 | All five words are read. Added: the years of the houses of Winnipeg and Calgary, and the trees of New York, Austin, Denver, Bloomington, Providence, Camden, Calgary and Winnipeg. Left out: Edmonton, Chicago and San Francisco (see their rows), Oakland, and what names no licence (`CHECKED.md`) |
+| K7 | Opendatasoft’s catalogues `…/api/explore/v2.1/catalog/datasets?where=…` at data.opendatasoft.com and at the cities’ own sites: *arbres*, *bâtiments*, *Bäume*, *Gebäude*, *árboles*, *alberi* | Ages, trees | ? | 1 January 2027: trees are read in all these languages, of the English *trees* only the first 100 of 545; two dozen cities are added from there. Of *bâtiments* there are 1,286 finds: the years of the houses of France now come from one list (L5), so they are hardly needed. Left: the rest of *trees*; trees of the Hauts-de-Seine (527,663), Seine Ouest, the Hérault, Tourcoing, Noisy-le-Grand and Liège; *Gebäude* and *buildings* |
+| K8 | The national catalogues: data.gouv.fr (`/api/1/datasets/?q=`), data.gv.at, opendata.swiss, govdata.de, datos.gob.es, dati.gov.it, data.overheid.nl, dati of Belgium, Finland (avoindata.fi), Norway, Denmark, Poland (dane.gov.pl), data.gov.uk, data.gov.sg, data.gov.hk, data.gov.tw: trees, years of houses, orthophotos and old plans of cities | All | ? | 1 January 2027: read are govdata.de (*Baumkataster*, 89 finds) and opendata.dk (*træer*), and single entries of data.gouv.fr, data.gv.at, data.overheid.nl. The catalogues of Switzerland, the Netherlands, the United Kingdom and Berlin let no other page read them: ask them with `text`, not with `data`. data.gov.au answers 403. Found and only files: the trees of Erlangen, Duisburg, Krefeld, Wesel (CSV, KML), Aarhus in 3D in 2006 (DWG, CC0). Left: everything else, above all photos and old plans |
 | K9 | The photos and old maps that the mappers of OpenStreetMap use: `npm pack @openstreetmap/id`, `package/data/imagery.json`: every row that is one city’s | Photo, old maps | ? | |
 | K10 | Old city plans laid out as tiles by archives and libraries: Esri’s catalogue with *historical map*, *Stadtplan*, *plan de ville*, *pianta*, *plano histórico* and an open licence; Allmaps; national and city archives | Old maps | ? | |
 
@@ -53,9 +53,9 @@ says so.
 |---|---|---|---|---|---|---|
 | L1 | CZ Czechia | in | ? | ? | | RÚIAN |
 | L2 | NL Netherlands | in | ? | ? | | The years of the Dutch register stand in OpenStreetMap. The register itself (BAG, WFS 2.0.0 of PDOK, `bouwjaar`) can be read too, but sends outlines of some five megabytes for each block. PDOK’s houses in 3D are packed with Meshopt (other form) and wear no photos |
-| L3 | CH Switzerland | ? | ? | nothing better | | Ages: the federal register of buildings (GWR, `ch.bfs.gebaeude_wohnungs_register`) at api3.geo.admin.ch. 3D: swissBUILDINGS3D can be read, free with credit, but wears no photos |
-| L4 | ES Spain | ? | ? | ? | | Ages: the cadastre’s INSPIRE service of buildings (`dateOfConstruction`) |
-| L5 | FR France | ? | ? | ? | | Ages: BDNB of the CSTB, and what cities lay out themselves. Paris is in |
+| L3 | CH Switzerland | ? | ? | nothing better | | Ages: the federal register of buildings (GWR, `ch.bfs.gebaeude_wohnungs_register`) at api3.geo.admin.ch. 3D: swissBUILDINGS3D can be read, free with credit, but wears no photos. The register names year or period of each house (`gbauj`, `gbaup`), but its service allows forty questions a minute and its documentation says that whoever asks box after box is shut out: not added. Ask the Federal Statistical Office, or take its files |
+| L4 | ES Spain | other form | ? | ? | | Ages: the cadastre’s INSPIRE service of buildings (`https://ovc.catastro.meh.es/INSPIRE/wfsBU.aspx`, `dateOfConstruction`) may be read by other pages and answered on 1 January 2027, but only in GML, in metres, and some 600 KB for 200 by 200 metres. Las Palmas lays out its own part of it, which is added |
+| L5 | FR France | new | ? | ? | | Ages: the buildings of the IGN’s *BD TOPO* (`https://data.geopf.fr/wfs/ows`, `BDTOPO_V3:batiment`, `date_d_apparition`, Licence Ouverte 2.0) for every town: a year for about two in three, in Réunion for one in three. Guadeloupe has fewer, Martinique, Guyana and Mayotte have none. The BDNB of the CSTB (`api.bdnb.io`) may be read too, in metres of its own grid, and draws on the same land registry. Paris has its own, which comes first. Trees: no list for the whole country, see the cities |
 | L6 | DK Denmark | ? | ? | ? | | |
 | L7 | NO Norway | ? | ? | ? | | |
 | L8 | SE Sweden | ? | ? | ? | | |
@@ -63,7 +63,7 @@ says so.
 | L10 | EE Estonia | ? | ? | ? | | |
 | L11 | LV Latvia, LT Lithuania | ? | ? | ? | | |
 | L12 | PL Poland | ? | ? | ? | | City meshes of GUGiK are files only |
-| L13 | SI Slovenia, HR Croatia | ? | ? | ? | | |
+| L13 | SI Slovenia, HR Croatia | new | ? | ? | | Ages: Slovenia’s *Kataster nepremičnin* (`https://ipi.eprostor.gov.si/wfs-si-gurs-kn/wfs`, `SI.GURS.KN:STAVBE`, `LETO_IZGRADNJE`, CC BY 4.0) for every town, a point for each building, nearly all with a year. Asked by the older words (WFS 1.0.0) it sends twenty times as much. Croatia: not looked at yet |
 | L14 | BE Belgium: Flanders, Wallonia, Brussels | ? | ? | ? | | |
 | L15 | LU Luxembourg | ? | ? | ? | | |
 | L16 | DE Germany, state by state | ? | ? | ? | | Hamburg and Brandenburg are in with their meshes |
@@ -81,28 +81,28 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | No. | City | Country · state | Lies at | 3D | Photo | Old maps | Ages | Trees | Read on | What was found, and what else this city opens that is worth a look |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | Prague | CZ · Prague | 50.087, 14.421 | in | ? (ČÚZK) | in: since 1791 | in | in | | |
-| 2 | Helsinki | FI · Uusimaa | 60.170, 24.940 | in | ? (National Land Survey of Finland) | in: since 1749 | ? | ? | | |
-| 3 | Hamburg | DE | 53.550, 9.993 | in | ? (Freie und Hansestadt Hamburg) | in: since 1925 | ? | ? | | |
-| 4 | Berlin | DE · Berlin | 52.520, 13.405 | ? | ? (Geoportal Berlin) | in: since 1902 | ? | ? | | |
-| 5 | Vienna | AT · Vienna | 48.208, 16.373 | ? | ? (basemap.at) | in: since 1938 | ? | in | | |
-| 6 | Zurich | CH · Zurich | 47.377, 8.541 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
-| 7 | Basel | CH · Basel-City | 47.557, 7.593 | ? | ? (swisstopo) | ? (since 1844) | ? | new | | Trees: 32,813, kind and day of planting, CC BY 4.0 |
+| 2 | Helsinki | FI · Uusimaa | 60.170, 24.940 | in | ? (National Land Survey of Finland) | in: since 1749 | new | new | | Ages: the city’s own register, three houses in four, CC BY 4.0. Trees: 71,236, kind, CC BY 4.0 |
+| 3 | Hamburg | DE | 53.550, 9.993 | in | ? (Freie und Hansestadt Hamburg) | in: since 1925 | ? | ? | | Trees: the city’s server (`geodienste.hamburg.de`, *Straßenbaumkataster*) gave GitHub’s machine no answer: to be tried from Europe |
+| 4 | Berlin | DE · Berlin | 52.520, 13.405 | ? | ? (Geoportal Berlin) | in: since 1902 | ? | new | | Trees: 434,765 along the streets and those of the parks, kind, height, girth, year, dl-de/zero 2.0 |
+| 5 | Vienna | AT · Vienna | 48.208, 16.373 | ? | ? (basemap.at) | in: since 1938 | ? | in | | Ages: *Bauperioden und Bautypologien Wien* (440,752 outlines with periods like 1849-1859, CC BY 4.0, `ogdwien:GEBAEUDETYPOGD` at data.wien.gv.at, column `OBJ_STR_TXT`) may be read, but on 1 January its server ended three questions in four with an error, and it sends some 13,000 outlines for a block: try again. `ogdwien:GEBAEUDEINFOOGD` names year and architect of single houses, as points |
+| 6 | Zurich | CH · Zurich | 47.377, 8.541 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | Trees: the city’s server (`ogd.stadt-zuerich.ch`, *Baumkataster*) gave GitHub’s machine no answer: to be tried from Europe |
+| 7 | Basel | CH · Basel-City | 47.557, 7.593 | ? | ? (swisstopo) | ? (since 1844) | other form | new | | Trees: 32,813, kind and day of planting, CC BY 4.0. Ages: the canton’s register of buildings (`data.bs.ch`, `100230`, CC BY 4.0) gives years without a place in degrees |
 | 8 | Geneva | CH · Geneva | 46.204, 6.143 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
 | 9 | Bern | CH · Bern | 46.948, 7.447 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
 | 10 | Lausanne | CH · Vaud | 46.520, 6.633 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
 | 11 | Paris | FR · Ile-de-France | 48.857, 2.352 | ? | ? (IGN) | ? (since 1756) | in | in | | |
-| 12 | Lyon | FR · Auvergne-Rhône-Alpes | 45.760, 4.836 | in | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 13 | Nantes | FR · Pays de la Loire | 47.218, -1.554 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 123,837 of the whole Métropole, kind, height class, trunk, Licence Ouverte |
-| 14 | Toulouse | FR · Occitania | 43.604, 1.444 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 124,214, kind, height class, year, Licence Ouverte 2.0 |
-| 15 | Bordeaux | FR · Nouvelle-Aquitaine | 44.838, -0.579 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 86,361 of the Métropole, kind, height, girth, year, Licence Ouverte |
-| 16 | Strasbourg | FR · Grand Est | 48.573, 7.752 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 84,426 of the Eurométropole, kind, height, trunk, Licence Ouverte 2.0 |
-| 17 | Rennes | FR · Brittany | 48.117, -1.678 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 191,745 of the Métropole, kind, height, girth, ODbL |
-| 18 | Lille | FR · Hauts-de-France | 50.637, 3.063 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 19 | Marseille | FR · Provence-Alpes-Côte d'Azur | 43.296, 5.370 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 20 | Montpellier | FR · Occitania | 43.611, 3.877 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 21 | Grenoble | FR · Auvergne-Rhône-Alpes | 45.188, 5.724 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 22 | Nice | FR · Provence-Alpes-Côte d'Azur | 43.710, 7.262 | ? | ? (IGN) | ? (since 1756) | ? | ? | | |
-| 23 | Amsterdam | NL · North Holland | 52.370, 4.895 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
+| 12 | Lyon | FR · Auvergne-Rhône-Alpes | 45.760, 4.836 | in | ? (IGN) | ? (since 1756) | new | new | | Ages: IGN, as for all of France (L5). Trees: 112,733 along the streets of the Métropole, kind, height, girth, year, Licence Ouverte 2.0 |
+| 13 | Nantes | FR · Pays de la Loire | 47.218, -1.554 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 123,837 of the whole Métropole, kind, height class, trunk, Licence Ouverte. Ages: IGN, as for all of France (L5) |
+| 14 | Toulouse | FR · Occitania | 43.604, 1.444 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 124,214, kind, height class, year, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5) |
+| 15 | Bordeaux | FR · Nouvelle-Aquitaine | 44.838, -0.579 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 86,361 of the Métropole, kind, height, girth, year, Licence Ouverte. Ages: IGN, as for all of France (L5) |
+| 16 | Strasbourg | FR · Grand Est | 48.573, 7.752 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 84,426 of the Eurométropole, kind, height, trunk, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5). 3D: *Maquette 3D 2022* (data.strasbourg.eu, Licence Ouverte 2.0) is still to be looked into |
+| 17 | Rennes | FR · Brittany | 48.117, -1.678 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 191,745 of the Métropole, kind, height, girth, ODbL. Ages: IGN, as for all of France (L5) |
+| 18 | Lille | FR · Hauts-de-France | 50.637, 3.063 | ? | ? (IGN) | ? (since 1756) | new | ? | | Ages: IGN, as for all of France (L5) |
+| 19 | Marseille | FR · Provence-Alpes-Côte d'Azur | 43.296, 5.370 | ? | ? (IGN) | ? (since 1756) | new | ? | | Ages: IGN, as for all of France (L5) |
+| 20 | Montpellier | FR · Occitania | 43.611, 3.877 | ? | ? (IGN) | ? (since 1756) | new | ? | | Ages: IGN, as for all of France (L5) |
+| 21 | Grenoble | FR · Auvergne-Rhône-Alpes | 45.188, 5.724 | ? | ? (IGN) | ? (since 1756) | new | ? | | Ages: IGN, as for all of France (L5) |
+| 22 | Nice | FR · Provence-Alpes-Côte d'Azur | 43.710, 7.262 | ? | ? (IGN) | ? (since 1756) | new | ? | | Ages: IGN, as for all of France (L5) |
+| 23 | Amsterdam | NL · North Holland | 52.370, 4.895 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: kind, height class, year, CC0 |
 | 24 | Rotterdam | NL · South Holland | 51.922, 4.479 | in | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
 | 25 | The Hague | NL · South Holland | 52.079, 4.312 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
 | 26 | Utrecht | NL · Utrecht | 52.091, 5.122 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | ? | | |
@@ -115,31 +115,31 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 33 | Liège | BE · Liège | 50.645, 5.573 | ? | ? (Service public de Wallonie) | ? (since 1770) | ? | ? | | |
 | 34 | Namur | BE · Namur | 50.467, 4.867 | ? | ? (Service public de Wallonie) | ? (since 1770) | ? | new | | Trees: 12,261, kind, CC BY |
 | 35 | Luxembourg | LU | 49.611, 6.130 | ? | ? (Administration du cadastre et de la topographie) | in: since 1967 | ? | ? | | |
-| 36 | Cologne | DE · North Rhine-Westphalia | 50.938, 6.960 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 36 | Cologne | DE · North Rhine-Westphalia | 50.938, 6.960 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | other form | | Trees: *Baumkataster* (WFS of geoportal.stadt-koeln.de, dl-de/zero 2.0) answers only in metres of its own grid (EPSG:25832) |
 | 37 | Düsseldorf | DE · North Rhine-Westphalia | 51.225, 6.776 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
 | 38 | Dortmund | DE · North Rhine-Westphalia | 51.514, 7.465 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | new | | Trees: 155,592, kind, height, girth, year, dl-de/zero |
 | 39 | Essen | DE · North Rhine-Westphalia | 51.456, 7.012 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
 | 40 | Bonn | DE · North Rhine-Westphalia | 50.735, 7.102 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | new | | Trees: 65,663, kind, CC0, in the copy Esri Deutschland laid out (the city’s own is one file); some of its umlauts are broken |
 | 41 | Münster | DE · North Rhine-Westphalia | 51.962, 7.626 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
-| 42 | Aachen | DE · North Rhine-Westphalia | 50.776, 6.084 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
+| 42 | Aachen | DE · North Rhine-Westphalia | 50.776, 6.084 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | Trees: *Baumkataster Stadt Aachen* (WFS of geoserver.aachen.de, dl-de/by 2.0) gave GitHub’s machine no connection: to be tried from Europe |
 | 43 | Munich | DE · Bavaria | 48.137, 11.575 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
 | 44 | Nuremberg | DE · Bavaria | 49.454, 11.077 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
 | 45 | Augsburg | DE · Bavaria | 48.371, 10.898 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
 | 46 | Stuttgart | DE · Baden-Württemberg | 48.776, 9.183 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
 | 47 | Karlsruhe | DE · Baden-Württemberg | 49.009, 8.404 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
-| 48 | Freiburg | DE · Baden-Württemberg | 47.999, 7.842 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
+| 48 | Freiburg | DE · Baden-Württemberg | 47.999, 7.842 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | new | | Trees: kind, height, girth, year, dl-de/by 2.0 |
 | 49 | Mannheim | DE · Baden-Württemberg | 49.488, 8.469 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
 | 50 | Ulm | DE · Baden-Württemberg | 48.401, 9.988 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
-| 51 | Frankfurt | DE · Hesse | 50.111, 8.682 | ? | ? (HVBG) | ? (none) | ? | ? | | |
+| 51 | Frankfurt | DE · Hesse | 50.111, 8.682 | ? | ? (HVBG) | ? (none) | ? | files only | | Trees: *Baumkataster* as CSV at offenedaten.frankfurt.de |
 | 52 | Wiesbaden | DE · Hesse | 50.082, 8.240 | ? | ? (HVBG) | ? (none) | ? | ? | | |
 | 53 | Kassel | DE · Hesse | 51.312, 9.480 | ? | ? (HVBG) | ? (none) | ? | ? | | |
-| 54 | Leipzig | DE · Saxony | 51.340, 12.375 | ? | ? (GeoSN) | ? (since 1922) | ? | ? | | |
-| 55 | Dresden | DE · Saxony | 51.050, 13.738 | ? | ? (GeoSN) | ? (since 1922) | ? | ? | | |
-| 56 | Chemnitz | DE · Saxony | 50.832, 12.924 | ? | ? (GeoSN) | ? (since 1922) | ? | ? | | |
+| 54 | Leipzig | DE · Saxony | 51.340, 12.375 | ? | ? (GeoSN) | ? (since 1922) | ? | no CORS | | Trees: *Baumkataster der Stadt Leipzig* (dl-de/by 2.0), as files and from a server that no other page may read |
+| 55 | Dresden | DE · Saxony | 51.050, 13.738 | ? | ? (GeoSN) | ? (since 1922) | ? | new | | Trees: about 120,500, kind, height, trunk, dl-de/by 2.0 |
+| 56 | Chemnitz | DE · Saxony | 50.832, 12.924 | ? | ? (GeoSN) | ? (since 1922) | ? | new | | Trees: kind, year, dl-de/by 2.0 |
 | 57 | Bremen | DE · Bremen | 53.076, 8.807 | ? | ? (Landesamt GeoInformation Bremen) | ? (none) | ? | ? | | |
 | 58 | Hanover | DE · Lower Saxony | 52.374, 9.738 | ? | ? (LGLN) | ? (none) | ? | ? | | |
 | 59 | Braunschweig | DE · Lower Saxony | 52.264, 10.523 | ? | ? (LGLN) | ? (none) | ? | ? | | |
-| 60 | Rostock | DE · Mecklenburg-Western Pomerania | 54.092, 12.131 | ? | ? (GeoBasis-DE / MV) | ? (none) | ? | ? | | |
+| 60 | Rostock | DE · Mecklenburg-Western Pomerania | 54.092, 12.131 | ? | ? (GeoBasis-DE / MV) | ? (none) | ? | new | | Trees: kind, height, girth, CC0 |
 | 61 | Kiel | DE · Schleswig-Holstein | 54.323, 10.135 | ? | ? (GeoBasis-DE / LVermGeo SH) | ? (since 1878) | ? | ? | | |
 | 62 | Potsdam | DE · Brandenburg | 52.396, 13.058 | in | ? (GeoBasis-DE / LGB) | ? (since 1902) | ? | new | | Trees: 283,699 in three lists, every tree of the town map, leaf or needle only, dl-de/zero |
 | 63 | Magdeburg | DE · Saxony-Anhalt | 52.131, 11.629 | ? | ? (GeoBasis-DE / LVermGeo LSA) | ? (none) | ? | ? | | |
@@ -159,7 +159,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 77 | Liberec | CZ · Northeast | 50.767, 15.056 | ? | ? (ČÚZK) | ? (since 1950) | in | ? | | |
 | 78 | Bratislava | SK · Bratislava Region | 48.144, 17.110 | ? | ? (GKÚ Bratislava) | ? (none) | ? | a part: Petržalka | | Trees: Petržalka south of the river, 9,397, kind and girth, CC BY 4.0 |
 | 79 | Košice | SK · Košice Region | 48.717, 21.261 | ? | ? (GKÚ Bratislava) | ? (none) | ? | ? | | |
-| 80 | Copenhagen | DK · Capital Region of Denmark | 55.676, 12.568 | ? | ? (none) | ? (none) | ? | ? | | |
+| 80 | Copenhagen | DK · Capital Region of Denmark | 55.676, 12.568 | ? | ? (none) | ? (none) | ? | new | | Trees: those of the city, kind, year, CC BY |
 | 81 | Aarhus | DK · Central Denmark Region | 56.157, 10.211 | ? | ? (none) | ? (none) | ? | ? | | |
 | 82 | Odense | DK · Region of Southern Denmark | 55.396, 10.388 | ? | ? (none) | ? (none) | ? | ? | | |
 | 83 | Stockholm | SE · Stockholm County | 59.329, 18.069 | ? | ? (none) | ? (none) | ? | ? | | |
@@ -172,7 +172,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 90 | Stavanger | NO · Rogaland | 58.970, 5.733 | ? | ? (none) | ? (since 1826) | ? | ? | | |
 | 91 | Espoo | FI · Uusimaa | 60.205, 24.656 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | |
 | 92 | Tampere | FI · Pirkanmaa | 61.498, 23.761 | ? | ? (National Land Survey of Finland) | in: since 1946 | ? | ? | | |
-| 93 | Turku | FI · Southwest Finland | 60.451, 22.267 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | |
+| 93 | Turku | FI · Southwest Finland | 60.451, 22.267 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | Trees: its base map (`opaskartta.turku.fi/TeklaOGCWeb/WFS.ashx`, `kanta:Lehtipuu`, `kanta:Havupuu`) has single trees, in GML only |
 | 94 | Oulu | FI · Northern Ostrobothnia | 65.012, 25.471 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | |
 | 95 | Reykjavik | IS · Capital Region | 64.147, -21.938 | ? | ? (none) | ? (since 1950) | ? | ? | | |
 | 96 | Tallinn | EE · Harju County | 59.437, 24.745 | ? | ? (Maa-amet) | ? (since 1866) | ? | ? | | |
@@ -224,7 +224,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 142 | Girona | ES · Catalonia | 41.983, 2.824 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
 | 143 | Santiago de Compostela | ES · Galicia | 42.880, -8.545 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
 | 144 | Granada | ES · Andalusia | 37.177, -3.599 | ? | ? (IGN España) | ? (since 1875) | ? | ? | | |
-| 145 | Lisbon | PT · Lisbon | 38.722, -9.139 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | ? | | |
+| 145 | Lisbon | PT · Lisbon | 38.722, -9.139 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | new | | Trees: 82,853, kind, girth, CC0 |
 | 146 | Porto | PT · Porto | 41.150, -8.611 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | ? | | |
 | 147 | Coimbra | PT · Coimbra | 40.206, -8.420 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | ? | | |
 | 148 | Milan | IT · Lombardy | 45.464, 9.190 | ? | ? (AGEA) | ? (since 1975) | ? | ? | | |
@@ -244,8 +244,8 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 162 | Bari | IT · Apulia | 41.125, 16.869 | ? | ? (AGEA) | ? (none) | ? | ? | | |
 | 163 | Cagliari | IT · Sardinia | 39.216, 9.110 | ? | ? (AGEA) | ? (since 1940) | ? | ? | | |
 | 164 | Budapest | HU | 47.498, 19.040 | ? | ? (none) | ? (none) | ? | ? | | |
-| 165 | Ljubljana | SI | 46.051, 14.506 | ? | ? (Geodetska uprava Republike Slovenije) | ? (none) | ? | ? | | |
-| 166 | Maribor | SI | 46.557, 15.646 | ? | ? (Geodetska uprava Republike Slovenije) | ? (none) | ? | ? | | |
+| 165 | Ljubljana | SI | 46.051, 14.506 | ? | ? (Geodetska uprava Republike Slovenije) | ? (none) | new | ? | | Ages: the register of the whole country (L13) |
+| 166 | Maribor | SI | 46.557, 15.646 | ? | ? (Geodetska uprava Republike Slovenije) | ? (none) | new | ? | | Ages: the register of the whole country (L13) |
 | 167 | Zagreb | HR · City of Zagreb | 45.813, 15.977 | ? | ? (none) | ? (none) | ? | ? | | |
 | 168 | Split | HR · Split-Dalmatia County | 43.508, 16.440 | ? | ? (none) | ? (none) | ? | ? | | |
 | 169 | Belgrade | RS · Central Serbia | 44.817, 20.460 | ? | ? (none) | ? (none) | ? | ? | | |
@@ -272,8 +272,8 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 190 | Boston | US · Massachusetts | 42.360, -71.058 | ? | ? (MassGIS) | ? (since 1895) | ? | ? | | |
 | 191 | Cambridge, Massachusetts | US · Massachusetts | 42.375, -71.106 | ? | ? (MassGIS) | ? (since 1895) | ? | new | | Trees: 43,527 with retired places, which are left out, kind, trunk, year, PDDL |
 | 192 | Philadelphia | US · Pennsylvania | 39.952, -75.164 | ? | ? (USGS) | ? (none) | ? | ? | | |
-| 193 | Chicago | US · Illinois | 41.879, -87.630 | ? | ? (USGS) | ? (none) | ? | ? | | |
-| 194 | San Francisco | US · California | 37.779, -122.419 | ? | in: NOAA | ? (none) | ? | new | | Trees: the street trees, kind, trunk, year, PDDL, in the city’s copy at Esri (its own server DataSF lets no page read it) |
+| 193 | Chicago | US · Illinois | 41.879, -87.630 | ? | ? (USGS) | ? (none) | no licence | ? | | Ages: the building footprints (`data.cityofchicago.org`, `syp8-uezg`, `year_built`) answer well, but name no licence, and the city’s terms are only a disclaimer |
+| 194 | San Francisco | US · California | 37.779, -122.419 | ? | in: NOAA | ? (none) | no CORS | new | | Trees: the street trees, kind, trunk, year, PDDL, in the city’s copy at Esri (its own server DataSF lets no page read it). Ages: the assessor’s list (`data.sfgov.org`, `wv5m-vpq2`) may not be read by other pages, and the city’s copies at Esri hold no years |
 | 195 | Los Angeles | US · California | 34.052, -118.244 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 196 | San Diego | US · California | 32.716, -117.161 | ? | in: NOAA | ? (none) | ? | ? | | |
 | 197 | San José | US · California | 37.335, -121.891 | ? | in: NOAA | ? (none) | ? | new | | Trees: 344,994 with empty places, which are left out, kind, height, trunk, CC BY |
@@ -287,7 +287,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 205 | Houston | US · Texas | 29.760, -95.370 | ? | in: NOAA | ? (since 1981) | ? | ? | | |
 | 206 | Dallas | US · Texas | 32.777, -96.797 | ? | ? (USGS) | ? (since 1981) | ? | ? | | |
 | 207 | San Antonio | US · Texas | 29.425, -98.494 | ? | ? (USGS) | ? (since 1981) | ? | ? | | |
-| 208 | Minneapolis | US · Minnesota | 44.978, -93.265 | ? | ? (USGS) | ? (since 1848) | ? | ? | | |
+| 208 | Minneapolis | US · Minnesota | 44.978, -93.265 | ? | ? (USGS) | ? (since 1848) | other form | ? | | Ages: the assessor’s list (arcgis.com, *Assessing Department Parcel Data 2026*, CC0) has years but no places |
 | 209 | Detroit | US · Michigan | 42.331, -83.046 | ? | ? (USGS) | ? (none) | ? | ? | | |
 | 210 | Cleveland | US · Ohio | 41.499, -81.694 | ? | ? (USGS) | ? (none) | new | ? | | Ages: the parcels of the city, ODbL |
 | 211 | Columbus | US · Ohio | 39.961, -82.999 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 317,254 with retired ones, which are left out, trunk only (the kind is a code), CC0 |
@@ -320,7 +320,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 238 | Vancouver | CA · British Columbia | 49.283, -123.121 | ? | in: City of Vancouver | in: since 1950 | ? | new | | Trees: 184,606, kind, height, trunk, OGL Vancouver |
 | 239 | Ottawa | CA · Ontario | 45.421, -75.697 | ? | ? (King’s Printer for Ontario) | ? (since 1950) | ? | ? | | |
 | 240 | Calgary | CA · Alberta | 51.045, -114.057 | ? | ? (none) | ? (none) | new | new | | Ages: the parcels of the assessment, OGL Calgary. Trees: kind and trunk, OGL Calgary; its server takes 3 to 9 seconds |
-| 241 | Edmonton | CA · Alberta | 53.544, -113.491 | ? | ? (none) | ? (none) | new | too slow | | Ages: the assessment, a point for each house, OGL Edmonton. Trees: open (OGL Edmonton, `data.edmonton.ca`, `eecg-fc54`), but a block takes 21 seconds |
+| 241 | Edmonton | CA · Alberta | 53.544, -113.491 | ? | ? (none) | ? (none) | other form | too slow | | Ages: the assessment, a point for each house, OGL Edmonton. Trees: open (OGL Edmonton, `data.edmonton.ca`, `eecg-fc54`), but a block takes 21 seconds. Ages: *Property Information* (`data.edmonton.ca`, `dkk9-cj3x`, OGL Edmonton) has a point for each lot, and two in three lie beside the house: tried and taken out |
 | 242 | Québec | CA · Quebec | 46.813, -71.208 | ? | ? (Gouvernement du Québec) | ? (none) | ? | ? | | |
 | 243 | Winnipeg | CA · Manitoba | 49.895, -97.138 | ? | ? (none) | ? (none) | new | new | | Ages: the parcels of the assessment, OGL Canada. Trees: kind and trunk, OGL Canada |
 | 244 | Halifax | CA · Nova Scotia | 44.649, -63.575 | ? | ? (none) | in: since 1947 | ? | ? | | |
@@ -329,7 +329,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 247 | Waterloo | CA · Ontario | 43.464, -80.520 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | ? | | |
 | 248 | Saskatoon | CA · Saskatchewan | 52.133, -106.670 | ? | ? (none) | ? (none) | ? | ? | | |
 | 249 | Sydney | AU · New South Wales | -33.869, 151.209 | ? | ? (Spatial Services) | in: since 1826 | ? | new | | Trees: 49,594 of the City of Sydney (the centre), kind, height, trunk, CC BY 4.0 |
-| 250 | Melbourne | AU · Victoria | -37.814, 144.963 | in | ? (none) | ? (none) | ? | new | | Trees: 82,064 of the City of Melbourne, kind, trunk, CC BY |
+| 250 | Melbourne | AU · Victoria | -37.814, 144.963 | in | ? (none) | ? (none) | new | new | | Trees: 82,064 of the City of Melbourne, kind, trunk, CC BY. Ages: the city’s census of buildings of 2025, a point for each, CC BY |
 | 251 | Brisbane | AU · Queensland | -27.470, 153.025 | ? | ? (State of Queensland) | ? (none) | ? | ? | | |
 | 252 | Perth | AU · Western Australia | -31.953, 115.857 | ? | ? (none) | ? (none) | ? | new | | Trees: 17,116 of the centre, kind, CC BY 4.0 |
 | 253 | Adelaide | AU · South Australia | -34.929, 138.601 | ? | ? (none) | ? (none) | ? | ? | | |
@@ -416,9 +416,9 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 334 | Panama City | PA | 8.953, -79.534 | ? | ? (none) | ? (none) | ? | ? | | |
 | 335 | San José, Costa Rica | CR | 9.933, -84.079 | ? | ? (none) | ? (none) | ? | ? | | |
 | 336 | Havana | CU | 23.137, -82.359 | ? | ? (none) | ? (none) | ? | ? | | |
-| 337 | Tours | FR · Centre-Val de Loire | 47.394, 0.685 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 41,926 of the Métropole, kind, height class, Licence Ouverte 2.0 |
-| 338 | Mulhouse | FR · Grand Est | 47.747, 7.339 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 32,780, kind, year, Licence Ouverte 2.0 |
-| 339 | Versailles | FR · Ile-de-France | 48.805, 2.130 | ? | ? (IGN) | ? (since 1756) | ? | new | | Trees: 6,983 in its avenues, kind, Licence Ouverte 2.0 |
+| 337 | Tours | FR · Centre-Val de Loire | 47.394, 0.685 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 41,926 of the Métropole, kind, height class, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5) |
+| 338 | Mulhouse | FR · Grand Est | 47.747, 7.339 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 32,780, kind, year, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5) |
+| 339 | Versailles | FR · Ile-de-France | 48.805, 2.130 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 6,983 in its avenues, kind, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5) |
 | 340 | Neuss | DE · North Rhine-Westphalia | 51.199, 6.692 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | new | | Trees: 72,374, kind, height, girth, year, CC0 |
 | 341 | Würzburg | DE · Bavaria | 49.794, 9.930 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | new | | Trees: 43,311, kind, height, girth, dl-de/by |
 | 342 | Delft | NL · South Holland | 52.012, 4.357 | ? | ? (Beeldmateriaal Nederland) | ? (since 1815) | in: OpenStreetMap | new | | Trees: 36,749, kind, height class, year, CC0 |
@@ -440,7 +440,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 358 | Hartford | US · Connecticut | 41.764, -72.682 | ? | ? (CT ECO) | ? (since 2004) | new | new | | Ages: the parcels of the state, CC0. Trees: 111,239 drawn from the flight of 2015, leaf or needle only, CC0 |
 | 359 | Bloomington | US · Indiana | 39.167, -86.534 | ? | ? (IndianaMap) | ? (none) | ? | new | | Trees: kind and trunk, PDDL |
 | 360 | Sioux Falls | US · South Dakota | 43.547, -96.729 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 88,736, kind, height, trunk, CC BY 4.0 |
-| 361 | Grand Junction | US · Colorado | 39.067, -108.564 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 16,309, kind, CC0 |
+| 361 | Grand Junction | US · Colorado | 39.067, -108.564 | ? | ? (USGS) | ? (none) | new | new | | Trees: 16,309, kind, CC0. Ages: the parcels of Mesa County, CC BY 4.0 |
 | 362 | Aspen | US · Colorado | 39.190, -106.819 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 123,230 found from a plane in 2020, height only, CC BY 4.0 |
 | 363 | Tempe | US · Arizona | 33.425, -111.940 | ? | in: City of Tempe | ? (none) | ? | new | | Trees: 26,264 of 2021, kind, trunk, CC BY 4.0 |
 | 364 | Yakima | US · Washington | 46.602, -120.506 | ? | ? (USGS) | ? (since 1980) | ? | new | | Trees: 6,867, kind, trunk, CC BY 4.0 |
@@ -456,6 +456,10 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 374 | Ogden | US · Utah | 41.223, -111.971 | ? | ? (USGS) | ? (none) | new | ? | | Ages: the parcels of Weber County, CC BY 4.0 |
 | 375 | Medford | US · Oregon | 42.327, -122.876 | ? | ? (Oregon Statewide Imagery Program) | ? (since 1980) | new | ? | | Ages: the tax lots of Jackson County, CC BY 4.0 |
 | 376 | Manlleu | ES · Catalonia | 42.002, 2.285 | ? | ? (IGN España) | ? (since 1875) | new | ? | | Ages: each house, CC BY 4.0 |
+| 377 | Norderstedt | DE · Schleswig-Holstein | 53.706, 9.992 | in | ? (GeoBasis-DE / LVermGeo SH) | ? (since 1878) | ? | new | | Trees: kind, height, girth, dl-de/by 2.0 |
+| 378 | Naperville | US · Illinois | 41.773, -88.150 | ? | ? (USGS) | ? (none) | new | ? | | Ages: each house, CC0 |
+| 379 | West Palm Beach | US · Florida | 26.715, -80.053 | ? | in: NOAA | ? (none) | new | ? | | Ages: homes only, CC BY-SA 4.0. Its lists of shops and flats (*Commercial building details*, *Condo Unit Building Details*) have not been looked at |
+| 380 | Napa | US · California | 38.297, -122.287 | ? | in: Napa County | in: since 1940 | new | ? | | Ages: the parcels of Napa County, nine in ten with a year, PDDL 1.0 |
 
 ## What the world would have to learn
 
@@ -464,3 +468,5 @@ What stands in the way of more than one city and cannot be mended with a row. Th
 | What | Who would gain | Noted on |
 |---|---|---|
 | To read pieces packed with Meshopt (`EXT_meshopt_compression`) | The Dutch houses of PDOK in 3D, many newer 3D Tiles | 1 Jan 2027 |
+| To read GML, and lists that count only in metres of a grid of their own (EPSG:25830, 25832, 2154, 3877) | The years of all houses of Spain outside the Basque Country and Navarre (`wfsBU.aspx` of the cadastre; some 600 KB for 200 by 200 metres, so only what lies nearest), the trees of Cologne and Turku | 1 Jan 2027 |
+| To join two lists by the number of the parcel or the house: one has the year, the other the place | The years of the houses of Minneapolis, St. Paul (Ramsey County) and Basel | 1 Jan 2027 |

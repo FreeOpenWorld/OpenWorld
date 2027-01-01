@@ -405,7 +405,6 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | Paris | [Atelier parisien d’urbanisme (Apur)](https://www.arcgis.com/home/search.html?q=EMPRISE_BATIE_PARIS#content), *Emprise bâtie Paris*, with DGFiP and the City of Paris: the year for about half of the houses, the period for all | ODbL |
 | Winnipeg | The [assessment parcels](https://data.winnipeg.ca/d/d4mq-wa44) of the city | Open Government Licence – Canada |
 | Calgary | The [property assessments](https://data.calgary.ca/d/4bsw-nn7w) of the city, by parcel | Open Government Licence – City of Calgary, credit “Contains information licensed under the Open Government Licence – City of Calgary” |
-| Edmonton | The [property information](https://data.edmonton.ca/d/dkk9-cj3x) of the city, a point for each | Open Government Licence – City of Edmonton |
 | New Westminster | [City of New Westminster](https://www.arcgis.com/home/item.html?id=452550329c15416fa2fb24fa367f4893), *Building Age* | Open Government Licence – City of New Westminster |
 | Connecticut | The state’s [GIS Office](https://www.arcgis.com/home/item.html?id=82a733423a244c43a9d4bf552954cea9), *Connecticut CAMA and Parcel Layer*, out of the lists of its towns | CC0 |
 | Syracuse | [City of Syracuse](https://www.arcgis.com/home/item.html?id=121ac55c48f54c3db1c0160e1adf4b9c), its parcels of 2017 | PDDL 1.0 |
@@ -414,6 +413,14 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | Jackson County, Oregon: Medford, Ashland | [Jackson County GIS](https://www.arcgis.com/home/item.html?id=58ae5e6d9699445bad7ad78528785690), *Tax Lots* | CC BY 4.0 |
 | Las Palmas | [Dirección General del Catastro](https://www.arcgis.com/home/item.html?id=c64b62c27c1043b29518b9ae75257a62), *Edificios de catastro*, laid out by the city | CC BY 4.0, credit “© Dirección General del Catastro” |
 | Manlleu | [Ajuntament de Manlleu](https://www.arcgis.com/home/item.html?id=d82494073cbe411990652c3bce5a0126), *Edat dels edificis 2021* | CC BY 4.0 |
+| Helsinki | [City of Helsinki](https://hri.fi/data/en/dataset/helsingin-rakennukset), *Buildings in Helsinki* | CC BY 4.0 |
+| Naperville, Illinois | [City of Naperville](https://www.arcgis.com/home/item.html?id=95a2be58914146c9940d87bf1e23f6d9), *Buildings* | CC0 |
+| West Palm Beach, Florida | [City of West Palm Beach](https://www.arcgis.com/home/item.html?id=f96c891ede4e49b085b19077bb1fba45), *Residential building details*: homes only | CC BY-SA 4.0 |
+| Mesa County, Colorado: Grand Junction | [Mesa County GIS](https://www.arcgis.com/home/item.html?id=cb4494b0fb664b2db26d74178230c16b), *Tax Parcels Hosted* | CC BY 4.0 |
+| Melbourne | [City of Melbourne](https://data.melbourne.vic.gov.au/explore/dataset/buildings-with-name-age-size-accessibility-and-bicycle-facilities/), *Buildings with name, age, size, accessibility, and bicycle facilities*, its census of 2025: a point for each | CC BY |
+| Napa County, California | [Napa County](https://www.arcgis.com/home/item.html?id=eef5363332e04774a6f52dfd40a04062), *Napa County Public Parcels* | PDDL 1.0 |
+| All of Slovenia | [Geodetska uprava Republike Slovenije](https://podatki.gov.si/dataset/kataster-nepremicnin), *Kataster nepremičnin*, its buildings: a point for each | CC BY 4.0 |
+| All of France, and Réunion | [IGN](https://www.data.gouv.fr/datasets/bd-topo-r), *BD TOPO*, its buildings: the year for about two in three, in Réunion for one in three | Licence Ouverte 2.0 |
 | Everywhere else | The `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
 
 ### Trees a city looks after
@@ -500,6 +507,17 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Casey near Melbourne | [City of Casey](https://data.casey.vic.gov.au/explore/dataset/council_trees_pt_t1eam/), *City of Casey owned Trees*: kind and height | CC BY 3.0 |
 | Geelong | [City of Greater Geelong](https://www.geelongdataexchange.com.au/explore/dataset/plaprodplacestreepoints_prod/), *Trees*: kind and year | CC BY 3.0 |
 | Ballarat | [City of Ballarat](https://data.ballarat.vic.gov.au/explore/dataset/trees/), *Trees*: kind and height | CC BY 3.0 |
+| Berlin | [Geoportal Berlin](https://gdi.berlin.de/services/wfs/baumbestand?service=WFS&request=GetCapabilities), *Baumbestand Berlin*, along the streets and in the parks: kind, height, girth and year | dl-de/zero-2-0 |
+| Helsinki | [City of Helsinki](https://hri.fi/data/en/dataset/helsingin-kaupungin-puurekisteri), *Urban tree database of the City of Helsinki*: kind | CC BY 4.0 |
+| Copenhagen | [Københavns Kommune](https://www.opendata.dk/city-of-copenhagen/trae-basis-kommunale-traeer), *Træ basis (Kommunale træer)*: kind and year | CC BY |
+| Amsterdam | [Gemeente Amsterdam](https://data.overheid.nl/dataset/k3ns1vfps3k0hq), *Bomen*: kind, height and year | CC0 |
+| Dresden | [Landeshauptstadt Dresden](https://www.govdata.de/suche/daten/stadtbaumea80ee), *Stadtbäume*: kind, height and trunk | dl-de/by-2-0 |
+| Lyon | [Métropole de Lyon](https://www.data.gouv.fr/datasets/arbres-dalignement-de-la-metropole-de-lyon), *Arbres d’alignement de la Métropole de Lyon*: kind, height, girth and year | Licence Ouverte 2.0 |
+| Freiburg | [Stadt Freiburg](https://www.govdata.de/suche/daten/auszug-aus-dem-baumkataster-der-stadt-freiburg-i-br), *Auszug aus dem Baumkataster der Stadt Freiburg i. Br.*: kind, height, girth and year | dl-de/by-2-0, credit “Datengrundlage: Stadt Freiburg, www.freiburg.de” |
+| Norderstedt | [Stadtverwaltung Norderstedt](https://www.govdata.de/suche/daten/baumkataster10865), *Baumkataster*: kind, height and girth | dl-de/by-2-0 |
+| Rostock | [Hanse- und Universitätsstadt Rostock](https://www.opendata-hro.de/dataset/38db800d-a64d-4053-8c50-f96a7f51510e), *Bäume*: kind, height and girth | CC0 |
+| Chemnitz | [Stadt Chemnitz](https://www.arcgis.com/home/item.html?id=678af985ad284148b7fef946d23347a9), *Bäume*: kind and year | dl-de/by-2-0 |
+| Lisbon | [Câmara Municipal de Lisboa](https://www.arcgis.com/home/item.html?id=d2eb1eb1cfae400496bec1aeec4e25b2), *Arvoredo*: kind and girth | CC0 |
 
 ### Property boundaries
 
