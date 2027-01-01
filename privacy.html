@@ -22,7 +22,7 @@
 
 <!-- The summary. Whoever changes anything below it reads it again: data-of is worked out from the text below, and a test
      (tests/static/privacy.test.mjs) fails until the two fit together again and the day of the change is written here. -->
-<section class="short" id="short" data-of="e3e980d40567">
+<section class="short" id="short" data-of="2e205c8748cd">
 <h2>In short</h2>
 <ul>
   <li><b>If you only look around,</b> we keep nothing about you. No ads, no trackers, no visitor counts, no cookies of our own.</li>
@@ -31,15 +31,15 @@
   <li><b>Private</b> is for you alone. <b>By link</b> is for whoever has the link. <b>Public</b> is for everybody: anybody can find it by its words, and copy it.</li>
   <li><b>Google keeps it for us,</b> in the European Union; only the sign-in runs in the United States. The one person who runs Open World looks into it only to repair something or stop abuse.</li>
   <li><b>If you report a problem,</b> your words become public at GitHub, without your name.</li>
-  <li><b>What others brought from other services</b> is read there when you open it or switch that on.</li>
+  <li><b>What others brought from other services</b> is read there when you open it or switch it on.</li>
   <li><b>If you bring your own account there,</b> you show once, with a code, that it is yours.</li>
-  <li><b>If you name a shop's page</b> for furniture, our small server fetches it and keeps nothing.</li>
-  <li><b>If you give money,</b> Stripe takes it. We see your name, your e-mail address and the amount, not your card number.</li>
-  <li><b>If you connect an AI,</b> what you write to it goes to OpenRouter, under your account there.</li>
+  <li><b>If you name a shop's page or a blog,</b> our small server may fetch it, and keeps nothing.</li>
+  <li><b>If you give money,</b> Stripe takes it. We see your name, e-mail address and the amount, no card number.</li>
+  <li><b>If you connect an AI,</b> what you write to it goes to OpenRouter, under your account.</li>
   <li><b>You can delete</b> one thing or everything in the menu.</li>
   <li><b>Questions?</b> Write to <a href="mailto:ranaji.deb@gmail.com">ranaji.deb@gmail.com</a>.</li>
 </ul>
-<p>The rest says the same in full. Last changed on 1 January 2027: the code that shows that an account is yours.</p>
+<p>The rest says it in full. Last changed on 1 January 2027: blogs, and the code that shows whose an account is.</p>
 </section>
 
 <h2>If you only look around</h2>
@@ -96,7 +96,7 @@
   <li><b>While it is on,</b> your browser asks seven services: Bluesky, GitHub, iNaturalist, ListenBrainz, OpenStreetMap, Wikipedia and Wikimedia Commons. It asks only for things that their owners opened to everybody and set down within a kilometre of you.</li>
   <li><b>What these services see:</b> your internet address, which account is read, and that the question comes from Open World. We do not tell them your name, nor where you are looking.</li>
   <li><b>No more than needed.</b> Each thing is fetched once, and your browser keeps it for six hours. Six of them stand round you at the most, and no more than forty are fetched in an hour.</li>
-  <li><b>Never by themselves:</b> things from a Mastodon server or from an address that somebody typed in. Whoever runs such a place could see who comes by. Your browser goes there only when you open the thing.</li>
+  <li><b>Never by themselves:</b> things from a Mastodon server or from an address that somebody typed in. Whoever runs such a place could see who comes by. Your browser goes there only when you open the thing. If such an address lets no other page read it, our small server at Cloudflare fetches the text instead: then whoever runs it sees our server, not you. We keep no list of it; the answer lies in Cloudflare's cache for ten minutes, without you.</li>
   <li><b>Your choice</b> is not kept. The next time you come the switch is off again. No link you pass on carries it.</li>
   <li><b>If you brought something yourself</b> and made it public, the browsers of others read that account in the same way. What you delete at the service goes from here too, as a rule within six hours.</li>
   <li><b>Showing that the account is yours.</b> Before such a thing is kept, you put a short code where only you can write at that service, in your profile for instance. A small server of ours at Cloudflare is told which account it is and who you are here. It looks whether the code stands there, and hands out a signed line that says so. That line is kept with the thing, and whoever may see the thing can read it. The server keeps only when you asked, for an hour, so that nobody uses it to look through other websites. Cloudflare sees your internet address, as every website does. Once the code is found you can take it out again.</li>
@@ -156,6 +156,6 @@
   <li><b>If the answer is not good enough:</b> in the European Union you can complain to the data protection office of your country.</li>
 </ul>
 
-<p class="fine">For version 2027-01-01a. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>, with the rules of both stores in <code>firestore.rules</code> and <code>store.rules.json</code>.</p>
+<p class="fine">For version 2027-01-01b. The code is public: <a href="https://github.com/FreeOpenWorld/OpenWorld">github.com/FreeOpenWorld/OpenWorld</a>, with the rules of both stores in <code>firestore.rules</code> and <code>store.rules.json</code>.</p>
 </body>
 </html>

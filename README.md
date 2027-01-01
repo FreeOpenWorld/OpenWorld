@@ -129,16 +129,16 @@ A stream is anything of yours that was never meant for a map: your posts, your p
 
 | Way | What you give | What appears |
 |---|---|---|
-| Posts on Bluesky | a handle | **animals**. What a post is about decides which of twenty-seven kinds it becomes: the forest a deer, sleep an owl, a laugh a dolphin. Each lives as its kind does, with its size, its pace and its hours |
-| Posts on Mastodon or Threads | a full account name, like `@name@mastodon.social` or `@name@threads.net` | **kites** on their strings, higher the more people passed a post on |
-| Nature recorded on iNaturalist | a user name | each find where it was met: an animal the world has walks there as that animal, everything else is a sign with its photo |
-| Photos given to Wikimedia Commons | a user name | each photo on a board where it was taken; those without a place in a ring round you |
-| Places mapped in OpenStreetMap | a user name | a **lantern** wherever that person mended the map, lit at dusk, brighter the more was changed |
+| Posts on Bluesky | a handle | **animals**. What a post is about decides which of twenty-seven kinds it becomes: the forest a deer, sleep an owl, a laugh a dolphin. Each lives as its kind does, with its size, its pace and its hours. A thread is a herd, each answer behind the one before it; what was passed on from others is carried by a bird |
+| Posts on Mastodon or Threads | a full account name, like `@name@mastodon.social` or `@name@threads.net` | **kites** on their strings, the newest highest. The first hashtag gives the pattern; what was passed on pulls a second, smaller kite |
+| Nature recorded on iNaturalist | a user name | each find where it was met: an animal the world has walks there as that animal, a plant or a mushroom stands there and blooms in the month it was found in, everything else is a sign with its photo |
+| Photos given to Wikimedia Commons | a user name | each photo on a board where it was taken, facing the way the camera looked if the photo noted it; those without a place in a ring round you |
+| Places mapped in OpenStreetMap | a user name | a **lantern** wherever that person mended the map, lit at dusk, brighter the more was changed; a line of light joins those of one evening |
 | Articles worked on in Wikipedia | a user name, with the language in front for any but English: `cs:Name` | a **standing stone** at the place each article is about |
-| Music listened to, by ListenBrainz | a user name. ListenBrainz is an open diary of listening that Spotify and others can write into | a **garden**, a flower for every artist |
-| Work done in the open on GitHub | a user name | a **grove**, a tree for every repository |
-| A feed or a table on the web | the address of a blog, a podcast, a newsletter, a Google Sheet published to the web | placed where it carries a position, otherwise an open **bookcase** with a back for every entry |
-| A walk you recorded | a `.gpx` file | the path on the ground, and somebody made of light who walks it at your pace |
+| Music listened to, by ListenBrainz | a user name. ListenBrainz is an open diary of listening that Spotify and others can write into | a **garden**, a flower for every artist, each with a soft tone for whoever walks by |
+| Work done in the open on GitHub | a user name | a **grove**, a tree for every repository, with the changes since yesterday as blossom and whoever helped as a bird in its crown |
+| A feed or a table on the web | the address of a blog, a podcast, a newsletter, a Google Sheet published to the web | placed where it carries a position; otherwise a **newspaper stand** if something is written every few days, **columns** to walk round if it is a table with numbers that say how much, or an open **bookcase**. The address of a blog's front page is enough. Where its server lets no other page read it, our small server fetches it (`server/links/`) |
+| A walk you recorded | a `.gpx` file | the path on the ground, and somebody made of light who walks it at your pace, beside whoever set out from the same spot. Photos from the way stand where they were taken, by their own notes or by their time |
 | A 3D model | a `.glb` file from this device or its address | the model itself at its true size, solid; or alive, if it is a living thing |
 | A house from its plan | the architect's PDF, a picture of the plan, or a finished model | the house on its plot, to walk into and to furnish. See below |
 | A note, left right here | a few words, and a link if you like | a page standing at the spot you are looking at |
@@ -344,9 +344,9 @@ the tool that compares it is under the MIT License (`licences/OpenWorldFlood-MIT
 | `js/tiles.js`, `js/vendor-draco.js` | photographed cities in the open form of 3D Tiles, and Google's reader for packed shapes |
 | `js/flood.js`, `layers/flood.js`, `science/`, `CITATION.cff` | a flood: the model, which runs in a worker of its own and in the tests; the square of real ground it is fed with, and its picture; what it solves, how it was checked, how to cite it |
 | `js/sim.js` | the simulations visitors made until 31 December 2026, which still run |
-| `js/fauna.js`, `js/shapes.js` | what a post becomes: animals that live as their kind does; kites, a grove, a garden, lanterns, standing stones, a bookcase, a walker of light |
+| `js/fauna.js`, `js/shapes.js` | what a post becomes: animals that live as their kind does; kites, a grove, a garden, lanterns, plants, standing stones, a newspaper stand, columns, a bookcase, a walker of light |
 | `js/plans.js`, `js/vendor-pdf.js` | a house from its plan: reading the sheet, finding the walls, the drawing board, the house as a model; pdf.js, fetched only when somebody chooses a PDF |
-| `js/furnish.js`, `js/pieces.js`, `server/links/` | furniture: the 28 pieces and the panel; a piece out of a photo or the page of a shop; the small server that reads such a page |
+| `js/furnish.js`, `js/pieces.js`, `server/links/` | furniture: the 28 pieces and the panel; a piece out of a photo or the page of a shop; the small server that reads such a page, and the feeds that their own server lets nobody else read |
 | `js/steps.js`, `js/plates.js` | the panel in which a thing is made step by step; the small pictures on the page *What you can do* |
 | `js/path.js`, `js/cv.js` | a path through a life: its list, how it lies on the ground, its pages and its thread; its stations read out of a CV |
 | `js/drive.js`, `drive.html` | files out of a visitor's own Google Drive; the small page Google's window comes back to |
