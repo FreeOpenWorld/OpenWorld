@@ -477,10 +477,16 @@ OW.workerMain = function () {
     let n = 0; for (let i = 0; i < 1024; i++) if (plain(i)) n++; if (n > 1016) { im.close(); return null; }
     const c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d', CPU); g.drawImage(im, 0, 0); im.close(); const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) if (white ? Math.min(a[i], a[i + 1], a[i + 2]) > 246 : Math.max(a[i], a[i + 1], a[i + 2]) < 20) a[i + 3] = 0; g.putImageData(d, 0, 0); return createImageBitmap(c);
   };
+  /* Some servers let nobody in from abroad, and do not say so: each question hangs for twenty seconds, and what lies underneath is asked for only after that (the photos of Napa, Lake Tahoe and Lakeland, seen from
+     Prague on 1 January 2027). So a server that has not answered once since the page was opened, and has let questions hang, is passed over. Every half minute one question goes out to it all the same, for it may
+     only have been asleep. A refusal that comes at once costs nothing and is not counted, and our own limit of time only when it has run out twice: some servers take half a minute to wake up */
+  const doors = new Map(), HANG = 8000, LATER = 30000, door = u => { const h = u.split('/')[2]; let d = doors.get(h); if (!d) doors.set(h, (d = { open: false, hung: 0, next: 0 })); return d; };
+  const passed = d => { if (d.open || d.hung < 3) return false; const now = performance.now(); if (now < d.next) return true; d.next = now + LATER; return false; };
+  const fetched = async (u, ms) => { const d = door(u); if (passed(d)) throw new Error('passed over'); for (let a = 0; ; a++) { const t0 = performance.now(); try { const r = await get(u, 1, ms); d.open = true; return r; } catch (e) { const t = performance.now() - t0, ours = e.name === 'AbortError'; if (!d.open && t > HANG && (a || !ours)) { d.hung += ours ? 1 : t > 2 * HANG ? 3 : 1; d.next = performance.now() + LATER; } if (a || (!d.open && d.hung > 2)) throw e; await sleep(500); } } };
   const image = (o, z, x, y) => {
     const u = urlFor(o, z, x, y);
     return memo(imgCache, u, () => gate(u, o.parallel || 6, async () => {
-      const r = await get(u, 2, o.timeout || 25000); if (!r) return null;
+      const r = await fetched(u, o.timeout || 25000); if (!r) return null;
       const b = await r.blob(); if (b.size < 60 || !/image|octet-stream/.test(b.type || 'image')) return null;
       const im = await createImageBitmap(b).catch(() => null); if (!im) return null; if (o.solid && !o.paper) { const q = new Uint8Array(await r.arrayBuffer(), 0, 2); im.whole = (q[0] === 0xff && q[1] === 0xd8) || dense(im); } if (o.ends === 'clear') { if (!blank(im)) return im; im.close(); return null; } return o.ends ? trimmed(im, o.ends === 'white') : im;
     })).catch(() => null);

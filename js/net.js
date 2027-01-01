@@ -15,6 +15,13 @@
   class Big extends Error { constructor(max, big) { super('say:' + (big || `That file is larger than ${Math.round(max / 1e6)} MB`)); this.status = 413; } }
   const within = async (r, max, ac, big) => { if (+r.headers.get('content-length') > max) { ac.abort(); throw new Big(max, big); } if (!r.body || !r.body.getReader) return r; const rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.byteLength; if (n > max) { ac.abort(); throw new Big(max, big); } parts.push(value); } return new Response(new Blob(parts, { type: r.headers.get('content-type') || '' })); };
 
+  /* Which servers answer at all. Some American states and towns let nobody in from abroad: they refuse without leave for a page to read it, or let every question hang. What counts here is only whether anything ever
+     came back. A server that has answered nothing since the page was opened, and left two questions open one after the other, is silent for ten minutes, and whoever would lay its maps on the ground looks for others
+     (layers/time.js) or says so (layers/city.js). Where the browser itself gave up after a long wait, one question is enough */
+  const doors = new Map(), door = url => { const h = url.split('/')[2]; let d = doors.get(h); if (!d) doors.set(h, (d = { open: false, n: 0, t: 0 })); return d; };
+  const left = (url, e, took) => { if (navigator.onLine === false) return; const d = door(url), now = Date.now(); if (e.name === 'TypeError' && took > 15000) d.n = 2; else if (now - d.t > 1500) d.n++; d.t = now; };
+  const silent = url => { const d = doors.get(String(url).split('/')[2]); return !!d && !d.open && d.n > 1 && Date.now() - d.t < 600000; };
+
   /* what is under way just now. When somebody comes back to a page that was out of sight (js/awake.js), it is asked for anew: the old question may have
      been cut off without anybody being told */
   const flying = new Set(), wake = () => { for (const f of flying) { f.woken = true; f.ac.abort(); } };
@@ -25,10 +32,10 @@
       for (let a = 0, again = 0; ; a++) {
         const ac = new AbortController(), to = setTimeout(() => ac.abort(), o.timeout || 25000), stop = () => ac.abort(), f = { ac, woken: false };
         if (o.signal) { if (o.signal.aborted) { clearTimeout(to); throw new DOMException('stopped', 'AbortError'); } o.signal.addEventListener('abort', stop); }
-        flying.add(f); try {
-          let r = await fetch(url, { signal: ac.signal, headers: o.headers }); if (!r.ok) throw new Busy(r.status); if (o.max) r = await within(r, o.max, ac, o.big);
+        const t0 = performance.now(); flying.add(f); try {
+          let r = await fetch(url, { signal: ac.signal, headers: o.headers }); door(url).open = true; if (!r.ok) throw new Busy(r.status); if (o.max) r = await within(r, o.max, ac, o.big);
           return o.as === 'text' ? await r.text() : o.as === 'blob' ? await r.blob() : o.as === 'buffer' ? await r.arrayBuffer() : await r.json();
-        } catch (e) { if (f.woken && !(o.signal && o.signal.aborted) && again++ < 5) { a--; continue; } if ((o.signal && o.signal.aborted) || a >= (o.tries ?? 2) - 1 || (e.status && e.status < 500 && e.status !== 429)) throw e; await wait(900 * (a + 1) ** 2); }
+        } catch (e) { if (f.woken && !(o.signal && o.signal.aborted) && again++ < 5) { a--; continue; } if (!e.status && !(o.signal && o.signal.aborted)) left(url, e, performance.now() - t0); if ((o.signal && o.signal.aborted) || a >= (o.tries ?? 2) - 1 || (e.status && e.status < 500 && e.status !== 429)) throw e; await wait(900 * (a + 1) ** 2); }
         finally { clearTimeout(to); flying.delete(f); if (o.signal) o.signal.removeEventListener('abort', stop); }
       }
     } finally { free(); }
@@ -50,6 +57,6 @@
   const notes = new Map();
   async function recall(key, keep) { const m = notes.get(key); if (m && Date.now() - m.t < keep * 1000) return m.v; const old = await store('readonly', s => s.get('note:' + key)); if (old && Date.now() - old.t < keep * 1000) { notes.set(key, old); return old.v; } return null; }
   function remember(key, v) { const e = { t: Date.now(), v }; notes.set(key, e); if (notes.size > 400) notes.delete(notes.keys().next().value); store('readwrite', s => s.put(e, 'note:' + key)); }
-  OW.net = { json: (u, o) => get(u, { ...o, as: 'json' }), text: (u, o) => get(u, { ...o, as: 'text' }), blob: (u, o) => get(u, { ...o, as: 'blob' }), buffer: (u, o) => get(u, { ...o, as: 'buffer' }), wait, recall, remember, wake,
+  OW.net = { json: (u, o) => get(u, { ...o, as: 'json' }), text: (u, o) => get(u, { ...o, as: 'text' }), blob: (u, o) => get(u, { ...o, as: 'blob' }), buffer: (u, o) => get(u, { ...o, as: 'buffer' }), wait, recall, remember, wake, silent,
     rest: () => { for (const [k, e] of mem) if (!e.busy && /^(?:blob|buffer)/.test(k)) mem.delete(k); /* pictures and files that are kept at hand: they lie in the store of the browser as well, or can be asked for again */ } };
 })();

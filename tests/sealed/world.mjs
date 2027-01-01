@@ -116,6 +116,7 @@ export async function startWorld({ root, port = 8443 }) {
       const entry = { t: Date.now(), method: req.method, host, path: u.pathname, query: u.search, origin: req.headers.origin || '', referer: req.headers.referer || '', auth: auth ? (uid ? 'synthetic:' + uid : 'bearer') : '', bytes: raw.length, sha: raw.length ? crypto.createHash('sha256').update(raw).digest('hex').slice(0, 16) : '', body: raw.length && raw.length < 4000 ? raw.toString('utf8') : raw.length ? '(' + raw.length + ' bytes)' : '', mocked: true };
       if (req.method !== 'OPTIONS') log.push(entry);
       if (req.method === 'OPTIONS') return send(res, 204, '');
+      /* a server that lets nobody in: each question hangs, and then the line breaks. state.shut = { host: milliseconds } */ if (state.shut && state.shut[host] !== undefined) { entry.mocked = 'shut'; return void setTimeout(() => req.socket.destroy(), state.shut[host]); }
       if (state.down.has(host)) { entry.mocked = 'down'; return send(res, 503, 'down', 'text/plain'); }
       /* a line that breaks off: the answer begins and never ends (state.stall), or there is none at all (state.cut) */
       if (state.stall && state.stall(entry)) { entry.mocked = 'stalled'; res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Access-Control-Allow-Origin': '*', 'Content-Length': '5000' }); return void res.write(Buffer.alloc(100)); }
