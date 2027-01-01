@@ -16,9 +16,13 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 | `too slow` | open, but one piece takes longer than ten seconds |
 | `none` | looked for, nothing found |
 
-Seen in the try-out of 1 January 2027 only, not yet in the world itself (the look at it failed twice, GitHub did not say which commit `maps` stands at):
-Moldova, the Faroe Islands' photo and parcels, the Vatican, South Tyrol's parcels and gauges, Lombardy's photos of 1975. Of every other source that is `new`
-one spot was looked at there.
+Seen in the try-out of 1 January 2027 only, not yet in the world itself: the Faroe Islands' photo and South Tyrol's parcels (neither had come in when the
+picture was taken, some ten seconds after arriving), and Moldova's photo of 2007. The Faroe Islands' parcels do come, but their lines and numbers are so pale
+that they hardly show on snow. Of every other source that is `new` one spot was looked at in the world itself; of Colombia's gauges the marks, not the
+readings. Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which one `maps` stands at.
+
+Not touched, because the lists alone may grow here: the words of two layers that count their countries, *Property boundaries* (`layers/city.js`) and
+*River levels* (`layers/nature.js`). They want new numbers when this is published.
 
 | No. | Code | Place | Aerial photo | Old maps | Parcels | River levels | Read on | Where, and what is said there |
 |---|---|---|---|---|---|---|---|---|
@@ -115,14 +119,14 @@ one spot was looked at there.
 | 91 | BR | … Pernambuco and Recife | none | none | none | none | 1 Jan 2027 | Recife’s server (esigportal2.recife.pe.gov.br) does not answer GitHub’s machine; PE3D gives files |
 | 92 | BR | … the other states | no licence | none | none | none | 1 Jan 2027 | Espírito Santo’s Geobases has photos of many towns and answers other websites, but its catalogue says “not specified” for the licence. Dourados: allowed to OpenStreetMap. The other states were looked for in one search only |
 | 93 | CL | Chile | none | none | none | none | 1 Jan 2027 | datos.gob.cl has no photo service. The water directorate’s service shows alerts, not levels, and names no terms (rest-sit.mop.gob.cl) |
-| 94 | CO | Colombia | new: Medellín; else no licence | no licence | no licence | new | 1 Jan 2027 | Medellín, November 2024: CC BY-SA 4.0 (medellin.gov.co/giscatalogacion). Bogotá’s photos since 1998: CC BY-NC 4.0; its lots and Medellín’s photos of 1959, 1975 and 1994: an owner, no licence. The country’s parcels (IGAC, CC BY-SA 4.0) come as files. River levels: IDEAM, CC BY-SA 4.0, a day or two late |
+| 94 | CO | Colombia | new: Medellín; else no licence | no licence | no licence | new | 1 Jan 2027 | Medellín, November 2024: CC BY-SA 4.0 (medellin.gov.co/giscatalogacion); it shows in Firefox, but the server refuses GitHub’s Chrome, which runs without a window: look once in a Chrome of your own. Bogotá’s photos since 1998: CC BY-NC 4.0; its lots and Medellín’s photos of 1959, 1975 and 1994: an owner, no licence. The country’s parcels (IGAC, CC BY-SA 4.0) come as files. River levels: IDEAM, CC BY-SA 4.0, a day or two late |
 | 95 | PE | Peru | none | none | none | none | 1 Jan 2027 | datosabiertos.gob.pe turns GitHub’s machine away; no open service found |
 | 96 | EC | Ecuador | no licence | none | none | none | 1 Jan 2027 | The Military Geographic Institute shows its photos flight by flight (geoportaligm.gob.ec) and names no terms on its site |
 | 97 | BO | Bolivia | none | none | none | none | 1 Jan 2027 | The address of GeoBolivia (geo.gob.bo) was not found by GitHub’s machine |
 | 98 | PY | Paraguay | none | none | no licence | none | 1 Jan 2027 | The parcels answer well (catastro.gov.py), but the land office publishes no licence and no terms (source.coop says the same). River levels: nothing open found |
 | 99 | VE | Venezuela | none | none | none | none | 1 Jan 2027 | Nothing found |
 | 100 | AR | Argentina | in: parts | new: 1933 to 1999 | no licence | no licence | 1 Jan 2027 | Old: Instituto Geográfico Nacional, free to reuse by law 27.275 (the service itself). Parcels: Buenos Aires (geo.arba.gov.ar) and Córdoba (IDECOR) answer and name no terms. River levels: the water institute INA (alerta.ina.gob.ar/pub/datos) gives JSON to other websites, and names no terms: worth a letter |
-| 101 | ZA | South Africa | no licence | no licence | no licence | none | 1 Jan 2027 | Photo: the whole country, sharp and quick (aerial.openstreetmap.org.za), but its owner NGI names no terms (ngi.dlrrd.gov.za): worth a letter. Old: Cape Town, 1926 to 1997, for non-commercial purposes. Parcels: the Surveyor General’s through the Western Cape (gis.westerncape.gov.za), no terms seen. River levels: the Department of Water shows pages, no interface found |
+| 101 | ZA | South Africa | no licence | no licence | no licence | none | 1 Jan 2027 | Photo: the whole country, sharp and quick (aerial.openstreetmap.org.za), but its owner NGI names no terms (ngi.dlrrd.gov.za): worth a letter. Old: Cape Town, 1926 to 1997, for non-commercial purposes; old sheets 1:50,000 and 1:250,000 (htonl.dev.openstreetmap.org) name no terms and are closed to other websites. Parcels: the Surveyor General’s through the Western Cape (gis.westerncape.gov.za), no terms seen. River levels: the Department of Water (dws.gov.za) turns GitHub’s machine away, no interface found |
 | 102 | EG | Egypt | none | none | none | none | 1 Jan 2027 | Old sheets of the Survey of Egypt are in libraries as scans, no open map service found |
 | 103 | MA | Morocco | none | none | none | none | 1 Jan 2027 | Nothing found |
 | 104 | TN | Tunisia | none | none | none | none | 1 Jan 2027 | Nothing found |
@@ -134,7 +138,7 @@ one spot was looked at there.
 | 110 | TZ | Tanzania | none | none | none | none | 1 Jan 2027 | No service of the survey found. Zanzibar’s photos from drones stand in the world already (OpenAerialMap) |
 | 111 | UG | Uganda | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 112 | ET | Ethiopia | none | none | none | none | 1 Jan 2027 | data.moa.gov.et gives the index of the flights only |
-| 113 | NA | Namibia | none | none | none | none | 1 Jan 2027 | Nothing open found |
+| 113 | NA | Namibia | none | no licence | none | none | 1 Jan 2027 | Old: 1,218 sheets 1:50,000 of the Surveyor General answer well (namibia-topo.openstreetmap.org.za), but neither that page nor the letter of the man who put them there (lists.osgeo.org, Africa) names a licence. Photo, parcels, river levels: nothing open found |
 | 114 | BW | Botswana | none | none | none | none | 1 Jan 2027 | gov.bw lists the maps and data of its survey, no open service among them |
 | 115 | MU | Mauritius | none | none | none | none | 1 Jan 2027 | Nothing open found |
 | 116 | SC | Seychelles | none | none | none | none | 1 Jan 2027 | Nothing open found |
