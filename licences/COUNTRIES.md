@@ -20,7 +20,7 @@ this world may show? The list grows on the branch `maps`, a few places at a time
 Seen in the try-out of 1 January 2027 only, not yet in the world itself: the Faroe Islands' photo and South Tyrol's parcels (neither had come in when the
 picture was taken, some ten seconds after arriving), Moldova's photo of 2007, and Sydney, Newcastle and Wollongong, which came last. The Faroe Islands' parcels do
 come, but their lines and numbers are so pale that they hardly show on snow. Of every other source that is `new` one spot was looked at in the world
-itself; of Colombia's gauges the marks, not the readings. Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which
+itself; of Colombia's gauges the marks, not the readings. What came with Canada, Canberra and Adelaide later that day was not looked at in the world itself yet. Whoever looks gives the full commit of `maps` as `build`: without it GitHub does not say which
 one `maps` stands at.
 
 Not touched, because the lists alone may grow here: the words of two layers that count their countries, *Property boundaries* (`layers/city.js`) and
@@ -181,24 +181,24 @@ Not touched, because the lists alone may grow here: the words of two layers that
 | 151 | AU | … New South Wales | in | new: Sydney, 1826 to 2005; Newcastle, 1852 to 1966; Wollongong, 1955 and 2005 | in | none | 1 Jan 2027 | Old: Spatial Services, CC BY 4.0 (portal.spatial.nsw.gov.au, spatial.nsw.gov.au/copyright). Some thirty flights stand there, over other towns as well; 1943, 1986, 1991 and 1994 cover Sydney, but say “Creative Commons” and not which: worth a letter. River levels: WaterNSW (realtimedata.waternsw.com.au) turns GitHub’s machine away |
 | 152 | AU | … Queensland | in | other grid | in | no CORS | 1 Jan 2027 | Old: Brisbane from the air in 1946, CC BY 4.0 (data.qld.gov.au; the name of the service stands in CHECKED.md), in the grid MGA zone 56; the state’s own photos since 1930 are CC BY-NC, its printed maps come as files. River levels: water-monitoring.information.qld.gov.au, CC BY 4.0 |
 | 153 | AU | … Victoria | no CORS (2026) | no licence | in | no CORS | 1 Jan 2027 | Old: Melbourne from the air in 1945 (1945.melbourne, maps-collection.library.unimelb.edu.au), no licence named. River levels: data.water.vic.gov.au, CC BY 4.0 |
-| 154 | AU | … Tasmania | ? | ? | in | ? | | |
-| 155 | AU | … South Australia | ? | ? | ? | ? | | |
-| 156 | AU | … Western Australia | ? | ? | ? | ? | | |
-| 157 | AU | … Northern Territory | ? | ? | ? | ? | | |
-| 158 | AU | … Australian Capital Territory | in | ? | ? | ? | | |
-| 159 | CA | Canada | in: see below | in: Toronto | in: see below | in | | |
-| 160 | CA | … Ontario | in | in: Toronto | ? | in | | |
-| 161 | CA | … Quebec | in | ? | ? | in | | |
-| 162 | CA | … British Columbia | ? | ? | in | in | | |
-| 163 | CA | … Alberta | ? | ? | ? | in | | |
-| 164 | CA | … Saskatchewan | ? | ? | ? | in | | |
+| 154 | AU | … Tasmania | no licence | no licence | in | no licence | 1 Jan 2027 | Photo: the LIST, CC BY-NC-ND 3.0 AU (thelist.tas.gov.au). Old: its photos since the 1940s answer well (services.thelist.tas.gov.au, Raster/AerialPhoto1941_50 and so on), but name only their owner: worth a letter. River levels: portal.wrt.tas.gov.au, closed to other websites, and data.gov.au says “Licence: Not Specified” |
+| 155 | AU | … South Australia | no licence | new: the north-west of Adelaide, 1949 | no licence | no CORS | 1 Jan 2027 | Photo: the state’s map server (location.sa.gov.au) turns GitHub’s machine away. Old: Department for Environment and Water, CC BY 4.0 (data.sa.gov.au), as files for all Adelaide, as tiles for Port Adelaide and Enfield. Parcels: “Restricted”; the City of Adelaide’s are open as files. River levels: water.data.sa.gov.au, CC BY 4.0 |
+| 156 | AU | … Western Australia | no licence | no licence | no licence | none | 1 Jan 2027 | Photo: Landgate’s is called free, its record says “Custom (Other)” (catalogue.data.wa.gov.au). Old: the State Records Office’s maps (mapping.sro.wa.gov.au) name no terms. Parcels: Landgate’s lots answer well, but are “subject to Personal Use License”. River levels: kumina.water.wa.gov.au, tables to look at, “for general interest only” |
+| 157 | AU | … Northern Territory | none | none | none | none | 1 Jan 2027 | data.nt.gov.au has neither photo nor parcels; the territory’s map server breaks off when GitHub’s machine asks. Old: single scans in the library (territorystories.nt.gov.au). River levels: ntg.aquaticinformatics.net, a page without an interface |
+| 158 | AU | … Australian Capital Territory | in | new: 2012 to 2023 | none | none | 1 Jan 2027 | Old: ACTmapi, CC BY 4.0 (the item of each flight at arcgis.com); the flights of 2004 to 2011 and the plans of 1926, 1928 and 1943 name no licence. Parcels: CC BY 4.0, but as raw shapes, not as a map. A newer photo than the one of 2024 in the world stands there as well (ACT_Aerial_Imagery_Current) |
+| 159 | CA | Canada | in: Ontario, Quebec; new: see below | in: Toronto; new: see below | in: British Columbia; new: Regina | in | 1 Jan 2027 | Old: the National Air Photo Library has laid seven places out year by year, Open Government Licence (open.canada.ca, record 114417c3-41a4-4cf7-8acd-2eb9d16c97f3): Vancouver, Victoria, Regina, Ottawa, Markham, Halifax, Tuktoyaktuk. The old map sheets of the whole country (CanMatrix, 1944 to 2012) are open as files only |
+| 160 | CA | … Ontario | in | in: Toronto; new: Ottawa, 1950 to 2001; Markham, 1960 and 1974 | none | in | 1 Jan 2027 | Old: National Air Photo Library, Open Government Licence. Parcels: Toronto’s are open as files (open.toronto.ca), the city’s map service for them came back empty. A newer photo of the province (2023 to 2027) stands beside the one in the world: GEO_Imagery_Data_Service_2023to2027 |
+| 161 | CA | … Quebec | in | new: along the Ottawa, 1950 to 2001 | no licence | in | 1 Jan 2027 | Old: as Ontario; Montreal’s photos of 1947 to 1949 are single frames, CC BY-NC-SA (donneesquebec.ca). Parcels: Cadastre_allege (geo.environnement.gouv.qc.ca) answers well, “© Gouvernement du Québec” and no licence: worth a letter |
+| 162 | CA | … British Columbia | new: Vancouver, Surrey, Coquitlam, Port Coquitlam, Maple Ridge, Langley, Kelowna | new: Vancouver and around it, 1950 to 2023; Victoria, 1932 and 1950; round Kelowna, 1951 to 1984 | in | in | 1 Jan 2027 | Photo: each town’s own Open Government Licence, Langley CC BY 4.0; nothing for the whole province was found. Surrey’s photo of 1949 answers too, but is not among its open data: worth a letter. Delta, Saanich, Nanaimo: no licence. Old: National Air Photo Library and the same towns; Regional District of Central Okanagan |
+| 163 | CA | … Alberta | new: Strathcona County, east of Edmonton | no licence | none | in | 1 Jan 2027 | Photo: Strathcona County, 2025, Open Government Licence; Calgary’s: “All rights reserved”; Edmonton’s and Red Deer’s are open as files. Old: Calgary since 1924, “All rights reserved”; the province’s mosaics of 1949 to 1951 as files |
+| 164 | CA | … Saskatchewan | new: Regina; else no licence | new: Regina, 1947 to 2018 | new: Regina | in | 1 Jan 2027 | Photo, old photos, parcels: City of Regina, Open Government Licence (open.regina.ca); 1947 and 1967: National Air Photo Library. The whole province’s photo is sharp and quick (gis.saskatchewan.ca, SGIC_Public_Orthophotos), but “No further commercial re-distribution”: for a world that earns nothing the keeper may want it |
 | 165 | CA | … Manitoba | ? | ? | ? | in | | |
 | 166 | CA | … New Brunswick | ? | ? | ? | in | | |
-| 167 | CA | … Nova Scotia | ? | ? | ? | in | | |
+| 167 | CA | … Nova Scotia | ? | new: Halifax, 1947 and 1977 | ? | in | | Old: National Air Photo Library, Open Government Licence, found with Canada on 1 Jan. Not read yet: geonova.novascotia.ca/node/331 (photo) |
 | 168 | CA | … Prince Edward Island | ? | ? | ? | in | | |
 | 169 | CA | … Newfoundland and Labrador | ? | ? | ? | in | | |
-| 170 | CA | … Yukon | ? | ? | ? | in | | |
-| 171 | CA | … Northwest Territories | ? | ? | ? | in | | |
+| 170 | CA | … Yukon | ? | ? | ? | in | | Not read yet: open.yukon.ca/data/yukon-aerial-imagery-most-recent (photo); the parcels of the three territories at proxyinternet.nrcan.gc.ca (CLSS-SATC/ParcelService), which took 7 to 15 seconds over Whitehorse |
+| 171 | CA | … Northwest Territories | ? | new: Tuktoyaktuk, 1947 to 2004 | ? | in | | Old: National Air Photo Library, Open Government Licence, found with Canada on 1 Jan. Parcels: see Yukon |
 | 172 | CA | … Nunavut | ? | ? | ? | in | | |
 | 173 | AF | Afghanistan | ? | ? | ? | ? | | |
 | 174 | DZ | Algeria | ? | ? | ? | ? | | |
