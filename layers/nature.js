@@ -77,7 +77,7 @@
   const REGIONS = { GB: [[/Scotland/i, SCOTLAND]], IT: [[/Lombard/i, LOMBARDY], [/Veneto/i, VENETO], [/Trentino|Alto Adige|Südtirol|South Tyrol/i, TYROL]] }, gaugesFor = h => ((REGIONS[h.cc] || []).find(r => r[0].test(h.state || '')) || [])[1] || GAUGES[h.cc] || null;
 
   OW.layer({
-    id: 'rivers', group: 'nature', name: 'River levels', about: 'Water height at this hour, from the gauges of nine countries. Elsewhere, click a river to read its flow from a world model.',
+    id: 'rivers', group: 'nature', name: 'River levels', about: 'Water height at this hour, from the gauges of eleven countries. Elsewhere, click a river to read its flow from a world model.',
     source: ['National water agencies, GloFAS', 'https://github.com/FreeOpenWorld/OpenWorld/blob/main/SOURCES.md'], licence: 'open, credited for each country', go: [{ name: 'Elbe at Schöna', lat: 50.868, lon: 14.2352, agl: 420, heading: 350, pitch: -20 }, { name: 'The Thames in London', lat: 51.49, lon: -0.12, agl: 2600, heading: 60, pitch: -40 }, { name: 'The Hudson at Albany', lat: 42.62, lon: -73.76, agl: 4000, heading: 0, pitch: -42 }],
     start(on) {
       const pins = on.pins({ icon: 'gauge', alt: 12, labelRange: 60000 }); let src, at = null, busy = false, last = 0;
