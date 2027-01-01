@@ -100,6 +100,10 @@ of them again: `gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<number>/logs 
 (press this, wait, take a picture) and writes down every error. It is for trying out what somebody has reported, from wherever one
 works: `gh workflow run look.yml --ref main -f at='…' -f do="…"`; how is said at the top of `.github/workflows/look.yml`.
 
+`sources.mjs` tries out map services before one of them becomes a row of a list: on a page of the site's own address, so that a service which
+lets no other website read its pictures fails as it would in the world. It writes one line for each piece and one sheet with all of them as a
+picture. How is said at the top of `.github/workflows/sources.yml`; what was found country by country stands in `licences/COUNTRIES.md`.
+
 Three things to know when a run looks bad. Safari on GitHub's Macs shows no 3D picture at all, not even a plain green square,
 so its pictures of the screen are black where the world should be; `safari-…-world` is the world as the graphics card holds
 it. In the same way it sometimes falls silent for a quarter of a minute whenever a flat canvas is asked for: that is the
