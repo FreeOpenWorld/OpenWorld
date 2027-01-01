@@ -1,0 +1,15 @@
+__pycache__/
+
+# On the laptop only. Not part of the site, and never to be published by a careless "git add .":
+# the Blender program, pictures and reports made along the way, console logs, what goes through the workshop.
+BlenderSoftware/
+Claude outputs/
+Troubleshooting/
+workshop/in/
+workshop/out/
+workshop/done/
+workshop/failed/
+workshop/work/
+workshop/log/
+workshop/settings.txt
+update-from-github.bat

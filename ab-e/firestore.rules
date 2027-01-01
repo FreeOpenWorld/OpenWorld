@@ -1,0 +1,199 @@
+rules_version = '2';
+
+// The rules of Open World's database, as published in the Firebase console on 1 January 2027, with the proof that an account at
+// another service is its owner's. This file is the copy; the rules that count are the ones in the console. Before changing them:
+// edit tests/rules/firestore.proposed.rules, run the tests (cd tests && npm run test:rules), publish, and copy here.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // The keeper of Open World: one account. It may take a public thing off the shelf, remove a note from a
+    // public list of notes, remove words said in public, and read what visitors reported. It can read nobody's
+    // private streams and nobody's letters.
+    function keeper() {
+      return request.auth != null && request.auth.uid == 'KbhGDa094jXLdFYQrUQIi7piZnD3';
+    }
+
+    // Streams that people have woven into Open World.
+    // A public one is listed for every visitor. A private one can be read by its owner alone.
+    // A third way between the two. A thing with link == true is listed nowhere, and whoever has its
+    // name, twenty random letters that travel in the link its owner sends, can read that one thing.
+    // Only somebody who is signed in can make one, and only its owner can change or remove it.
+    match /weaves/{id} {
+      function mine() {
+        return request.auth != null && resource.data.owner == request.auth.uid;
+      }
+      // since 27 December 2026: what says where and how a thing stands is a closed list of small fields.
+      // Before, "home" could hold anything at all, up to the megabyte a document may weigh, so one visitor
+      // could fill the free database for everybody with a few hundred entries.
+      function placed(h) {
+        return h.keys().hasOnly(['lat', 'lon', 'name', 'turn', 'size', 'lift', 'form', 'life', 'words', 'made', 'shown', 'versions', 'first', 'level', 'solid', 'clip'])
+          && (!('lat' in h) || (h.lat is number && h.lat >= -90 && h.lat <= 90))
+          && (!('lon' in h) || (h.lon is number && h.lon >= -180 && h.lon <= 180))
+          && (!('name' in h) || (h.name is string && h.name.size() <= 60))
+          && (!('turn' in h) || h.turn is number)
+          && (!('size' in h) || h.size is number)
+          && (!('lift' in h) || h.lift is number)
+          && (!('form' in h) || (h.form is string && h.form.size() <= 12))
+          && (!('life' in h) || (h.life is string && h.life.size() <= 12))
+          && (!('words' in h) || (h.words is string && h.words.size() <= 320))
+          && (!('made' in h) || (h.made is string && h.made.size() <= 40000))
+          && (!('shown' in h) || h.shown is number || (h.shown is string && h.shown.size() <= 80))
+          && (!('first' in h) || (h.first is string && h.first.size() <= 60))
+          // The floor of a house an exhibition hangs on, whether a model's walls stop you, and which of its movements plays
+          && (!('level' in h) || (h.level is number && h.level >= -20 && h.level <= 200))
+          && (!('solid' in h) || h.solid is bool)
+          && (!('clip' in h) || (h.clip is number && h.clip >= -2 && h.clip <= 99))
+          && (!('versions' in h) || (h.versions is list && h.versions.size() <= 12));
+      }
+      function sound(d) {
+        return d.keys().hasOnly(['owner', 'by', 'kind', 'ref', 'name', 'public', 'link', 'home', 'items', 'at', 'cells', 'proof'])
+          && d.owner == request.auth.uid
+          && d.by is string && d.by.size() <= 40
+          && d.kind is string && d.kind.size() <= 12
+          && d.ref is string && d.ref.size() <= 600
+          && d.name is string && d.name.size() > 0 && d.name.size() <= 60
+          && d.public is bool
+          && (!('link' in d) || d.link is bool)
+          && d.home is map && placed(d.home)
+          && d.at is number && d.at > 0 && d.at < request.time.toMillis() + 86400000
+          && (!('items' in d) || (d.items is list && d.items.size() <= 300))
+          // since 1 January 2027: that an account at another service is really its owner's (server/proofs). Whether it holds is
+          // checked by every page that shows the thing; here it only has to be there
+          && (!('proof' in d) || (d.proof is string && d.proof.size() >= 100 && d.proof.size() <= 1100))
+          // since 29 December 2026: the squares of the map a public thing stands in, so that whoever comes by can ask for what
+          // stands round them instead of reading the whole shelf
+          && (!('cells' in d) || (d.cells is list && d.cells.size() <= 300));
+      }
+      // a thing that names an account somewhere else is only kept with a proof. What was kept before there were any may be
+      // moved and renamed, but not made into another account, and not opened to everybody
+      function foreign(d) { return d.kind in ['bsky', 'masto', 'github', 'inat', 'osm', 'listen', 'commons', 'wiki', 'feed']; }
+      function theirs(d) { return !foreign(d) || 'proof' in d; }
+      function asbefore(d) {
+        return resource.data.kind == d.kind && resource.data.ref == d.ref
+          && (d.public == false || resource.data.public == true) && (d.get('link', false) == false || linked());
+      }
+      // the name of a new entry is plain letters, digits, dash and underscore, so that it can never
+      // be mistaken for part of an address; and only its owner can take the name "<their id>-self", which the
+      // page uses for a visitor's own settings.
+      function named() {
+        return id.matches('[A-Za-z0-9_-]{1,64}')
+          && (!id.matches('.*-self') || id == request.auth.uid + '-self');
+      }
+      function linked() { return resource.data.get('link', false) == true; }
+      // the keeper: a public thing may be made private, and its list of notes may get shorter. Nothing else.
+      // The same for a thing somebody shows by its link, whose link the keeper may switch off, never on.
+      // "shorter" now means that every note that stays is one that was there before, unchanged.
+      // Before, the keeper could put other words into a note as long as the list did not grow.
+      function tidied() {
+        return keeper() && (resource.data.public == true || linked())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['public', 'link', 'items'])
+          && (request.resource.data.get('link', false) == false || linked())
+          && (request.resource.data.public == false || request.resource.data.public == resource.data.public)
+          && request.resource.data.get('items', []) is list
+          && request.resource.data.get('items', []).size() <= resource.data.get('items', []).size()
+          && resource.data.get('items', []).hasAll(request.resource.data.get('items', []));
+      }
+      // One thing can be fetched by its name if its owner lets the link work. A list of things still
+      // shows public ones and one's own only, so nobody can go looking for what is shown by link.
+      allow get: if resource.data.public == true || mine() || linked();
+      allow list: if resource.data.public == true || mine();
+      // the cap: a thing is made only together with the count of its owner's things going up by one, and
+      // taken out together with that count going down by one: both in one step (a batch), which happens whole or
+      // not at all. The count is the entry counts/<owner> below, and it cannot be higher than the limit there.
+      // The settings entry "<id>-self" is no thing and is not counted. Things made before the count existed can
+      // be taken out without it, as long as the count stands at none.
+      function tally() { return /databases/$(database)/documents/counts/$(request.auth.uid); }
+      function had() { return exists(tally()) ? get(tally()).data.n : 0; }
+      function counted(step) { return existsAfter(tally()) && getAfter(tally()).data.n == had() + step && getAfter(tally()).data.last == id; }
+      function uncounted() { return had() == 0 && (!existsAfter(tally()) || getAfter(tally()).data.n == 0); }
+      function settings() { return id == request.auth.uid + '-self'; }
+      allow create: if request.auth != null && named() && sound(request.resource.data) && theirs(request.resource.data) && (settings() || counted(1));
+      allow update: if (mine() && sound(request.resource.data) && (theirs(request.resource.data) || asbefore(request.resource.data))) || tidied();
+      allow delete: if mine() && (settings() || counted(-1) || uncounted());
+    }
+
+    // the cap: how many things an account keeps: n, and the name of the thing that was last made or taken
+    // out. It can only move by one, and only in the same step in which that very thing of the account's own
+    // appears or disappears. So nobody can set it back by hand and nobody can count twice for one thing.
+    // 150 is the limit; js/me.js names the same number to say so before the database has to refuse.
+    match /counts/{uid} {
+      function c() { return request.resource.data; }
+      function thing() { return /databases/$(database)/documents/weaves/$(c().last); }
+      function fits() {
+        return request.auth != null && request.auth.uid == uid
+          && c().keys().hasOnly(['n', 'last']) && c().n is int && c().n >= 0 && c().n <= 150
+          && c().last is string && c().last.matches('[A-Za-z0-9_-]{1,64}') && c().last != uid + '-self';
+      }
+      function up(was) { return c().n == was + 1 && !exists(thing()) && existsAfter(thing()) && getAfter(thing()).data.owner == uid; }
+      function down(was) { return c().n == was - 1 && exists(thing()) && get(thing()).data.owner == uid && !existsAfter(thing()); }
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow create: if fits() && up(0);
+      allow update: if fits() && (up(resource.data.n) || down(resource.data.n));
+      allow delete: if request.auth != null && request.auth.uid == uid && resource.data.n == 0;
+    }
+
+    // What people say to each other about a thing that was woven in.
+    // open == true: words that stand beside the thing for every visitor. open == false: a letter, which only its
+    // writer and the one it is written to can read.
+    // Words are written to the owner of a public thing, or by that owner in answer to somebody who wrote first.
+    // The name of an entry is its writer and the quarter minute it was written in, so nobody writes more than four
+    // a minute and nothing can be written over.
+    match /words/{id} {
+      function d() { return request.resource.data; }
+      function thing() { return get(/databases/$(database)/documents/weaves/$(d().weave)).data; }
+      function first() { return get(/databases/$(database)/documents/words/$(d().re)).data; }
+      function party() {
+        return request.auth != null && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+      }
+      allow read: if resource.data.open == true || party();
+      // what the words are about is the thing itself or one note in it, never something else
+      // (the line with split). Before, words could be set beside any thing by naming another one.
+      // words that stand in public carry no piece of the thing (no title, no spot), so that nothing
+      // of it stays readable beside somebody's remark once its owner makes it private or takes it out.
+      allow create: if request.auth != null
+        && d().keys().hasOnly(['weave', 'about', 'title', 'owner', 'to', 'from', 'by', 'text', 'open', 'at', 'lat', 'lon', 're'])
+        && d().at is int
+        && id == request.auth.uid + '_' + string(int(d().at / 15000))
+        && d().at > request.time.toMillis() - 300000 && d().at < request.time.toMillis() + 300000
+        && d().from == request.auth.uid
+        && d().to is string && d().to != d().from
+        && d().owner is string
+        && d().weave is string && d().weave.size() > 0 && d().weave.size() <= 64
+        && d().about is string && d().about.size() > 0 && d().about.size() <= 140
+        && d().about.split('/')[0] == d().weave
+        && d().title is string && d().title.size() <= 80
+        && d().by is string && d().by.size() <= 40
+        && d().text is string && d().text.size() > 0 && d().text.size() <= 1000
+        && d().open is bool
+        && (!('lat' in d()) || (d().lat is number && d().lat >= -90 && d().lat <= 90)) && (!('lon' in d()) || (d().lon is number && d().lon >= -180 && d().lon <= 180))
+        && (d().open == false || (d().title == '' && !('lat' in d()) && !('lon' in d())))
+        && thing().public == true && thing().owner == d().owner
+        && ((!('re' in d()) && d().to == d().owner)
+          || (d().re is string && d().from == d().owner && first().to == request.auth.uid && first().from == d().to));
+      allow delete: if request.auth != null
+        && (resource.data.from == request.auth.uid
+          || resource.data.owner == request.auth.uid
+          || (resource.data.to == request.auth.uid && resource.data.open == false)
+          || (keeper() && resource.data.open == true));
+    }
+
+    // What visitors tell the keeper is wrong. Anybody signed in can write one, once a minute. Only the keeper reads them.
+    match /reports/{id} {
+      function r() { return request.resource.data; }
+      allow create: if request.auth != null
+        && r().keys().hasOnly(['weave', 'about', 'title', 'why', 'from', 'by', 'at', 'lat', 'lon'])
+        && r().at is int
+        && id == request.auth.uid + '_' + string(int(r().at / 60000))
+        && r().at > request.time.toMillis() - 300000 && r().at < request.time.toMillis() + 300000
+        && r().from == request.auth.uid
+        && r().weave is string && r().weave.size() <= 64
+        && r().about is string && r().about.size() <= 140
+        && r().title is string && r().title.size() <= 80
+        && r().by is string && r().by.size() <= 40
+        && r().why is string && r().why.size() > 0 && r().why.size() <= 500
+        && (!('lat' in r()) || (r().lat is number && r().lat >= -90 && r().lat <= 90)) && (!('lon' in r()) || (r().lon is number && r().lon >= -180 && r().lon <= 180));
+      allow read, delete: if keeper();
+    }
+  }
+}

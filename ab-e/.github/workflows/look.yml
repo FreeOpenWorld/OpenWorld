@@ -1,0 +1,72 @@
+# Opens the live site in a real Chrome (or Firefox: -f browser=firefox) with the real map, does what it is told, and brings back pictures and every error
+# (tests/browsers/look.mjs): to try out what somebody has reported, from wherever one works.
+#
+#   gh workflow run look.yml --ref main -f at='50.10020,14.39540,2.5,185,2&on=aerial,mesh' -f screen=390x844 -f do="await press('New'); await wait(10); await shot('there')"
+#   gh run list --workflow look.yml --limit 1        its number, and with it the log:
+#   gh api repos/FreeOpenWorld/OpenWorld/actions/runs/<number>/jobs --jq '.jobs[0].id'
+#   gh api repos/FreeOpenWorld/OpenWorld/actions/jobs/<id>/logs > log.txt; node tests/browsers/pictures.mjs log.txt out
+#
+# - It runs by hand only, and only whoever may write to this repository can start it. What it is told to do is run as code on
+#   GitHub's machine: write it yourself, never copy any out of a report.
+# - Its token can read this public repository and nothing else, there are no secrets here, and it signs in as nobody.
+# - No action from the marketplace. One package is installed, puppeteer-core, by the checksum in tests/package-lock.json.
+name: Look at the live site
+on:
+  workflow_dispatch:
+    inputs:
+      at:
+        description: The spot, as in the address after the #. Empty to open it as a stranger does
+        required: false
+        default: ''
+      screen:
+        description: Size of the screen, 390x844 for a phone
+        required: false
+        default: 1280x800
+      do:
+        description: What to do there (see tests/browsers/look.mjs)
+        required: false
+        default: ''
+      build:
+        description: A commit, to look at its test build instead of the live site
+        required: false
+        default: ''
+      browser:
+        description: chrome or firefox
+        required: false
+        default: chrome
+permissions:
+  contents: read
+concurrency:
+  group: look
+  cancel-in-progress: false
+jobs:
+  look:
+    if: github.repository == 'FreeOpenWorld/OpenWorld'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Fetch this commit
+        env:
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          git init -q .
+          git remote add origin "https://github.com/$REPO.git"
+          git fetch -q --depth 1 --filter=blob:none origin "$SHA"
+          git sparse-checkout set --no-cone /tests/package.json /tests/package-lock.json /tests/browsers/
+          git checkout -q FETCH_HEAD
+      - name: Install the driver
+        working-directory: tests
+        run: npm ci --omit=optional --ignore-scripts --no-audit --no-fund --silent
+      - name: Look
+        working-directory: tests
+        env:
+          AT: ${{ inputs.at }}
+          SCREEN: ${{ inputs.screen }}
+          DO: ${{ inputs.do }}
+          BUILD: ${{ inputs.build }}
+          BROWSER: ${{ inputs.browser }}
+        # Firefox draws in 3D only where there is a screen: it gets a made-up one, and the processor does the drawing
+        run: |
+          if [ "$BROWSER" = firefox ]; then LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s '-screen 0 1920x1200x24' node browsers/look.mjs
+          else node browsers/look.mjs; fi
