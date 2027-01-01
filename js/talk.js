@@ -160,7 +160,7 @@ ${re ? '' : '<label><input type="radio" name="to" value="keeper"><span><b>The ke
 
   /* ---- who is here: letters are looked for now and then, and the keeper is known by what the database lets them read ---- */
   let timer = 0; const look = () => { if (uid() && !document.hidden) T.mail(true).catch(() => {}); };
-  if (can()) me.watch(async u => { clearInterval(timer); mail = null; T.unread = 0; T.keeper = false; if (OW.plan && OW.plan.mine === 'plus') OW.plan.mine = 'free'; /* what the keeper had open does not stay open for whoever signs in next */ if (OW.ui && OW.ui.who) OW.ui.who(); if (!u) return;
+  if (can()) me.watch(async u => { clearInterval(timer); mail = null; T.unread = 0; T.keeper = u ? undefined /* not known yet */ : false; if (OW.plan && OW.plan.mine === 'plus') OW.plan.mine = 'free'; /* what the keeper had open does not stay open for whoever signs in next */ if (OW.ui && OW.ui.who) OW.ui.who(); if (!u) return;
     timer = setInterval(look, 300000); setTimeout(look, 2500);
     try { await me.db.find('reports', [], true, 1); T.keeper = true; if (OW.plan) OW.plan.mine = 'plus'; if (OW.ui && OW.ui.who) OW.ui.who(); } catch (e) { T.keeper = false; } });
 })();

@@ -635,6 +635,7 @@ label.tick { display: flex !important; gap: 12px; align-items: flex-start; paddi
 #loom .nums { grid-template-columns: 1fr 1fr; margin: 0 0 12px 29px; } #loom .nums label > span { font-size: 13px; }
 
 /* ---- avatars (js/folk.js, js/avatar.js, js/home.js) ---- */
+.spoken.dreamt { font-style: italic; border-style: dashed; }
 .spoken { position: fixed; left: 0; top: 0; margin: 0; max-width: 250px; padding: 9px 14px 10px; background: var(--glass); border: 1px solid var(--line); border-bottom-color: var(--sun); color: var(--chalk); font: 400 17px/1.3 var(--serif); pointer-events: none; z-index: 2; }
 #card .livesNow { font: 400 18px/1.35 var(--serif); color: var(--chalk); }
 .daylist { list-style: none; margin: 10px 0 0; padding: 0; font-size: 14px; } .daylist li { display: grid; grid-template-columns: 52px 1fr; gap: 0 10px; padding: 3px 0; color: rgba(244, 239, 230, .88); } .daylist b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--haze); } .daylist .past { opacity: .5; } .daylist .now, .daylist .now b { color: var(--sun); }

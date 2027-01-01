@@ -882,10 +882,10 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
   function loom(first, say0, then) {
     if (first && first.avatar && OW.avatar) { OW.avatar.begin(); return; } /* that one asks who you are at its end, not at its beginning */
     const d = document.getElementById('loom'), box = document.getElementById('loomIn'), from = OW.profile && OW.profile.left ? OW.profile.left() : null; if (!d.open) d.from = from; const put1 = p => { box.replaceChildren(p); box.scrollTop = 0; const b = d.from && [...p.querySelectorAll('button.quiet')].find(x => x.textContent === 'All you can do'); if (b) b.textContent = '‹ ' + d.from.s.name; }; footSay('', 'none'); // what the last weaving said is old news now
-    const signin = next => {
+    const signin = (next, wish = null) => { /* wish: what one had in mind when one was asked to sign in */
       const p = el('div', 'one', '<h3>Sign in</h3><p>What you add is kept for you, on every device. For each thing you decide who may see it.</p><button type="button" class="act" disabled>Continue with Google</button><p class="note" data-tone="load">Fetching Google’s sign-in</p><p class="fine">Google tells this page your name and your picture, nothing else. What you add is stored in the European Union. You can delete your account, with all of it, at any time. <a href="' + esc(H.privacy()) + '" target="_blank" rel="noopener noreferrer">What is kept about you</a>.</p>'), b = p.querySelector('button'), n = p.querySelector('.note'), say = (t, tone) => { n.textContent = t; n.dataset.tone = tone || ''; };
       if (!me || !me.can) say('Signing in works on freeopenworld.github.io/OpenWorld only', 'warn'); else me.load().then(() => { if (me.user) return next(); b.disabled = false; say('', 'none'); }, e => say(me.why(e), 'warn'));
-      b.onclick = () => { say('Waiting for Google’s window', 'load'); me.signIn().then(async () => { if (OW.guide && (await OW.guide.due().catch(() => false))) { d.close(); OW.guide.open(); } else next(); }, e => say(me.why(e), 'warn')); }; put1(p); // somebody new is welcomed first (js/guide.js)
+      b.onclick = () => { say('Waiting for Google’s window', 'load'); me.signIn().then(async () => { if (OW.guide && (await OW.guide.due().catch(() => false))) { d.close(); OW.guide.open(0, wish); } else next(); }, e => say(me.why(e), 'warn')); }; put1(p); // somebody new is welcomed first (js/guide.js), and then goes on with what he had in mind. Until 1 January 2027 that was forgotten
     };
     const account = () => {
       if (!me || !me.user) return signin(account); const n = [...docs.values()].filter(s => s.owner === me.user.uid).length;
@@ -940,9 +940,9 @@ void main() { vec4 t = texture(uTex, vQ); if (t.a < .5) discard; vec3 c = pow(t.
       if (w.pick || w.lines) { for (const i of f.querySelectorAll('input[type=file]')) i.onchange = () => { const xs = [...i.files]; i.value = ''; if (xs.length) chosen(xs, i.hasAttribute('data-folder')); }; const g = OW.drive && OW.drive.button((xs, _, lost) => chosen(xs, false, lost), { say }); if (g) f.querySelector('[data-from]').append(g); }
       put1(f); const i = w.lines ? null : f.querySelector('textarea, input[name=ref]'); if (i) i.focus(); if (say0 && wi) { wi.value = say0; wi.oninput(); }
     };
-    if (first === 'in') { if (me && me.user) return then && then(); if (!d.open) d.showModal(); return signin(() => { d.close(); if (then) then(); }); } // somebody else needs a signed-in visitor (js/talk.js)
+    if (first === 'in') { if (me && me.user) return then && then(); if (!d.open) d.showModal(); return signin(() => { d.close(); if (then) then(); }, then); } // somebody else needs a signed-in visitor (js/talk.js)
     if (!d.open) d.showModal(); if (first && first.laid) { const z = first.laid, r = laid(z); if (r !== LAID) r.then(m => { d.close(); footSay(m); }, e => { d.close(); footSay(why(e, WAY.file), 'warn'); }); return; } /* a parcel that was dropped onto the world */
-    if (first === 'me') { if (OW.profile && me && me.user) { d.close(); return OW.profile.open(); } return account(); } if (!me || !me.user) return signin(() => (first ? one(first) : ways())); if (first) one(first); else ways();
+    if (first === 'me') { if (OW.profile && me && me.user) { d.close(); return OW.profile.open(); } return account(); } if (!me || !me.user) return signin(() => (first ? one(first) : ways()), first ? () => loom(first) : null); if (first) one(first); else ways();
   }
   function foot() {
     const f = el('div', 'weave', '<div><button type="button" class="act" >Weave something in</button><button type="button" class="quiet every">All that others wove in</button></div><p class="note" data-tone="none"></p>'), n = f.querySelector('.note'); f.querySelector('.every').onclick = () => OW.profile.open('woven');

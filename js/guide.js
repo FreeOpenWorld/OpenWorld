@@ -77,13 +77,13 @@
 
   /* ---- the welcome: one screen with the world behind it (OW.scene in js/ui.js builds it), and from there the tiles of
      What you can do, in the menu ---- */
-  function open(step = 0) {
+  function open(step = 0, wish = null) { /* wish: what somebody new had in mind when he was asked to sign in. It goes on once this is closed */
     if (step) return OW.profile.open('can');
     const d = $('#guide'), box = $('#guideIn'), back = $('#guideBack'), skip = $('#guideSkip');
     const done = () => { if (me && me.user) mark(); if (d.open) d.close(); if (OW.view) OW.view.canvas.focus({ preventScroll: true }); };
-    back.hidden = true; skip.onclick = done; d.onclose = () => { if (me && me.user) mark(); }; /* closed in any way counts as seen */
+    back.hidden = true; skip.onclick = done; d.onclose = () => { if (me && me.user) mark(); const w = wish; wish = null; if (w) w(); }; /* closed in any way counts as seen */
     if (!d.open) d.showModal(); box.replaceChildren();
-    OW.scene(box, { over: 'Welcome' + (me.user ? ', ' + me.user.name.split(/\s+/)[0] : ''), head: 'This world is yours to add to.', line: 'What you add is private until you open it to others.', acts: [{ name: 'Show me what I can do', go: () => { done(); OW.profile.open('can'); } }, { name: 'Just look around', quiet: true, go: done }], foot: 'Open World is free. All of this is in the menu.' });
+    OW.scene(box, { over: 'Welcome' + (me.user ? ', ' + me.user.name.split(/\s+/)[0] : ''), head: 'This world is yours to add to.', line: 'What you add is private until you open it to others.', acts: [...(wish ? [{ name: 'Go on', go: done }] : []), { name: 'Show me what I can do', quiet: !!wish, go: () => { wish = null; done(); OW.profile.open('can'); } }, ...(wish ? [] : [{ name: 'Just look around', quiet: true, go: done }])], foot: 'Open World is free. All of this is in the menu.' });
   }
 
   /* ---- an AI of the visitor's own ----

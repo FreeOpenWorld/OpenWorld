@@ -229,6 +229,8 @@
     likes: ['We talked about {t}, and I noticed that I wanted to hear more.', 'Somebody talked to me about {t}. I think I am beginning to like it.', 'I had never given {t} much thought. Since that conversation I do.', 'There was a talk about {t}, and it has followed me home.'],
     thinks: ['I have been turning something over since we talked. {t}', 'I talked with somebody, and on the way home I had an opinion. {t}', 'Something has settled in my head. {t}'],
     wonders: ['A question has moved in with me. {t}', 'I took a question home from a conversation. {t}', 'Somebody said something, and now I keep asking myself: {t}'] };
+  /* what it dreamed last night while its maker talked to it (js/mind.js) */
+  const DREAMT = ['I had a dream. {t}', 'I woke up with a dream still in my hand. {t}', 'In the night somebody talked into my dream. {t}', '{t} That was the dream. I am writing it down before it goes.', 'What a night. {t}'];
   const CLASS = { park: 'out', view: 'out', play: 'out', run: 'out', cafe: 'sit', food: 'sit', pub: 'sit', lunch: 'sit', library: 'think', museum: 'think', stage: 'think', learn: 'think', other: 'think', shop: 'do', sport: 'do' };
 
   /* ---- hours and lengths as one says them; whoever is orderly looks at the clock ---- */
@@ -311,6 +313,7 @@
     P1.push(fill(voice(p.feel < 0.28 ? 'low' : p.feel < 0.72 ? 'mid' : 'high'), { at: at(up, exact) }));
     if (air && (AIR[air].length > 2 || r('air') < 0.75)) P1.push(fill(one('air' + air, AIR[air]), { max: deg(w.max) }));
     else if (!great && r('week') < 0.4) P1.push(day === 1 && work ? 'Monday. Nobody is to blame for it.' : day === 5 && work ? 'Friday. One can hear it in people’s voices.' : day === 6 && !work ? 'Saturday, and nobody waiting for me anywhere.' : day === 0 && !work ? 'Sunday. Even the street took its time.' : day === 3 && work ? 'The middle of the week, neither hill nor valley.' : '');
+    const dreamt = (a.learned || []).filter(x => x.k === 'dream' && x.d === D - 1).pop(); if (dreamt) P1.push(one('dreamt', DREAMT).replace('{t}', () => dreamt.t));
     if (p.fled) P1.push(one('fled', ['I was supposed to go to work today. I did not. I wanted the day for myself.', 'Then I did something I seldom do: I did not go to work. I will explain it to myself later.', 'I did not go to work today. The sky did not fall in. I looked.']));
 
     /* ---- moving in ---- */
@@ -370,6 +373,7 @@
     /* ---- the name of the day ---- */
     const short = (n, most = 26) => n.length <= most, c = chief, cn = c && c.t === 'out' ? c.s.n : '', t = [];
     if (PT.length) t.push([3.8, one('T10', ['A conversation', 'What somebody told me', 'Talked, and listened'])]);
+    if (dreamt) t.push([3.6, one('T11', ['What I dreamed', 'A dream, and then the day', 'After the dream'])]);
     if (here === 0) t.push([9, 'The first day']); if (here === 365) t.push([9, 'A year here']); if (md === '12-31') t.push([8, 'The last of the year']); if (md === '1-1') t.push([8, 'A new year']); if (p.fled) t.push([6, one('T0', ['A day I took for myself', 'Not at work', 'The day I stayed away'])]);
     if (c && c.t === 'out') { if (c.it.why === 'wish') t.push([5, a.wish.t.length < 30 ? cap(a.wish.t) : 'What I had wanted to do']); if (c.it.why === 'instead') t.push([5, 'Not where I was going']); if (c.it.times === 1 && short(cn, 22)) t.push([c.it.taste > 0.6 ? 4.6 : 3.2, one('T1', [`${cn}, for the first time`, c.it.taste > 0.6 ? `Found: ${cn}` : `A look at ${cn}`])]); if (c.it.why === 'habit') t.push([3, `As on every ${WEEK[day]}`]); if (/^(?:stage|museum|library|learn)$/.test(c.s.k)) t.push([3, one('T2', ['Something to think about', 'A full head', short(cn) ? `An hour or two at ${cn}` : 'An hour or two away', c.s.k === 'stage' ? 'When the lights went down' : 'Quiet, please', c.s.k === 'library' ? 'Four books and no ending' : 'What I understood of it'])]); if (short(cn)) t.push([2.2, one('T3', [cn, `To ${cn} and back`, `${cn} again`].slice(0, c.it.times > 1 ? 3 : 2))]); }
     if (c && c.t === 'run') t.push([2.6, `${c.km.toFixed(1)} kilometres`]); if (air === 'snow') t.push([4.2, 'Snow']); if (air === 'wet') t.push([2.6, one('T4', ['Rain', 'The day it rained'])]); if (air === 'hot') t.push([3.4, `${cap(deg(w.max))} degrees`]); if (air === 'fog') t.push([3.6, 'Fog']); if (km > 7) t.push([3.4, `${Math.round(km)} kilometres on foot`]); if (full) t.push([2.4, 'Full moon']);

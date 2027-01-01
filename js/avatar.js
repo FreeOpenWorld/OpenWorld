@@ -50,7 +50,7 @@
      work: [from, to] or null, days: [0 to 6] }, work: { n, lat, lon } or null, ways: { out, far, talk, plan } (0 to 4, from its
      nature), goes: [kinds], haunts: [[kind, name, lat, lon]] (what it may find round its home), stops: [[name, lat, lon] or null, ...],
      has: [what stands in its home and matters for an evening] or null, look: js/figure.js, house: js/home.js or null,
-     learned: [{ k: 'knows', 'likes', 'thinks' or 'wonders', t: the words, d: the day it came, in days since 1970 }] (js/mind.js) }
+     learned: [{ k: 'knows', 'likes', 'thinks', 'wonders' or 'dream', t: the words, d: the day it came, in days since 1970 }] (js/mind.js) }
      Earlier ones are read too: those of version 2 had their ways set by hand and keep them, and the first ones, of December 2026, knew
      only lines, a night and a coat: they go to parks and cafés */
   const text = (s, n) => H.short(String(s ?? '').replace(/\s+/g, ' ').trim(), n), list = (l, most, n) => { const seen = new Set(); return (Array.isArray(l) ? l : []).slice(0, most * 3).map(s => (typeof s === 'string' ? text(s, n) : '')).filter(s => s && !seen.has(s.toLowerCase()) && seen.add(s.toLowerCase())).slice(0, most); };
@@ -64,7 +64,7 @@
     return { v: 3, seed: /^[A-Za-z0-9]{4,24}$/.test(j.seed || '') ? j.seed : '', born: Number.isInteger(j.born) && j.born > 18000 && j.born < 80000 ? j.born : 0, zone: typeof j.zone === 'string' && /^[A-Z][A-Za-z_]{1,24}(?:\/[A-Za-z0-9_+-]{1,30}){0,2}$/.test(j.zone) ? j.zone : '', of: list(j.of, 6, 24), does: text(j.does, 60), lines: list(j.lines, LINES, LONG), likes: list(j.likes, 14, 28), speaks: list(j.speaks, 8, 24),
       day: { up: hour(d.up, 7), bed: hour(d.bed, 23), work: w && w.every(v => v !== null) && w[0] !== w[1] ? w : null, days }, work: wk ? { n: wk[0], lat: wk[1], lon: wk[2] } : null, nature, wish: wish && wish.t ? wish : null, ways: nature.length ? OW.life.ways(nature) : { out: grade(wy.out, 2), far: grade(wy.far, 2), talk: grade(wy.talk, 2), plan: grade(wy.plan, 2) }, has: Array.isArray(j.has) ? ['tv', 'piano', 'plant', 'desk', 'shelf'].filter(k => j.has.includes(k)) : null,
       goes: [...new Set((Array.isArray(j.goes) ? j.goes : []).filter(k => typeof k === 'string' && has.call(K, k)))].slice(0, 8), haunts: (Array.isArray(j.haunts) ? j.haunts : []).slice(0, 40).map(h => { if (!Array.isArray(h) || typeof h[0] !== 'string' || !has.call(K, h[0])) return null; const p = spot(h[1], h[2], h[3]); return p && (h[0] === 'other' || !OW.life.NOT.test(p[0])) ? [h[0], ...p] : null; }).filter(Boolean),
-      learned: (Array.isArray(j.learned) ? j.learned : []).slice(-60).map(x => (x && typeof x === 'object' && /^(?:knows|likes|thinks|wonders)$/.test(x.k) && Number.isInteger(x.d) && x.d > 18000 && x.d < 80000 ? { k: x.k, t: text(x.t, x.k === 'likes' ? 28 : 170), d: x.d } : null)).filter(x => x && x.t),
+      learned: (Array.isArray(j.learned) ? j.learned : []).slice(-60).map(x => (x && typeof x === 'object' && /^(?:knows|likes|thinks|wonders|dream)$/.test(x.k) && Number.isInteger(x.d) && x.d > 18000 && x.d < 80000 ? { k: x.k, t: text(x.t, x.k === 'likes' ? 28 : x.k === 'dream' ? 200 : 170), d: x.d } : null)).filter(x => x && x.t),
       stops: (Array.isArray(j.stops) ? j.stops : []).slice(0, 2).map(q => (Array.isArray(q) ? spot(q[0], q[1], q[2]) : null)), look: OW.figure.clean(j.look), house: OW.homes && OW.homes.clean ? OW.homes.clean(j.house) : null };
   };
   A.pack = f => JSON.stringify(f);
