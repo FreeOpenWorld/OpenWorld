@@ -19,7 +19,7 @@
      came back. A server that has answered nothing since the page was opened, and left two questions open one after the other, is silent for ten minutes, and whoever would lay its maps on the ground looks for others
      (layers/time.js) or says so (layers/city.js). Where the browser itself gave up after a long wait, one question is enough */
   const doors = new Map(), door = url => { const h = url.split('/')[2]; let d = doors.get(h); if (!d) doors.set(h, (d = { open: false, n: 0, t: 0 })); return d; };
-  const left = (url, e, took) => { if (navigator.onLine === false) return; const d = door(url), now = Date.now(); if (e.name === 'TypeError' && took > 15000) d.n = 2; else if (now - d.t > 1500) d.n++; d.t = now; };
+  const left = (url, e, took) => { if (typeof navigator === 'object' && navigator.onLine === false) return; const d = door(url), now = Date.now(); if (e.name === 'TypeError' && took > 15000) d.n = 2; else if (now - d.t > 1500) d.n++; d.t = now; };
   const silent = url => { const d = doors.get(String(url).split('/')[2]); return !!d && !d.open && d.n > 1 && Date.now() - d.t < 600000; };
 
   /* what is under way just now. When somebody comes back to a page that was out of sight (js/awake.js), it is asked for anew: the old question may have
@@ -32,10 +32,10 @@
       for (let a = 0, again = 0; ; a++) {
         const ac = new AbortController(), to = setTimeout(() => ac.abort(), o.timeout || 25000), stop = () => ac.abort(), f = { ac, woken: false };
         if (o.signal) { if (o.signal.aborted) { clearTimeout(to); throw new DOMException('stopped', 'AbortError'); } o.signal.addEventListener('abort', stop); }
-        const t0 = performance.now(); flying.add(f); try {
+        const t0 = Date.now(); flying.add(f); try {
           let r = await fetch(url, { signal: ac.signal, headers: o.headers }); door(url).open = true; if (!r.ok) throw new Busy(r.status); if (o.max) r = await within(r, o.max, ac, o.big);
           return o.as === 'text' ? await r.text() : o.as === 'blob' ? await r.blob() : o.as === 'buffer' ? await r.arrayBuffer() : await r.json();
-        } catch (e) { if (f.woken && !(o.signal && o.signal.aborted) && again++ < 5) { a--; continue; } if (!e.status && !(o.signal && o.signal.aborted)) left(url, e, performance.now() - t0); if ((o.signal && o.signal.aborted) || a >= (o.tries ?? 2) - 1 || (e.status && e.status < 500 && e.status !== 429)) throw e; await wait(900 * (a + 1) ** 2); }
+        } catch (e) { if (f.woken && !(o.signal && o.signal.aborted) && again++ < 5) { a--; continue; } if (!e.status && !(o.signal && o.signal.aborted)) left(url, e, Date.now() - t0); if ((o.signal && o.signal.aborted) || a >= (o.tries ?? 2) - 1 || (e.status && e.status < 500 && e.status !== 429)) throw e; await wait(900 * (a + 1) ** 2); }
         finally { clearTimeout(to); flying.delete(f); if (o.signal) o.signal.removeEventListener('abort', stop); }
       }
     } finally { free(); }
