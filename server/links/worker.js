@@ -4,27 +4,32 @@
    not read a page of somebody else, so this file does it: a Cloudflare Worker on the free plan. It fetches the page when somebody asks for
    it, takes out four things and forgets the rest: its name, what it says about the measures, one line of description, and how many pictures it has.
    The pictures are asked for one by one, by their number, and only those that the page itself names are fetched. So nobody can fetch
-   whatever they like through here.
+   whatever they like through here: a page comes back as those four things, and as a text only what reads as a feed or a table.
 
    POST /page      { url }      -> { name, about, size: { w, d, h } in centimetres, pictures }   or { why }
    POST /picture   { url, n }   -> the n-th picture of that page
+   POST /feed      { url }      -> the text of a feed or a table                                                            or { why }
    GET  /                       -> { ok: true }
+
+   And since 1 January 2027 feeds (js/weave.js): most blogs let no other page read them, and until then one was told to save the file. /feed hands on the text of an RSS, Atom, JSON,
+   GPX or CSV file as it is, and nothing else. From a page that names its feed, as the front page of nearly every blog does, it goes on to that.
 
    It says who it is (WHO), and takes a no for a no: a shop that answers 401, 403, 429 or with a page for robots is told to the visitor as closed.
    It keeps nothing, writes no log and sends no cookie. An answer lies in Cloudflare's own cache for an hour at most, under the address of the
    page alone, so that the pictures of a page do not fetch the page each time.
-   Not too much of it: 40 pages and 120 pictures in ten minutes from one address, counted in the memory of the machine that answers, which forgets.
+   Not too much of it: 40 pages, 120 pictures and 60 feeds in ten minutes from one address, counted in the memory of the machine that answers, which forgets.
 
    What it needs, set in Cloudflare's own page (README.md beside this file): nothing. */
 
 const SITES = ['https://freeopenworld.github.io', 'https://ranaji10.github.io'], WHO = 'OpenWorld-Furniture/1.0 (+https://freeopenworld.github.io/OpenWorld/; fetched because a visitor asked for this page)';
-const PAGE = 3e6, PICTURE = 8e6, SHOWN = 8, WINDOW = 600000, LIMIT = { page: 40, picture: 120 };
+const FEEDS = 'OpenWorld-Feeds/1.0 (+https://freeopenworld.github.io/OpenWorld/; fetched because a visitor asked for this feed)';
+const PAGE = 3e6, PICTURE = 8e6, FEED = 4e6, SHOWN = 8, WINDOW = 600000, LIMIT = { page: 40, picture: 120, feed: 60 };
 const oops = (why, status = 200) => { const e = new Error(why); e.why = why; e.status = status; return e; };
 
 /* an address on the open web: https, a name with a dot in it and a word at its end, no numbers for a name, no port, no name and password before it */
 export function open(u) { let q; try { q = new URL(String(u)); } catch (e) { return null; } if (q.protocol !== 'https:' || q.port || q.username || q.password || q.href.length > 1500) return null; const h = q.hostname.toLowerCase().replace(/\.$/, ''); if (!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/.test(h) || /(?:^|\.)(?:localhost|local|internal|intranet|lan|home|corp|test|invalid|example|onion|arpa|workers\.dev|pages\.dev)$/.test(h)) return null; q.hash = ''; return q; }
 /* every step on the way is looked at again: a page may send one on, but only to another address on the open web */
-async function get(q, accept) { for (let k = 0; k < 5; k++) { const r = await fetch(q.href, { redirect: 'manual', headers: { 'User-Agent': WHO, Accept: accept, 'Accept-Language': 'en,cs;q=0.8,de;q=0.7,*;q=0.5' }, signal: AbortSignal.timeout(12000) }); if (![301, 302, 303, 307, 308].includes(r.status)) return { r, at: q }; const to = r.headers.get('location'); if (r.body) await r.body.cancel().catch(() => {}); let n = null; try { n = open(new URL(to, q).href); } catch (e) { /* no address */ } if (!n) throw oops('closed'); q = n; } throw oops('closed'); }
+async function get(q, accept, who = WHO) { for (let k = 0; k < 5; k++) { const r = await fetch(q.href, { redirect: 'manual', headers: { 'User-Agent': who, Accept: accept, 'Accept-Language': 'en,cs;q=0.8,de;q=0.7,*;q=0.5' }, signal: AbortSignal.timeout(12000) }); if (![301, 302, 303, 307, 308].includes(r.status)) return { r, at: q }; const to = r.headers.get('location'); if (r.body) await r.body.cancel().catch(() => {}); let n = null; try { n = open(new URL(to, q).href); } catch (e) { /* no address */ } if (!n) throw oops('closed'); q = n; } throw oops('closed'); }
 async function bytes(r, most) { if (+r.headers.get('content-length') > most) throw oops('large'); const parts = []; let n = 0; const rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > most) { await rd.cancel().catch(() => {}); throw oops('large'); } parts.push(value); } const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out; }
 
 /* ---- what stands on the page ---- */
@@ -61,6 +66,18 @@ function measures(text) {
   return out; }
 export { measures };
 
+/* ---- feeds ---- what a text is: 'feed' (RSS, Atom, GPX, KML), 'json', 'table', 'page' or nothing of it */
+export function sort(t, type = '') { const s = t.slice(0, 4000).replace(/^\uFEFF/, '').trimStart(); if (/^(?:<\?[^>]*>\s*|<!--[\s\S]*?-->\s*)*<(?:rss|feed|rdf:RDF|gpx|kml)[\s>]/i.test(s)) return 'feed'; if (/^[[{]/.test(s)) { try { JSON.parse(t); return 'json'; } catch (e) { return ''; } } if (/^(?:<\?[^>]*>\s*|<!--[\s\S]*?-->\s*)*<(?:!doctype html|html|head)\b/i.test(s)) return 'page'; return /^text\/(?:csv|plain|tab-separated-values)/.test(type) && /^[^\n<]*[,;\t][^\n<]*\r?\n/.test(s) ? 'table' : ''; }
+/* the feed that a page names in its head */
+export function named(t, base) { for (const [tag] of t.slice(0, 400000).matchAll(/<link\b[^>]*>/gi)) { if (!/rel=["']?[^"'>]*\balternate\b/i.test(tag) || !/type=["']?application\/(?:rss\+xml|atom\+xml|feed\+json)/i.test(tag)) continue; const h = /href=(?:"([^"]+)"|'([^']+)'|([^\s>]+))/i.exec(tag); try { return new URL((h[1] || h[2] || h[3]).replace(/&amp;/g, '&'), base).href; } catch (e) { /* the next one */ } } return null; }
+async function feed(q, ctx, on = true) {
+  const cache = globalThis.caches && caches.default, key = 'https://openworld-links.cache/feed/' + encodeURIComponent(q.href), had = cache && on ? await cache.match(key).catch(() => null) : null; if (had) return had.json();
+  const { r, at } = await get(q, 'application/rss+xml,application/atom+xml,application/feed+json,application/json,text/csv,application/xml;q=0.9,text/html;q=0.7,*/*;q=0.5', FEEDS), type = (r.headers.get('content-type') || '').toLowerCase(); if ([401, 402, 403, 405, 406, 429, 451, 503].includes(r.status)) throw oops('closed'); if (!r.ok) throw oops('gone');
+  const b = await bytes(r, FEED), cs = (/charset=["']?([\w-]+)/i.exec(type) || /^[^>]{0,80}encoding=["']([\w-]+)/i.exec(new TextDecoder('latin1').decode(b.subarray(0, 200))) || [])[1] || 'utf-8'; let t; try { t = new TextDecoder(cs).decode(b); } catch (e) { t = new TextDecoder().decode(b); } const what = sort(t, type);
+  if (what === 'page') { const next = on ? open(named(t, at.href)) : null; if (!next) throw oops('none'); return feed(next, ctx, false); } if (!what) throw oops('none');
+  const o = { text: t, at: at.href }; if (cache) { const p = cache.put(key, new Response(JSON.stringify(o), { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=600' } })).catch(() => {}); if (ctx && ctx.waitUntil) ctx.waitUntil(p); else await p; } return o;
+}
+
 /* ---- the door ---- */
 const seen = new Map(); /* who asked how often: only in memory, for ten minutes */
 function many(ip, what) { const now = Date.now(); if (seen.size > 5000) seen.clear(); const key = what + '|' + (ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip), l = (seen.get(key) || []).filter(t => now - t < WINDOW); l.push(now); seen.set(key, l); return l.length > LIMIT[what]; }
@@ -76,10 +93,10 @@ export default {
   async fetch(req, env, ctx) {
     const from = req.headers.get('Origin') || '', ok = SITES.includes(from), head = { 'Access-Control-Allow-Origin': ok ? from : SITES[0], Vary: 'Origin', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': "default-src 'none'; sandbox" }, say = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...head, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } }), path = new URL(req.url).pathname;
     if (req.method === 'OPTIONS') return new Response(null, { status: ok ? 204 : 403, headers: { ...head, 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' } });
-    if (req.method === 'GET' && path === '/') return say({ ok: true }); if (req.method !== 'POST' || (path !== '/page' && path !== '/picture')) return say({ why: 'bad' }, 404); if (!ok) return say({ why: 'bad' }, 403);
+    if (req.method === 'GET' && path === '/') return say({ ok: true }); if (req.method !== 'POST' || !['/page', '/picture', '/feed'].includes(path)) return say({ why: 'bad' }, 404); if (!ok) return say({ why: 'bad' }, 403);
     const what = path.slice(1); if (many(req.headers.get('CF-Connecting-IP') || '', what)) return say({ why: 'many' }, 429);
     try {
-      const t = await req.text(); if (t.length > 3000) throw oops('bad', 400); let j = null; try { j = JSON.parse(t); } catch (e) { /* said below */ } const q = j && typeof j === 'object' ? open(j.url) : null; if (!q) throw oops('bad', 400); const o = await look(q, ctx); if (what === 'page') return say({ name: o.name, about: o.about, size: o.size, pictures: o.pics.length });
+      const t = await req.text(); if (t.length > 3000) throw oops('bad', 400); let j = null; try { j = JSON.parse(t); } catch (e) { /* said below */ } const q = j && typeof j === 'object' ? open(j.url) : null; if (!q) throw oops('bad', 400); if (what === 'feed') return say(await feed(q, ctx)); const o = await look(q, ctx); if (what === 'page') return say({ name: o.name, about: o.about, size: o.size, pictures: o.pics.length });
       const p = Number.isInteger(j.n) && j.n >= 0 ? open(o.pics[j.n]) : null; if (!p) throw oops('none', 404); const { r } = await get(p, 'image/webp,image/jpeg,image/png,image/*;q=0.8'), type = (r.headers.get('content-type') || '').toLowerCase().split(';')[0].trim(); if (!r.ok || !/^image\/(?:jpeg|jpg|png|webp|avif|gif)$/.test(type)) throw oops('none', 404); return new Response(await bytes(r, PICTURE), { headers: { ...head, 'Content-Type': type, 'Cache-Control': 'private, max-age=600' } });
     } catch (e) { return say({ why: e.why || 'gone' }, e.why ? e.status || 200 : 200); }
   },
