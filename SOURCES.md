@@ -414,6 +414,9 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | Las Palmas | [Dirección General del Catastro](https://www.arcgis.com/home/item.html?id=c64b62c27c1043b29518b9ae75257a62), *Edificios de catastro*, laid out by the city | CC BY 4.0, credit “© Dirección General del Catastro” |
 | Manlleu | [Ajuntament de Manlleu](https://www.arcgis.com/home/item.html?id=d82494073cbe411990652c3bce5a0126), *Edat dels edificis 2021* | CC BY 4.0 |
 | Helsinki | [City of Helsinki](https://hri.fi/data/en/dataset/helsingin-rakennukset), *Buildings in Helsinki* | CC BY 4.0 |
+| Tampere | [City of Tampere](https://data.tampere.fi/data/en/dataset/tampereen-rakennukset), *Buildings in Tampere*: a point for each | CC BY 4.0 |
+| Paderborn | [Stadt Paderborn](https://opendatapaderborn.opendatasoft.com/explore/dataset/baujahrsklasse-auf-gebaeudeebene/), *Baujahrsklasse auf Gebäudeebene*: one of a dozen periods for each house | dl-de/zero-2-0 |
+| Basel-Landschaft | [Amt für Daten und Statistik Basel-Landschaft](https://data.bl.ch/explore/dataset/12160/), *Kantonales Gebäude- und Wohnungsregister (kGWR): Gebäude*: a point for each | free use, also commercial, if the source is named |
 | Naperville, Illinois | [City of Naperville](https://www.arcgis.com/home/item.html?id=95a2be58914146c9940d87bf1e23f6d9), *Buildings* | CC0 |
 | West Palm Beach, Florida | [City of West Palm Beach](https://www.arcgis.com/home/item.html?id=f96c891ede4e49b085b19077bb1fba45), *Residential building details*: homes only | CC BY-SA 4.0 |
 | Mesa County, Colorado: Grand Junction | [Mesa County GIS](https://www.arcgis.com/home/item.html?id=cb4494b0fb664b2db26d74178230c16b), *Tax Parcels Hosted* | CC BY 4.0 |
@@ -518,6 +521,8 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Rostock | [Hanse- und Universitätsstadt Rostock](https://www.opendata-hro.de/dataset/38db800d-a64d-4053-8c50-f96a7f51510e), *Bäume*: kind, height and girth | CC0 |
 | Chemnitz | [Stadt Chemnitz](https://www.arcgis.com/home/item.html?id=678af985ad284148b7fef946d23347a9), *Bäume*: kind and year | dl-de/by-2-0 |
 | Lisbon | [Câmara Municipal de Lisboa](https://www.arcgis.com/home/item.html?id=d2eb1eb1cfae400496bec1aeec4e25b2), *Arvoredo*: kind and girth | CC0 |
+| Umeå | [Umeå kommun](https://opendata.umea.se/explore/dataset/trad-som-forvaltas-av-gator-och-parker/), *Träd som förvaltas av Gator och Parker*: kind and year | CC0 |
+| Salinas | [City of Salinas](https://cityofsalinas.opendatasoft.com/explore/dataset/tree-inventory/), *Tree Inventory*: kind, height and trunk | ODbL |
 
 ### Property boundaries
 
