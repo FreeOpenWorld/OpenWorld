@@ -16,9 +16,10 @@
    OW.menu.report(box)    the page (js/profile.js opens it as `report`)                                                                    */
 (function () {
   'use strict';
-  const OW = window.OW, H = OW.help, esc = H.esc, $ = s => document.querySelector(s), R = (OW.report = {}), KEY = 'openworld.reports', WHERE = 'https://github.com/FreeOpenWorld/OpenWorld/issues', MAIL = 'ranaji.deb@gmail.com', MOST = 400000;
+  const OW = window.OW, H = OW.help, esc = H.esc, $ = s => document.querySelector(s), R = (OW.report = {}), KEY = 'openworld.reports', WHERE = 'https://github.com/FreeOpenWorld/OpenWorld/issues', ALL = WHERE + '?q=is%3Aissue+label%3Areport' /* the mended ones too: by itself GitHub shows only what is open */, MAIL = 'ranaji.deb@gmail.com', MOST = 400000;
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
   const btn = (text, fn, cls = 'act') => { const b = el('button', cls); b.type = 'button'; b.textContent = text; b.onclick = fn; return b; };
+  const out = (text, href) => { const a = el('a', '', esc(text)); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
   const server = () => (H.web(OW.reports || '') ? String(OW.reports).replace(/\/+$/, '') : '');
 
   /* ---- what goes along ---- */
@@ -70,10 +71,12 @@
       e.preventDefault(); const raw = q('text').value.trim(); if (raw.length < 3) return say('Write a few words first', 'warn'); if (!there) return say(other('There is no way to send it from here.'), 'warn');
       const c = H.cover ? H.cover(raw) : { text: raw, found: [] }, d = { text: c.text, website: q('website').value, ...(q('along').checked ? { ...g, steps: g.steps.map(s => (H.cover ? H.cover(s).text : s)), slips: g.slips.map(s => (H.cover ? H.cover(s).text : s)) } : { version: g.version }), ...(pic ? { pic } : {}) }; say('Sending', 'load'); f.inert = true; let r = null;
       try { r = await fetch(there + '/report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d), signal: AbortSignal.timeout(30000) }); if (!r.ok) throw new Error('HTTP ' + r.status); const a = await r.json(); write([{ id: a.id, t: Date.now(), text: H.short(c.text, 140) }, ...read()]); f.reset(); show('');
-        say(`Thank you. It is looked over and then stands on the list of things to mend, within a day.${c.found.length ? ` Left out, because everybody can read it: ${c.found.join(', ')}.` : ''}`, ''); mine(told); }
+        /* the list, and not only what this browser remembers: a private window forgets it when it is closed, and its sender looked for his report in vain (Ranaji, 1 January 2027) */
+        const s = el('span'); s.append('Thank you. Within a day it stands in the ', out('list of reports', ALL), ', and stays there when it is mended.', c.found.length ? ` Left out, because everybody can read it: ${c.found.join(', ')}.` : ''); say(s, ''); mine(told); }
       catch (x) { say(other(r && r.status === 429 ? 'That is more than can be taken from one place in an hour.' : 'It did not get through.'), 'warn'); }
       f.inert = false; f.querySelector('.note').scrollIntoView({ block: 'nearest' }); };
-    const foot = el('p', 'fine'); foot.append('With a GitHub account you can ', (() => { const a = el('a', '', 'write it there yourself'); a.href = atGitHub('', g); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.onclick = () => { a.href = atGitHub(q('text').value.trim(), q('along').checked ? g : null); }; return a; })(), '. A hole in the safety of the site, please ', (() => { const a = el('a', '', 'in private'); a.href = 'https://github.com/FreeOpenWorld/OpenWorld/security'; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; })(), '.');
+    const foot = el('p', 'fine'), self = out('write it there yourself', atGitHub('', g)); self.onclick = () => { self.href = atGitHub(q('text').value.trim(), q('along').checked ? g : null); };
+    foot.append('All reports, also the mended ones, are ', out('in one list', ALL), '. With a GitHub account you can ', self, '. A hole in the safety of the site, please ', out('in private', 'https://github.com/FreeOpenWorld/OpenWorld/security'), '.');
     wrap.append(f, foot, told); box.replaceChildren(wrap); told.hidden = true; if (there) mine(told); if (matchMedia('(pointer: fine)').matches) q('text').focus({ preventScroll: true });
   };
 
