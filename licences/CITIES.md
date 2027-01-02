@@ -84,7 +84,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 2 | Helsinki | FI · Uusimaa | 60.170, 24.940 | in | ? (National Land Survey of Finland) | in: since 1749 | new | new | | Ages: the city’s own register, three houses in four, CC BY 4.0. Trees: 71,236, kind, CC BY 4.0 |
 | 3 | Hamburg | DE | 53.550, 9.993 | in | ? (Freie und Hansestadt Hamburg) | in: since 1925 | ? | ? | | Trees: the city’s server (`geodienste.hamburg.de`, *Straßenbaumkataster*) gave GitHub’s machine no answer: to be tried from Europe |
 | 4 | Berlin | DE · Berlin | 52.520, 13.405 | ? | ? (Geoportal Berlin) | in: since 1902 | ? | new | | Trees: 434,765 along the streets and those of the parks, kind, height, girth, year, dl-de/zero 2.0 |
-| 5 | Vienna | AT · Vienna | 48.208, 16.373 | ? | ? (basemap.at) | in: since 1938 | ? | in | | Ages: *Bauperioden und Bautypologien Wien* (440,752 outlines with periods like 1849-1859, CC BY 4.0, `ogdwien:GEBAEUDETYPOGD` at data.wien.gv.at, column `OBJ_STR_TXT`) may be read, but on 1 January its server ended three questions in four with an error, and it sends some 13,000 outlines for a block: try again. `ogdwien:GEBAEUDEINFOOGD` names year and architect of single houses, as points |
+| 5 | Vienna | AT · Vienna | 48.208, 16.373 | ? | new: Stadt Wien | in: since 1938 | ? | in |  | Ages: *Bauperioden und Bautypologien Wien* (440,752 outlines with periods like 1849-1859, CC BY 4.0, `ogdwien:GEBAEUDETYPOGD` at data.wien.gv.at, column `OBJ_STR_TXT`) may be read, but on 1 January its server ended three questions in four with an error, and it sends some 13,000 outlines for a block: try again. `ogdwien:GEBAEUDEINFOOGD` names year and architect of single houses, as points |
 | 6 | Zurich | CH · Zurich | 47.377, 8.541 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | Trees: the city’s server (`ogd.stadt-zuerich.ch`, *Baumkataster*) gave GitHub’s machine no answer: to be tried from Europe |
 | 7 | Basel | CH · Basel-City | 47.557, 7.593 | ? | ? (swisstopo) | ? (since 1844) | other form | new | | Trees: 32,813, kind and day of planting, CC BY 4.0. Ages: the canton’s register of buildings (`data.bs.ch`, `100230`, CC BY 4.0) gives years without a place in degrees |
 | 8 | Geneva | CH · Geneva | 46.204, 6.143 | ? | ? (swisstopo) | ? (since 1844) | ? | ? | | |
@@ -95,8 +95,8 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 13 | Nantes | FR · Pays de la Loire | 47.218, -1.554 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 123,837 of the whole Métropole, kind, height class, trunk, Licence Ouverte. Ages: IGN, as for all of France (L5) |
 | 14 | Toulouse | FR · Occitania | 43.604, 1.444 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 124,214, kind, height class, year, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5) |
 | 15 | Bordeaux | FR · Nouvelle-Aquitaine | 44.838, -0.579 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 86,361 of the Métropole, kind, height, girth, year, Licence Ouverte. Ages: IGN, as for all of France (L5) |
-| 16 | Strasbourg | FR · Grand Est | 48.573, 7.752 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 84,426 of the Eurométropole, kind, height, trunk, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5). 3D: *Maquette 3D 2022* (data.strasbourg.eu, Licence Ouverte 2.0) is still to be looked into |
-| 17 | Rennes | FR · Brittany | 48.117, -1.678 | ? | ? (IGN) | ? (since 1756) | new | new | | Trees: 191,745 of the Métropole, kind, height, girth, ODbL. Ages: IGN, as for all of France (L5) |
+| 16 | Strasbourg | FR · Grand Est | 48.573, 7.752 | ? | new: Eurométropole, 2022 | new: since 1756, its own flights since 1932 | new | new |  | Trees: 84,426 of the Eurométropole, kind, height, trunk, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5). 3D: *Maquette 3D 2022* (data.strasbourg.eu, Licence Ouverte 2.0) is still to be looked into |
+| 17 | Rennes | FR · Brittany | 48.117, -1.678 | ? | new: Rennes Métropole, 2021 | ? (since 1756) | new | new |  | Trees: 191,745 of the Métropole, kind, height, girth, ODbL. Ages: IGN, as for all of France (L5) |
 | 18 | Lille | FR · Hauts-de-France | 50.637, 3.063 | ? | ? (IGN) | ? (since 1756) | new | ? | | Ages: IGN, as for all of France (L5) |
 | 19 | Marseille | FR · Provence-Alpes-Côte d'Azur | 43.296, 5.370 | ? | ? (IGN) | ? (since 1756) | new | ? | | Ages: IGN, as for all of France (L5) |
 | 20 | Montpellier | FR · Occitania | 43.611, 3.877 | ? | ? (IGN) | ? (since 1756) | new | ? | | Ages: IGN, as for all of France (L5) |
@@ -122,7 +122,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 40 | Bonn | DE · North Rhine-Westphalia | 50.735, 7.102 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | new | | Trees: 65,663, kind, CC0, in the copy Esri Deutschland laid out (the city’s own is one file); some of its umlauts are broken |
 | 41 | Münster | DE · North Rhine-Westphalia | 51.962, 7.626 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | |
 | 42 | Aachen | DE · North Rhine-Westphalia | 50.776, 6.084 | ? | ? (Geobasis NRW) | ? (since 1836) | ? | ? | | Trees: *Baumkataster Stadt Aachen* (WFS of geoserver.aachen.de, dl-de/by 2.0) gave GitHub’s machine no connection: to be tried from Europe |
-| 43 | Munich | DE · Bavaria | 48.137, 11.575 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
+| 43 | Munich | DE · Bavaria | 48.137, 11.575 | ? | new: City of Munich, 2025 | ? (none) | ? | ? |  |  |
 | 44 | Nuremberg | DE · Bavaria | 49.454, 11.077 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
 | 45 | Augsburg | DE · Bavaria | 48.371, 10.898 | ? | ? (Bayerische Vermessungsverwaltung) | ? (none) | ? | ? | | |
 | 46 | Stuttgart | DE · Baden-Württemberg | 48.776, 9.183 | ? | ? (LGL Baden-Württemberg) | ? (none) | ? | ? | | |
@@ -162,17 +162,17 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 80 | Copenhagen | DK · Capital Region of Denmark | 55.676, 12.568 | ? | ? (none) | ? (none) | ? | new | | Trees: those of the city, kind, year, CC BY. Ages: its own list of houses (`k101:bygning_bbr_kbh`) holds only what the city owns |
 | 81 | Aarhus | DK · Central Denmark Region | 56.157, 10.211 | ? | ? (none) | ? (none) | ? | ? | | |
 | 82 | Odense | DK · Region of Southern Denmark | 55.396, 10.388 | ? | ? (none) | ? (none) | ? | ? | | |
-| 83 | Stockholm | SE · Stockholm County | 59.329, 18.069 | ? | no licence (none) | ? (none) | ? | ? | | Photo: the city’s own of 2018 (openmap.stockholm.se): all rights reserved |
-| 84 | Gothenburg | SE · Västra Götaland County | 57.707, 11.967 | ? | in: City of Gothenburg | in: since 2015 | ? | ? | | |
-| 85 | Malmö | SE · Skåne County | 55.605, 13.000 | ? | ? (none) | ? (none) | ? | ? | | |
-| 86 | Uppsala | SE · Uppsala County | 59.859, 17.639 | ? | ? (none) | ? (none) | ? | ? | | |
+| 83 | Stockholm | SE · Stockholm County | 59.329, 18.069 | ? | no licence (none) | new: since 1827 | ? | ? |  | Photo: the city’s own of 2018 (openmap.stockholm.se): all rights reserved |
+| 84 | Gothenburg | SE · Västra Götaland County | 57.707, 11.967 | ? | in: City of Gothenburg | new: since 1827 | ? | ? |  |  |
+| 85 | Malmö | SE · Skåne County | 55.605, 13.000 | ? | ? (none) | new: since 1827 | ? | ? |  |  |
+| 86 | Uppsala | SE · Uppsala County | 59.859, 17.639 | ? | ? (none) | new: since 1827 | ? | ? |  |  |
 | 87 | Oslo | NO · Oslo | 59.913, 10.739 | ? | ? (none) | ? (since 1826) | ? | ? | | |
 | 88 | Bergen | NO · Vestland | 60.393, 5.324 | ? | ? (none) | ? (since 1826) | ? | ? | | |
 | 89 | Trondheim | NO · Trøndelag | 63.430, 10.395 | ? | ? (none) | ? (since 1826) | ? | ? | | |
 | 90 | Stavanger | NO · Rogaland | 58.970, 5.733 | ? | ? (none) | ? (since 1826) | ? | ? | | |
 | 91 | Espoo | FI · Uusimaa | 60.205, 24.656 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | |
-| 92 | Tampere | FI · Pirkanmaa | 61.498, 23.761 | ? | ? (National Land Survey of Finland) | in: since 1946 | new | ? | | Ages: the city’s register, a point for each house, all with their year, CC BY 4.0 |
-| 93 | Turku | FI · Southwest Finland | 60.451, 22.267 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | Trees: its base map (`opaskartta.turku.fi/TeklaOGCWeb/WFS.ashx`, `kanta:Lehtipuu`, `kanta:Havupuu`) has single trees, in GML only |
+| 92 | Tampere | FI · Pirkanmaa | 61.498, 23.761 | ? | new: City of Tampere | in: since 1946 | new | ? |  | Ages: the city’s register, a point for each house, all with their year, CC BY 4.0 |
+| 93 | Turku | FI · Southwest Finland | 60.451, 22.267 | ? | new: City of Turku, 2026 | ? (none) | ? | ? |  | Trees: its base map (`opaskartta.turku.fi/TeklaOGCWeb/WFS.ashx`, `kanta:Lehtipuu`, `kanta:Havupuu`) has single trees, in GML only |
 | 94 | Oulu | FI · Northern Ostrobothnia | 65.012, 25.471 | ? | ? (National Land Survey of Finland) | ? (none) | ? | ? | | |
 | 95 | Reykjavik | IS · Capital Region | 64.147, -21.938 | ? | ? (none) | ? (since 1950) | ? | ? | | |
 | 96 | Tallinn | EE · Harju County | 59.437, 24.745 | ? | ? (Maa-amet) | ? (since 1866) | ? | ? | | |
@@ -190,7 +190,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 108 | Lublin | PL · Lublin Voivodeship | 51.247, 22.568 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
 | 109 | Katowice | PL · Silesian Voivodeship | 50.259, 19.022 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
 | 110 | Bydgoszcz | PL · Kuyavian-Pomeranian Voivodeship | 53.123, 18.008 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
-| 111 | London | GB · England | 51.507, -0.128 | ? | ? (none) | ? (none) | ? | two boroughs: Camden, Lambeth | | Trees: Camden (kind, height, trunk) and Lambeth (kind), OGL 3.0. The list of all boroughs together at the London Datastore is a file |
+| 111 | London | GB · England | 51.507, -0.128 | ? | ? (none) | a part: Lambeth since 1867 | ? | two boroughs: Camden, Lambeth |  | Trees: Camden (kind, height, trunk) and Lambeth (kind), OGL 3.0. The list of all boroughs together at the London Datastore is a file |
 | 112 | Manchester | GB · England | 53.480, -2.243 | ? | ? (none) | ? (none) | ? | ? | | |
 | 113 | Birmingham | GB · England | 52.480, -1.903 | ? | ? (none) | ? (none) | ? | ? | | |
 | 114 | Leeds | GB · England | 53.800, -1.549 | ? | ? (none) | ? (none) | ? | ? | | |
@@ -460,14 +460,14 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 378 | Naperville | US · Illinois | 41.773, -88.150 | ? | ? (USGS) | ? (none) | new | ? | | Ages: each house, CC0 |
 | 379 | West Palm Beach | US · Florida | 26.715, -80.053 | ? | in: NOAA | ? (none) | new | ? | | Ages: homes only, CC BY-SA 4.0. Its lists of shops and flats (*Commercial building details*, *Condo Unit Building Details*) have not been looked at |
 | 380 | Napa | US · California | 38.297, -122.287 | ? | in: Napa County | in: since 1940 | new | ? | | Ages: the parcels of Napa County, nine in ten with a year, PDDL 1.0 |
-| 381 | Umeå | SE · Västerbotten County | 63.826, 20.263 | ? | ? (none) | ? (none) | ? | new | | Trees: 31,669, kind, year, CC0 |
+| 381 | Umeå | SE · Västerbotten County | 63.826, 20.263 | ? | ? (none) | new: since 1827 | ? | new |  | Trees: 31,669, kind, year, CC0 |
 | 382 | Salinas | US · California | 36.678, -121.656 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 33,561, kind, height class, trunk, ODbL |
 | 383 | Paderborn | DE · North Rhine-Westphalia | 51.719, 8.757 | ? | ? (Geobasis NRW) | ? (since 1836) | new | ? | | Ages: one of a dozen periods for each of 72,061 houses, dl-de/zero 2.0 |
 | 384 | Liestal | CH · Basel-Landschaft | 47.485, 7.735 | ? | ? (swisstopo) | ? (since 1844) | new | ? | | Ages: the register of the whole canton, free with credit |
-| 385 | Nancy | FR · Grand Est | 48.694, 6.183 | new | ? (IGN) | ? (since 1756) | new | ? |  | 3D: *MESH3D* of 2024, all twenty communes of the Grand Nancy, one scene for each, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5) |
-| 386 | Cergy | FR · Ile-de-France | 49.036, 2.076 | new | ? (IGN) | ? (since 1756) | new | ? |  | 3D: the whole Agglo of Cergy-Pontoise, photographed in 2018, Licence Ouverte 2.0; its centre of 2021 lies there once more and sharper (`CACP_2021_mesh3d_grand_centre`), not added, for both would stand in the same place. Ages: IGN, as for all of France (L5) |
+| 385 | Nancy | FR · Grand Est | 48.694, 6.183 | new | new: Métropole, 2024 and 2025 | ? (since 1756) | new | ? |  | 3D: *MESH3D* of 2024, all twenty communes of the Grand Nancy, one scene for each, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5) |
+| 386 | Cergy | FR · Ile-de-France | 49.036, 2.076 | new | ? (IGN) | ? (since 1756) | new | ? |  | 3D: the middle of the new town, photographed in 2021, Licence Ouverte 2.0. The older model of the whole Agglo (`CACP_2019_mesh3D_wgs84`, photos of 2018) did not show round the centre and is left out. Ages: IGN, as for all of France (L5) |
 | 387 | Osnabrück | DE · Lower Saxony | 52.278, 8.042 | new | ? (LGLN) | ? (none) | ? | ? |  | 3D: *3D Mesh* of the flight of 2023, dl-de/by 2.0 |
-| 388 | Cuxhaven | DE · Lower Saxony | 53.864, 8.698 | new | ? (LGLN) | ? (none) | ? | ? |  | 3D: the town in eight parts, CC BY 4.0, by the firm alta4, which names neither the year nor the town as owner: the model was reckoned in July 2023 |
+| 388 | Cuxhaven | DE · Lower Saxony | 53.864, 8.698 | no licence | ? (LGLN) | ? (none) | ? | ? |  | 3D: the town in eight parts as photographed (arcgis.com, owner Alta4_Cux, `Mesh_Ausschnitt0_Project` and others), quick and beautiful. Each entry says CC BY 4.0 in words, but links to CC BY-NC-ND 4.0 and has that in its licence field: one question to the firm alta4 or to the town could open it |
 | 389 | Maroochydore | AU · Queensland | -26.654, 153.090 | new | ? (State of Queensland) | ? (none) | ? | ? |  | 3D: the whole Sunshine Coast from Coolum to Caloundra as photographed in 2019, eight blocks, CC BY 3.0 AU. The centres of Maroochydore, Mooloolaba, Caloundra, Coolum Beach and Bokarina lie there once more and sharper (`3D_Regional_Model_Maroochydore` and others): not added, for they would stand in the same place |
 | 390 | Norfolk | US · Virginia | 36.851, -76.286 | a part: the campus | ? (USGS) | ? (none) | ? | ? |  | 3D: the campus of Old Dominion University, June 2024, CC BY 3.0 |
 
