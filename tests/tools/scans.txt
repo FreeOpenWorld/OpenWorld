@@ -1,6 +1,6 @@
 # Left out after a try, for they lie more than a hundred metres beside the ground: Calcutta by Letts (e91676faec257bd0), New Orleans by Hammond (cb42a136c2ddd26b), Constantinople by Bradshaw (fe4daba1f762eff8), Philadelphia by Folie
 # (ad0451de1db8464a), Pittsburgh 1882 (538e949ee9582287), Québec 1777 (186946285ba693dd), Batavia by Nieuhof (a720cd957d8fc4fc). Whoever pins better points in Allmaps brings them back
-# Old plans of towns from libraries, for data/sheets.js (tests/tools/sheets.mjs says how): number in Allmaps | year | library | title. Each one's own record was read on 2 January 2027: public domain, out of copyright, or no known restrictions
+# Old plans of towns from libraries, for data/sheets.js (tests/tools/scans.mjs says how): number in Allmaps | year | library | title. Each one's own record was read on 2 January 2027: public domain, out of copyright, or no known restrictions
 c783f721a4c841cf | 1895 | leventhal | Danzig in the encyclopaedia of Brockhaus
 f0f815e53035bae8 | 1836 | leventhal | Dublin, by the Society for the Diffusion of Useful Knowledge
 e606e6a089e33bab | 1900 | nypl | Bacon’s plan of Dublin and its suburbs, about 1900

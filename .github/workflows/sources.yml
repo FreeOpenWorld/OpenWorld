@@ -43,4 +43,4 @@ jobs:
         working-directory: tests
         env:
           LIST: ${{ inputs.list }}
-        run: if [ "$LIST" = sheets ]; then node tools/sheets.mjs; else node browsers/sources.mjs; fi # sheets: the scans of libraries for data/sheets.js (tests/tools/sheets.mjs)
+        run: if [ "$LIST" = scans ]; then node tools/scans.mjs; else node browsers/sources.mjs; fi # scans: the scans of libraries for data/sheets.js (tests/tools/scans.mjs)
