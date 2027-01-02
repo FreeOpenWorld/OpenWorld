@@ -23,6 +23,7 @@ Licence terms change. Look at the source's own page before you publish something
 | … Nancy and the nineteen towns round it | [Métropole du Grand Nancy](https://www.arcgis.com/home/item.html?id=142744ef2ca246cb9f6ad271f8a267ee), *MESH3D* of 2024, a model for each of them | Licence Ouverte 2.0 |
 | … Cergy, its centre | [Cergy-Pontoise Agglo](https://www.arcgis.com/home/item.html?id=bb16f421ad504350a835de2adb98e2ba), *CACP_2021_mesh3d_grand_centre* | Licence Ouverte 2.0 |
 | … Osnabrück | [Stadt Osnabrück, Fachdienst Geodaten, LGLN](https://www.arcgis.com/home/item.html?id=a63e7e4092474fc0898216d06ca8a7ed), *3D Mesh* of the flight of 2023 | DL-DE BY 2.0 |
+| … Freiburg im Breisgau, houses only | [Stadt Freiburg](https://geodaten.freiburg.de/geonetwork/srv/ger/catalog.search#/metadata/1c576440-e5e1-4095-bff1-a14d76cec6f4), its houses with the photos of 2025 on them | DL-DE BY 2.0, credit “Datengrundlage: Stadt Freiburg, www.freiburg.de” |
 | … Norfolk in Virginia, the campus | [GeoSEA, Old Dominion University](https://www.arcgis.com/home/item.html?id=5a5b014ff83842dfb7eb21f1c8bf4ff6), 3D model of June 2024 | CC BY 3.0 |
 | … Rotterdam, houses only | Gemeente Rotterdam, 3D Rotterdam | Freely available |
 | … Japan: the houses of about three hundred cities and wards | [Project PLATEAU](https://www.mlit.go.jp/plateau/), Ministry of Land, Infrastructure, Transport and Tourism; shown lighter and coarser than the original | Public Data License 1.0, compatible with CC BY 4.0 |
@@ -223,6 +224,7 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Netherlands | [Beeldmateriaal Nederland via PDOK](https://www.pdok.nl) | CC BY 4.0 |
 | Austria | Data source: [basemap.at](https://basemap.at) | CC BY 4.0 |
 | Austria: Vienna | [Stadt Wien](https://data.wien.gv.at), its newest orthophoto (`lb`), with basemap.at under it | CC BY 4.0, credit “Datenquelle: Stadt Wien – data.wien.gv.at” |
+| Austria: Graz | [Stadt Graz](https://www.data.gv.at/datasets/27e900c2-8477-47f0-910e-cc7f102ab2e9), orthophoto of 2022, with basemap.at under it | CC BY 4.0 |
 | Poland | [GUGiK](https://www.geoportal.gov.pl) | Open data, credit required |
 | Estonia | [Maa-amet](https://geoportaal.maaamet.ee) | Open data licence of the Estonian Land Board, credit required |
 | Portugal, the mainland | [Direção-Geral do Território](https://www.dgterritorio.gov.pt), orthophotos of 2025 | CC BY 4.0 |
@@ -338,9 +340,14 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | North Rhine-Westphalia | Prussian surveys of 1836 to 1850 and 1891 to 1912, map sheets of 1936 to 1945 | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
 | Cologne | Plans of 1600, 1633, 1740, 1752, 1831 and 1836; the country around it in 1807 (*Tranchot*) and 1862; maps of 1904, 1918, 1935, 1945, 1956, 1982 and 1993; between them the Prussian surveys of Geobasis NRW | [Stadt Köln](https://www.offenedaten-koeln.de), *Historische Karten* | DL-DE Zero 2.0 |
 | Freiburg im Breisgau | Plans of 1838, 1875, 1903, 1920, 1944, 1953, 1965, 1981 and 2010 | [Stadt Freiburg](https://geoportal.freiburg.de), *Historischer Stadtplan* | dl-de/by-2-0, credit “Datengrundlage: Stadt Freiburg, www.freiburg.de” |
+| Bern | Plans and maps of the city from 1798 on and its own flights up to 2016; in 1844 and wherever they end, the national map | [Geoinformation der Stadt Bern](https://map.bern.ch/geoportal/), and [swisstopo](https://www.swisstopo.admin.ch/en/timetravel) | Free to use, commercially too, naming “Geodaten Stadt Bern” |
+| Genoa | Its houses and plots in 1414, 1656, 1810 and 1907, drawn from its tax rolls and land registers | [Comune di Genova](https://dati.comune.genova.it) | CC BY 4.0 |
+| Turku | Aerial photos of 1939, 1958, 1973, 1976, 1986, 1998, 2005, 2010, 2018 and 2021 | [City of Turku](https://www.avoindata.fi/data/en/apiset/turun-wms-palvelu) | CC BY 4.0 |
 | France | Cassini’s map (1750s to 1780s), staff map (1820 to 1866), aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) and BnF | Licence Ouverte 2.0 |
 | Strasbourg | Aerial photos of 1932, 1964, 1978, 1986, 1990, 1992, 1998, 2001, 2004, 2007, 2010, 2013, 2015 to 2018 and 2020; before them, and where they end, the sheets of France | [Ville et Eurométropole de Strasbourg](https://data.strasbourg.eu/explore/dataset/service-wms-des-orthophotographies/), DataGrandEst | Licence Ouverte 2.0 |
 | Spain | The first national map (sheets of 1875 to 1968), aerial photos of 1956 and 1957, the first map at 1:25,000 (1975 to 2003) | [IGN España](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign) | CC BY 4.0 |
+| Madrid | Ten plans from 1622 to 1929, among them Texeira’s of 1656 with the front of every house; after them the sheets of Spain | [IGN España](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign), *Planos históricos de Madrid* | CC BY 4.0, credit “CC BY 4.0 ign.es” |
+| Palma | The walls, streets and blocks of the city in nine years from 400 to 1800, as historians have drawn them; after them the sheets of Spain | [Govern de les Illes Balears](https://data.europa.eu/data/datasets/9f16a008-7082-45bf-9c98-437339b1f625), *Carta històrica de Palma* | CC BY-SA |
 | Japan | Aerial photos from 1945 to 1990 | [GSI](https://maps.gsi.go.jp/development/ichiran.html) | GSI terms: free with credit |
 | New Zealand | Aerial photos flight by flight since 1994, put together into the picture of each year | [LINZ Data Service](https://data.linz.govt.nz) | CC BY 4.0 |
 | New York City | Aerial photos of 1924, 1951, 1996, 2001, 2004 and every second year from 2006 to 2022 | [City of New York, Office of Technology and Innovation](https://github.com/CityOfNewYork/nyc-geo-metadata/blob/main/Metadata/Metadata_AerialImagery.md) | CC BY 4.0 |
@@ -438,12 +445,14 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | Paderborn | [Stadt Paderborn](https://opendatapaderborn.opendatasoft.com/explore/dataset/baujahrsklasse-auf-gebaeudeebene/), *Baujahrsklasse auf Gebäudeebene*: one of a dozen periods for each house | dl-de/zero-2-0 |
 | Basel-Landschaft | [Amt für Daten und Statistik Basel-Landschaft](https://data.bl.ch/explore/dataset/12160/), *Kantonales Gebäude- und Wohnungsregister (kGWR): Gebäude*: a point for each | free use, also commercial, if the source is named |
 | The canton of Zurich: Zurich, Winterthur and every other town | [Kanton Zürich](https://opendata.swiss/de/dataset/gebaudealter), *Gebäudealter*, out of the federal register of buildings | free use, also commercial, if the source is named |
+| The canton of Schaffhausen | [Kanton Schaffhausen](https://data.europa.eu/data/datasets/d06480c9-d7b7-4dce-9652-38b0578cbaae-amt-geoinformation-kanton-schaffhausen), *Gebäudealter*, out of its official survey: nearly every house with its year | free use, also commercial, if the source is named |
 | Naperville, Illinois | [City of Naperville](https://www.arcgis.com/home/item.html?id=95a2be58914146c9940d87bf1e23f6d9), *Buildings* | CC0 |
 | West Palm Beach, Florida | [City of West Palm Beach](https://www.arcgis.com/home/item.html?id=f96c891ede4e49b085b19077bb1fba45), *Residential building details*: homes only | CC BY-SA 4.0 |
 | Mesa County, Colorado: Grand Junction | [Mesa County GIS](https://www.arcgis.com/home/item.html?id=cb4494b0fb664b2db26d74178230c16b), *Tax Parcels Hosted* | CC BY 4.0 |
 | Melbourne | [City of Melbourne](https://data.melbourne.vic.gov.au/explore/dataset/buildings-with-name-age-size-accessibility-and-bicycle-facilities/), *Buildings with name, age, size, accessibility, and bicycle facilities*, its census of 2025: a point for each | CC BY |
 | Napa County, California | [Napa County](https://www.arcgis.com/home/item.html?id=eef5363332e04774a6f52dfd40a04062), *Napa County Public Parcels* | PDDL 1.0 |
 | Boulder, Colorado | [City of Boulder](https://www.arcgis.com/home/item.html?id=51d34a6c5c37405cbee54576c63253ee), *Ownership Parcels* | CC0 |
+| Tempe, Arizona | [City of Tempe](https://www.arcgis.com/home/item.html?id=e4b368ace9624cfda5145ffed4712a9c), *Parcels (Tempe)*: nine lots in ten with their year | CC BY 4.0 |
 | Santa Monica, California | [City of Santa Monica](https://www.arcgis.com/home/item.html?id=94b0d7620e5541b3a7b0103d079f3d46), *Parcels Public*, out of the assessment of Los Angeles County | ODC-By 1.0 |
 | All of Slovenia | [Geodetska uprava Republike Slovenije](https://podatki.gov.si/dataset/kataster-nepremicnin), *Kataster nepremičnin*, its buildings: a point for each | CC BY 4.0 |
 | All of Lithuania | [State Data Agency](https://www.arcgis.com/home/item.html?id=f24575b4aa904907995af9f09b02754f) (Valstybės duomenų agentūra), *Pastatų būklė*, out of the Real Property Register: a point for each home and each other house | CC BY 4.0 |
@@ -581,6 +590,14 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Bern | [Geoinformation Stadt Bern](https://opendata.swiss/de/dataset/baumkataster1), *Baumkataster*: kind and year | free use, also commercial, if the source is named |
 | Brest | [Brest métropole](https://www.data.gouv.fr/datasets/les-arbres), *Les arbres*: kind, height and year | Licence Ouverte 2.0 |
 | Poitiers and the towns round it | [Grand Poitiers](https://data.grandpoitiers.fr/datasets/arbresgp), *Arbres de Grand Poitiers*: kind for most | Licence Ouverte |
+| Zurich | [Stadt Zürich and swisstopo](https://www.arcgis.com/home/item.html?id=a83423199b8941abb9d2c9947fc7d000): the city’s *Baumkataster* of December 2022 and, where it has none, the single trees of the country’s map; kind, height and year of the city’s own | CC0 |
+| Nice | [Ville de Nice, Direction de l’environnement et des espaces verts](https://services.arcgis.com/d3voDfTFbHOCRwVR/arcgis/rest/services/Arbres_communaux/FeatureServer), *Arbres communaux*, as laid out by Esri France in 2017: nothing but the place | Licence Ouverte |
+| Jette in Brussels | [Commune de Jette](https://data.europa.eu/data/datasets/4740d738-e953-11ef-b07d-00090faa0001): kind, height and girth | CC0 |
+| Bucaramanga | [Alcaldía de Bucaramanga](https://www.datos.gov.co/d/puap-u3gu), its census of 2022: kind, height and trunk | CC BY-SA 4.0 |
+| Manlleu in Catalonia | [Ajuntament de Manlleu](https://services.arcgis.com/WNsrZDHEJ88NE4N8/arcgis/rest/services/Arbrat_del_nucli_urbà/FeatureServer), *Arbrat Urbà de Manlleu*: kind | CC BY 4.0 |
+| Prešov | [Mesto Prešov](https://www.arcgis.com/home/item.html?id=c4e9c5b13b7b45cab633d6b134430620), *Evidované dreviny v meste Prešov*: kind, height and girth | CC BY 4.0 |
+| Naperville, Illinois | [City of Naperville](https://www.arcgis.com/home/item.html?id=9ee23fb99f1d4391824b66fddc2f10f1), *Right of Way Tree Inventory*: trunk, the genus of three in five | CC0 |
+| Ferndale, Michigan | [City of Ferndale](https://www.arcgis.com/home/item.html?id=bbd4bc541c424449acb3c856493ddc59), *Ferndale Tree Survey 2017*: kind and trunk | CC0 |
 
 ### Property boundaries
 
