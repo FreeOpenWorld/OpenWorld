@@ -336,7 +336,7 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Toronto | Aerial photos of 1939, 1954, 1965, 1978 and 1999 | [City of Toronto](https://open.toronto.ca/dataset/web-map-services/) | Open Government Licence – Toronto |
 | Switzerland | The national map of every year, 1844 to 2018 | [swisstopo](https://www.swisstopo.admin.ch/en/timetravel) | Free geodata, credit required |
 | North Rhine-Westphalia | Prussian surveys of 1836 to 1850 and 1891 to 1912, map sheets of 1936 to 1945 | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
-| Cologne | Plans of 1600, 1633, 1740, 1752, 1831 and 1836; the country around it in 1807 (*Tranchot*), 1862 and 1863; maps of 1904, 1918, 1935, 1945, 1956, 1982 and 1993; an aerial photo of 2014; between them the Prussian surveys of Geobasis NRW | [Stadt Köln](https://www.offenedaten-koeln.de), *Historische Karten* and *Historische Luftbilder Köln 2014* | DL-DE Zero 2.0 |
+| Cologne | Plans of 1600, 1633, 1740, 1752, 1831 and 1836; the country around it in 1807 (*Tranchot*) and 1862; maps of 1904, 1918, 1935, 1945, 1956, 1982 and 1993; between them the Prussian surveys of Geobasis NRW | [Stadt Köln](https://www.offenedaten-koeln.de), *Historische Karten* | DL-DE Zero 2.0 |
 | Freiburg im Breisgau | Plans of 1838, 1875, 1903, 1920, 1944, 1953, 1965, 1981 and 2010 | [Stadt Freiburg](https://geoportal.freiburg.de), *Historischer Stadtplan* | dl-de/by-2-0, credit “Datengrundlage: Stadt Freiburg, www.freiburg.de” |
 | France | Cassini’s map (1750s to 1780s), staff map (1820 to 1866), aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) and BnF | Licence Ouverte 2.0 |
 | Strasbourg | Aerial photos of 1932, 1964, 1978, 1986, 1990, 1992, 1998, 2001, 2004, 2007, 2010, 2013, 2015 to 2018 and 2020; before them, and where they end, the sheets of France | [Ville et Eurométropole de Strasbourg](https://data.strasbourg.eu/explore/dataset/service-wms-des-orthophotographies/), DataGrandEst | Licence Ouverte 2.0 |
@@ -547,6 +547,7 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Chemnitz | [Stadt Chemnitz](https://www.arcgis.com/home/item.html?id=678af985ad284148b7fef946d23347a9), *Bäume*: kind and year | dl-de/by-2-0 |
 | Lisbon | [Câmara Municipal de Lisboa](https://www.arcgis.com/home/item.html?id=d2eb1eb1cfae400496bec1aeec4e25b2), *Arvoredo*: kind and girth | CC0 |
 | Umeå | [Umeå kommun](https://opendata.umea.se/explore/dataset/trad-som-forvaltas-av-gator-och-parker/), *Träd som förvaltas av Gator och Parker*: kind and year | CC0 |
+| Malmö | [Malmö stad](https://opendata.malmo.se), *Träd*: kind, trunk and year | CC0 |
 | Tartu | [Tartu Linnavalitsus](https://www.arcgis.com/home/item.html?id=55933c642eaa49d186b327907bdc1aaf), *Puittaimed*: broadleaved or conifer, and trunk | CC BY 4.0, credit “Tartu Linnavalitsus” |
 | Salinas | [City of Salinas](https://cityofsalinas.opendatasoft.com/explore/dataset/tree-inventory/), *Tree Inventory*: kind, height and trunk | ODbL |
 | Frankfurt | [Stadt Frankfurt am Main, Grünflächenamt](https://www.arcgis.com/home/item.html?id=8c50110f190e43599baf50701aaff13a), *Baumkataster*, as laid out by Esri Deutschland, February 2025: kind, height, girth and year | dl-de/by-2-0, credit “Stadt Frankfurt a. M., Grünflächenamt, 2026”, and that it was changed |
