@@ -426,6 +426,7 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | Nine counties of Utah: Salt Lake, Davis, Weber, Wasatch, Utah, Cache, Box Elder, Washington, Iron | [Utah Geospatial Resource Center](https://www.arcgis.com/home/item.html?id=6f900727e16d4ce1a83f2a1ec1d82e60) and the counties, *Parcels LIR* | CC BY 4.0 |
 | Jackson County, Oregon: Medford, Ashland | [Jackson County GIS](https://www.arcgis.com/home/item.html?id=58ae5e6d9699445bad7ad78528785690), *Tax Lots* | CC BY 4.0 |
 | Las Palmas | [Dirección General del Catastro](https://www.arcgis.com/home/item.html?id=c64b62c27c1043b29518b9ae75257a62), *Edificios de catastro*, laid out by the city | CC BY 4.0, credit “© Dirección General del Catastro” |
+| Hong Kong | [Buildings Department, Government of the Hong Kong SAR](https://data.gov.hk/en-data/dataset/hk-bd-opendata-building-information), *Building information and age records*: a point for each private building with the day of its occupation permit | Free to use, commercially too, if the source is named and the Government’s ownership acknowledged ([terms of DATA.GOV.HK](https://data.gov.hk/en/terms-and-conditions)) |
 | Helsinki | [City of Helsinki](https://hri.fi/data/en/dataset/helsingin-rakennukset), *Buildings in Helsinki* | CC BY 4.0 |
 | Tampere | [City of Tampere](https://data.tampere.fi/data/en/dataset/tampereen-rakennukset), *Buildings in Tampere*: a point for each | CC BY 4.0 |
 | Paderborn | [Stadt Paderborn](https://opendatapaderborn.opendatasoft.com/explore/dataset/baujahrsklasse-auf-gebaeudeebene/), *Baujahrsklasse auf Gebäudeebene*: one of a dozen periods for each house | dl-de/zero-2-0 |
@@ -550,6 +551,12 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Cambridge in Ontario | [City of Cambridge](https://www.arcgis.com/home/item.html?id=93f699f0aeba49f1acb582cf26b90ed7), *Street Trees*: kind, trunk, height of a few | Open Data Licence of the city, made after the Open Government Licence – Canada |
 | Oakville | [Town of Oakville](https://www.arcgis.com/home/item.html?id=64fabcdb4feb40139ad20d728bfef2d4), *Trees*: kind, height and trunk | Open Government Licence – Town of Oakville, “Contains information licensed under the Open Government Licence – Town of Oakville” |
 | Kelowna | [City of Kelowna](https://www.arcgis.com/home/item.html?id=39d13a47b8f94cce82a9b4c86efc8ee7), *Tree Inventory*: kind and trunk | Open Government Licence – City of Kelowna |
+| Boston | [Boston Parks and Recreation Department](https://data.boston.gov/dataset/bprd-trees), *BPRD Trees*: kind, trunk, year of some | Public domain (PDDL) |
+| Ottawa | [City of Ottawa](https://www.arcgis.com/home/item.html?id=13092822f69143b695bdb916357d421b), *Tree Inventory*: kind, trunk, year of some | [Open Government Licence – City of Ottawa](https://ottawa.ca/en/city-hall/open-transparent-and-accountable-government/open-data/open-data-licence-version-20), “Contains information licensed under the Open Government Licence – City of Ottawa” |
+| Buffalo | [City of Buffalo](https://data.buffalony.gov/d/n4ni-uuec), *Tree Inventory*: kind and trunk | Public domain |
+| Bogotá | [Jardín Botánico de Bogotá José Celestino Mutis](https://datosabiertos.bogota.gov.co/dataset/18721a34-0b1c-4399-bf2c-5f03fe5ef21a), *Arbolado Urbano*: nearly one and a half million trees, kind and height | CC BY 4.0 |
+| Groningen | [Gemeente Groningen](https://data.groningen.nl/dataset/bomen-gemeente-groningen), *Bomen gemeente Groningen*: kind, year, height class | CC BY 4.0 |
+| The rest of the Netherlands | [Kadaster, Basisregistratie Grootschalige Topografie](https://api.pdok.nl/kadaster/bgt/ogc/v1), by way of PDOK: the place of each tree, where a municipality has entered them | CC0 |
 
 ### Property boundaries
 
