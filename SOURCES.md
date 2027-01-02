@@ -556,6 +556,7 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Buffalo | [City of Buffalo](https://data.buffalony.gov/d/n4ni-uuec), *Tree Inventory*: kind and trunk | Public domain |
 | Bogotá | [Jardín Botánico de Bogotá José Celestino Mutis](https://datosabiertos.bogota.gov.co/dataset/18721a34-0b1c-4399-bf2c-5f03fe5ef21a), *Arbolado Urbano*: nearly one and a half million trees, kind and height | CC BY 4.0 |
 | Groningen | [Gemeente Groningen](https://data.groningen.nl/dataset/bomen-gemeente-groningen), *Bomen gemeente Groningen*: kind, year, height class | CC BY 4.0 |
+| Valencia | [Ajuntament de València](https://opendata.vlci.valencia.es/dataset/arbratge-arbolado), *Arbolado*: kind, height class, year of some | CC BY 4.0 |
 | The rest of the Netherlands | [Kadaster, Basisregistratie Grootschalige Topografie](https://api.pdok.nl/kadaster/bgt/ogc/v1), by way of PDOK: the place of each tree, where a municipality has entered them | CC0 |
 
 ### Property boundaries
