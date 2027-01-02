@@ -233,11 +233,13 @@
   }
   /* Where the map knows few houses (much of India, most villages of the world), the outlines that Google and Microsoft
      traced from the air and gave away are added: one block at a time, the nearest first, when you are low and unhurried,
-     and only for blocks with fewer than nine hundred drawn houses. W.fill = false switches this off. */
-  let fillBusy = false, fillAt = 0; W.fill = true; const THIN = 900;
+     and only for blocks with fewer than nine hundred drawn houses. In Latin America, Africa, South and South-East Asia, where
+     Google traced every town, it is three thousand: round Plaza Armenia in Buenos Aires OpenStreetMap has 1,100 houses, and
+     11,500 more are known from the air (2 January 2027). W.fill = false switches this off. */
+  let fillBusy = false, fillAt = 0; W.fill = true; const TRACED = [[-118, 7, -97, 32.5], [-97, 7, -86, 22], [-86, 10, -59, 24.4], [-82, -56, -34, 13], [-18.5, -35.5, 52, 35.7], [60, -11, 98, 37.5], [98, -11, 127, 22.3]], thin = (W.thin = (la, lo) => (TRACED.some(b => lo > b[0] && la > b[1] && lo < b[2] && la < b[3]) ? 3000 : 900));
   function fill(cam, now) {
     if (!W.fill || fillBusy || cam.flight || cam.agl > 2500 || cam.speed > 120 || now < fillAt) return; let best = null;
-    for (const c of W.cities.values()) if (c.ready && !c.busy && c.fill !== 2 && c.drawn < THIN && c.d < 1100 && (!best || c.d < best.d)) best = c; if (!best) return; fillBusy = true;
+    for (const c of W.cities.values()) if (c.ready && !c.busy && c.fill !== 2 && c.drawn < thin(c.lat, c.lon) && c.d < 1100 && (!best || c.d < best.d)) best = c; if (!best) return; fillBusy = true;
     overture().then(u => askCity(best, best.tags, u)).then(o => { fillBusy = false; best.fill = 2; if (o && !o.looked) { best.tries = (best.tries || 0) + 1; if (best.tries < 3) best.fill = 0; fillAt = performance.now() + 20000 * best.tries; } }, () => { fillBusy = false; fillAt = performance.now() + 120000; });
   }
   let clock = 1; // the first pieces are asked for with the very first step
