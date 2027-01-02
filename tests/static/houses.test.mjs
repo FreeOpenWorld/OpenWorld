@@ -29,3 +29,8 @@ describe('rooms and roofs', () => {
     await self.onmessage({ data: { id: 2, type: 'roofs', url: 'https://one.test/a.pmtiles', x, y } }); assert.match(self.said.out.text, /chapel/); const before = got.length; await held(); assert.equal(plain(self.said.out).length, 1); assert.equal(got.length, before, 'what was read of the one is still at hand after the other'); await self.onmessage({ data: { id: 3, type: 'held', url: 'https://two.test/b.pmtiles', z: 14, x: 3, y: 3, layer: 'buildings', want: ['construction_year'] } }); assert.deepEqual(plain(self.said.out), [], 'nothing there'); });
   test('no code asks the volunteers\' servers by itself: only layers that a visitor switches on may', () => { const files = fs.readdirSync(new URL('../../js/', import.meta.url)).filter(f => f.endsWith('.js') && f !== 'vendor-three.js' && f !== 'layers.js'); for (const f of files) assert.ok(!/https:\/\/[^'"`]*overpass/.test(src('js/' + f)), f); });
 });
+
+describe('houses traced from the air, where the map is thin (js/world.js)', () => {
+  test('they fill a block sooner where Google traced every town, and nowhere else', () => {
+    const thin = vm.runInNewContext(/const TRACED = (\[\[[\s\S]*?\]\]), thin = \(W\.thin = ([\s\S]*?)\);\n/.exec(src('js/world.js')).slice(1).reduce((t, f) => `(TRACED => ${f})(${t})`)); for (const [name, la, lo] of [['Buenos Aires', -34.6, -58.4], ['Bogotá', 4.6, -74.07], ['Mexico City', 19.43, -99.13], ['Lagos', 6.45, 3.4], ['Mumbai', 19.07, 72.88], ['Jakarta', -6.2, 106.8]]) assert.equal(thin(la, lo), 3000, name); for (const [name, la, lo] of [['Prague', 50.09, 14.42], ['New York', 40.7, -74], ['Tokyo', 35.68, 139.77], ['Sydney', -33.87, 151.2], ['Beijing', 39.9, 116.4]]) assert.equal(thin(la, lo), 900, name); });
+});
