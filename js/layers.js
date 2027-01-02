@@ -154,7 +154,7 @@
   /* Our own store for lists that no page can ask by place: they are handed out as one large file, or their server lets no other page read it, or needs half a minute. Once a month a machine at GitHub fetches them for everybody
      and cuts them into squares: lists.mjs in github.com/FreeOpenWorld/rooms, which says how they are written. H.stored(on, id, b) gives what lies within b (of the years of houses whole squares): trees with { latin, name, high,
      h, girth, planted }, houses with { year } */
-  H.store = 'https://freeopenworld.github.io/rooms/lists/';
+  H.store = 'https://raw.githubusercontent.com/FreeOpenWorld/rooms/lists-files/lists/';
   H.stored = async (on, id, b) => {
     const at = H.store + id + '/', ix = await OW.net.json(at + 'index.json', { signal: on.signal, keep: 86400, timeout: 30000 }); if (!ix.has) { let k = 0; const has = new Set(String(ix.t).split(',').map(d => (k += parseInt(d, 36)))); Object.defineProperty(ix, 'has', { value: has }); }
     const trees = ix.what === 'trees', n = 2 ** ix.z, got = await Promise.all(H.squares(b, ix.z, trees ? 0 : 0.05).filter(([x, y]) => ix.has.has(x * n + y)).map(async ([x, y]) => [x, y, await OW.net.json(`${at}${ix.z}/${x}/${y}.json?${ix.at}`, { signal: on.signal, keep: 604800, timeout: 30000 })])), out = [];
