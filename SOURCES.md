@@ -17,9 +17,13 @@ Licence terms change. Look at the source's own page before you publish something
 | … Hamburg | Freie und Hansestadt Hamburg, Landesbetrieb Geoinformation und Vermessung (LGV), 3D mesh of March 2022 | DL-DE BY 2.0 |
 | … Lyon | Métropole de Lyon, photomesh of 2023 | Licence Ouverte 2.0 |
 | … Brandenburg: Potsdam and some twenty towns | © GeoBasis-DE/LGB, 3D meshes | DL-DE BY 2.0 |
-| … Riga, a part of the centre | Rīgas valstspilsētas pašvaldība, reality model of 2022 | CC BY 4.0 |
+| … Riga, nearly the whole city | [Rīgas valstspilsētas pašvaldība](https://georiga.eu/atvertie-dati/), *Rīgas realitātes modelis* of 2022, district by district | CC BY 4.0 |
 | … Melbourne | City of Melbourne, textured mesh of May 2018 | CC BY |
 | … Auckland, from the centre to the airport | [Auckland Light Rail](https://www.arcgis.com/home/item.html?id=77752db6dec44711b382c6da01cc41be), 3D mesh of August 2023 in five parts, made by RECON NZ, laid out by Auckland Council | CC BY 4.0 |
+| … Nancy and the nineteen towns round it | [Métropole du Grand Nancy](https://www.arcgis.com/home/item.html?id=142744ef2ca246cb9f6ad271f8a267ee), *MESH3D* of 2024, a model for each of them | Licence Ouverte 2.0 |
+| … Cergy, its centre | [Cergy-Pontoise Agglo](https://www.arcgis.com/home/item.html?id=bb16f421ad504350a835de2adb98e2ba), *CACP_2021_mesh3d_grand_centre* | Licence Ouverte 2.0 |
+| … Osnabrück | [Stadt Osnabrück, Fachdienst Geodaten, LGLN](https://www.arcgis.com/home/item.html?id=a63e7e4092474fc0898216d06ca8a7ed), *3D Mesh* of the flight of 2023 | DL-DE BY 2.0 |
+| … Norfolk in Virginia, the campus | [GeoSEA, Old Dominion University](https://www.arcgis.com/home/item.html?id=5a5b014ff83842dfb7eb21f1c8bf4ff6), 3D model of June 2024 | CC BY 3.0 |
 | … Rotterdam, houses only | Gemeente Rotterdam, 3D Rotterdam | Freely available |
 | … Japan: the houses of about three hundred cities and wards | [Project PLATEAU](https://www.mlit.go.jp/plateau/), Ministry of Land, Infrastructure, Transport and Tourism; shown lighter and coarser than the original | Public Data License 1.0, compatible with CC BY 4.0 |
 | The sea level in Japan (`data/geoid-japan.js`) | [GSI](https://www.gsi.go.jp/), geoid model of Japan 2011, thinned out | GSI terms: free with credit |
@@ -212,18 +216,25 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Czechia | [ČÚZK](https://geoportal.cuzk.gov.cz), under its [conditions](https://cuzk.gov.cz/Predpisy/Podminky-poskytovani-prostor-dat-a-sitovych-sluzeb/Podminky-poskytovani-prostorovych-dat-CUZK.aspx) | CC BY 4.0, credit "ČÚZK" with the year |
 | Switzerland, Liechtenstein | [swisstopo](https://www.swisstopo.admin.ch), SWISSIMAGE | Free geodata, credit required |
 | France, with Réunion, Mayotte, Guadeloupe, Martinique, French Guiana, Saint-Pierre-et-Miquelon, Saint-Martin and Saint-Barthélemy | [IGN](https://geoservices.ign.fr), BD ORTHO | Licence Ouverte 2.0 |
+| France: Strasbourg | [Ville et Eurométropole de Strasbourg](https://data.strasbourg.eu/explore/dataset/service-wms-des-orthophotographies/), DataGrandEst, orthophoto of 2022, with the IGN’s under it | Licence Ouverte 2.0 |
+| France: Nancy | [Métropole du Grand Nancy](https://www.datagrandest.fr/datahub/dataset/1751355133512-1), 5 cm, flown by L’Europe vue du ciel in June 2024 and over a third of the built-up land in April 2025, co-financed by the European Union (FEDER), with the IGN’s under it | Licence Ouverte 2.0 |
+| France: Rennes | [Rennes Métropole](https://data.rennesmetropole.fr/explore/dataset/orthophotographie-2021/), 5 cm, summer of 2021, with the IGN’s under it | Licence Ouverte 2.0 |
 | Spain, with the Canaries, Ceuta and Melilla | [IGN España, PNOA](https://pnoa.ign.es) | CC BY 4.0 |
 | Netherlands | [Beeldmateriaal Nederland via PDOK](https://www.pdok.nl) | CC BY 4.0 |
 | Austria | Data source: [basemap.at](https://basemap.at) | CC BY 4.0 |
+| Austria: Vienna | [Stadt Wien](https://data.wien.gv.at), its newest orthophoto (`lb`), with basemap.at under it | CC BY 4.0, credit “Datenquelle: Stadt Wien – data.wien.gv.at” |
 | Poland | [GUGiK](https://www.geoportal.gov.pl) | Open data, credit required |
 | Estonia | [Maa-amet](https://geoportaal.maaamet.ee) | Open data licence of the Estonian Land Board, credit required |
 | Portugal, the mainland | [Direção-Geral do Território](https://www.dgterritorio.gov.pt), orthophotos of 2025 | CC BY 4.0 |
 | Finland | [National Land Survey of Finland](https://www.maanmittauslaitos.fi/en), handed out by the volunteers of [Kapsi](https://kartat.kapsi.fi/) | CC BY 4.0; Kapsi's server is meant for personal projects, so a busy or paid site should fetch from the Survey itself |
+| Finland: Tampere | [City of Tampere](https://data.tampere.fi), its newest photos put together, with the Survey’s under them | CC BY 4.0 |
+| Finland: Turku | [City of Turku](https://www.avoindata.fi/data/en/apiset/turun-wms-palvelu), true orthophoto of 2026, with the Survey’s under it | CC BY 4.0 |
 | Svalbard | [Norwegian Polar Institute](https://geodata.npolar.no) | CC BY 4.0 according to the record of this service at Geonorge. The same photo in the polar projection is CC BY-NC 4.0, so ask the Institute before any paid use |
 | Belgium: Flanders | [Digitaal Vlaanderen](https://www.vlaanderen.be/digitaal-vlaanderen) | Free open data licence of Flanders, credit required |
 | Belgium: Wallonia | [Service public de Wallonie](https://geoportail.wallonie.be) | Open data, credit required |
 | Germany: North Rhine-Westphalia | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
 | Germany: Bavaria, Lower Saxony, Thuringia | Bayerische Vermessungsverwaltung; LGLN; GDI-Th | CC BY 4.0 |
+| Germany: Munich | [Landeshauptstadt München, GeodatenService](https://opendata.muenchen.de/dataset/luftbild), spring of 2025, with Bavaria’s under it | DL-DE BY 2.0 |
 | Germany: Brandenburg, Saxony, Baden-Württemberg | GeoBasis-DE/LGB; GeoSN; LGL-BW | DL-DE BY 2.0 |
 | Germany: Berlin | Geoportal Berlin | DL-DE Zero 2.0 |
 | Germany: Hesse | HVBG | Free for any use by state law (§ 24 HVGG) |
@@ -319,10 +330,12 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Sardinia | Aerial photos of 1940 to 1945, 1954 and 1955, 1997, 2004 | [Regione Autonoma della Sardegna](https://www.sardegnageoportale.it) | CC BY 4.0 |
 | Estonia | The three-verst map (1866 to 1915), the one-verst map (1894 to 1922), the 1:50,000 of 1935 to 1939 | [Maa- ja Ruumiamet](https://geoportaal.maaruum.ee) | Free for any purpose, commercial too, with the agency's name |
 | Norway | County maps, 1826 to 1917 | [Kartverket](https://www.kartverket.no/om-kartverket/historie/historiske-kart) | CC BY 4.0 |
+| Sweden | The map of the General Staff (1827 to 1971), which covers the whole country; on it the economic map of the hundreds (*Häradsekonomiska kartan*, 1859 to 1934) and the economic map on aerial photos (1935 to 1978), as far as each was drawn | [Lantmäteriet](https://lantmateriet.se/en/geodata/geodata-products/open-data), laid out by the county administrative boards (*länsstyrelserna*) | CC0 |
 | Toronto | Aerial photos of 1939, 1954, 1965, 1978 and 1999 | [City of Toronto](https://open.toronto.ca/dataset/web-map-services/) | Open Government Licence – Toronto |
 | Switzerland | The national map of every year, 1844 to 2018 | [swisstopo](https://www.swisstopo.admin.ch/en/timetravel) | Free geodata, credit required |
 | North Rhine-Westphalia | Prussian surveys of 1836 to 1850 and 1891 to 1912, map sheets of 1936 to 1945 | [Geobasis NRW](https://www.bezreg-koeln.nrw.de/geobasis-nrw) | DL-DE Zero 2.0 |
 | France | Cassini’s map (1750s to 1780s), staff map (1820 to 1866), aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) and BnF | Licence Ouverte 2.0 |
+| Strasbourg | Aerial photos of 1932, 1964, 1978, 1986, 1990, 1992, 1998, 2001, 2004, 2007, 2010, 2013, 2015 to 2018 and 2020; before them, and where they end, the sheets of France | [Ville et Eurométropole de Strasbourg](https://data.strasbourg.eu/explore/dataset/service-wms-des-orthophotographies/), DataGrandEst | Licence Ouverte 2.0 |
 | Spain | The first national map (sheets of 1875 to 1968), aerial photos of 1956 and 1957, the first map at 1:25,000 (1975 to 2003) | [IGN España](https://www.ign.es/web/ign/portal/ide-area-nodo-ide-ign) | CC BY 4.0 |
 | Japan | Aerial photos from 1945 to 1990 | [GSI](https://maps.gsi.go.jp/development/ichiran.html) | GSI terms: free with credit |
 | New Zealand | Aerial photos flight by flight since 1994, put together into the picture of each year | [LINZ Data Service](https://data.linz.govt.nz) | CC BY 4.0 |
@@ -331,7 +344,8 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Emilia-Romagna | The land of Ferrara in 1814, the Duchy of Modena in 1821, that of Parma and Piacenza in 1828, the whole region at 1:50,000 in 1853, aerial photos of 1976 to 1978 | [Regione Emilia-Romagna](https://geoportale.regione.emilia-romagna.it) | CC BY 4.0 |
 | South Tyrol | The land register of Emperor Francis, 1858; aerial photos of 1982 to 1985, 1992 to 1997, 1999, 2003, 2006, 2008 and 2011 | [Autonomous Province of Bolzano](https://geoportal.buergernetz.bz.it) | CC0; the photos of 2008 and 2011 are AGEA's, CC BY 4.0 |
 | Luxembourg | Aerial photos of 1967, 2001, 2004, 2007, 2010, 2013, 2016, 2018, 2020 and 2022 | [Administration du cadastre et de la topographie](https://map.geoportail.lu) | CC0 |
-| Gothenburg | Aerial photos of 2015, 2017, 2019, 2021 and 2023 | [City of Gothenburg](https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data) | CC0 |
+| Gothenburg | Aerial photos of 2015, 2017, 2019, 2021 and 2023; before them the maps of Sweden | [City of Gothenburg](https://goteborg.se/wps/portal/start/kommun-o-politik/kommunfakta/oppna-data) | CC0 |
+| London: Lambeth | The large sheets of the Ordnance Survey of 1867 to 1895, 1896 to 1898, 1912 to 1916, 1933 to 1935, 1948 to 1953 and 1951 to 1976, as far as the borough has them | [London Borough of Lambeth](https://gis.lambeth.gov.uk/arcgis/rest/services) | Open Government Licence v3.0 |
 | Iceland | The US Army's map sheets at 1:50,000 of 1950 (AMS, series C762), and Iceland's own sheets at 1:100,000 as last revised before 1983 | [Náttúrufræðistofnun](https://www.natt.is/en/resources/open-data), Natural Science Institute of Iceland | CC BY 4.0, credit "Historical raster maps by Náttúrufræðistofnun" |
 | Faroe Islands | The Danish staff map at 1:20,000, surveyed from 1895 to 1899 | Data from the Faroese Environment Agency, [Umhvørvisstovan](https://www.foroyakort.fo): Føroyar um 1900 (webservice) | Free for anyone, commercial use included, with this credit |
 | Monaco | The French staff map, 1820 to 1866, and aerial photos of 1950 to 1965 | [IGN](https://geoservices.ign.fr) | Licence Ouverte 2.0 |
@@ -522,6 +536,20 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Lisbon | [Câmara Municipal de Lisboa](https://www.arcgis.com/home/item.html?id=d2eb1eb1cfae400496bec1aeec4e25b2), *Arvoredo*: kind and girth | CC0 |
 | Umeå | [Umeå kommun](https://opendata.umea.se/explore/dataset/trad-som-forvaltas-av-gator-och-parker/), *Träd som förvaltas av Gator och Parker*: kind and year | CC0 |
 | Salinas | [City of Salinas](https://cityofsalinas.opendatasoft.com/explore/dataset/tree-inventory/), *Tree Inventory*: kind, height and trunk | ODbL |
+| Frankfurt | [Stadt Frankfurt am Main, Grünflächenamt](https://www.arcgis.com/home/item.html?id=8c50110f190e43599baf50701aaff13a), *Baumkataster*, as laid out by Esri Deutschland, February 2025: kind, height, girth and year | dl-de/by-2-0, credit “Stadt Frankfurt a. M., Grünflächenamt, 2026”, and that it was changed |
+| Cologne | [Stadt Köln](https://www.arcgis.com/home/item.html?id=0463186195864038bb7e2ee95f30ff40), *Baumkataster*, as laid out by Esri Deutschland: kind, height, trunk, year of some | dl-de/zero-2-0 |
+| Leipzig | [Stadt Leipzig, Amt für Stadtgrün und Gewässer](https://www.arcgis.com/home/item.html?id=2448f6a44d4c495bb772b0b7a39865e9), *Baumkataster*, as laid out by Esri Deutschland, November 2023: kind, height, girth and year | dl-de/by-2-0 |
+| Bratislava | [Hlavné mesto SR Bratislava](https://www.arcgis.com/home/item.html?id=c676285f8534424e86495859594f53be), *Zameranie verejnej zelene*: every tree the surveyors found since 2024, how tall it is | CC BY 4.0 |
+| Boulogne, Meudon and the towns round them | [Grand Paris Seine Ouest](https://data.seineouest.fr/explore/dataset/arbres-v2/), *Arbres*: kind and height class | Licence Ouverte |
+| Seine-Saint-Denis | [Département de la Seine-Saint-Denis](https://data.seinesaintdenis.fr/explore/dataset/dnpbarbres_alignement/): the living trees along its roads, kind | Licence Ouverte 2.0 |
+| Noisy-le-Grand | [Ville de Noisy-le-Grand](https://opendata.noisylegrand.fr/explore/dataset/arbres/), *Arbres*: kind | Licence Ouverte |
+| Niort | [Ville de Niort](https://www.arcgis.com/home/item.html?id=4e5eb3f459a048e9aff50070d311332f), *Patrimoine arboré*: kind | Licence Ouverte |
+| Fingal, north of Dublin | [Fingal County Council](https://www.arcgis.com/home/item.html?id=1e5f9db62e53443d946c15a1a06fd98b), *Trees*: kind, height class and trunk | CC BY 4.0, “Contains Irish Public Sector Data” |
+| Halifax | [Halifax Regional Municipality](https://www.arcgis.com/home/item.html?id=33a4e9b6c7e9439abcd2b20ac50c5a4d), *Public Trees*: kind | Open Government Licence – Halifax |
+| Guelph | [City of Guelph](https://www.arcgis.com/home/item.html?id=20b0f47ee4ed421d90b78d91fc220c3e), *Trees*: kind, trunk, year of some | Open Government Licence – City of Guelph, “Contains information licensed under the Open Government Licence – City of Guelph” |
+| Cambridge in Ontario | [City of Cambridge](https://www.arcgis.com/home/item.html?id=93f699f0aeba49f1acb582cf26b90ed7), *Street Trees*: kind, trunk, height of a few | Open Data Licence of the city, made after the Open Government Licence – Canada |
+| Oakville | [Town of Oakville](https://www.arcgis.com/home/item.html?id=64fabcdb4feb40139ad20d728bfef2d4), *Trees*: kind, height and trunk | Open Government Licence – Town of Oakville, “Contains information licensed under the Open Government Licence – Town of Oakville” |
+| Kelowna | [City of Kelowna](https://www.arcgis.com/home/item.html?id=39d13a47b8f94cce82a9b4c86efc8ee7), *Tree Inventory*: kind and trunk | Open Government Licence – City of Kelowna |
 
 ### Property boundaries
 
