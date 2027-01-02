@@ -230,6 +230,7 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Finland: Tampere | [City of Tampere](https://data.tampere.fi), its newest photos put together, with the Survey’s under them | CC BY 4.0 |
 | Finland: Turku | [City of Turku](https://www.avoindata.fi/data/en/apiset/turun-wms-palvelu), true orthophoto of 2026, with the Survey’s under it | CC BY 4.0 |
 | Finland: Helsinki | [City of Helsinki](https://hri.fi/data/en/dataset/helsingin-ortoilmakuvat), always its newest flight (April 2026), with the Survey’s under it | CC BY 4.0, credit “City of Helsinki” |
+| France: Lyon | [Métropole de Lyon](https://www.data.gouv.fr/datasets/orthophotographie-2023-de-la-metropole-de-lyon), always its newest flight (2023, 5 cm), with the IGN’s photo under it | Licence Ouverte 2.0 |
 | Svalbard | [Norwegian Polar Institute](https://geodata.npolar.no) | CC BY 4.0 according to the record of this service at Geonorge. The same photo in the polar projection is CC BY-NC 4.0, so ask the Institute before any paid use |
 | Belgium: Flanders | [Digitaal Vlaanderen](https://www.vlaanderen.be/digitaal-vlaanderen) | Free open data licence of Flanders, credit required |
 | Belgium: Wallonia | [Service public de Wallonie](https://geoportail.wallonie.be) | Open data, credit required |
@@ -573,6 +574,10 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Repentigny, Quebec | [Ville de Repentigny](https://www.donneesquebec.ca/recherche/dataset/d65f10dd-9948-4b52-bc4c-b40261e2c593), *Arbres*: kind and trunk | CC BY 4.0 |
 | Saguenay, Quebec | [Ville de Saguenay](https://www.donneesquebec.ca/recherche/dataset/9d688a5e-1725-4b7e-ad68-21533d6cb36d), *Inventaire des arbres répertoriés*: kind | CC BY 4.0 |
 | Greater Melbourne and Sale, where no list above reaches | [State of Victoria](https://discover.data.vic.gov.au/dataset/vicmap-vegetation-tree-urban-rest-api), *Vicmap Vegetation, Tree Urban*: every tree found from the air, its height and not its kind | CC BY 4.0 |
+| Hamburg | [Freie und Hansestadt Hamburg, Behörde für Umwelt, Klima, Energie und Agrarwirtschaft](https://www.arcgis.com/home/item.html?id=d89b8f400b2a4cd4a262b8b8101fa346), *Straßenbaumkataster*, as laid out by Esri Deutschland: kind, girth and year | dl-de/by-2-0 |
+| Bern | [Geoinformation Stadt Bern](https://opendata.swiss/de/dataset/baumkataster1), *Baumkataster*: kind and year | free use, also commercial, if the source is named |
+| Brest | [Brest métropole](https://www.data.gouv.fr/datasets/les-arbres), *Les arbres*: kind, height and year | Licence Ouverte 2.0 |
+| Poitiers and the towns round it | [Grand Poitiers](https://data.grandpoitiers.fr/datasets/arbresgp), *Arbres de Grand Poitiers*: kind for most | Licence Ouverte |
 
 ### Property boundaries
 
