@@ -34,7 +34,7 @@ jobs:
           git init -q .
           git remote add origin "https://github.com/$REPO.git"
           git fetch -q --depth 1 --filter=blob:none origin "$SHA"
-          git sparse-checkout set --no-cone /tests/package.json /tests/package-lock.json /tests/browsers/
+          git sparse-checkout set --no-cone /tests/package.json /tests/package-lock.json /tests/browsers/ /tests/tools/
           git checkout -q FETCH_HEAD
       - name: Install the driver
         working-directory: tests
@@ -43,4 +43,4 @@ jobs:
         working-directory: tests
         env:
           LIST: ${{ inputs.list }}
-        run: node browsers/sources.mjs
+        run: if [ "$LIST" = sheets ]; then node tools/sheets.mjs; else node browsers/sources.mjs; fi # sheets: the scans of libraries for data/sheets.js (tests/tools/sheets.mjs)

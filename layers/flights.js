@@ -56,7 +56,7 @@
   };
   NZ.then = (year, lat, lon) => {
     if (!here) return []; const l = NZ.patch(here.l.filter(f => f.from <= year).sort((a, b) => Math.min(b.to, year) - Math.min(a.to, year) || b.from - a.from || a.cm - b.cm)), top = NZ.at(l, lat, lon);
-    return l.map(f => ({ key: 'nz' + f.id, name: NZ.title(top), tiles: NZ.tiles(f, { solid: true, glow: 0.34, min: 7, from: 9, roofs: f.cm < 100 }) })).reverse(); /* the last of them lies on top */
+    return l.map(f => ({ key: 'nz' + f.id, yr: top.from, name: NZ.title(top), tiles: NZ.tiles(f, { solid: true, glow: 0.34, min: 7, from: 9, roofs: f.cm < 100 }) })).reverse(); /* the last of them lies on top */
   };
   /* why there is nothing to show for a year */
   NZ.none = year => { if (!here || (here.busy && !here.l.some(f => f.from <= year))) return 'Looking up which flights went over this spot'; const first = Math.min(...here.l.map(f => f.from)); return isFinite(first) ? `The first open flight over this spot is of ${first}` : 'No flight over this spot is open yet'; };

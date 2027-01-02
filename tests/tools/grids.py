@@ -7,10 +7,14 @@ import numpy as np, pyproj
 
 # Czechia: one transformation for the whole country (EPSG 5239), since pyproj would change from one to another on the way
 JTSK = '+proj=krovak +lat_0=49.5 +lon_0=24.83333333333333 +alpha=30.28813972222222 +k=0.9999 +x_0=0 +y_0=0 +ellps=bessel +towgs84=572.213,85.334,461.94,4.9732,1.529,5.2484,3.5378 +units=m +no_defs'
+# Great Britain: the seven numbers of the Ordnance Survey, good to some metres. Its own grid of corrections (OSTN15) is finer, but no short sum can hold it
+BNG = '+proj=tmerc +lat_0=49 +lon_0=-2 +k=0.9996012717 +x_0=400000 +y_0=-100000 +ellps=airy +towgs84=446.448,-125.157,542.06,0.15,0.247,0.842,-20.489 +units=m +no_defs'
 GRIDS = {  # name: (grid, [south, west, north, east])
     'jtsk': (JTSK, [48.4, 11.9, 51.2, 19.0]),
     'rd': ('EPSG:28992', [50.6, 3.1, 53.7, 7.4]),
     'lest': ('EPSG:3301', [57.4, 21.4, 59.9, 28.4]),
+    'bng': (BNG, [49.8, -6.5, 55.9, 1.9]),
+    'nztm': ('EPSG:2193', [-47.5, 166.2, -40.3, 174.5]),
 }
 for name, (grid, b) in GRIDS.items():
     t = pyproj.Transformer.from_crs('+proj=longlat +datum=WGS84 +no_defs', grid, always_xy=True)

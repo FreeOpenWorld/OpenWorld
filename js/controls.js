@@ -97,7 +97,7 @@
   };
 
   /* Bring a spot to the middle of the picture: from the height and at the tilt you have, unless you say otherwise. */
-  C.centre = (lat, lon, o = {}) => { const agl = o.agl ?? cam.agl, pitch = o.pitch ?? (agl > 1e6 ? -89 : cam.pitch), head = o.heading ?? (agl > 1e6 ? 0 : cam.heading), back = ahead(agl, pitch), p = back > 1 ? G.dest(lat, lon, head + 180, back) : [lat, lon]; C.flyTo({ lat: p[0], lon: p[1], agl, pitch, heading: head, time: o.time ?? 1.3 }); };
+  C.ahead = ahead; C.centre = (lat, lon, o = {}) => { const agl = o.agl ?? cam.agl, pitch = o.pitch ?? (agl > 1e6 ? -89 : cam.pitch), head = o.heading ?? (agl > 1e6 ? 0 : cam.heading), back = ahead(agl, pitch), p = back > 1 ? G.dest(lat, lon, head + 180, back) : [lat, lon]; C.flyTo({ lat: p[0], lon: p[1], agl, pitch, heading: head, time: o.time ?? 1.3 }); };
   /* North up. Whatever is in the middle of the picture stays there, seen at the tilt that suits the height; from orbit that is straight down on it. On foot you only turn. */
   C.level = () => { if (cam.flight) C.stop(); if (cam.mode !== 'fly') { if (cam.mode === 'walk') cam.turnTo = 0; return; } const a = Math.max(2, cam.agl), d = ahead(a, cam.pitch), s = d > 1 ? G.dest(cam.lat, cam.lon, cam.heading, d) : [cam.lat, cam.lon]; C.centre(s[0], s[1], { heading: 0, pitch: a > 1e6 ? -89 : a > 20000 ? -52 : a > 700 ? -34 : a > 30 ? Math.min(cam.pitch, -16) : cam.pitch, time: 1.1 }); };
   /* degrees to the right and upwards for a finger that has gone dx, dy pixels at v pixels in a millisecond. Never less than what sticks to the finger */

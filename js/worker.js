@@ -454,16 +454,20 @@ OW.workerMain = function () {
     try { return await fn(); } finally { const nx = q.w.shift(); if (nx) nx(); else q.n--; }
   }
   /* Some archives keep their pictures in the grid of their own country: Czechia's from the air in the 1950s, two hundred
-     years of Dutch maps. Where a spot lies in such a grid, in metres east and north, is reckoned with two short sums that
-     were worked out beforehand (tests/tools/grids.py); within that country they are true to a few centimetres. */
+     years of Dutch maps, Nottingham as the Royal Air Force saw it, Canterbury in New Zealand in every fifth year. Where a spot lies in such a grid, in metres east and north, is reckoned with two short sums that
+     were worked out beforehand (tests/tools/grids.py); within that country they are true to a few centimetres, in Britain to a few metres. */
   const GRIDS = {
     jtsk: { at: [49.8, 15.45, 1.4, 3.55], e: [-673737.393, 19110.311, 253618.847, 0.364, -7292.644, 747.444, -4.464, -10.242, 29.486, -86.002, -0.439, 0.08, 3.781, -0.064, -1.53, -0.036, -0.043, 0.527, 0.391, -0.565, -0.113], n: [-1084277.851, 154523.929, -31365.595, 24.882, 910.797, 5984.685, 13.503, 31.207, -157.201, -16.132, 0.203, 2.209, -2.382, -3.697, 0.006, 0.002, 0.212, 0.17, -0.741, -0.33, 0.186] },
     rd: { at: [52.15, 5.25, 1.55, 2.15], e: [145609.507, 325.71, 147150.36, 1.757, -5110.063, 2.869, 0.02, -27.51, 0.03, -15.012, 0.0, -0.315, -0.004, -0.157, 0.001], n: [462433.386, 172453.187, -277.921, 22.647, 6.725, 2180.15, 10.388, 0.153, -52.813, -0.009, -0.003, 0.001, -1.2, 0.003, 0.034] },
+    bng: { at: [52.85, -2.3, 3.05, 4.2], e: [379893.785, 1417.226, 282846.756, 28.941, -19823.991, 14.657, -0.663, -404.91, 4.555, -68.318, -0.007, 9.311, -0.497, -21.179, 0.076, 0.0, 0.101, -0.012, 2.316, -0.009, -0.212], n: [328097.762, 339287.51, -1181.469, 87.477, 35.162, 8263.105, -0.866, 6.705, -245.851, -1.266, -0.068, -0.067, -46.836, 0.364, 4.432, 0.0, -0.006, 0.464, -0.008, -1.274, 0.001] },
+    nztm: { at: [-43.9, 170.35, 3.6, 4.15], e: [1387179.058, -12832.794, 333295.03, 422.125, 20127.231, -21.849, 8.299, -659.338, -71.723, 10.791, -0.14, -13.242, -4.077, 37.37, 0.715, -0.002, 0.217, 0.333, 2.15, -0.031, -0.226], n: [5135819.936, 399854.014, 10696.67, -99.477, -52.429, -8388.43, 0.198, -84.451, 38.843, 19.928, 0.101, 0.121, 66.225, 3.459, -7.786, 0.0, 0.111, -0.076, -0.179, -1.364, 0.005] },
     lest: { at: [58.65, 24.9, 1.25, 3.5], e: [552246.645, -1868.002, 203169.202, -0.176, -7264.016, -71.124, -0.146, -0.689, 2.543, -92.177, -0.001, -0.57, 0.0, 3.296, 0.016], n: [6501481.364, 139214.371, 2726.159, 13.12, -97.47, 5300.546, 10.915, -0.009, -189.484, -1.237, 0.099, -0.008, -0.018, 0.044, -1.202] }
   };
-  const inGrid = (name, lat, lon) => { const g = GRIDS[name], u = (lat - g.at[0]) / g.at[2], v = (lon - g.at[1]) / g.at[3]; let e = 0, n = 0, i = 0; for (let d = 0; i < g.e.length; d++) for (let p = d; p >= 0; p--, i++) { const t = u ** p * v ** (d - p); e += g.e[i] * t; n += g.n[i] * t; } return [e, n]; };
+  const sums = (a, b, u, v) => { let p = 0, q = 0, i = 0; for (let d = 0; i < a.length; d++) for (let k = d; k >= 0; k--, i++) { const t = u ** k * v ** (d - k); p += a[i] * t; q += b[i] * t; } return [p, q]; };
+  const inGrid = (name, lat, lon) => { const g = GRIDS[name]; return sums(g.e, g.n, (lat - g.at[0]) / g.at[2], (lon - g.at[1]) / g.at[3]); };
+  const dot = (o, l) => (typeof o.grid[3] === 'number' ? o.grid[3] / 2 ** l : o.grid[3][l]); // metres to a dot at a level: half as many at each, or as the list says
   function urlFor(o, z, x, y) {
-    if (o.grid) { const [, gx, gy, res, size] = o.grid, m = (res / 2 ** z) * size; return o.url.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{bbox}', [gx + x * m, gy - (y + 1) * m, gx + (x + 1) * m, gy - y * m].join(',')); }
+    if (o.grid) { const [, gx, gy, , size] = o.grid, m = dot(o, z) * size; return o.url.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{bbox}', [gx + x * m, gy - (y + 1) * m, gx + (x + 1) * m, gy - y * m].join(',')); }
     const s = (2 * HALF) / 2 ** z, x0 = -HALF + x * s, y1 = HALF - y * s;
     return o.url.replace('{z}', z).replace('{x}', x).replace('{y}', y).replace('{-y}', 2 ** z - 1 - y).replace('{s}', o.subs ? o.subs[(x + y) % o.subs.length] : '').replace('{bbox}', [x0, y1 - s, x0 + s, y1].join(','));
   }
@@ -484,31 +488,52 @@ OW.workerMain = function () {
   const doors = new Map(), HANG = 8000, LATER = 30000, door = u => { const h = u.split('/')[2]; let d = doors.get(h); if (!d) doors.set(h, (d = { open: false, hung: 0, next: 0 })); return d; };
   const passed = d => { if (d.open || d.hung < 3) return false; const now = performance.now(); if (now < d.next) return true; d.next = now + LATER; return false; };
   const fetched = async (u, ms) => { const d = door(u); if (passed(d)) throw new Error('passed over'); for (let a = 0; ; a++) { const t0 = performance.now(); try { const r = await get(u, 1, ms); if (!d.open) { d.open = true; if (d.hung) self.postMessage({ door: u.split('/')[2], open: true }); } return r; } catch (e) { const t = performance.now() - t0, ours = e.name === 'AbortError'; if (!d.open && t > HANG && (a || !ours)) { const was = d.hung; d.hung += ours ? 1 : t > 2 * HANG ? 3 : 1; d.next = performance.now() + LATER; if (d.hung > 2 && was < 3) { const h = u.split('/')[2]; self.postMessage({ door: h, open: false }); for (const f of flying) if (f.host === h) f.ac.abort(); } } if (a || (!d.open && d.hung > 2)) throw e; await sleep(500); } } };
-  const image = (o, z, x, y) => {
-    const u = urlFor(o, z, x, y);
+  let lost = 0; // pictures that did not come, for whatever reason
+  const image = (o, z, x, y, u = urlFor(o, z, x, y)) => {
     return memo(imgCache, u, () => gate(u, o.parallel || 6, async () => {
       const r = await fetched(u, o.timeout || 25000); if (!r) return null;
       const b = await r.blob(); if (b.size < 60 || !/image|octet-stream/.test(b.type || 'image')) return null;
       const im = await createImageBitmap(b).catch(() => null); if (!im) return null; if (o.solid && !o.paper) { const q = new Uint8Array(await r.arrayBuffer(), 0, 2); im.whole = (q[0] === 0xff && q[1] === 0xd8) || dense(im); } if (o.ends === 'clear') { if (!blank(im)) return im; im.close(); return null; } return o.ends ? trimmed(im, o.ends === 'white') : im;
-    })).catch(() => null);
+    })).catch(() => { lost++; return null; });
   };
   /* nothing shows through anywhere: true of every JPEG, and looked up dot by dot for a picture of another kind */
   const dense = im => { const c = new OffscreenCanvas(im.width, im.height), g = c.getContext('2d', CPU); g.drawImage(im, 0, 0); const d = new Uint32Array(g.getImageData(0, 0, c.width, c.height).data.buffer); for (let i = 0; i < d.length; i++) if (d[i] >>> 24 !== 255) return false; return true; };
   /* a map of black lines on nothing (many scans come like that) gets its paper back, wherever anything of the sheet is there */
   const blank = im => { const c = new OffscreenCanvas(24, 24), g = c.getContext('2d', CPU); g.drawImage(im, 0, 0, 24, 24); const d = g.getImageData(0, 0, 24, 24).data; for (let i = 3; i < d.length; i += 4) if (d[i] > 12) return false; return true; };
   const papered = (ctx, C, o, got) => { if (!o.paper || !got.some(im => im && !blank(im))) return; ctx.globalCompositeOperation = 'destination-over'; ctx.fillStyle = o.paper; ctx.fillRect(0, 0, C, C); ctx.globalCompositeOperation = 'source-over'; };
-  /* pictures cut along a country's own grid: grid is [its name, its western edge, its northern edge, metres to a dot at level 0, dots to a side].
+  /* pictures cut along a country's own grid: grid is [its name, its western edge, its northern edge, metres to a dot at level 0 (or the list of them for all levels), dots to a side].
      Over one tile of ours that grid is as good as straight, only turned and stretched a little */
   async function drawGrid(ctx, C, o, z, x, y) {
     if (z < (o.from || 0)) return 0; const [name, gx, gy, res, size] = o.grid, n = 2 ** z, at = (u, v) => inGrid(name, (latOf((y + v) / n) * 180) / PI, ((x + u) / n) * 360 - 180), P = at(0, 0), Q = at(1, 0), S = at(0, 1), T = at(1, 1), M = at(0.5, 0.5);
     const ax = (Q[0] - P[0] + T[0] - S[0]) / 2 / C, ay = (Q[1] - P[1] + T[1] - S[1]) / 2 / C, bx = (S[0] - P[0] + T[0] - Q[0]) / 2 / C, by = (S[1] - P[1] + T[1] - Q[1]) / 2 / C, det = ax * by - bx * ay, per = Math.hypot(ax, ay); if (!(Math.abs(det) > 0)) return 0;
-    const l = Math.min(o.max, Math.max(o.min || 0, Math.ceil(Math.log2(res / per) - 0.35))), m = (res / 2 ** l) * size, E = [P, Q, S, T].map(p => p[0]), N = [P, Q, S, T].map(p => p[1]);
+    const fine = typeof res === 'number' ? Math.ceil(Math.log2(res / per) - 0.35) : (res.findIndex(r => r <= per * 1.275) + 1 || res.length) - 1, l = Math.min(o.max, Math.max(o.min || 0, fine)), m = dot(o, l) * size, E = [P, Q, S, T].map(p => p[0]), N = [P, Q, S, T].map(p => p[1]);
     const c0 = Math.floor((Math.min(...E) - gx) / m), c1 = Math.floor((Math.max(...E) - gx) / m), r0 = Math.floor((gy - Math.max(...N)) / m), r1 = Math.floor((gy - Math.min(...N)) / m); if ((c1 - c0 + 1) * (r1 - r0 + 1) > 42) return 0;
     const jobs = []; for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) jobs.push(image(o, l, c, r).then(im => { if (im) { const k = m / im.width, e = gx + c * m - M[0], f = gy - r * m - M[1]; ctx.setTransform((by * k) / det, (-ay * k) / det, (bx * k) / det, (-ax * k) / det, C / 2 + (by * e - bx * f) / det, C / 2 + (ax * f - ay * e) / det); ctx.drawImage(im, -0.35, -0.35, im.width + 0.7, im.height + 0.7); ctx.setTransform(1, 0, 0, 1, 0, 0); } return im; }));
     const got = await Promise.all(jobs); papered(ctx, C, o, got); return got.some(Boolean) ? 1 : 0;
   }
+  /* A sheet of an old map as its library has scanned it: one large picture, of which any part may be asked for in several sizes (IIIF). sheet: { at: its address, v: 2 or 3, which way that address is written, w, h: its dots,
+     tile: dots to a side of the pieces the library keeps ready, most: how many times smaller it hands them out at most, c, x, y: where a spot on the ground lies on it, two sums about a middle (Mercator, the whole world is 1),
+     edge: the corners of the map itself, beyond which there is only paper, wood or the glove of who scanned it }. The sums come from the points that people have pinned in Allmaps (data/sheets.js). An old map is never
+     quite true, so a tile of ours is cut into squares, each small enough to be straight */
+  async function drawSheet(ctx, C, o, z, x, y) {
+    if (z < (o.from || 0)) return 0; const S = o.sheet, n = 2 ** z, on = (u, v) => sums(S.x, S.y, ((x + u) / n - S.c[0]) * S.c[2], ((y + v) / n - S.c[1]) * S.c[2]), A = on(0, 0), B = on(1, 0), D = on(0, 1), E = on(1, 1), M = on(0.5, 0.5);
+    const per = Math.sqrt(Math.abs((B[0] - A[0]) * (D[1] - A[1]) - (B[1] - A[1]) * (D[0] - A[0]))) / C; if (!(per > 0)) return 0; const mid = i => M[i] - (A[i] + B[i] + D[i] + E[i]) / 4, twist = i => (A[i] + E[i] - B[i] - D[i]) / 4, bend = (Math.hypot(mid(0), mid(1)) + Math.hypot(twist(0), twist(1))) / per, k = bend < 0.6 ? 1 : bend < 2.4 ? 2 : bend < 10 ? 4 : 8;
+    const f = 2 ** Math.max(0, Math.min(Math.round(Math.log2(S.most)), Math.floor(Math.log2(per) + 0.4))), T = S.tile * f, out = bend * per, X = [A, B, D, E].map(p => p[0]), Y = [A, B, D, E].map(p => p[1]), ex = S.edge.filter((_, i) => !(i % 2)), ey = S.edge.filter((_, i) => i % 2);
+    const x0 = Math.max(0, Math.min(...ex), Math.min(...X) - out), x1 = Math.min(S.w, Math.max(...ex), Math.max(...X) + out), y0 = Math.max(0, Math.min(...ey), Math.min(...Y) - out), y1 = Math.min(S.h, Math.max(...ey), Math.max(...Y) + out); if (x1 - x0 < 1 || y1 - y0 < 1) return 0;
+    const jobs = []; for (let r = Math.floor(y0 / T); r * T < y1; r++) for (let c = Math.floor(x0 / T); c * T < x1; c++) { const px = c * T, py = r * T, w = Math.min(T, S.w - px), h = Math.min(T, S.h - py); jobs.push(image(o, 0, 0, 0, `${S.at}/${px},${py},${w},${h}/${Math.ceil(w / f)},${S.v === 3 ? Math.ceil(h / f) : ''}/0/default.jpg`).then(im => im && [im, px, py, w, h])); } if (jobs.length > 64) return 0;
+    const got = (await Promise.all(jobs)).filter(Boolean); if (!got.length) return 0; const path = new Path2D(); for (let i = 0; i < ex.length; i++) path[i ? 'lineTo' : 'moveTo'](ex[i], ey[i]); path.closePath(); const q = C / k;
+    for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) {
+      const a = on(i / k, j / k), b = on((i + 1) / k, j / k), d = on(i / k, (j + 1) / k), e = on((i + 1) / k, (j + 1) / k), ax = (b[0] - a[0] + e[0] - d[0]) / 2 / q, ay = (b[1] - a[1] + e[1] - d[1]) / 2 / q, bx = (d[0] - a[0] + e[0] - b[0]) / 2 / q, by = (d[1] - a[1] + e[1] - b[1]) / 2 / q, det = ax * by - bx * ay; if (!(Math.abs(det) > 0)) continue;
+      const mx = (a[0] + b[0] + d[0] + e[0]) / 4, my = (a[1] + b[1] + d[1] + e[1]) / 4, ox = (i + 0.5) * q - (by * mx - bx * my) / det, oy = (j + 0.5) * q - (ax * my - ay * mx) / det;
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.beginPath(); ctx.rect(i * q - (i ? 0.3 : 0), j * q - (j ? 0.3 : 0), q + 0.6, q + 0.6); ctx.clip(); ctx.setTransform(by / det, -ay / det, -bx / det, ax / det, ox, oy); ctx.clip(path); for (const [im, px, py, w, h] of got) ctx.drawImage(im, px - 0.35 * f, py - 0.35 * f, w + 0.7 * f, h + 0.7 * f); ctx.restore();
+    }
+    return 1;
+  }
+  /* Does a sheet show anything at a spot? Most are asked by the page itself (covers in layers/time.js); these are the ones that only a worker can read. true, false, or null if nothing came that could tell */
+  async function shows({ o, lat, lon }) { const z = 15, n = 2 ** z, sl = Math.sin(lat * D2R), X = (lon / 360 + 0.5) * n, Y = (0.5 - Math.log((1 + sl) / (1 - sl)) / (4 * PI)) * n, c = new OffscreenCanvas(64, 64), g = c.getContext('2d', CPU), was = lost, got = await drawRaster(g, 64, { ...o, from: 0 }, z, Math.floor(X), Math.floor(Y)); if (!got) return [lost > was ? null : false, []];
+    const px = Math.round((X % 1) * 63), py = Math.round((Y % 1) * 63), x0 = Math.max(0, px - 8), y0 = Math.max(0, py - 8), w = Math.min(64, px + 9) - x0, h = Math.min(64, py + 9) - y0, d = g.getImageData(x0, y0, w, h).data; let on = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 40 && Math.min(d[i], d[i + 1], d[i + 2]) < 253 && d[i] + d[i + 1] + d[i + 2] > 8) on++; return [on > w * h * 0.5, []]; }
   async function drawRaster(ctx, C, o, z, x, y, rough) { /* rough: one picture for the piece instead of four */
-    if (o.grid) return drawGrid(ctx, C, o, z, x, y);
+    if (o.grid) return drawGrid(ctx, C, o, z, x, y); if (o.sheet) return drawSheet(ctx, C, o, z, x, y);
     const s = o.size || 256, want = z + Math.round(Math.log2(512 / s)) - (rough && s < 512 ? 1 : 0), oz = Math.min(o.max, Math.max(o.min || 0, want));
     if (oz - z > 2 || z < (o.from || 0)) return 0;
     if (oz <= z) {
@@ -1160,7 +1185,7 @@ OW.workerMain = function () {
     return [out, []];
   }
 
-  const JOBS = { ground, city, roofs, spans, pois, features, tri, waters, relief, plot, walk, chart };
+  const JOBS = { ground, city, roofs, spans, pois, features, tri, waters, relief, plot, walk, chart, shows };
   self.onmessage = async e => {
     const m = e.data;
     if (m.type === 'config') { Object.assign(cfg, m.cfg); if (m.cfg.fonts) letters(m.cfg.fonts); if (m.cfg.small) { vecCache.n = 16; xvecCache.n = 10; demCache.n = 18; imgCache.n = 64; } return; }

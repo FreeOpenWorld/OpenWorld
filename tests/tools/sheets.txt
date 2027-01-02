@@ -1,0 +1,71 @@
+# Old plans of towns from libraries, for data/sheets.js (tests/tools/sheets.mjs says how): number in Allmaps | year | library | title. Each one's own record was read on 2 January 2027: public domain, out of copyright, or no known restrictions
+c783f721a4c841cf | 1895 | leventhal | Danzig in the encyclopaedia of Brockhaus
+f0f815e53035bae8 | 1836 | leventhal | Dublin, by the Society for the Diffusion of Useful Knowledge
+e606e6a089e33bab | 1900 | nypl | Bacon’s plan of Dublin and its suburbs, about 1900
+ad13f4c6d1b1e3f2 | 1748 | yale | Rome on the small plan of Giovanni Battista Nolli
+a7f5d3b5c5577640 | 1730 | leventhal | Rome, by Covens and Mortier, about 1730
+aede50edc34819ad | 1816 | leventhal | Modern Rome, by Venanzio Monaldini
+0450b5c641e09dd1 | 1835 | leventhal | Rome, the capital of the Papal States, in the 1830s
+2ea42a0267789fb0 | 1841 | leventhal | Rome, by Paul Letarouilly
+bd8a1ce8eeb7e022 | 1900 | vienna | Rome, by Freytag and Berndt
+c8531c6438058709 | 1846 | leventhal | Venice
+a2ccad41b422eabf | 1886 | congress | Venice at 1:12,500, about 1886
+ae4326c425f1ec09 | 1871 | leiden | Kyiv, by Kulzhenko and Davidenko
+06e6aa70682398f4 | 1860 | leventhal | Naples, by Artaria, about 1860
+38ae25630336748e | 1760 | leiden | The harbour of Malta with its towns and forts, about 1760
+c5273ef30f8ad63a | 1776 | leiden | Constantinople, Galata and Scutari, by Carsten Niebuhr
+fe4daba1f762eff8 | 1855 | leventhal | Constantinople, by George Bradshaw, in the 1850s
+670e97717891b2ed | 1886 | congress | San José, by James A. Clayton
+9d08e9dd8f95ba99 | 1888 | nypl | San José, by James A. Clayton
+ad0451de1db8464a | 1794 | nypl | Philadelphia, by A. P. Folie
+910f7fca8e9a2cff | 1796 | leventhal | Philadelphia and its environs, by John Hills
+ff6a27cae750584a | 1824 | nypl | Philadelphia
+9a3bf13f78ff5aa0 | 1883 | leventhal | Philadelphia, by Letts, about 1883
+afc15b6c0156abfd | 1854 | leventhal | San Francisco, published by M. Bixby
+15d35a9d1a5d0562 | 1863 | nypl | Guide map of Detroit
+c8c285012adc92e1 | 1889 | leventhal | Detroit, about 1889
+b3e6ab0fb3033262 | 1855 | nypl | The cities of Pittsburgh and Allegheny
+6e69652dd73f608b | 1867 | nypl | Woods’ new map of Pittsburgh and Allegheny
+538e949ee9582287 | 1882 | nypl | Pittsburgh and Allegheny City
+c916e911634efe39 | 1895 | nypl | Pittsburgh, Allegheny and environs, by R. L. Polk
+708f64a98a30ff63 | 1863 | nypl | Cincinnati and its surroundings
+d6f75d360acd0835 | 1868 | leventhal | Cincinnati, Covington and Newport, by E. Mendenhall
+32c523c0b31be8b8 | 1879 | nypl | New map of Cincinnati and its suburbs
+4491057036c44149 | 1890 | nypl | Cincinnati, indexed commercial map
+20deb5222a5a6757 | 1918 | leventhal | The official plat of the City of Miami
+a255d39c93e443b7 | 1798 | nypl | New Orleans and the plantations beside it, by Carlos Trudeau, 1798, as copied in 1875
+3420b0d374c82956 | 1815 | nypl | New Orleans and its suburbs, by Jacques Tanesse
+65361f08acc5a929 | 1854 | nypl | Norman’s plan of New Orleans and its environs
+f7606917caa514a1 | 1863 | nypl | New Orleans
+cb9e9ee592a25f7a | 1895 | nypl | Contour map of New Orleans
+cb42a136c2ddd26b | 1908 | leventhal | New Orleans, by C. S. Hammond, about 1908
+cfad01141275f05a | 1919 | leventhal | New Orleans, by the Times-Picayune, about 1919
+3fe0e06ff3b39bdc | 1861 | nypl | St. Louis
+acfc2001c0c01e4a | 1859 | nypl | Milwaukee
+52ace7e2303c1eff | 1891 | leventhal | Milwaukee, by Matthews-Northrup, about 1891
+f06130b4d60b1cd1 | 1836 | nypl | Buffalo, about 1836
+302dcd6a85c3cd40 | 1866 | nypl | City of Buffalo
+b3bd42210af4cfef | 1872 | nypl | City of Buffalo
+14f241966a4e42dd | 1876 | nypl | Buffalo, by the Courier Company
+a01e93bb73d84364 | 1880 | nypl | City of Buffalo
+5dc4c22d93d9a180 | 1895 | nypl | Buffalo, by Matthews-Northrup
+fc81673cb8dd3e37 | 1901 | leventhal | Buffalo, about 1901
+73a918f1a4d1d230 | 1737 | leventhal | Québec
+186946285ba693dd | 1777 | leventhal | The town of Québec, capital of Canada in North America
+dc65bddd30052255 | 1779 | leventhal | Québec and its environs with its defences, by J. F. W. Des Barres, about 1779
+77b58139dd94fe32 | 1838 | victoria | The town of Geelong as it was laid out
+05bde1f78c498f39 | 1870 | victoria | Niven’s mining map of Ballarat
+26d95fa9c46e2393 | 1851 | victoria | Melbourne and Collingwood, by J. S. Campbell, about 1851
+8efef53dda98e6ee | 1854 | victoria | Melbourne and its suburbs, by Thomas Ham
+76536ecf6c1c9975 | 1856 | victoria | Electoral plan of Melbourne and its suburbs, about 1856
+79a6a6f67fabbd79 | 1941 | victoria | Block plan of the City of Melbourne
+023d64a02ddbcd91 | 1894 | leventhal | Manila and its suburbs
+a720cd957d8fc4fc | 1682 | leiden | The country around Batavia with its forts, by Johannes Nieuhof
+e91676faec257bd0 | 1878 | leventhal | Calcutta, by Letts, about 1878
+0d3dfdda94d336a4 | 1640 | leiden | Recife and the island of Antônio Vaz, by Willem Hondius
+ae7db1c765f47416 | 1807 | leventhal | Mexico City, by Diego García Conde
+64fdd7aadca462b7 | 1881 | leventhal | Mexico City, by Debray
+98c83663d903ebd1 | 1762 | leiden | The bay of Havana with the town and its forts, by Jacques-Nicolas Bellin
+8f86e07e47c53f1e | 1849 | leventhal | Pictorial plan of Havana
+3121f360590bc9c6 | 1875 | congress | Havana
+ae93e0d580b656ad | 1901 | leventhal | Havana, by the United States government, about 1901
