@@ -436,7 +436,10 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | Mesa County, Colorado: Grand Junction | [Mesa County GIS](https://www.arcgis.com/home/item.html?id=cb4494b0fb664b2db26d74178230c16b), *Tax Parcels Hosted* | CC BY 4.0 |
 | Melbourne | [City of Melbourne](https://data.melbourne.vic.gov.au/explore/dataset/buildings-with-name-age-size-accessibility-and-bicycle-facilities/), *Buildings with name, age, size, accessibility, and bicycle facilities*, its census of 2025: a point for each | CC BY |
 | Napa County, California | [Napa County](https://www.arcgis.com/home/item.html?id=eef5363332e04774a6f52dfd40a04062), *Napa County Public Parcels* | PDDL 1.0 |
+| Boulder, Colorado | [City of Boulder](https://www.arcgis.com/home/item.html?id=51d34a6c5c37405cbee54576c63253ee), *Ownership Parcels* | CC0 |
+| Santa Monica, California | [City of Santa Monica](https://www.arcgis.com/home/item.html?id=94b0d7620e5541b3a7b0103d079f3d46), *Parcels Public*, out of the assessment of Los Angeles County | ODC-By 1.0 |
 | All of Slovenia | [Geodetska uprava Republike Slovenije](https://podatki.gov.si/dataset/kataster-nepremicnin), *Kataster nepremičnin*, its buildings: a point for each | CC BY 4.0 |
+| All of Lithuania | [State Data Agency](https://www.arcgis.com/home/item.html?id=f24575b4aa904907995af9f09b02754f) (Valstybės duomenų agentūra), *Pastatų būklė*, out of the Real Property Register: a point for each home and each other house | CC BY 4.0 |
 | All of France, and Réunion | [IGN](https://www.data.gouv.fr/datasets/bd-topo-r), *BD TOPO*, its buildings: the year for about two in three, in Réunion for one in three | Licence Ouverte 2.0 |
 | Everywhere else | The `start_date` that volunteers wrote into [OpenStreetMap](https://www.openstreetmap.org/copyright) | ODbL |
 
@@ -558,6 +561,12 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Groningen | [Gemeente Groningen](https://data.groningen.nl/dataset/bomen-gemeente-groningen), *Bomen gemeente Groningen*: kind, year, height class | CC BY 4.0 |
 | Valencia | [Ajuntament de València](https://opendata.vlci.valencia.es/dataset/arbratge-arbolado), *Arbolado*: kind, height class, year of some | CC BY 4.0 |
 | The rest of the Netherlands | [Kadaster, Basisregistratie Grootschalige Topografie](https://api.pdok.nl/kadaster/bgt/ogc/v1), by way of PDOK: the place of each tree, where a municipality has entered them | CC0 |
+| Milan | [Comune di Milano](https://dati.comune.milano.it/dataset/ds2484_infogeo_alberi_localizzazione), *Territorio: localizzazione degli alberi*: kind, height and trunk | CC BY 4.0 |
+| Burnside, a town within Adelaide | [City of Burnside](https://data.sa.gov.au/data/dataset/burnside-street-trees), *Burnside Street Trees*: kind and height | CC BY 4.0 |
+| Québec | [Ville de Québec](https://www.donneesquebec.ca/recherche/dataset/34103a43-3712-4a29-92e1-039e9188e915), *Arbres répertoriés*: kind, trunk, some with their year | CC BY 4.0 |
+| Repentigny, Quebec | [Ville de Repentigny](https://www.donneesquebec.ca/recherche/dataset/d65f10dd-9948-4b52-bc4c-b40261e2c593), *Arbres*: kind and trunk | CC BY 4.0 |
+| Saguenay, Quebec | [Ville de Saguenay](https://www.donneesquebec.ca/recherche/dataset/9d688a5e-1725-4b7e-ad68-21533d6cb36d), *Inventaire des arbres répertoriés*: kind | CC BY 4.0 |
+| Greater Melbourne and Sale, where no list above reaches | [State of Victoria](https://discover.data.vic.gov.au/dataset/vicmap-vegetation-tree-urban-rest-api), *Vicmap Vegetation, Tree Urban*: every tree found from the air, its height and not its kind | CC BY 4.0 |
 
 ### Property boundaries
 

@@ -178,8 +178,8 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 96 | Tallinn | EE · Harju County | 59.437, 24.745 | ? | ? (Maa-amet) | ? (since 1866) | ? | ? | | |
 | 97 | Tartu | EE · Tartu County | 58.378, 26.729 | ? | ? (Maa-amet) | ? (since 1866) | ? | ? | | |
 | 98 | Riga | LV | 56.945, 24.115 | in | ? (none) | ? (none) | ? | ? |  | 3D: all of Riga’s own districts since January 2027 (40 models side by side; the 41st, `Region_24_08-12_WGS`, has a piece that reaches 126 kilometres and covered everything with shards, so it is left out), before that a part of the centre. CC BY 4.0 |
-| 99 | Vilnius | LT · Vilnius County | 54.687, 25.280 | ? | ? (none) | ? (none) | ? | ? | | |
-| 100 | Kaunas | LT · Kaunas County | 54.898, 23.903 | ? | ? (none) | ? (none) | ? | ? | | |
+| 99 | Vilnius | LT · Vilnius County | 54.687, 25.280 | ? | ? (none) | ? (none) | new | ? | | Ages: the register of the whole country (L11) |
+| 100 | Kaunas | LT · Kaunas County | 54.898, 23.903 | ? | ? (none) | ? (none) | new | ? | | Ages: the register of the whole country (L11) |
 | 101 | Warsaw | PL · Masovian Voivodeship | 52.230, 21.011 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
 | 102 | Kraków | PL · Lesser Poland Voivodeship | 50.062, 19.937 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
 | 103 | Wrocław | PL · Lower Silesian Voivodeship | 51.110, 17.032 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
@@ -227,7 +227,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 145 | Lisbon | PT · Lisbon | 38.722, -9.139 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | new | | Trees: 82,853, kind, girth, CC0 |
 | 146 | Porto | PT · Porto | 41.150, -8.611 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | ? | | |
 | 147 | Coimbra | PT · Coimbra | 40.206, -8.420 | ? | ? (Direção-Geral do Território) | ? (since 2004) | ? | ? | | |
-| 148 | Milan | IT · Lombardy | 45.464, 9.190 | ? | ? (AGEA) | ? (since 1975) | ? | waits |  | Trees: 248,253, kind, height, trunk, CC BY 4.0 (dati.comune.milano.it, `ds2484`), on a CKAN server that other pages may read: `/api/3/action/datastore_search_sql?sql=SELECT genere,specie,h_m,diam_tronc,"LONG_X_4326","LAT_Y_4326" FROM "604dd6bb-7ec8-4262-babb-1fa392f864cc" WHERE "LAT_Y_4326" BETWEEN … AND … AND "LONG_X_4326" BETWEEN … AND …` answers in a second, numbers as text. To be added and looked at |
+| 148 | Milan | IT · Lombardy | 45.464, 9.190 | ? | ? (AGEA) | ? (since 1975) | ? | new |  | Trees: 248,253, kind, height, trunk, CC BY 4.0 (dati.comune.milano.it, `ds2484`), on a CKAN server that is asked in SQL |
 | 149 | Rome | IT · Lazio | 41.903, 12.496 | ? | ? (AGEA) | ? (none) | ? | ? | | |
 | 150 | Turin | IT · Piedmont | 45.070, 7.687 | ? | ? (AGEA) | ? (none) | ? | ? | | |
 | 151 | Bologna | IT · Emilia-Romagna | 44.494, 11.343 | ? | in: Comune di Bologna, 2026 | ? (since 1853) | ? | new |  | Trees: 87,285, kind, height class, CC BY 4.0 |
@@ -282,7 +282,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 200 | Seattle | US · Washington | 47.606, -122.332 | ? | no licence (USGS) | ? (since 1980) | ? | no licence |  | Photo: King County 2025 belongs to EagleView. Trees: *SDOT Trees* and *Combined Tree Point* (arcgis.com) answer well, with kind, trunk and year, but both there and at data.seattle.gov only a disclaimer stands: one letter could open them |
 | 201 | Portland | US · Oregon | 45.515, -122.678 | ? | no licence (Oregon Statewide Imagery Program) | ? (since 1980) | ? | no licence |  | Trees: *Street Tree Inventory* (portlandmaps.com, `COP_OpenData_Environment/MapServer/1415`), kind and trunk, no licence in its entry |
 | 202 | Denver | US · Colorado | 39.739, -104.990 | ? | ? (USGS) | ? (none) | ? | new | | Trees: the inventory of 2014 and 2015, kind, public domain. The newer one of Denver names no licence |
-| 203 | Boulder | US · Colorado | 40.015, -105.271 | ? | in: City of Boulder | in: since 1980 | ? | new | | Trees: 49,570, kind, trunk, CC0 |
+| 203 | Boulder | US · Colorado | 40.015, -105.271 | ? | in: City of Boulder | in: since 1980 | new | new | | Trees: 49,570, kind, trunk, CC0. Ages: the parcels of the city, nearly all with a year, CC0 |
 | 204 | Austin | US · Texas | 30.267, -97.743 | ? | ? (USGS) | in: since 1940 | ? | new | | Trees: kind and trunk, public domain |
 | 205 | Houston | US · Texas | 29.760, -95.370 | ? | in: NOAA | ? (since 1981) | ? | ? | | |
 | 206 | Dallas | US · Texas | 32.777, -96.797 | ? | ? (USGS) | ? (since 1981) | ? | ? | | |
@@ -321,7 +321,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 239 | Ottawa | CA · Ontario | 45.421, -75.697 | ? | ? (King’s Printer for Ontario) | ? (since 1950) | ? | new |  | Trees: 303,100, kind, trunk, some with their year, OGL – Ottawa. Its box reaches over Gatineau, which is not in the list |
 | 240 | Calgary | CA · Alberta | 51.045, -114.057 | ? | ? (none) | ? (none) | new | new | | Ages: the parcels of the assessment, OGL Calgary. Trees: kind and trunk, OGL Calgary; its server takes 3 to 9 seconds |
 | 241 | Edmonton | CA · Alberta | 53.544, -113.491 | ? | ? (none) | ? (none) | other form | too slow | | Ages: the assessment, a point for each house, OGL Edmonton. Trees: open (OGL Edmonton, `data.edmonton.ca`, `eecg-fc54`), but a block takes 21 seconds. Ages: *Property Information* (`data.edmonton.ca`, `dkk9-cj3x`, OGL Edmonton) has a point for each lot, and two in three lie beside the house: tried and taken out |
-| 242 | Québec | CA · Quebec | 46.813, -71.208 | ? | ? (Gouvernement du Québec) | ? (none) | ? | ? | | |
+| 242 | Québec | CA · Quebec | 46.813, -71.208 | ? | ? (Gouvernement du Québec) | ? (none) | ? | new | | Trees: 160,694, kind, trunk, CC BY 4.0 (donneesquebec.ca, CKAN, asked in SQL) |
 | 243 | Winnipeg | CA · Manitoba | 49.895, -97.138 | ? | ? (none) | ? (none) | new | new | | Ages: the parcels of the assessment, OGL Canada. Trees: kind and trunk, OGL Canada |
 | 244 | Halifax | CA · Nova Scotia | 44.649, -63.575 | ? | ? (none) | in: since 1947 | ? | new |  | Trees: 81,168, kind, OGL – Halifax |
 | 245 | Victoria | CA · British Columbia | 48.428, -123.366 | ? | ? (none) | in: since 1932 | ? | ? | | |
@@ -329,7 +329,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 247 | Waterloo | CA · Ontario | 43.464, -80.520 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | no licence |  | Trees: *Street Tree Inventory* (arcgis.com, `2447415303e74bb9acdf0f43c2236b72`), kind and trunk, no licence in its entry |
 | 248 | Saskatoon | CA · Saskatchewan | 52.133, -106.670 | ? | ? (none) | ? (none) | ? | ? | | |
 | 249 | Sydney | AU · New South Wales | -33.869, 151.209 | ? | ? (Spatial Services) | in: since 1826 | ? | new | | Trees: 49,594 of the City of Sydney (the centre), kind, height, trunk, CC BY 4.0 |
-| 250 | Melbourne | AU · Victoria | -37.814, 144.963 | in | ? (none) | ? (none) | new | new | | Trees: 82,064 of the City of Melbourne, kind, trunk, CC BY. Ages: the city’s census of buildings of 2025, a point for each, CC BY |
+| 250 | Melbourne | AU · Victoria | -37.814, 144.963 | in | ? (none) | ? (none) | new | new | | Trees: 82,064 of the City of Melbourne, kind, trunk, CC BY. Ages: the city’s census of buildings of 2025, a point for each, CC BY. Beyond the City of Melbourne: every tree of Greater Melbourne, height only, from the State (L22) |
 | 251 | Brisbane | AU · Queensland | -27.470, 153.025 | ? | ? (State of Queensland) | ? (none) | ? | ? | | |
 | 252 | Perth | AU · Western Australia | -31.953, 115.857 | ? | ? (none) | ? (none) | ? | new | | Trees: 17,116 of the centre, kind, CC BY 4.0 |
 | 253 | Adelaide | AU · South Australia | -34.929, 138.601 | ? | ? (none) | ? (none) | ? | other form |  | Trees: 6,031 along the streets (data.sa.gov.au, `8925530e-f8e2-4424-8ea2-bcb8874c5c61`, CC BY 4.0), whose places are written as text in metres; the newer list on the city’s own server (`gis.cityofadelaide.com.au`, `COA_TREES`) lets no other page read it |
@@ -444,7 +444,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 362 | Aspen | US · Colorado | 39.190, -106.819 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 123,230 found from a plane in 2020, height only, CC BY 4.0 |
 | 363 | Tempe | US · Arizona | 33.425, -111.940 | ? | in: City of Tempe | ? (none) | ? | new | | Trees: 26,264 of 2021, kind, trunk, CC BY 4.0 |
 | 364 | Yakima | US · Washington | 46.602, -120.506 | ? | ? (USGS) | ? (since 1980) | ? | new | | Trees: 6,867, kind, trunk, CC BY 4.0 |
-| 365 | Santa Monica | US · California | 34.014, -118.494 | ? | in: NOAA | in: since 2025 | ? | new | | Trees: 34,992, kind, height class, trunk, ODC-BY |
+| 365 | Santa Monica | US · California | 34.014, -118.494 | ? | in: NOAA | in: since 2025 | new | new | | Trees: 34,992, kind, height class, trunk, ODC-BY. Ages: the parcels of the city, nine in ten with a year, out of the county’s assessment, ODC-By 1.0 |
 | 366 | Cranbourne | AU · Victoria | -38.110, 145.283 | ? | ? (none) | ? (none) | ? | new | | Trees: 205,614 of the City of Casey, height, seldom a kind, CC BY 3.0 |
 | 367 | Traralgon | AU · Victoria | -38.196, 146.540 | ? | ? (none) | ? (none) | ? | new | | Trees: 63,852 of Latrobe City, kind, height, trunk, CC BY 4.0 |
 | 368 | Wodonga | AU · Victoria | -36.122, 146.889 | ? | ? (none) | ? (none) | ? | new | | Trees: 94,560, kind, height, CC BY 4.0 |
@@ -479,7 +479,10 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 397 | Oakville | CA · Ontario | 43.446, -79.669 | ? | ? (King’s Printer for Ontario) | ? (none) | ? | new |  | Trees: 219,872 with felled ones, which are left out, kind, height, trunk, OGL – Oakville. Its server takes some six seconds for a square kilometre |
 | 398 | Kelowna | CA · British Columbia | 49.886, -119.497 | ? | in: City of Kelowna | in: since 1951 | ? | new |  | Trees: 24,605, kind and trunk, OGL – Kelowna |
 | 399 | Swords | IE · Leinster | 53.460, -6.218 | ? | ? (none) | ? (none) | ? | new |  | Trees: 35,978 of Fingal County, north of Dublin, kind, height class, trunk, CC BY 4.0 |
-| 400 | Burnside | AU · South Australia | -34.939, 138.650 | ? | ? (none) | ? (none) | ? | waits |  | A town within Adelaide. Trees: 38,599, kind, height class, CC BY 4.0 (data.sa.gov.au, CKAN): `/data/api/3/action/datastore_search_sql?sql=SELECT "X","Y","CommonName","TreeHeight","BotanicalN" FROM "4b538707-18f4-411c-981a-6a1c8e9cded4" WHERE "Y" BETWEEN … AND … AND "X" BETWEEN … AND …`. To be added and looked at, as Milan |
+| 400 | Burnside | AU · South Australia | -34.939, 138.650 | ? | ? (none) | ? (none) | ? | new |  | A town within Adelaide. Trees: 38,599, kind, height class, CC BY 4.0 (data.sa.gov.au, CKAN) |
+| 401 | Repentigny | CA · Quebec | 45.742, -73.450 | ? | ? (Gouvernement du Québec) | ? (none) | ? | new | | Near Montréal. Trees: 247,225 that stand, those of private gardens among them, kind, trunk, CC BY 4.0 (donneesquebec.ca, CKAN) |
+| 402 | Saguenay | CA · Quebec | 48.428, -71.065 | ? | ? (Gouvernement du Québec) | ? (none) | ? | new | | Trees: 28,241, kind, few with their trunk, CC BY 4.0 (donneesquebec.ca, CKAN) |
+| 403 | Sale | AU · Victoria | -38.105, 147.066 | ? | ? (none) | ? (none) | ? | new | | Trees: every one of the town, height only, CC BY 4.0, from the State of Victoria (L22) |
 
 ## What the world would have to learn
 
