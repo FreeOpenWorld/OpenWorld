@@ -198,6 +198,7 @@
   W.walk = (a, b) => { const s = 2 ** 14; return ask(owner(14, Math.floor(merc.x(a[1]) * s), Math.floor(merc.y(a[0]) * s)), { type: 'walk', a, b }); }; // the way on foot from one spot to another: js/folk.js
   W.chart = (lat, lon, side, w, h, dot) => { const s = 2 ** 14, at = v => Math.max(0, Math.min(s - 1, Math.floor(v * s))); return ask(owner(14, at(merc.x(lon)), at(merc.y(lat))), { type: 'chart', lat, lon, side, w, h, dot }); }; // a small drawn map: js/atlas.js
   W.plot = (lat, lon, side, n) => { const s = 2 ** 14; return ask(owner(14, Math.floor(merc.x(lon) * s), Math.floor(merc.y(lat) * s)), { type: 'plot', lat, lon, side, n }); }; // what the map has on each cell of a square: js/sim.js
+  W.held = q => ask(pool[Math.abs(q.x * 7 + q.y * 13) % pool.length], { type: 'held', ...q }); // what lies in one square of a very large file of tiles: H.tiles in js/layers.js
   W.features = q => ask(pool[Math.abs(q.x * 7 + q.y * 13) % pool.length], { type: 'features', ...q });
 
   /* ---- keep up with the camera ---- */

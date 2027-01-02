@@ -813,7 +813,7 @@ OW.workerMain = function () {
      traced from the air by machine. They lie in one very large file (PMTiles), of which only the few pieces round a block
      of houses are read: a first list, usually one more list, and the block itself. What is in OpenStreetMap already is
      passed over; a traced outline that stands where a drawn house stands is passed over too. */
-  const more = { url: null, head: null, lists: new LRU(24), pieces: new LRU(3) }; // pieces: a block is often wanted twice, for its roofs and for its traced houses
+  const files = new Map(); // one entry for each such file. pieces: a block is often wanted twice, for its roofs and for its traced houses
   const piece = async (url, from, n) => { const r = await get(url, 1, 30000, { Range: `bytes=${from}-${from + n - 1}` }); if (!r || r.status !== 206) throw new Error('HTTP ' + (r ? r.status : 404)); return new Uint8Array(await r.arrayBuffer()); };
   const wide = async u => new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
   function listOf(b) { let p = 0; const v = () => { let r = 0, m = 1, c; do { c = b[p++]; r += (c & 127) * m; m *= 128; } while (c & 128); return r; }, n = v(), id = new Float64Array(n), run = new Float64Array(n), len = new Float64Array(n), off = new Float64Array(n); let q = 0; for (let i = 0; i < n; i++) id[i] = q += v(); for (let i = 0; i < n; i++) run[i] = v(); for (let i = 0; i < n; i++) len[i] = v(); for (let i = 0; i < n; i++) { const o = v(); off[i] = o === 0 && i ? off[i - 1] + len[i - 1] : o - 1; } return { n, id, run, len, off }; }
@@ -821,8 +821,16 @@ OW.workerMain = function () {
   /* the number of a tile along the winding line (Hilbert's) on which the file is sorted */
   const along = (z, x, y) => { let d = (4 ** z - 1) / 3; for (let s = 2 ** (z - 1); s >= 1; s /= 2) { const rx = x & s ? 1 : 0, ry = y & s ? 1 : 0; d += s * s * ((3 * rx) ^ ry); x &= s - 1; y &= s - 1; if (!ry) { if (rx) { x = s - 1 - x; y = s - 1 - y; } const t = x; x = y; y = t; } } return d; };
   async function traced(url, z, x, y) {
-    if (more.url !== url) { more.url = url; more.lists.m.clear(); more.pieces.m.clear(); more.head = piece(url, 0, 16384).then(async h => { const d = new DataView(h.buffer), L = o => Number(d.getBigUint64(o, true)); if (td.decode(h.subarray(0, 7)) !== 'PMTiles' || h[7] !== 3 || h[97] !== 2 || h[98] !== 2) throw new Error('not that kind of file'); const at = L(8), n = L(16), root = at + n <= h.length ? h.subarray(at, at + n) : await piece(url, at, n); return { root: listOf(await wide(root)), leaf: L(40), data: L(56) }; }); more.head.catch(() => { more.url = null; }); }
+    let more = files.get(url); if (!more) { files.set(url, (more = { lists: new LRU(24), pieces: new LRU(3) })); if (files.size > 3) files.delete(files.keys().next().value); more.head = piece(url, 0, 16384).then(async h => { const d = new DataView(h.buffer), L = o => Number(d.getBigUint64(o, true)); if (td.decode(h.subarray(0, 7)) !== 'PMTiles' || h[7] !== 3 || h[97] !== 2 || h[98] !== 2) throw new Error('not that kind of file'); const at = L(8), n = L(16), root = at + n <= h.length ? h.subarray(at, at + n) : await piece(url, at, n); return { root: listOf(await wide(root)), leaf: L(40), data: L(56) }; }); more.head.catch(() => files.delete(url)); }
     const H = await more.head, k = along(z, x, y); let l = H.root; for (let hop = 0; hop < 4; hop++) { const i = lookup(l, k); if (i < 0) return null; if (l.run[i] > 0) { if (k >= l.id[i] + l.run[i] || l.len[i] > 6e6) return null; return readTile((await memo(more.pieces, H.data + l.off[i], async () => wide(await piece(url, H.data + l.off[i], l.len[i])))).buffer); } const from = H.leaf + l.off[i], n = l.len[i]; l = await memo(more.lists, from, async () => listOf(await wide(await piece(url, from, n)))); } return null;
+  }
+
+  /* for the registers of layers/time.js: the outlines of one square of such a file, as [longitude, latitude], with what it says of each in the columns want. Whatever says nothing in the first of them is left out */
+  async function held({ url, z, x, y, layer, want }) {
+    const T = await traced(url, z, x, y), l = T && T.layers[layer], out = [], s = 2 ** z; if (!l) return [out, []];
+    for (const f of l.feats) { const first = f.p[want[0]]; if (f.type !== 3 || first === undefined || first === null) continue; const p = {}; for (const k of want) p[k] = f.p[k];
+      for (const poly of T.geom(f)) { const o = poly[0], c = []; for (let i = 0; i < o.length; i += 2) c.push([((x + o[i] / l.extent) / s) * 360 - 180, (latOf((y + o[i + 1] / l.extent) / s) * 180) / PI]); out.push({ geometry: { type: 'Polygon', coordinates: [c] }, properties: p }); } }
+    return [out, []];
   }
 
   /* What the same file says about the houses of a block that somebody described: the shape of a roof, its colour and
@@ -1185,7 +1193,7 @@ OW.workerMain = function () {
     return [out, []];
   }
 
-  const JOBS = { ground, city, roofs, spans, pois, features, tri, waters, relief, plot, walk, chart, shows };
+  const JOBS = { ground, city, roofs, spans, pois, features, tri, waters, relief, plot, walk, chart, shows, held };
   self.onmessage = async e => {
     const m = e.data;
     if (m.type === 'config') { Object.assign(cfg, m.cfg); if (m.cfg.fonts) letters(m.cfg.fonts); if (m.cfg.small) { vecCache.n = 16; xvecCache.n = 10; demCache.n = 18; imgCache.n = 64; } return; }

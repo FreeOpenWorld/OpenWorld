@@ -147,6 +147,25 @@
   H.joined = async (first, key, ask, size = 150) => { const f = await first, no = [...new Set(f.map(q => (q.properties || {})[key]).filter(v => v !== null && v !== undefined && v !== ''))], known = new Map(), jobs = []; for (let i = 0; i < no.length; i += size) jobs.push(ask(no.slice(i, i + size)).then(l => l.forEach(([k, p]) => { if (!known.has(String(k))) known.set(String(k), p); }))); await Promise.all(jobs); return f.map(q => ({ ...q, properties: { ...q.properties, ...known.get(String((q.properties || {})[key])) } })); };
   /* A list that is handed out only as a whole, a file of a few megabytes: fetched once, kept for a month, and asked from there. H.whole(on, url, b, read)   read(the file): its things as GeoJSON, where it is none itself */
   H.whole = async (on, url, b, read = j => j.features) => (await OW.net.json(url, { signal: on.signal, keep: 2592000, timeout: 120000, max: 3e7 }).then(read)).filter(q => { let c = q.geometry && q.geometry.coordinates; while (c && typeof c[0] !== 'number') c = c[0]; return c && c[0] >= b.w && c[0] <= b.e && c[1] >= b.s && c[1] <= b.n; });
+  /* One very large file of tiles (PMTiles), of which only the few pieces that are needed are read, by a worker. H.tiles(on, url, b, layer, want)   layer: which of its layers, want: which of its columns. What has nothing in the
+     first of them is left out. b may reach a little over the edge of a square: for that its neighbour is not fetched */
+  H.squares = (b, z, rim = 0) => { const n = 2 ** z, X = lo => (lo / 360 + 0.5) * n, Y = la => { const s = Math.sin(la * G.D2R); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n; }, w = X(b.w), e = X(b.e), t = Y(b.n), u = Y(b.s), dx = (e - w) * rim, dy = (u - t) * rim, out = []; for (let y = Math.floor(t + dy); y <= Math.floor(u - dy); y++) for (let x = Math.floor(w + dx); x <= Math.floor(e - dx); x++) out.push([x, y]); return out; };
+  H.tiles = async (on, url, b, layer, want, z = 14) => (await Promise.all(H.squares(b, z, 0.05).map(([x, y]) => OW.world.held({ url, z, x, y, layer, want })))).flat();
+  /* Our own store for lists that no page can ask by place: they are handed out as one large file, or their server lets no other page read it, or needs half a minute. Once a month a machine at GitHub fetches them for everybody
+     and cuts them into squares: lists.mjs in github.com/FreeOpenWorld/rooms, which says how they are written. H.stored(on, id, b) gives what lies within b (of the years of houses whole squares): trees with { latin, name, high,
+     h, girth, planted }, houses with { year } */
+  H.store = 'https://freeopenworld.github.io/rooms/lists/';
+  H.stored = async (on, id, b) => {
+    const at = H.store + id + '/', ix = await OW.net.json(at + 'index.json', { signal: on.signal, keep: 86400, timeout: 30000 }); if (!ix.has) { let k = 0; const has = new Set(String(ix.t).split(',').map(d => (k += parseInt(d, 36)))); Object.defineProperty(ix, 'has', { value: has }); }
+    const trees = ix.what === 'trees', n = 2 ** ix.z, got = await Promise.all(H.squares(b, ix.z, trees ? 0 : 0.05).filter(([x, y]) => ix.has.has(x * n + y)).map(async ([x, y]) => [x, y, await OW.net.json(`${at}${ix.z}/${x}/${y}.json?${ix.at}`, { signal: on.signal, keep: 604800, timeout: 30000 })])), out = [];
+    for (const [x, y, q] of got) {
+      const w = (x / n - 0.5) * 360, s = Math.atan(Math.sinh(Math.PI * (1 - (2 * (y + 1)) / n))) * G.R2D, t = q.t || [], p = q.p || [], put = (la, lo, properties) => out.push({ geometry: { type: 'Point', coordinates: [lo, la] }, properties });
+      for (let i = 0; i < t.length; i += 6) { const la = s + t[i] / 1e6, lo = w + t[i + 1] / 1e6; if (la < b.s || la > b.n || lo < b.w || lo > b.e) continue; const k = q.k[t[i + 2]] || []; put(la, lo, { latin: k[0], name: k[1], high: k[2], h: t[i + 3] / 10, girth: t[i + 4] / 100, planted: t[i + 5] }); }
+      for (let i = 0; i < p.length; i += 3) put(s + p[i] / 1e6, w + p[i + 1] / 1e6, { year: p[i + 2] });
+      for (const l of q.s || []) { let la = 0, lo = 0; const c = []; for (let i = 1; i < l.length; i += 2) { la += l[i]; lo += l[i + 1]; c.push([w + lo / 1e6, s + la / 1e6]); } c.push(c[0]); out.push({ geometry: { type: 'Polygon', coordinates: [c] }, properties: { year: l[0] } }); }
+    }
+    return out;
+  };
   /* Switzerland counts in metres of its own (LV95). The short sums of its survey, good to a metre: to(latitude, longitude) gives metres east and north, from(east, north) the way back */
   H.swiss = { to: (la, lo) => { const p = (la * 3600 - 169028.66) / 1e4, l = (lo * 3600 - 26782.5) / 1e4; return [2600072.37 + 211455.93 * l - 10938.51 * l * p - 0.36 * l * p * p - 44.54 * l ** 3, 1200147.07 + 308807.95 * p + 3745.25 * l * l + 76.63 * p * p - 194.56 * l * l * p + 119.79 * p ** 3]; },
     from: (E, N) => { const y = (E - 2600000) / 1e6, x = (N - 1200000) / 1e6; return [((16.9023892 + 3.238272 * x - 0.270978 * y * y - 0.002528 * x * x - 0.0447 * y * y * x - 0.014 * x ** 3) * 100) / 36, ((2.6779094 + 4.728982 * y + 0.791484 * y * x + 0.1306 * y * x * x - 0.0436 * y ** 3) * 100) / 36]; } };
