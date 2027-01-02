@@ -177,7 +177,7 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 95 | Reykjavik | IS · Capital Region | 64.147, -21.938 | ? | ? (none) | ? (since 1950) | ? | ? | | |
 | 96 | Tallinn | EE · Harju County | 59.437, 24.745 | ? | ? (Maa-amet) | ? (since 1866) | ? | ? | | |
 | 97 | Tartu | EE · Tartu County | 58.378, 26.729 | ? | ? (Maa-amet) | ? (since 1866) | ? | ? | | |
-| 98 | Riga | LV | 56.945, 24.115 | in: a part of the centre | ? (none) | ? (none) | ? | ? | | |
+| 98 | Riga | LV | 56.945, 24.115 | in | ? (none) | ? (none) | ? | ? |  | 3D: all of Riga’s own districts since January 2027 (41 models side by side), before that a part of the centre. CC BY 4.0 |
 | 99 | Vilnius | LT · Vilnius County | 54.687, 25.280 | ? | ? (none) | ? (none) | ? | ? | | |
 | 100 | Kaunas | LT · Kaunas County | 54.898, 23.903 | ? | ? (none) | ? (none) | ? | ? | | |
 | 101 | Warsaw | PL · Masovian Voivodeship | 52.230, 21.011 | ? | ? (GUGiK) | ? (none) | ? | ? | | |
@@ -464,6 +464,12 @@ The country, and the state where the lists go by it, as the geocoder gives them 
 | 382 | Salinas | US · California | 36.678, -121.656 | ? | ? (USGS) | ? (none) | ? | new | | Trees: 33,561, kind, height class, trunk, ODbL |
 | 383 | Paderborn | DE · North Rhine-Westphalia | 51.719, 8.757 | ? | ? (Geobasis NRW) | ? (since 1836) | new | ? | | Ages: one of a dozen periods for each of 72,061 houses, dl-de/zero 2.0 |
 | 384 | Liestal | CH · Basel-Landschaft | 47.485, 7.735 | ? | ? (swisstopo) | ? (since 1844) | new | ? | | Ages: the register of the whole canton, free with credit |
+| 385 | Nancy | FR · Grand Est | 48.694, 6.183 | new | ? (IGN) | ? (since 1756) | new | ? |  | 3D: *MESH3D* of 2024, all twenty communes of the Grand Nancy, one scene for each, Licence Ouverte 2.0. Ages: IGN, as for all of France (L5) |
+| 386 | Cergy | FR · Ile-de-France | 49.036, 2.076 | new | ? (IGN) | ? (since 1756) | new | ? |  | 3D: the whole Agglo of Cergy-Pontoise, photographed in 2018, Licence Ouverte 2.0; its centre of 2021 lies there once more and sharper (`CACP_2021_mesh3d_grand_centre`), not added, for both would stand in the same place. Ages: IGN, as for all of France (L5) |
+| 387 | Osnabrück | DE · Lower Saxony | 52.278, 8.042 | new | ? (LGLN) | ? (none) | ? | ? |  | 3D: *3D Mesh* of the flight of 2023, dl-de/by 2.0 |
+| 388 | Cuxhaven | DE · Lower Saxony | 53.864, 8.698 | new | ? (LGLN) | ? (none) | ? | ? |  | 3D: the town in eight parts, CC BY 4.0, by the firm alta4, which names neither the year nor the town as owner: the model was reckoned in July 2023 |
+| 389 | Maroochydore | AU · Queensland | -26.654, 153.090 | new | ? (State of Queensland) | ? (none) | ? | ? |  | 3D: the whole Sunshine Coast from Coolum to Caloundra as photographed in 2019, eight blocks, CC BY 3.0 AU. The centres of Maroochydore, Mooloolaba, Caloundra, Coolum Beach and Bokarina lie there once more and sharper (`3D_Regional_Model_Maroochydore` and others): not added, for they would stand in the same place |
+| 390 | Norfolk | US · Virginia | 36.851, -76.286 | a part: the campus | ? (USGS) | ? (none) | ? | ? |  | 3D: the campus of Old Dominion University, June 2024, CC BY 3.0 |
 
 ## What the world would have to learn
 
