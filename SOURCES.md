@@ -229,6 +229,7 @@ Some layers use the best open source of whichever country or city you are in. Th
 | Finland | [National Land Survey of Finland](https://www.maanmittauslaitos.fi/en), handed out by the volunteers of [Kapsi](https://kartat.kapsi.fi/) | CC BY 4.0; Kapsi's server is meant for personal projects, so a busy or paid site should fetch from the Survey itself |
 | Finland: Tampere | [City of Tampere](https://data.tampere.fi), its newest photos put together, with the Survey’s under them | CC BY 4.0 |
 | Finland: Turku | [City of Turku](https://www.avoindata.fi/data/en/apiset/turun-wms-palvelu), true orthophoto of 2026, with the Survey’s under it | CC BY 4.0 |
+| Finland: Helsinki | [City of Helsinki](https://hri.fi/data/en/dataset/helsingin-ortoilmakuvat), always its newest flight (April 2026), with the Survey’s under it | CC BY 4.0, credit “City of Helsinki” |
 | Svalbard | [Norwegian Polar Institute](https://geodata.npolar.no) | CC BY 4.0 according to the record of this service at Geonorge. The same photo in the polar projection is CC BY-NC 4.0, so ask the Institute before any paid use |
 | Belgium: Flanders | [Digitaal Vlaanderen](https://www.vlaanderen.be/digitaal-vlaanderen) | Free open data licence of Flanders, credit required |
 | Belgium: Wallonia | [Service public de Wallonie](https://geoportail.wallonie.be) | Open data, credit required |
@@ -374,6 +375,8 @@ Tasmania, South Australia and the City of Buenos Aires also hand out sharp aeria
 | Barro Colorado in the Panama Canal | Aerial photos of 1979, which show plants in red, and of 2009 | [Smithsonian Tropical Research Institute](https://stri.si.edu) | CC BY-SA 4.0 |
 | Helsinki | The map of Helsinge parish of 1749; the reconnaissance map of 1780 to 1782; plans of about 1803, 1820, 1838, 1878 and 1900; the Senate’s map from 1870 on; maps of 1909, 1917 and 1925; guide maps of 1940, 1952, 1962, 1965, 1971, 1975, 1979, 1985, 1991 and 1999 | [City of Helsinki, City Survey Services](https://hri.fi/data/en/dataset/helsingin-historialliset-kartat) | CC BY 4.0, credit "Data and maps © City of Helsinki, City Survey Services" |
 | Tampere | Aerial photos of 1946, 1956, 1974 and 1987 | [City of Tampere](https://data.tampere.fi/data/en_GB/dataset/tampereen-ilmakuva-1946) | CC BY 4.0 |
+| Vantaa | Aerial photos of 1954, 1976, 1986, 1998, 2001, 2004, 2007, 2009, 2011, 2013, 2015, 2017 and 2019; before them three maps that Helsinki keeps, of 1749, 1780 and from 1870 on | [City of Vantaa](https://hri.fi/data/en/dataset/vantaan-ortoilmakuvat), and City of Helsinki, City Survey Services | CC BY 4.0 |
+| Espoo | Aerial photos of 1950 and 1969 (the east of the town), 1976, 1996, 2001, 2005, 2007, 2009, 2011, 2013, 2015, 2017 and 2019; before them two maps that Helsinki keeps, of 1780 and from 1870 on | [City of Espoo](https://hri.fi/data/en/dataset/espoon-ja-kauniaisten-ortoilmakuvat), and City of Helsinki, City Survey Services | CC BY 4.0 |
 | Uruguay | Aerial photos of 1966 and 1967, of the whole country | [IDE Uruguay](https://www.gub.uy/infraestructura-datos-espaciales/imagenes-historicas), *Vuelo fotogramétrico 1966-1967* | Licence for open data of Uruguay (Licencia de DAG), credit required |
 | Washington, D.C., the old city | The plans of L’Enfant (1791), Good (1793) and Kroe (1800); the maps of James Keily (1851) and of Johnson and Ward (the 1860s) | [DC GIS](https://opendata.dc.gov) and Library of Congress | CC BY 4.0; the maps themselves are out of copyright |
 | Maryland | Simon Martenet’s map of 1865; the first sheets of the Geological Survey, 1892 to 1930 | [MD iMAP](https://imap.maryland.gov), MDOT SHA; USGS; Library of Congress | For research and public use, naming the State is asked for; the maps themselves are in the public domain |
@@ -431,6 +434,7 @@ Who dates the houses in the time machine and in *How old is each house?*. The ro
 | Tampere | [City of Tampere](https://data.tampere.fi/data/en/dataset/tampereen-rakennukset), *Buildings in Tampere*: a point for each | CC BY 4.0 |
 | Paderborn | [Stadt Paderborn](https://opendatapaderborn.opendatasoft.com/explore/dataset/baujahrsklasse-auf-gebaeudeebene/), *Baujahrsklasse auf Gebäudeebene*: one of a dozen periods for each house | dl-de/zero-2-0 |
 | Basel-Landschaft | [Amt für Daten und Statistik Basel-Landschaft](https://data.bl.ch/explore/dataset/12160/), *Kantonales Gebäude- und Wohnungsregister (kGWR): Gebäude*: a point for each | free use, also commercial, if the source is named |
+| The canton of Zurich: Zurich, Winterthur and every other town | [Kanton Zürich](https://opendata.swiss/de/dataset/gebaudealter), *Gebäudealter*, out of the federal register of buildings | free use, also commercial, if the source is named |
 | Naperville, Illinois | [City of Naperville](https://www.arcgis.com/home/item.html?id=95a2be58914146c9940d87bf1e23f6d9), *Buildings* | CC0 |
 | West Palm Beach, Florida | [City of West Palm Beach](https://www.arcgis.com/home/item.html?id=f96c891ede4e49b085b19077bb1fba45), *Residential building details*: homes only | CC BY-SA 4.0 |
 | Mesa County, Colorado: Grand Junction | [Mesa County GIS](https://www.arcgis.com/home/item.html?id=cb4494b0fb664b2db26d74178230c16b), *Tax Parcels Hosted* | CC BY 4.0 |
@@ -456,6 +460,7 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Brussels | [City of Brussels, Brussels Environment, Brussels Mobility](https://opendata.brussels.be/explore/dataset/arbres-bomen-vbx-be-bm/), *Trees managed by the City of Brussels, Brussels Environment and Brussels Mobility*: kind | CC BY 4.0 |
 | Ghent | [Stad Gent](https://data.stad.gent/explore/dataset/locaties-bomen-gent/), *Locaties bomen Gent*: kind, girth and year | Modellicentie Gratis Hergebruik |
 | Namur | [Ville de Namur](https://data.namur.be/explore/dataset/namur-arbres/), *Inventaire des arbres sur le domaine public*: kind and height | CC BY |
+| Liège | [Ville de Liège](https://opendata.liege.be/explore/dataset/arbustum/), *Les arbres*: kind, height, girth, a few with their year | CC BY 4.0 |
 | Rennes | [Rennes Métropole](https://data.rennesmetropole.fr/explore/dataset/arbre/), *Arbres sur l’espace public*: kind, height, girth and year | ODbL |
 | Tours | [Tours Métropole Val de Loire](https://data.tours-metropole.fr/explore/dataset/arbres-tours/), *Arbres*: kind and height | Licence Ouverte 2.0 |
 | Dortmund | [Stadt Dortmund](https://open-data.dortmund.de/explore/dataset/baumkataster/), *Baumkataster*: kind, height, girth and year | dl-de/zero-2-0 |
@@ -539,6 +544,7 @@ The rows stand in `layers/city.js` (`OW.groves`).
 | Chemnitz | [Stadt Chemnitz](https://www.arcgis.com/home/item.html?id=678af985ad284148b7fef946d23347a9), *Bäume*: kind and year | dl-de/by-2-0 |
 | Lisbon | [Câmara Municipal de Lisboa](https://www.arcgis.com/home/item.html?id=d2eb1eb1cfae400496bec1aeec4e25b2), *Arvoredo*: kind and girth | CC0 |
 | Umeå | [Umeå kommun](https://opendata.umea.se/explore/dataset/trad-som-forvaltas-av-gator-och-parker/), *Träd som förvaltas av Gator och Parker*: kind and year | CC0 |
+| Tartu | [Tartu Linnavalitsus](https://www.arcgis.com/home/item.html?id=55933c642eaa49d186b327907bdc1aaf), *Puittaimed*: broadleaved or conifer, and trunk | CC BY 4.0, credit “Tartu Linnavalitsus” |
 | Salinas | [City of Salinas](https://cityofsalinas.opendatasoft.com/explore/dataset/tree-inventory/), *Tree Inventory*: kind, height and trunk | ODbL |
 | Frankfurt | [Stadt Frankfurt am Main, Grünflächenamt](https://www.arcgis.com/home/item.html?id=8c50110f190e43599baf50701aaff13a), *Baumkataster*, as laid out by Esri Deutschland, February 2025: kind, height, girth and year | dl-de/by-2-0, credit “Stadt Frankfurt a. M., Grünflächenamt, 2026”, and that it was changed |
 | Cologne | [Stadt Köln](https://www.arcgis.com/home/item.html?id=0463186195864038bb7e2ee95f30ff40), *Baumkataster*, as laid out by Esri Deutschland: kind, height, trunk, year of some | dl-de/zero-2-0 |
